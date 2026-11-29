@@ -11,7 +11,7 @@ score """
     [M] 1 2 3
     [Mv1] _
 
-    time=4/4 label="Time change"
+    time=4/4 label="Time change" annotation="Watch the conductor"
     [M] 1 2 3 4
     [Mv1] _
 

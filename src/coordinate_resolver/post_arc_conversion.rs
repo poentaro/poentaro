@@ -94,12 +94,14 @@ fn to_post_arc_text_content(content: &GridContent) -> Option<PostArcGridContent>
         }),
         GridContent::LyricLine(s) => Some(PostArcGridContent::LyricLine(s.clone())),
         GridContent::DirectiveLine {
+            annotation,
             label,
             bar_number,
             key,
             bpm,
             time_signature,
         } => Some(PostArcGridContent::DirectiveLine {
+            annotation: annotation.clone(),
             label: label.clone(),
             bar_number: *bar_number,
             key: key.clone(),

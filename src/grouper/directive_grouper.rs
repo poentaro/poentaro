@@ -49,6 +49,7 @@ impl DirectiveGrouper {
     ) -> Vec<MeasureDirectives> {
         let mut result = Vec::new();
         for events in directive_events_per_measure {
+            let mut annotation = None;
             let mut pending_label: Option<String> = None;
             let mut pending_system_break = false;
             for event in events {
@@ -78,6 +79,7 @@ impl DirectiveGrouper {
                         }
                         self.current_key = kc.clone();
                     }
+                    ScoreEvent::Annotation(text) => annotation = Some(text.clone()),
                     ScoreEvent::LabelChange(text) => {
                         pending_label = Some(text.clone());
                     }
@@ -112,6 +114,7 @@ impl DirectiveGrouper {
                 } else {
                     None
                 },
+                annotation,
                 label: pending_label,
                 merge_duplicate_measures_across_parts: self
                     .current_merge_duplicate_measures_across_parts,

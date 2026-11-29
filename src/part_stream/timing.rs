@@ -113,6 +113,7 @@ pub(super) fn is_inline_directive(event: &ScoreEvent) -> bool {
         ScoreEvent::BpmChange(_)
             | ScoreEvent::KeyChange(_)
             | ScoreEvent::TimeSignatureChange { .. }
+            | ScoreEvent::Annotation(_)
             | ScoreEvent::LabelChange(_)
             | ScoreEvent::MergeDuplicateMeasuresAcrossPartsChange(_)
             | ScoreEvent::HideRestingPartsChange(_)

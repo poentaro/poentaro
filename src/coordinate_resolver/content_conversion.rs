@@ -158,6 +158,7 @@ fn grid_text_to_absolute(
         }
         PostArcGridContent::SequenceLine { entries, font_size } => {
             Some(AbsoluteContent::DirectiveLine {
+                annotation: None,
                 bar_number: None,
                 bar_number_font_family: FontFamily::SansSerif,
                 label: None,

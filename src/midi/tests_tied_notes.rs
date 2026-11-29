@@ -56,6 +56,7 @@ fn tied_note_measure(
         time_signature,
         bpm,
         key,
+        annotation: None,
         label: None,
         merge_duplicate_measures_across_parts: true,
         hide_resting_parts: true,

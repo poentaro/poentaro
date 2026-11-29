@@ -45,6 +45,7 @@ pub enum ScoreEvent {
     },
     /// Legacy tie marker retained for lyric-slot counting paths; use `(…)` groups in input.
     TieMarker,
+    Annotation(String),
     LabelChange(String),
     /// `merge_duplicate_measures_across_parts=` — in effect from this measure onward
     /// until the next occurrence.

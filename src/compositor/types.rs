@@ -204,6 +204,7 @@ pub enum AbsoluteContent {
         measure_index_end: usize,
     },
     DirectiveLine {
+        annotation: Option<String>,
         /// Bar-number span, rendered as its own text element pinned to the
         /// line's start (offset 0) so it always precedes `label` and
         /// `spans`, regardless of their widths.

@@ -1,7 +1,8 @@
 use crate::ast::parsed::Offset;
 use crate::compositor::types::{
-    AbsoluteElement, DominantBaseline, FontFamily, TextAnchor, TextSpan,
+    AbsoluteElement, DominantBaseline, FontFamily, FontWeight, TextAnchor, TextSpan,
 };
+use crate::font_metrics::{annotation_x_offset, directive_line_width, ANNOTATION_FONT_SIZE};
 use crate::renderer::new_types::{
     SvgElement, SvgKind, SvgVariant, Tag, TransparentRectRole, TspanData,
 };
@@ -24,6 +25,7 @@ fn spans_to_tspans(spans: &[TextSpan]) -> Vec<TspanData> {
 }
 
 pub(super) struct DirectiveLineArgs<'a> {
+    pub annotation: Option<&'a str>,
     pub bar_number: &'a Option<TextSpan>,
     pub bar_number_font_family: FontFamily,
     pub label: &'a Option<String>,
@@ -80,16 +82,15 @@ pub(super) fn render_directive_line(
         },
     };
 
-    match args.label {
+    let line_width = directive_line_width(
+        args.bar_number.as_ref(),
+        args.label.as_deref(),
+        args.spans,
+        args.label_font_size,
+        args.label_bold,
+    );
+    let mut elements = match args.label {
         Some(label_str) => {
-            let line_width = crate::font_metrics::directive_line_width(
-                args.bar_number.as_ref(),
-                Some(label_str),
-                args.spans,
-                args.label_font_size,
-                args.label_bold,
-            );
-
             vec![render_section_label_group(
                 elem,
                 &SectionLabelGroupArgs {
@@ -115,6 +116,32 @@ pub(super) fn render_directive_line(
             .into_iter()
             .chain(std::iter::once(text_element))
             .collect(),
+    };
+    if let Some(text) = args.annotation {
+        elements.push(render_annotation(
+            text,
+            row_x + annotation_x_offset(line_width),
+            row_y,
+        ));
+    }
+    elements
+}
+
+fn render_annotation(text: &str, x: f32, y: f32) -> SvgElement {
+    SvgElement {
+        x,
+        y,
+        variant: Some(SvgVariant::DirectiveLine),
+        kind: SvgKind::Text {
+            content: text.to_owned(),
+            font_size: ANNOTATION_FONT_SIZE,
+            anchor: TextAnchor::Start,
+            baseline: DominantBaseline::Middle,
+            font: FontFamily::SansSerif,
+            weight: FontWeight::Normal,
+            italic: false,
+            underline: false,
+        },
     }
 }
 

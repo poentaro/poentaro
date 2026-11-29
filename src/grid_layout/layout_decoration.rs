@@ -1,6 +1,7 @@
 use super::running_title::make_running_title_rows;
 use crate::compiler::types::{Decoration, MeasureBlock};
-use crate::compositor::types::TextSpan;
+use crate::compositor::types::{FontFamily, TextSpan};
+use crate::font_metrics::{annotation_x_offset, text_width_for_family, ANNOTATION_FONT_SIZE};
 use crate::grid_layout::layout::{
     block_column_width, decoration_row_height, header_gap_row_height, separator_row_height,
     text_row_height, LABEL_COLS, MUSIC_START_COL,
@@ -42,8 +43,10 @@ pub(crate) fn directive_line_rod_width(
     measure_number_font_size: f32,
     section_label_font_size: f32,
     section_label_bold: bool,
+    show_directives: bool,
 ) -> f32 {
     let Decoration::DirectiveLine {
+        annotation,
         label,
         bar_number,
         key,
@@ -85,36 +88,50 @@ pub(crate) fn directive_line_rod_width(
             font_size: 12.0,
         });
     }
-    crate::font_metrics::directive_line_width(
-        bar_number_span.as_ref(),
-        label.as_deref(),
-        &spans,
-        section_label_font_size,
-        section_label_bold,
-    )
+    let directives_width = if show_directives {
+        crate::font_metrics::directive_line_width(
+            bar_number_span.as_ref(),
+            label.as_deref(),
+            &spans,
+            section_label_font_size,
+            section_label_bold,
+        )
+    } else {
+        0.0
+    };
+    annotation.as_ref().map_or(directives_width, |text| {
+        annotation_x_offset(directives_width)
+            + text_width_for_family(FontFamily::SansSerif, text, ANNOTATION_FONT_SIZE)
+    })
 }
 
-fn directive_line_element(dec: &Decoration, col: u32) -> GridElement {
+fn directive_line_element(dec: &Decoration, col: u32, index: usize) -> Option<GridElement> {
     let Decoration::DirectiveLine {
+        annotation,
         label,
         bar_number,
         key,
         bpm,
         time_signature,
     } = dec;
-    GridElement {
+    let show_directives = directive_line_should_emit(index, dec);
+    if !show_directives && annotation.is_none() {
+        return None;
+    }
+    Some(GridElement {
         column: col,
         column_span: 1,
         halign: HAlign::Start,
         valign: VAlign::Bottom,
         content: GridContent::DirectiveLine {
+            annotation: annotation.clone(),
             label: label.clone(),
-            bar_number: *bar_number,
+            bar_number: bar_number.filter(|_| show_directives),
             key: key.clone(),
             bpm: *bpm,
             time_signature: *time_signature,
         },
-    }
+    })
 }
 
 pub(super) fn make_decoration_row(
@@ -139,9 +156,7 @@ pub(super) fn make_decoration_row(
     let mut leading_barline_col = LABEL_COLS;
     for (index, block) in system.iter().enumerate() {
         if let Some(dec) = block.decorations.first() {
-            if directive_line_should_emit(index, dec) {
-                elements.push(directive_line_element(dec, leading_barline_col));
-            }
+            elements.extend(directive_line_element(dec, leading_barline_col, index));
         }
         leading_barline_col += block_column_width(block);
     }

@@ -18,6 +18,7 @@ fn resolve_directive_line(bar_number: Option<u32>, key: Option<&str>) -> Absolut
                 halign: HAlign::Start,
                 valign: VAlign::Center,
                 content: GridContent::DirectiveLine {
+                    annotation: None,
                     label: None,
                     bar_number,
                     key: key.map(str::to_string),

@@ -142,7 +142,17 @@ fn directive_event(
         Assignment {
             key: DirectiveKey::Label,
             value,
-        } => return parse_label_value(value, span, errors),
+        } => {
+            return parse_directive_text(DirectiveKey::Label, value, span, errors)
+                .map(|text| Spanned::new(ScoreEvent::LabelChange(text.value), text.span))
+        }
+        Assignment {
+            key: DirectiveKey::Annotation,
+            value,
+        } => {
+            return parse_directive_text(DirectiveKey::Annotation, value, span, errors)
+                .map(|text| Spanned::new(ScoreEvent::Annotation(text.value), text.span))
+        }
         Assignment {
             key: DirectiveKey::MergeDuplicateMeasuresAcrossParts,
             value,
@@ -158,17 +168,18 @@ fn directive_event(
     event.map(|event| Spanned::new(event, span))
 }
 
-/// Parses `label="..."`'s value. The event span is narrowed to just the
-/// quoted text (not the whole token), so rename-symbol can replace it in place.
-fn parse_label_value(
+/// Returns the text and its source span inside the quotes.
+fn parse_directive_text(
+    key: DirectiveKey,
     rest: &str,
     token_span: Span,
     errors: &mut Vec<RecoverableError>,
-) -> Option<Spanned<ScoreEvent>> {
+) -> Option<Spanned<String>> {
+    let keyword = key.keyword();
     if rest.len() < 2 || !rest.starts_with('"') || !rest.ends_with('"') {
         errors.push(RecoverableError::general(
             token_span,
-            format!("label value must be a quoted string, got: {rest}"),
+            format!("{keyword} value must be a quoted string, got: {rest}"),
         ));
         return None;
     }
@@ -176,13 +187,13 @@ fn parse_label_value(
     if text.is_empty() {
         errors.push(RecoverableError::general(
             token_span,
-            "label value must not be empty",
+            format!("{keyword} value must not be empty"),
         ));
         return None;
     }
     let text_start = token_span.end - rest.len() + 1;
     Some(Spanned::new(
-        ScoreEvent::LabelChange(text.to_string()),
+        text.to_string(),
         Span::new(text_start, text_start + text.len()),
     ))
 }

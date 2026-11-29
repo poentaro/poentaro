@@ -50,8 +50,13 @@ pub(super) fn serialize_text(el: &SvgElement, out: &mut String, kind: &SvgKind) 
         Some(SvgVariant::UnplayableNoteHead) => format!("fill=\"{UNPLAYABLE_FILL}\" "),
         _ => String::new(),
     };
+    let whitespace_attr = if el.variant == Some(SvgVariant::DirectiveLine) {
+        r#" xml:space="preserve""#
+    } else {
+        ""
+    };
     out.push_str(&format!(
-        r#"<text x="{:.1}" y="{:.1}"{} font-size="{:.1}" text-anchor="{}" dominant-baseline="{}" font-family='{}' font-weight="{}" {}{}{}>{}</text>"#,
+        r#"<text x="{:.1}" y="{:.1}"{} font-size="{:.1}" text-anchor="{}" dominant-baseline="{}" font-family='{}' font-weight="{}"{} {}{}{}>{}</text>"#,
         el.x,
         el.y,
         variant_attr(el.variant),
@@ -60,6 +65,7 @@ pub(super) fn serialize_text(el: &SvgElement, out: &mut String, kind: &SvgKind) 
         baseline_str,
         font_str,
         weight_str,
+        whitespace_attr,
         style_str,
         decoration_str,
         fill_str,

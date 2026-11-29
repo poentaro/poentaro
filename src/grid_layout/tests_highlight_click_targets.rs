@@ -9,6 +9,7 @@ use std::collections::HashMap;
 fn block_with_directive(col_count: u32, label: Option<&str>, bar_number: u32) -> MeasureBlock {
     let mut block = simple_block(col_count);
     block.decorations = vec![crate::compiler::types::Decoration::DirectiveLine {
+        annotation: None,
         label: label.map(str::to_string),
         bar_number: Some(bar_number),
         key: None,

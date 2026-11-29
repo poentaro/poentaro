@@ -240,6 +240,7 @@ pub enum GridContent {
     /// `LyricSyllable`.
     LyricLine(String),
     DirectiveLine {
+        annotation: Option<String>,
         label: Option<String>,
         bar_number: Option<u32>,
         key: Option<String>,

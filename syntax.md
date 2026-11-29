@@ -327,7 +327,7 @@ bpm=92 key=C4 time=4/4 label="Verse 1"
 
 ### Group layout
 
-1. **Optional directive line** — first line containing at least one directive keyword (`bpm=`, `key=`, `time=`, `label=`, `merge_duplicate_measures_across_parts=`, or `hide_resting_parts=`)
+1. **Optional directive line** — first line containing at least one directive keyword (`bpm=`, `key=`, `time=`, `label=`, `annotation=`, `merge_duplicate_measures_across_parts=`, or `hide_resting_parts=`)
 2. **Data lines** — most data lines begin with a `[Abbrev]` prefix (see below); a line with no prefix is an error (`score_line_missing_key_prefix`) and is dropped
 
 Lines are trimmed; leading/trailing spaces on a line are ignored. A completely empty line separates measure groups (it is not a data line).
@@ -401,7 +401,7 @@ Soprano: notes=`1 2 3 4`, lyrics=`do re mi fa`. Alto: notes=`5 6 7 1` (key overr
 
 ## Directive lines
 
-An optional first line of whitespace-separated `key=value` directives sets global values for that measure and onward (until overridden):
+An optional first line of whitespace-separated directives sets values for that measure. Some values carry forward until overridden:
 
 ```
 bpm=92 key=C4 time=4/4 label="Verse 1"
@@ -413,6 +413,7 @@ bpm=92 key=C4 time=4/4 label="Verse 1"
 | `key=` | `key=C4`, `key=F#3`, `key=Bb4`, `key=+2`, `key=-1` | Key signature (`1` = this note), or a shift of the current key by `N` semitones |
 | `time=` | `time=4/4`, `time=3/4` | Time signature |
 | `label=` | `label="Verse 1"` | Section label rendered above the row group |
+| `annotation=` | `annotation="Watch the conductor"` | Plain text printed above this measure |
 | `merge_duplicate_measures_across_parts=` | `merge_duplicate_measures_across_parts=no` | Overrides the `metadata` default from this measure onward (`yes`/`no`) |
 | `hide_resting_parts=` | `hide_resting_parts=no` | Overrides the `metadata` default from this measure onward (`yes`/`no`) |
 | `break` | `break` | Forces a new system (line) to start at this measure |
@@ -420,7 +421,8 @@ bpm=92 key=C4 time=4/4 label="Verse 1"
 Rules:
 
 - Multiple directives may appear on one line, separated by whitespace.
-- `label=` value must be a quoted string; empty labels are rejected.
+- `label=` and `annotation=` require nonempty double-quoted text.
+- An annotation applies to one measure and can share a line with a section label or other directives. Spaces, punctuation, and Unicode are rendered as text. Use one annotation per measure. It has no effect on section boundaries or playback.
 - Directives apply to **all** parts. They are stored on the first notes part and propagate through grouping.
 - `label` applies only to the measure where it is declared (does not persist to the next bar) — this is true for rendering purposes and whenever no `sequence` section is present. When a `sequence` section **is** present, each label additionally denotes a *span* of measures for playback-order purposes: see [`sequence` — explicit playback order](#sequence--explicit-playback-order) below.
 - `bpm`, `key`, and `time` persist until the next directive line overrides them.
