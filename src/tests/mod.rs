@@ -2,6 +2,7 @@ pub(super) use super::*;
 
 use midly::{MidiMessage, Smf, TrackEventKind};
 
+mod annotations;
 mod lyrics;
 mod measure_audio;
 mod navigation_sequence_entry_range;

@@ -241,7 +241,12 @@ pub(super) fn directive_line_absolute(
     directive_font_sizes: DirectiveLineFontSizes,
 ) -> AbsoluteContent {
     let directive_line = directive_line_content(content, directive_font_sizes);
+    let annotation = match content {
+        PostArcGridContent::DirectiveLine { annotation, .. } => annotation.clone(),
+        _ => None,
+    };
     AbsoluteContent::DirectiveLine {
+        annotation,
         bar_number: directive_line.bar_number,
         bar_number_font_family: directive_font_sizes.measure_number_font_family,
         label: label.clone(),

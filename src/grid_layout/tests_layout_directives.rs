@@ -54,6 +54,7 @@ fn directive_line(
     time_signature: Option<(u32, u32)>,
 ) -> Decoration {
     Decoration::DirectiveLine {
+        annotation: None,
         label: label.map(|s| s.to_string()),
         bar_number,
         key: key.map(|s| s.to_string()),

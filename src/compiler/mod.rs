@@ -350,6 +350,7 @@ fn format_key(key: &KeyChange) -> String {
 
 fn collect_decorations(measure: &MultiPartMeasure, bar_number: usize) -> Vec<Decoration> {
     vec![Decoration::DirectiveLine {
+        annotation: measure.annotation.clone(),
         label: measure.label.clone(),
         bar_number: Some(bar_number as u32),
         key: measure.key.as_ref().map(format_key),

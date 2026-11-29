@@ -7,6 +7,7 @@ keyword_enum! {
         Bpm => "bpm",
         Key => "key",
         Time => "time",
+        Annotation => "annotation",
         Label => "label",
         MergeDuplicateMeasuresAcrossParts => "merge_duplicate_measures_across_parts",
         HideRestingParts => "hide_resting_parts",

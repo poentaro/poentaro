@@ -93,6 +93,7 @@ fn measure_rod_widens_to_fit_a_long_directive_line() {
     let config = test_config();
     let mut wide_directive_block = make_block_with_notes("S", 1, 1);
     let decoration = Decoration::DirectiveLine {
+        annotation: None,
         label: Some("A Very Long Section Label".to_string()),
         bar_number: Some(1),
         key: Some("C Major".to_string()),
@@ -108,6 +109,7 @@ fn measure_rod_widens_to_fit_a_long_directive_line() {
         config.measure_number_font_size as f32,
         config.section_label_font_size as f32,
         config.section_label_bold,
+        true,
     );
     let measure_layout = build_measure_column_layout(&system, &config);
 
@@ -173,6 +175,7 @@ fn two_adjacent_directive_lines_do_not_overlap() {
     let make_directive_block = |label: &str, bar_col: u32| {
         let mut block = make_block_with_notes("S", 1, bar_col);
         block.decorations = vec![Decoration::DirectiveLine {
+            annotation: None,
             label: Some(label.to_string()),
             bar_number: None,
             key: None,
@@ -191,6 +194,7 @@ fn two_adjacent_directive_lines_do_not_overlap() {
         config.measure_number_font_size as f32,
         config.section_label_font_size as f32,
         config.section_label_bold,
+        true,
     );
     let measure_layout = build_measure_column_layout(&system, &config);
     let total_rod: f32 = measure_layout.iter().map(|m| m.rod_pt).sum();

@@ -344,6 +344,7 @@ impl PartGrouper {
         match spanned.value {
             ScoreEvent::BpmChange(_)
             | ScoreEvent::KeyChange(_)
+            | ScoreEvent::Annotation(_)
             | ScoreEvent::LabelChange(_)
             | ScoreEvent::MergeDuplicateMeasuresAcrossPartsChange(_)
             | ScoreEvent::HideRestingPartsChange(_)

@@ -86,6 +86,7 @@ fn render_directive_line_overlay(
     directive_row_offset: Offset,
 ) -> Vec<SvgElement> {
     let AbsoluteContent::DirectiveLine {
+        annotation,
         bar_number,
         bar_number_font_family,
         label,
@@ -107,6 +108,7 @@ fn render_directive_line_overlay(
     render_directive_line(
         elem,
         &DirectiveLineArgs {
+            annotation: annotation.as_deref(),
             bar_number,
             bar_number_font_family: *bar_number_font_family,
             label,

@@ -186,6 +186,7 @@ pub struct MultiPartMeasure {
     pub time_signature: Option<TimeSignature>,
     pub bpm: Option<u32>,
     pub key: Option<KeyChange>,
+    pub annotation: Option<String>,
     pub label: Option<String>,
     /// Resolved value of `merge_duplicate_measures_across_parts=` in effect on this
     /// measure — either an override starting here or carried forward from an earlier
@@ -293,6 +294,7 @@ pub(crate) struct MeasureDirectives {
     pub(crate) time_signature: Option<TimeSignature>,
     pub(crate) bpm: Option<u32>,
     pub(crate) key: Option<KeyChange>,
+    pub(crate) annotation: Option<String>,
     pub(crate) label: Option<String>,
     pub(crate) merge_duplicate_measures_across_parts: bool,
     pub(crate) hide_resting_parts: bool,

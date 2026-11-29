@@ -342,42 +342,8 @@ pub(crate) fn section_label_box_width(label: &str, font_size: f32, bold: bool) -
 /// them before positions are known).
 pub(crate) const DIRECTIVE_LINE_ELEMENT_GAP: f32 = 20.0;
 
-/// Total rendered width (points) of a directive line's bar number, section
-/// label box, and trailing spans, laid out left-to-right in that order.
-/// Mirrors the offset math in
-/// `coordinate_resolver::content_conversion::directive_line_content` (the
-/// authoritative positioning logic) — kept here so that layer and
-/// `grid_layout::layout_decoration` (which must reserve width for this line
-/// before rendering happens) share one implementation.
-pub(crate) fn directive_line_width(
-    bar_number: Option<&TextSpan>,
-    label: Option<&str>,
-    spans: &[TextSpan],
-    section_label_font_size: f32,
-    section_label_bold: bool,
-) -> f32 {
-    let bar_number_width = bar_number.map(span_width).unwrap_or(0.0);
-    let spans_width: f32 = spans.iter().map(span_width).sum();
-    match label {
-        Some(label_str) => {
-            let label_x_offset = if bar_number.is_some() {
-                bar_number_width + DIRECTIVE_LINE_ELEMENT_GAP
-            } else {
-                0.0
-            };
-            let label_box_right = label_x_offset
-                + section_label_box_width(label_str, section_label_font_size, section_label_bold);
-            let spans_x_offset = label_box_right + DIRECTIVE_LINE_ELEMENT_GAP;
-            bar_number_width
-                .max(label_box_right)
-                .max(spans_x_offset + spans_width)
-        }
-        None if bar_number.is_some() && !spans.is_empty() => {
-            bar_number_width + DIRECTIVE_LINE_ELEMENT_GAP + spans_width
-        }
-        None => bar_number_width + spans_width,
-    }
-}
+mod directive_line;
+pub(crate) use directive_line::{annotation_x_offset, directive_line_width, ANNOTATION_FONT_SIZE};
 
 /// Gap (in points) kept between a directive line and the row above it.
 /// Larger than `DIRECTIVE_LINE_BOTTOM_PADDING` so the line reads as

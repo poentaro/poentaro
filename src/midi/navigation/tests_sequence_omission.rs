@@ -55,6 +55,7 @@ fn bare_measure(index: usize) -> MultiPartMeasure {
         time_signature: None,
         bpm: None,
         key: None,
+        annotation: None,
         label: None,
         merge_duplicate_measures_across_parts: true,
         hide_resting_parts: true,

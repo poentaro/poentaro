@@ -222,7 +222,7 @@ fn measure_preamble(measure: &MultiPartMeasure, state: &mut ScoreState) -> Strin
     }
 }
 
-/// Rehearsal mark and chord symbols. Condensing hides staves with nothing to
+/// Rehearsal marks, annotations, and chord symbols. Condensing hides staves with nothing to
 /// play, so they hang on the top staff that has notes in this measure.
 fn measure_controls(
     measure: &MultiPartMeasure,
@@ -264,7 +264,13 @@ fn measure_controls(
         .find(|slice| matches!(slice.kind, PartKind::Chords))
         .map(|slice| harm_xml(slice, &placement))
         .unwrap_or_default();
-    format!("{rehearsal}{harmony}")
+    let annotation = measure.annotation.as_ref().map_or_else(String::new, |text| {
+        format!(
+            "<dir staff=\"{top_staff}\" tstamp=\"1\" place=\"above\" xml:space=\"preserve\">{}</dir>\n",
+            escape(text)
+        )
+    });
+    format!("{rehearsal}{harmony}{annotation}")
 }
 
 /// The verses of a hidden part, on its rhythm as copied into the lyric parts

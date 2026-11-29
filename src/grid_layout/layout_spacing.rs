@@ -337,13 +337,13 @@ pub(crate) fn build_measure_column_layout(
             let directive_width_pt = block
                 .decorations
                 .first()
-                .filter(|dec| directive_line_should_emit(idx, dec))
                 .map(|dec| {
                     directive_line_rod_width(
                         dec,
                         config.measure_number_font_size as f32,
                         config.section_label_font_size as f32,
                         config.section_label_bold,
+                        directive_line_should_emit(idx, dec),
                     )
                 })
                 .unwrap_or(0.0);

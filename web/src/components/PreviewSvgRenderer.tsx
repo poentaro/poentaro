@@ -23,6 +23,7 @@ function renderSvgElement(doc: SvgDocument, index: number): ReactNode {
           x={el.x}
           y={el.y}
           data-variant={el.variantTag satisfies DataVariant | undefined}
+          xmlSpace={el.variantTag === 'directive-line' ? 'preserve' : undefined}
           fontSize={kind.fontSize}
           textAnchor={
             kind.anchor === 'start'

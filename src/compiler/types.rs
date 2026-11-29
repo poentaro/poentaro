@@ -299,6 +299,7 @@ pub struct LyricLink {
 #[derive(Debug, Clone, PartialEq)]
 pub enum Decoration {
     DirectiveLine {
+        annotation: Option<String>,
         label: Option<String>,
         bar_number: Option<u32>,
         key: Option<String>,

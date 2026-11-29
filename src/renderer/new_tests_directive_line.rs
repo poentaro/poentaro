@@ -9,6 +9,7 @@ use crate::renderer::new_types::{SvgKind, SvgVariant, TransparentRectRole};
 fn labelless_directive_line_shifts_by_directive_row_offset() {
     let offset = Offset { x: 5, y: 12 };
     let page = make_page(AbsoluteContent::DirectiveLine {
+        annotation: None,
         bar_number: None,
         bar_number_font_family: FontFamily::SansSerif,
         label: None,
@@ -38,6 +39,7 @@ fn labelless_directive_line_shifts_by_directive_row_offset() {
 fn sequence_header_ignores_directive_row_offset() {
     let offset = Offset { x: 5, y: 12 };
     let page = make_page(AbsoluteContent::DirectiveLine {
+        annotation: None,
         bar_number: None,
         bar_number_font_family: FontFamily::SansSerif,
         label: None,
@@ -67,6 +69,7 @@ fn sequence_header_ignores_directive_row_offset() {
 fn labeled_directive_line_moves_label_background_and_text_together() {
     let offset = Offset { x: 5, y: 12 };
     let page = make_page(AbsoluteContent::DirectiveLine {
+        annotation: None,
         bar_number: None,
         bar_number_font_family: FontFamily::SansSerif,
         label: Some("Verse 1".to_string()),
@@ -116,6 +119,7 @@ fn labeled_directive_line_moves_label_background_and_text_together() {
 #[test]
 fn label_background_starts_past_a_preceding_bar_number() {
     let page = make_page(AbsoluteContent::DirectiveLine {
+        annotation: None,
         bar_number: None,
         bar_number_font_family: FontFamily::SansSerif,
         label: Some("Verse 1".to_string()),
@@ -166,6 +170,7 @@ fn label_background_starts_past_a_preceding_bar_number() {
 #[test]
 fn cjk_label_gets_a_wider_background_than_an_equal_length_ascii_label() {
     let page_ascii = make_page(AbsoluteContent::DirectiveLine {
+        annotation: None,
         bar_number: None,
         bar_number_font_family: FontFamily::SansSerif,
         // Same character count as the CJK label below (3) rather than a
@@ -187,6 +192,7 @@ fn cjk_label_gets_a_wider_background_than_an_equal_length_ascii_label() {
         apply_row_offset: false,
     });
     let page_cjk = make_page(AbsoluteContent::DirectiveLine {
+        annotation: None,
         bar_number: None,
         bar_number_font_family: FontFamily::SansSerif,
         label: Some("副歌一".to_string()),
@@ -260,6 +266,7 @@ fn label_background_width_matches_real_font_metrics() {
     let expected_width = expected_text_width * synthetic_bold_ratio + padding * 2.0;
 
     let page = make_page(AbsoluteContent::DirectiveLine {
+        annotation: None,
         bar_number: None,
         bar_number_font_family: FontFamily::SansSerif,
         label: Some(label.to_string()),
