@@ -6,7 +6,7 @@ PUBLIC DATA Instant WITH [],
 PUBLIC DATA Duration WITH [],
 
 PUBLIC RECORD Session WITH [
-  ## Send `token` as a bearer token to every endpoint that isn't public.
+  # Send `token` as a bearer token to every endpoint that isn't public.
   signed in as (email: Text) with token (token: Text),
 ],
 
@@ -17,7 +17,7 @@ PUBLIC RECORD Shared file WITH [
 ],
 
 PUBLIC RECORD Folder file WITH [
-  ## Relative to the shared folder, such as `Advent/O Come.poentaro`.
+  # Relative to the shared folder, such as `Advent/O Come.poentaro`.
   at (path: Text),
   with content (content: Text),
   at revision (revision: Integer),
@@ -26,12 +26,12 @@ PUBLIC RECORD Folder file WITH [
 PUBLIC RECORD Shared folder WITH [
   named (name: Text),
   with files (files: List of (Folder file)),
-  ## The folders with no file in them.
+  # The folders with no file in them.
   with empty folders (empty folders: List of (Text)),
 ],
 
 PUBLIC DATA Shared WITH [
-  ## The link was stopped, the file is in the trash, or no link has this id.
+  # The link was stopped, the file is in the trash, or no link has this id.
   ended,
   file (file: Shared file),
   folder (folder: Shared folder),
@@ -41,8 +41,8 @@ PUBLIC FUNCTION Migration id : Type IS Text,
 PUBLIC FUNCTION Key id : Type IS Text,
 
 PUBLIC RECORD File summary WITH [
-  ## `id` is made by the browser that created the file, and never changes.
-  ## `path` is a slash path, such as `Hymns/hymn.poentaro`.
+  # `id` is made by the browser that created the file, and never changes.
+  # `path` is a slash path, such as `Hymns/hymn.poentaro`.
   file (id: Text) at (path: Text),
   at revision (revision: Integer),
   trashed at (trashed at: Optional (Instant)),
@@ -58,26 +58,26 @@ PUBLIC RECORD Version WITH [
 ],
 
 PUBLIC RECORD Key WITH [
-  ## `prefix` is the start of the key, such as `poe_AbCd1234`.
+  # `prefix` is the start of the key, such as `poe_AbCd1234`.
   key (id: Key id) starting with (prefix: Text),
   created at (created at: Instant),
   last used at (last used at: Optional (Instant)),
   expires at (expires at: Instant),
-  ## Whether it had stopped working when it was listed.
+  # Whether it had stopped working when it was listed.
   expired (expired: Boolean),
 ],
 
 PUBLIC RECORD Created key WITH [
   .(key: Key),
-  ## What the owner pastes into their agent. It holds the whole key.
+  # What the owner pastes into their agent. It holds the whole key.
   with prompt (prompt: Text),
 ],
 
 PUBLIC DATA Status WITH [
   never shared,
-  ## Anyone with the link sees the score as it changes.
+  # Anyone with the link sees the score as it changes.
   live (share id: Text),
-  ## The link shows nothing until it's started again.
+  # The link shows nothing until it's started again.
   stopped (share id: Text),
 ],
 

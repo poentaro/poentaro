@@ -28,67 +28,67 @@ DATA Endpoint returning (response: Type) failing with (error: Type)
   sign in (email: Text) password (password: Text)
     : Endpoint returning (Session) failing with (Sign in error)
       access (public) effect (writes),
-  ## What a link shows. Open it again to see the owner's later saves.
+  # What a link shows. Open it again to see the owner's later saves.
   open shared link (share id: Text)
     : Endpoint returning (Shared) failing with (Size error)
       access (public) effect (reads),
-  ## Hands what an old origin kept in the browser to the new origin. The
-  ## server never reads `payload`.
+  # Hands what an old origin kept in the browser to the new origin. The
+  # server never reads `payload`.
   upload origin handoff (payload: Text)
     : Endpoint returning (Migration id) failing with (Upload handoff error)
       access (public) effect (writes),
-  ## The payload as it was uploaded. A handoff can be claimed once.
+  # The payload as it was uploaded. A handoff can be claimed once.
   claim origin handoff (id: Migration id)
     : Endpoint returning (Text) failing with (Claim handoff error)
       access (public) effect (writes),
 
   ## Signed in: from `poentaro app`.
 
-  ## Ends this session.
+  # Ends this session.
   sign out : Idempotent endpoint returning (Nothing) failing with (Never),
-  ## Ends every other session of the account. This one stays signed in.
+  # Ends every other session of the account. This one stays signed in.
   change password from (current password: Text) to (new password: Text)
     : Endpoint returning (Nothing) failing with (Change password error),
 
-  ## Every file this account owns, the trash included.
+  # Every file this account owns, the trash included.
   list files : Reading endpoint returning (List of (File summary)) failing with (Never),
-  ## A file and its score. A file in the trash can be read too.
+  # A file and its score. A file in the trash can be read too.
   read file (id: Text) : Reading endpoint returning (File) failing with (Lookup error),
-  ## Saves the score, if the file is still at `revision`. A score that
-  ## doesn't parse is saved too.
+  # Saves the score, if the file is still at `revision`. A score that
+  # doesn't parse is saved too.
   write file (id: Text) at revision (revision: Integer) content (content: Text)
     : Endpoint returning (Integer) failing with (Write error),
-  ## Makes a new file, and its folders if they don't exist.
+  # Makes a new file, and its folders if they don't exist.
   create file (id: Text) at (path: Text) content (content: Text)
     : Endpoint returning (File summary) failing with (Create error),
-  ## Moves or renames a file. Its link keeps working.
+  # Moves or renames a file. Its link keeps working.
   move file (id: Text) to (path: Text)
     : Endpoint returning (Nothing) failing with (Move file error),
-  ## Moves the file to the trash. `restore file` brings it back.
+  # Moves the file to the trash. `restore file` brings it back.
   trash file (id: Text)
     : Idempotent endpoint returning (Nothing) failing with (Lookup error),
-  ## Brings a file back from the trash. If its path has been taken since, it
-  ## comes back under a free one, such as `hymn 2.poentaro`.
+  # Brings a file back from the trash. If its path has been taken since, it
+  # comes back under a free one, such as `hymn 2.poentaro`.
   restore file (id: Text) : Endpoint returning (Text) failing with (Restore error),
 
-  ## The file's earlier versions, newest first.
+  # The file's earlier versions, newest first.
   list versions of file (id: Text)
     : Reading endpoint returning (List of (Version)) failing with (Lookup error),
   read file (id: Text) at revision (revision: Integer)
     : Reading endpoint returning (Text) failing with (Read version error),
 
-  ## Moves a folder and every file in it that isn't in the trash: all of
-  ## them, or none. Moving a folder that is already at `new path` succeeds.
+  # Moves a folder and every file in it that isn't in the trash: all of
+  # them, or none. Moving a folder that is already at `new path` succeeds.
   move folder (path: Text) to (new path: Text)
     : Endpoint returning (List of (File summary)) failing with (Move folder error),
 
-  ## The account's keys, newest first.
+  # The account's keys, newest first.
   list agent keys : Reading endpoint returning (List of (Key)) failing with (Never),
   create agent key : Endpoint returning (Created key) failing with (Never),
   revoke agent key (id: Key id)
     : Idempotent endpoint returning (Nothing) failing with (Revoke key error),
 
-  ## A file has one link for good, so it's the same link every time.
+  # A file has one link for good, so it's the same link every time.
   start sharing file (id: Text) : Endpoint returning (Text) failing with (File error),
   stop sharing file (id: Text)
     : Endpoint returning (Nothing) failing with (Stop sharing error),
@@ -100,8 +100,8 @@ DATA Endpoint returning (response: Type) failing with (error: Type)
     : Endpoint returning (Nothing) failing with (Stop sharing folder error),
   sharing status of folder (path: Text)
     : Reading endpoint returning (Status) failing with (Bad path),
-  ## Every live link. A file or folder is also shared through any shared
-  ## folder it's in.
+  # Every live link. A file or folder is also shared through any shared
+  # folder it's in.
   list shared links : Reading endpoint returning (Links) failing with (Never),
 ],
 
