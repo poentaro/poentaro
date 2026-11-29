@@ -1,0 +1,37 @@
+## Who may call an endpoint, and what a call can end in.
+
+PUBLIC DATA Access WITH [public, bearer],
+
+PUBLIC DATA Effect WITH [
+  reads,
+  idempotent,
+  writes,
+],
+
+## What the client sends.
+PUBLIC DATA Credential for (access: Access) WITH [
+  anonymous : Credential for (public),
+  bearer token (token: Text) : Credential for (bearer),
+],
+
+## The server's own record of a signed-in account.
+PUBLIC DATA Account WITH [],
+
+## What a handler receives.
+PUBLIC DATA Caller for (access: Access) WITH [
+  nobody : Caller for (public),
+  signed in as (account: Account) : Caller for (bearer),
+],
+
+PUBLIC DATA Reply of (response: Type) or (error: Type) WITH [
+  answered (response: Type) or (error: Type) with (value: response)
+    : Reply of (response) or (error),
+  failed (response: Type) or (error: Type) with (problem: error)
+    : Reply of (response) or (error),
+  ## The bearer token names no session.
+  unauthenticated (response: Type) or (error: Type)
+    : Reply of (response) or (error),
+  ## The server's own failure.
+  internal error (response: Type) or (error: Type)
+    : Reply of (response) or (error),
+],

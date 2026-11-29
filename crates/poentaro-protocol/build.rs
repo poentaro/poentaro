@@ -1,5 +1,5 @@
 //! Generates `api`, the web app's API, from the anyx core schema
-//! `schemas/api/api.anyx` (`anyx-core-generate`), as the module `api` in
+//! `schemas/api/api.anyx` and the files it uses (`anyx-core-generate`), as the module `api` in
 //! `OUT_DIR/api.rs` and its client in `OUT_DIR/api.ts`.
 //!
 //! Generates each other audience's server traits, codec and client from its
@@ -23,7 +23,7 @@ fn main() {
     let schemas = Path::new(env!("CARGO_MANIFEST_DIR")).join("schemas");
     let out_dir = PathBuf::from(std::env::var_os("OUT_DIR").expect("cargo sets OUT_DIR"));
     println!("cargo::rerun-if-changed={}", schemas.display());
-    generate_api(&schemas.join("api/api.anyx"), &out_dir);
+    generate_api(&schemas.join("api"), &out_dir);
     for audience in AUDIENCES {
         let generated = generate(&schemas.join(audience), audience);
         let hash = &generated.hash;
@@ -42,13 +42,24 @@ fn main() {
     }
 }
 
-/// The web app's API, from its core schema.
-fn generate_api(path: &Path, out_dir: &Path) {
-    let source = std::fs::read_to_string(path).expect("schemas/api/api.anyx is readable");
-    let schema = anyx_core_generate::load(&source, "schemas/api/api.anyx")
-        .unwrap_or_else(|error| panic!("{error}"));
-    let fail = |error: anyx_core_generate::Error| panic!("schemas/api/api.anyx: {error}");
-    let hash = hash_bytes(source.as_bytes());
+/// The web app's API, from its core schema: `api.anyx` and the files it
+/// uses.
+fn generate_api(folder: &Path, out_dir: &Path) {
+    let mut sources = std::collections::BTreeMap::new();
+    let schema = anyx_core_generate::load_files("api.anyx", |path: &str| {
+        let source = std::fs::read_to_string(folder.join(path))?;
+        sources.insert(path.to_owned(), source.clone());
+        Ok::<_, std::io::Error>(source)
+    })
+    .unwrap_or_else(|error| panic!("schemas/api/{error}"));
+    let fail = |error: anyx_core_generate::Error| panic!("schemas/api: {error}");
+    let bytes: Vec<u8> = sources
+        .iter()
+        .flat_map(|(path, source)| [path.as_bytes(), &[0], source.as_bytes(), &[0]])
+        .flatten()
+        .copied()
+        .collect();
+    let hash = hash_bytes(&bytes);
     let rust = anyx_core_generate::rust(&schema).unwrap_or_else(fail);
     let module = format!(
         "#[rustfmt::skip]\n#[allow(dead_code, unused_imports, clippy::all, clippy::pedantic)]\npub mod api {{\n{rust}\n\n/// A hash of the schema, sent as `Poentaro-Schema`.\npub const SCHEMA_HASH: &str = \"{hash}\";\n}}\n"
