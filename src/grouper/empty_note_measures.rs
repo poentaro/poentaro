@@ -50,7 +50,7 @@ pub(super) fn align_empty_note_measures(
         .enumerate()
         .map(|(idx, slot)| match slot {
             MeasureSlot::EmptyNote { span } => Ok(GroupedMeasure {
-                notes: Notes { events: Vec::new() },
+                notes: Notes::default(),
                 source_span: span,
                 paired_lyrics: Vec::new(),
                 lyrics_error: Vec::new(),

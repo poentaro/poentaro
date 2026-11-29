@@ -18,6 +18,12 @@ pub struct AbsoluteElement {
 
 #[derive(Debug, Clone)]
 pub enum AbsoluteContent {
+    DynamicLevel(&'static str),
+    Hairpin {
+        width: f32,
+        start_opening: f32,
+        end_opening: f32,
+    },
     NoteHead {
         pitch: NumberedPitch,
         accidental: Accidental,

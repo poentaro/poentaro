@@ -107,9 +107,26 @@ pub struct Metadata {
     pub directive_row_offset: Offset,
 }
 
-#[derive(Clone)]
+#[derive(Clone, Default)]
 pub struct Notes {
     pub events: Vec<NoteEvent>,
+    pub(crate) dynamics: Vec<PositionedDynamic>,
+    pub(crate) hairpins: Vec<HairpinSegment>,
+    pub(crate) dynamics_warnings: Vec<Warning>,
+}
+
+#[derive(Clone)]
+pub(crate) struct PositionedDynamic {
+    pub(crate) column: u32,
+    pub(crate) mark: crate::error::Spanned<crate::ast::parsed::DynamicMark>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct HairpinSegment {
+    pub(crate) from: Option<u32>,
+    pub(crate) to: Option<u32>,
+    pub(crate) start_opening: f32,
+    pub(crate) end_opening: f32,
 }
 
 /// What a lyric part carries for one measure instead of notes of its own.

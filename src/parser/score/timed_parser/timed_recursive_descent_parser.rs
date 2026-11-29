@@ -104,6 +104,13 @@ impl<'a, H: TimedUnitHead> TimedRecursiveDescentParser<'a, H> {
     // Core recursive methods
     // -----------------------------------------------------------------------
 
+    fn push_mark(&mut self, event: ScoreEvent) {
+        let span = self.current_span();
+        self.bump();
+        self.staging
+            .push(DepthEvent::new(Spanned::new(event, span)));
+    }
+
     fn parse_atoms(&mut self, stop_at: StopAt) -> Result<(), IrrecoverableError> {
         loop {
             match self.peek() {
@@ -148,23 +155,10 @@ impl<'a, H: TimedUnitHead> TimedRecursiveDescentParser<'a, H> {
                     let offset = *offset;
                     self.parse_repeat_unit(offset)?;
                 }
-                Some(TimedLexToken::Bpm(bpm)) => {
-                    let bpm = *bpm;
-                    let span = self.current_span();
-                    self.bump();
-                    self.staging.push(DepthEvent::new(Spanned::new(
-                        ScoreEvent::BpmChange(bpm),
-                        span,
-                    )));
-                }
+                Some(TimedLexToken::Dynamic(mark)) => self.push_mark(ScoreEvent::Dynamic(*mark)),
+                Some(TimedLexToken::Bpm(bpm)) => self.push_mark(ScoreEvent::BpmChange(*bpm)),
                 Some(TimedLexToken::KeyChange(key)) => {
-                    let key = key.clone();
-                    let span = self.current_span();
-                    self.bump();
-                    self.staging.push(DepthEvent::new(Spanned::new(
-                        ScoreEvent::KeyChange(key),
-                        span,
-                    )));
+                    self.push_mark(ScoreEvent::KeyChange(key.clone()))
                 }
                 Some(TimedLexToken::TimeSignature { num, den }) => {
                     let numerator = *num;

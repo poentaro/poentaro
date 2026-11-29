@@ -12,6 +12,9 @@ use std::collections::HashMap;
 mod elements;
 use elements::{expand_measure_elements, MeasureRenderParams};
 
+#[path = "expand_dynamics.rs"]
+mod dynamics;
+
 #[path = "expand_lyric.rs"]
 mod lyric;
 use lyric::expand_lyric_part;
@@ -32,6 +35,7 @@ pub(crate) struct NotePartParams<'a> {
     /// in this system (see `SystemBands`).
     pub(crate) has_guitar_diagrams: bool,
     pub(crate) fermata_clearance: f32,
+    pub(crate) dynamics_band_height: f32,
     pub(crate) measure_layout: &'a [MeasureColumnLayout],
     /// See `Metadata::notes.vertical_padding_pt` / `note_part_sub_row_heights`.
     pub(crate) notes_vertical_padding_pt: f32,
@@ -44,7 +48,7 @@ pub(crate) struct NotePartParams<'a> {
 /// arc row is topmost too. A note row with a tuplet keeps `tuplet_bracket`
 /// topmost, pushing its arc row down one (see `note_part_sub_row_heights`).
 /// A part with guitar diagrams in this system puts its guitar-diagram band
-/// above all of them, at index 0, pushing every other band down one.
+/// above them. The dynamics band, when present, comes first.
 struct PartSubRows {
     rows: Vec<GridRow>,
     /// The `tuplet_bracket` band, when the part has one; otherwise the
@@ -55,36 +59,20 @@ struct PartSubRows {
     guitar_diagram_sub: Option<usize>,
 }
 
-/// Which optional bands one part's sub-rows include (see `PartSubRows`).
-#[derive(Clone, Copy)]
-struct PartBands {
-    is_chord_only: bool,
-    has_tuplet: bool,
-    has_guitar_diagrams: bool,
-}
-
-fn build_part_sub_rows(
-    bands: PartBands,
-    base: f32,
-    column_count: u32,
-    measure_layout: &[MeasureColumnLayout],
-    notes_vertical_padding_pt: f32,
-    fermata_clearance: f32,
-) -> PartSubRows {
-    let PartBands {
-        is_chord_only,
-        has_tuplet,
-        has_guitar_diagrams,
-    } = bands;
+fn build_part_sub_rows(params: &NotePartParams<'_>) -> PartSubRows {
+    let base = params.base;
+    let is_chord_only = is_chord_only_row(params.part_template);
+    let has_tuplet = !params.part_tuplet_brackets.is_empty();
+    let has_guitar_diagrams = params.has_guitar_diagrams;
     let mut musical_heights: Vec<f32> = if is_chord_only {
         chord_part_sub_row_heights(base).to_vec()
     } else if has_tuplet {
-        note_part_sub_row_heights(base, notes_vertical_padding_pt).to_vec()
+        note_part_sub_row_heights(base, params.notes_vertical_padding_pt).to_vec()
     } else {
         // No tuplet in this system for this part: drop the `tuplet_bracket`
         // sub-row entirely rather than reserving its height unused (see
         // `note_part_height_pt`, which mirrors this for system-height math).
-        note_part_sub_row_heights(base, notes_vertical_padding_pt)[1..].to_vec()
+        note_part_sub_row_heights(base, params.notes_vertical_padding_pt)[1..].to_vec()
     };
     let (arc_sub, head_sub) = if is_chord_only {
         (0, 1)
@@ -95,29 +83,33 @@ fn build_part_sub_rows(
     };
     if !is_chord_only {
         if let Some(above_head) = musical_heights.get_mut(head_sub - 1) {
-            *above_head += fermata_clearance;
+            *above_head += params.fermata_clearance;
         }
     }
     let guitar_diagram_heights =
         has_guitar_diagrams.then(crate::font_metrics::guitar_diagram::band_height_pt);
-    let rows: Vec<GridRow> = guitar_diagram_heights
+    let dynamics_height =
+        (params.dynamics_band_height > 0.0).then_some(params.dynamics_band_height);
+    let rows: Vec<GridRow> = dynamics_height
         .iter()
+        .chain(&guitar_diagram_heights)
         .chain(&musical_heights)
         .map(|&h| GridRow {
             height_pt: h,
-            column_count,
+            column_count: params.column_count,
             has_label_region: true,
-            measure_layout: measure_layout.to_vec(),
+            measure_layout: params.measure_layout.to_vec(),
             elements: vec![],
         })
         .collect();
-    let offset = usize::from(has_guitar_diagrams);
+    let dynamics_count = usize::from(dynamics_height.is_some());
+    let offset = usize::from(has_guitar_diagrams) + dynamics_count;
     PartSubRows {
         rows,
         tuplet_sub: offset,
         arc_sub: arc_sub + offset,
         head_sub: head_sub + offset,
-        guitar_diagram_sub: has_guitar_diagrams.then_some(0),
+        guitar_diagram_sub: has_guitar_diagrams.then_some(dynamics_count),
     }
 }
 
@@ -127,30 +119,14 @@ pub(crate) fn expand_note_part(
 ) -> Vec<GridRow> {
     let part_template = params.part_template;
     let part_idx = params.part_idx;
-    let base = params.base;
-    let column_count = params.column_count;
     let bar_height = params.bar_height;
-    let part_arcs = params.part_arcs;
-    let is_chord_only = is_chord_only_row(part_template);
-    let has_tuplet = !params.part_tuplet_brackets.is_empty();
     let PartSubRows {
         rows: mut sub_rows,
         tuplet_sub,
         arc_sub,
         head_sub,
         guitar_diagram_sub,
-    } = build_part_sub_rows(
-        PartBands {
-            is_chord_only,
-            has_tuplet,
-            has_guitar_diagrams: params.has_guitar_diagrams,
-        },
-        base,
-        column_count,
-        params.measure_layout,
-        params.notes_vertical_padding_pt,
-        params.fermata_clearance,
-    );
+    } = build_part_sub_rows(params);
     if !part_template.label.is_empty() {
         if let Some(row) = sub_rows.get_mut(head_sub) {
             row.elements.push(GridElement {
@@ -188,6 +164,7 @@ pub(crate) fn expand_note_part(
     for (block_idx, block) in system.iter().enumerate() {
         let col_w = block_column_width(block);
         if let Some(part_row) = block.rows.get(part_idx) {
+            dynamics::add_dynamics(part_row, measure_col_offset, col_w, &mut sub_rows);
             expand_measure_elements(
                 part_row,
                 measure_col_offset,
@@ -204,9 +181,9 @@ pub(crate) fn expand_note_part(
         measure_col_offset += col_w;
     }
     if let Some(row) = sub_rows.get_mut(arc_sub) {
-        row.elements.extend_from_slice(part_arcs);
+        row.elements.extend_from_slice(params.part_arcs);
     }
-    if has_tuplet {
+    if !params.part_tuplet_brackets.is_empty() {
         if let Some(row) = sub_rows.get_mut(tuplet_sub) {
             row.elements.extend_from_slice(params.part_tuplet_brackets);
         }
@@ -263,6 +240,7 @@ pub(crate) fn expand_system_to_rows(
                     part_tuplet_brackets,
                     has_guitar_diagrams: bands.has_guitar_diagrams(part_idx),
                     fermata_clearance: bands.fermata_clearance(part_idx, base),
+                    dynamics_band_height: bands.dynamics_band_height(part_idx, base),
                     measure_layout,
                     notes_vertical_padding_pt: lyric_sizing.notes_vertical_padding_pt,
                 },

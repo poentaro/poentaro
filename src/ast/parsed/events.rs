@@ -26,6 +26,7 @@ pub struct BassDegree {
 
 #[derive(Debug, Clone, PartialEq)]
 pub enum ScoreEvent {
+    Dynamic(DynamicMark),
     Note(ParsedNote),
     Chord(ParsedChordNote),
     PercussionHit(ParsedPercussionHit),
@@ -56,6 +57,13 @@ pub enum ScoreEvent {
     /// `break` — forces a new system to start at this measure. Applies only
     /// to the measure it's written on; does not persist to later measures.
     SystemBreak,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum DynamicMark {
+    Level(&'static str),
+    Start { crescendo: bool },
+    End,
 }
 
 /// Tuplet ratio tag attached to a parsed note/chord/rest/percussion-hit that falls inside

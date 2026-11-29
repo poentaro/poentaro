@@ -76,6 +76,28 @@ pub(super) fn compile_part_slice(
 
     preserve_cross_measure_slur_opens(&pending_chains, &mut pending_slur_opens, measure_index);
 
+    elements.extend(slice.notes.dynamics.iter().filter_map(|dynamic| {
+        let crate::ast::parsed::DynamicMark::Level(level) = dynamic.mark.value else {
+            return None;
+        };
+        Some(ColumnElement {
+            column: dynamic.column,
+            content: ElementContent::DynamicLevel(level),
+            note_id: None,
+        })
+    }));
+    elements.extend(
+        slice
+            .notes
+            .hairpins
+            .iter()
+            .copied()
+            .map(|hairpin| ColumnElement {
+                column: hairpin.from.unwrap_or(0),
+                content: ElementContent::Hairpin(hairpin),
+                note_id: None,
+            }),
+    );
     elements.push(ColumnElement {
         column: col,
         content: ElementContent::BarLine,

@@ -77,9 +77,10 @@ const BARLINE_MIN_WIDTH_PT: f32 = 4.0;
 fn column_rod(content: &ElementContent, config: &RenderConfig) -> f32 {
     match content {
         ElementContent::BarLine => BARLINE_MIN_WIDTH_PT,
-        ElementContent::MultiMeasureRest { .. } | ElementContent::Underline { .. } => 0.0,
-        // The diagram above a chord symbol starts where the symbol does, so
-        // the wider of the two decides how much room the column needs.
+        ElementContent::MultiMeasureRest { .. }
+        | ElementContent::Underline { .. }
+        | ElementContent::Hairpin(_) => 0.0,
+        // Leave room for the wider of the chord symbol and its diagram.
         ElementContent::ChordSymbol {
             guitar_voicing: Some(voicing),
             ..

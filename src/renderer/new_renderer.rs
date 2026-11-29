@@ -1,3 +1,6 @@
+#[path = "new_renderer/dynamics.rs"]
+mod dynamics;
+
 use crate::ast::parsed::Offset;
 use crate::compositor::types::{AbsoluteContent, AbsoluteElement, AbsolutePage, FontFamily};
 use crate::render_config::RenderConfig;
@@ -162,6 +165,12 @@ fn render_element(elem: &AbsoluteElement, params: &RenderElementParams) -> Vec<S
             *lyrics_style,
             *lyrics_font_family,
         ),
+        AbsoluteContent::DynamicLevel(level) => dynamics::level(elem, level, *row_height),
+        AbsoluteContent::Hairpin {
+            width,
+            start_opening,
+            end_opening,
+        } => dynamics::hairpin(elem, *width, *start_opening, *end_opening, *row_height),
         AbsoluteContent::MultiMeasureRest { .. }
         | AbsoluteContent::Underline { .. }
         | AbsoluteContent::TieOrSlur { .. }

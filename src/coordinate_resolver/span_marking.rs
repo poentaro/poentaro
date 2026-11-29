@@ -99,6 +99,47 @@ pub(super) fn resolve_span_marking(
                 },
             })
         }
+        _ => resolve_dynamics(el, y, geometry, padding),
+    }
+}
+
+fn resolve_dynamics(
+    el: &GridElement,
+    y: f32,
+    geometry: &ColumnGeometry,
+    padding: f32,
+) -> Option<AbsoluteElement> {
+    match &el.content {
+        GridContent::DynamicLevel(level) => Some(AbsoluteElement {
+            x: geometry.glyph_left_anchor_x(el.column as f32, padding),
+            y,
+            content: AbsoluteContent::DynamicLevel(level),
+        }),
+        GridContent::Hairpin {
+            start_at_barline,
+            end_at_barline,
+            start_opening,
+            end_opening,
+        } => {
+            let anchor = |column: f32, at_barline| {
+                if at_barline {
+                    0.5 * (geometry.x_start(column) + geometry.x_start(column + 1.0))
+                } else {
+                    geometry.glyph_left_anchor_x(column, padding)
+                }
+            };
+            let x = anchor(el.column as f32, *start_at_barline);
+            let end = anchor((el.column + el.column_span - 1) as f32, *end_at_barline);
+            (end > x).then_some(AbsoluteElement {
+                x,
+                y,
+                content: AbsoluteContent::Hairpin {
+                    width: end - x,
+                    start_opening: *start_opening,
+                    end_opening: *end_opening,
+                },
+            })
+        }
         _ => None,
     }
 }

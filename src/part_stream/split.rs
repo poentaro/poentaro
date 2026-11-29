@@ -364,7 +364,7 @@ fn extension_in_tuplet_measure_errors(
         .collect()
 }
 
-/// Moves a cut back over the `(` / `N:{` that open right before a cluster,
+/// Moves a cut back over dynamics and the `(` / `N:{` right before a cluster,
 /// so they travel with the measure they open.
 fn cut_offset(cluster_start: usize, tokens: &[Spanned<TimedLexToken>]) -> usize {
     tokens
@@ -374,7 +374,7 @@ fn cut_offset(cluster_start: usize, tokens: &[Spanned<TimedLexToken>]) -> usize 
         .take_while(|token| {
             matches!(
                 token.value,
-                TimedLexToken::LParen | TimedLexToken::LBrace { .. }
+                TimedLexToken::LParen | TimedLexToken::LBrace { .. } | TimedLexToken::Dynamic(_)
             )
         })
         .last()

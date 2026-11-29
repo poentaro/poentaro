@@ -98,6 +98,7 @@ fn triplet_measure_produces_same_total_ticks_as_equivalent_non_tuplet_measure() 
                 triplet_eighth_note_event(),
                 triplet_eighth_note_event(),
             ],
+            ..Notes::default()
         },
         lyrics: None,
         has_error: false,
@@ -116,6 +117,7 @@ fn triplet_measure_produces_same_total_ticks_as_equivalent_non_tuplet_measure() 
         singing_voice: None,
         notes: Notes {
             events: vec![plain_quarter_note_event()],
+            ..Notes::default()
         },
         lyrics: None,
         has_error: false,

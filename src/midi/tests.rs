@@ -191,6 +191,7 @@ pub(super) fn one_measure_score() -> Score {
                         slur_group_close_at_duration: None,
                         tuplet: None,
                     })],
+                    ..Notes::default()
                 },
                 lyrics: None,
                 has_error: false,
@@ -279,6 +280,7 @@ fn one_note_score_with_octave_offset(octave_offset: i8) -> Score {
                         slur_group_close_at_duration: None,
                         tuplet: None,
                     })],
+                    ..Notes::default()
                 },
                 lyrics: None,
                 has_error: false,

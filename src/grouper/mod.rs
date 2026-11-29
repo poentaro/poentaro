@@ -16,6 +16,7 @@ use crate::error::{Diagnostic, IrrecoverableError};
 mod empty_note_measures;
 
 mod directive_grouper;
+mod dynamics;
 mod lyrics_pairing;
 mod metadata_defaults;
 mod part_grouper;

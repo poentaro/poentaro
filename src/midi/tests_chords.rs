@@ -108,6 +108,7 @@ fn chord_major_expands_to_three_notes() {
                 singing_voice: None,
                 notes: Notes {
                     events: vec![NoteEvent::Chord(chord)],
+                    ..Notes::default()
                 },
                 lyrics: None,
                 has_error: false,
@@ -236,6 +237,7 @@ fn slurred_same_pitch_notes_produce_two_note_ons() {
                 singing_voice: None,
                 notes: Notes {
                     events: vec![make_note(true), make_note(false)],
+                    ..Notes::default()
                 },
                 lyrics: None,
                 has_error: false,

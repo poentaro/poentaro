@@ -1,4 +1,4 @@
-use crate::ast::parsed::KeyChange;
+use crate::ast::parsed::{DynamicMark, KeyChange};
 use crate::error::{IrrecoverableError, RecoverableError, Span, Spanned};
 
 #[path = "timed_lexer/directive_lexing.rs"]
@@ -25,6 +25,7 @@ pub enum LexContext {
 
 #[derive(Debug, Clone, PartialEq)]
 pub enum TimedLexToken {
+    Dynamic(DynamicMark),
     LParen,
     RParen,
     LBrace { num: u32, den: Option<u32> },
@@ -144,6 +145,7 @@ fn lex_one_char(
         context,
     } = ctx;
     match c {
+        '!' if at_word_boundary => lex_dynamic(&line[i..], start, recoverable_errors),
         '(' => emit_single_token(TimedLexToken::LParen, start, len, true),
         ')' => emit_single_token(TimedLexToken::RParen, start, len, true),
         '}' => emit_single_token(TimedLexToken::RBrace, start, len, true),
@@ -331,4 +333,29 @@ fn lex_high_digit_or_error(
         return skip_unexpected_char(start, len, c, recoverable_errors);
     }
     Ok((None, len, false))
+}
+
+fn lex_dynamic(source: &str, start: usize, errors: &mut Vec<RecoverableError>) -> LexCharResult {
+    let end = source
+        .find(|c: char| c.is_whitespace() || matches!(c, '(' | ')' | '}'))
+        .unwrap_or(source.len());
+    let mark = match source.get(..end).unwrap_or_default() {
+        "!pp" => DynamicMark::Level("pp"),
+        "!p" => DynamicMark::Level("p"),
+        "!mp" => DynamicMark::Level("mp"),
+        "!mf" => DynamicMark::Level("mf"),
+        "!f" => DynamicMark::Level("f"),
+        "!ff" => DynamicMark::Level("ff"),
+        "!<" => DynamicMark::Start { crescendo: true },
+        "!>" => DynamicMark::Start { crescendo: false },
+        "!end" => DynamicMark::End,
+        _ => {
+            errors.push(RecoverableError::general(
+                Span::new(start, start + end),
+                "unknown dynamic marking",
+            ));
+            return Ok((None, end, true));
+        }
+    };
+    emit_single_token(TimedLexToken::Dynamic(mark), start, end, true)
 }

@@ -166,6 +166,12 @@ fn note_head_weight(
 
 pub(super) fn column_weight(content: &ElementContent, config: &RenderConfig) -> f32 {
     match content {
+        ElementContent::DynamicLevel(level) => font_metrics::text_width_for_family(
+            FontFamily::Serif,
+            level,
+            crate::grid_layout::dynamic_font_size(config.row_height as f32),
+        ),
+        ElementContent::Hairpin(_) => 0.0,
         ElementContent::NoteHead {
             pitch,
             accidental,

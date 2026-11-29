@@ -65,7 +65,7 @@ pub(super) fn pair_lyrics_measures(
                 )
             });
             GroupedMeasure {
-                notes: Notes { events: Vec::new() },
+                notes: Notes::default(),
                 source_span: lyrics_span,
                 paired_lyrics: paired,
                 lyrics_error: warning.into_iter().chain(count_mismatch).collect(),

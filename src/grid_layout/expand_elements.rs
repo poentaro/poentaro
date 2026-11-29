@@ -390,10 +390,11 @@ fn push_note_element(
                 double_dotted: *double_dotted,
             },
         ),
-        // Handled directly in `expand_measure_elements` before dispatching here.
         ElementContent::Underline { .. }
         | ElementContent::BarLine
         | ElementContent::Lyric { .. }
-        | ElementContent::LyricLine { .. } => {}
+        | ElementContent::LyricLine { .. }
+        | ElementContent::DynamicLevel(_)
+        | ElementContent::Hairpin(_) => {}
     }
 }
