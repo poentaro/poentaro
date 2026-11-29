@@ -43,5 +43,6 @@ Feature: Cloud content saves go through the local outbox
     Given a cloud file named "outbox-a5.poentaro" is seeded for the signed-in account
     And every content-save request for "outbox-a5.poentaro" will be refused as "trashed"
     And I open and edit "outbox-a5" with suffix " 5"
+    And the save badge shows "1 file needs attention"
     When I close the page without letting the save land
     Then a beforeunload dialog is shown
