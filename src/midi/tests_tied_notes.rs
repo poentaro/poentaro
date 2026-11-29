@@ -40,6 +40,7 @@ fn tied_note_part(tied: bool) -> PartRow {
         singing_voice: None,
         notes: Notes {
             events: vec![tied_note_event(tied)],
+            ..Notes::default()
         },
         lyrics: None,
         has_error: false,

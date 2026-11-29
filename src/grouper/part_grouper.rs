@@ -1,12 +1,12 @@
 use crate::ast::grouped::{
     GroupedChordNote, GroupedMeasure, GroupedNote, GroupedPart, GroupedPercussionHit, GroupedRest,
-    NoteEvent, Notes, TimeSignature,
+    NoteEvent, Notes, PositionedDynamic, TimeSignature,
 };
 use crate::ast::parsed::{
     ParsedChordNote, ParsedMeasureSlot, ParsedNote, ParsedPercussionHit, ParsedRest,
     ParsedTimedTrack, PartKind, ScoreEvent, Soundfont,
 };
-use crate::error::{Diagnostic, IrrecoverableError, RecoverableError, Span, Warning};
+use crate::error::{Diagnostic, IrrecoverableError, RecoverableError, Span, Spanned, Warning};
 
 use super::empty_note_measures::{align_empty_note_measures, MeasureSlot, PerMeasureErrors};
 use super::lyrics_pairing::pair_lyrics_measures;
@@ -21,6 +21,7 @@ struct PartGrouper {
     slots: Vec<MeasureSlot>,
     current_notes: Vec<NoteEvent>,
     current_beat: u32,
+    dynamics: Vec<PositionedDynamic>,
     capacity: u32,
     /// Quarter-beat width of one beam group under the time signature currently in
     /// effect (see `GroupedMeasure::beat_group_size`): `4` for simple meters, `6`
@@ -52,6 +53,7 @@ impl PartGrouper {
             slots: Vec::new(),
             current_notes: Vec::new(),
             current_beat: 0,
+            dynamics: Vec::new(),
             capacity,
             beat_group_size: Self::beat_group_size(&current_time_sig),
             resolution_multiplier: 1,
@@ -104,6 +106,8 @@ impl PartGrouper {
         let measure = GroupedMeasure {
             notes: Notes {
                 events: std::mem::take(&mut self.current_notes),
+                dynamics: std::mem::take(&mut self.dynamics),
+                ..Notes::default()
             },
             source_span,
             paired_lyrics: Vec::new(),
@@ -337,11 +341,15 @@ impl PartGrouper {
         )
     }
 
-    fn process_event(
-        &mut self,
-        spanned: crate::error::Spanned<ScoreEvent>,
-    ) -> Result<(), IrrecoverableError> {
+    fn process_event(&mut self, spanned: Spanned<ScoreEvent>) -> Result<(), IrrecoverableError> {
         match spanned.value {
+            ScoreEvent::Dynamic(mark) => {
+                self.dynamics.push(PositionedDynamic {
+                    column: self.current_beat,
+                    mark: Spanned::new(mark, spanned.span),
+                });
+                Ok(())
+            }
             ScoreEvent::BpmChange(_)
             | ScoreEvent::KeyChange(_)
             | ScoreEvent::Annotation(_)

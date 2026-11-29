@@ -88,7 +88,7 @@ fn measure_with_parts(index: usize, part_names: &[&str]) -> MultiPartMeasure {
                     octave_offset: 0,
                     range_instrument: None,
                     singing_voice: None,
-                    notes: Notes { events: vec![] },
+                    notes: Notes::default(),
                     lyrics: None,
                     has_error: false,
                     resolution_multiplier: 1,

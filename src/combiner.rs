@@ -1,6 +1,6 @@
 use crate::ast::grouped::{
     GroupedMeasure, GroupedPart, GroupedScore, GroupedTrack, LyricsSlice, MeasureDirectives,
-    MultiPartMeasure, Notes, PartRow, PartSlice, DEFAULT_HIDE_RESTING_PARTS,
+    MultiPartMeasure, PartRow, PartSlice, DEFAULT_HIDE_RESTING_PARTS,
     DEFAULT_MERGE_DUPLICATE_MEASURES_ACROSS_PARTS,
 };
 use crate::ast::parsed::PartKind;
@@ -29,6 +29,11 @@ fn collect_part_measure_diagnostics(m: Option<&GroupedMeasure>) -> Vec<Diagnosti
             .flat_map(|m| m.dotted_eighth_errors.iter().cloned()),
     )
     .chain(m.into_iter().flat_map(|m| m.chord_errors.iter().cloned()))
+    .chain(
+        m.into_iter()
+            .flat_map(|m| m.notes.dynamics_warnings.iter().cloned())
+            .map(Diagnostic::Warning),
+    )
     .collect()
 }
 
@@ -217,9 +222,7 @@ fn build_part_rows(
                     octave_offset: part.octave_offset,
                     range_instrument: part.range_instrument,
                     singing_voice: part.singing_voice,
-                    notes: Notes {
-                        events: measure.notes.events.clone(),
-                    },
+                    notes: measure.notes.clone(),
                     lyrics,
                     has_error: measure_has_error(measure),
                     resolution_multiplier: measure.resolution_multiplier,

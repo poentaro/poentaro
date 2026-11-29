@@ -37,6 +37,7 @@ pub(in crate::grouper) fn group_timed_track(
                     .unwrap_or(1);
                 let events = apply_resolution_multiplier(events, resolution_multiplier);
                 grouper.begin_measure_slot(resolution_multiplier);
+                let first_slot = grouper.slots.len();
                 for spanned in events {
                     grouper.process_event(spanned)?;
                 }
@@ -47,12 +48,30 @@ pub(in crate::grouper) fn group_timed_track(
                 // ARCHITECTURE.md. `process_event` only flushes on an exact match, so
                 // without this, such a measure would never close and its notes would
                 // bleed into the next measure slot. Force the boundary here instead.
+                if grouper.current_notes.is_empty() && grouper.slots.len() > first_slot {
+                    if let Some(super::MeasureSlot::Real(measure)) = grouper.slots.last_mut() {
+                        let end = measure
+                            .notes
+                            .events
+                            .iter()
+                            .map(|event| event.duration())
+                            .sum();
+                        measure
+                            .notes
+                            .dynamics
+                            .extend(grouper.dynamics.drain(..).map(|mut dynamic| {
+                                dynamic.column = end;
+                                dynamic
+                            }));
+                    }
+                }
                 grouper.flush_measure();
+                grouper.dynamics.clear();
             }
         }
     }
     let (slots, name, kind, soundfont) = grouper.finish();
-    let measures = align_empty_note_measures(
+    let mut measures = align_empty_note_measures(
         slots,
         &PerMeasureErrors {
             beat_errors: &per_measure_beat_errors,
@@ -62,6 +81,7 @@ pub(in crate::grouper) fn group_timed_track(
             lyrics_errors: &per_measure_lyrics_errors,
         },
     )?;
+    super::super::dynamics::resolve(&mut measures);
     Ok(GroupedPart {
         name,
         kind,

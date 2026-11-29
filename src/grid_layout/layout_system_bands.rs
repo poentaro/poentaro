@@ -6,7 +6,7 @@ use std::collections::{HashMap, HashSet};
 /// Which parts draw the optional bands atop their sub-rows in one system:
 /// a note part's `tuplet_bracket` band when it has a tuplet bracket in the
 /// system, and any part's guitar-diagram band when one of its chord symbols
-/// carries a diagram in the system (the guitar chord view). Part indices are
+/// carries a diagram, and any part with dynamics in that system. Part indices are
 /// consolidated ones (row position within the system's first block's
 /// `rows`). Shared by every pass that needs to know which sub-rows a part
 /// reserves in this particular system — layout height math
@@ -17,6 +17,7 @@ use std::collections::{HashMap, HashSet};
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub(crate) struct SystemBands {
     pub(crate) tuplet_part_indices: HashSet<usize>,
+    dynamics_part_indices: HashSet<usize>,
     fermata_octaves: HashMap<usize, i8>,
     pub(crate) guitar_diagram_part_indices: HashSet<usize>,
 }
@@ -27,6 +28,21 @@ impl SystemBands {
         let part_count = system.first().map_or(0, |first| first.rows.len());
         SystemBands {
             tuplet_part_indices,
+            dynamics_part_indices: (0..part_count)
+                .filter(|&idx| {
+                    system
+                        .iter()
+                        .filter_map(|block| block.rows.get(idx))
+                        .any(|row| {
+                            row.elements.iter().any(|element| {
+                                matches!(
+                                    element.content,
+                                    ElementContent::DynamicLevel(_) | ElementContent::Hairpin(_)
+                                )
+                            })
+                        })
+                })
+                .collect(),
             fermata_octaves: (0..part_count)
                 .filter_map(|idx| {
                     let octave = system
@@ -72,6 +88,14 @@ impl SystemBands {
             .map_or(0.0, |&octave| base * (0.92 + 0.30 * f32::from(octave)))
     }
 
+    pub(crate) fn dynamics_band_height(&self, part_idx: usize, base: f32) -> f32 {
+        if self.dynamics_part_indices.contains(&part_idx) {
+            1.15 * base
+        } else {
+            0.0
+        }
+    }
+
     pub(crate) fn has_tuplet_bracket(&self, part_idx: usize) -> bool {
         self.tuplet_part_indices.contains(&part_idx)
     }
@@ -90,7 +114,9 @@ impl SystemBands {
         } else {
             6
         };
-        musical + usize::from(self.has_guitar_diagrams(part_idx))
+        musical
+            + usize::from(self.has_guitar_diagrams(part_idx))
+            + usize::from(self.dynamics_part_indices.contains(&part_idx))
     }
 }
 

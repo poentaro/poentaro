@@ -76,6 +76,15 @@ fn apply_depth_to_event(event: &mut ScoreEvent, membership: u8, continuation: u8
     }
 }
 
+/// Zero-time dynamics at the end of a slur do not move its closing note.
+pub(super) fn without_trailing_dynamics(atoms: &mut [DepthEvent]) -> &mut [DepthEvent] {
+    let len = atoms
+        .iter()
+        .rposition(|atom| !matches!(atom.spanned.value, ScoreEvent::Dynamic(_)))
+        .map_or(0, |index| index + 1);
+    atoms.get_mut(..len).unwrap_or_default()
+}
+
 /// When a slur group's last element is an Extension (i.e., `)` follows a `-`), the arc should
 /// end at the extension dash position rather than at the note head. This function scans the
 /// group slice (after `apply_closed_group_depth` has run), finds such a pattern, and sets

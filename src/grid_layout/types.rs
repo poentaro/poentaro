@@ -132,6 +132,13 @@ pub enum VAlign {
 
 #[derive(Debug, Clone)]
 pub enum GridContent {
+    DynamicLevel(&'static str),
+    Hairpin {
+        start_at_barline: bool,
+        end_at_barline: bool,
+        start_opening: f32,
+        end_opening: f32,
+    },
     /// Note head. `octave > 0` = dots above, `octave < 0` = dots below,
     /// `octave.abs()` = dot count, all rendered inline by the renderer.
     /// An underlined note's below-octave dots are split out into a separate
