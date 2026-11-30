@@ -102,7 +102,7 @@ async function reseedExistingFile(
   if (existing.trashedAt !== null)
     await valueOrFail('restore file', client.restoreFile(existing.id))
   const revision = await valueOrFail(
-    'write file',
+    'write to file',
     client.writeToFileAtRevision(content, existing.id, existing.revision),
   )
   return { id: existing.id, name, content, revision, trashedAt: null }

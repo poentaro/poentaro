@@ -178,7 +178,7 @@ When(
   async ({ page }) => {
     contentSaveRequests = []
     page.on('request', (request) => {
-      if (answersCall(request, 'write file')) {
+      if (answersCall(request, 'write to file')) {
         contentSaveRequests.push(request.postData() ?? '')
       }
     })
