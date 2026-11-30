@@ -143,6 +143,8 @@ pub struct MeasureRangeAudioOptions<'a> {
     pub enabled_tracks: Option<&'a [String]>,
     /// Whether a click sounds on every beat (see [`crate::midi::write_midi_with_metronome`]).
     pub metronome: bool,
+    /// Prepend one measure of clicks to an untrimmed WAV clip.
+    pub count_in: bool,
     /// When `Some`, narrows the returned clip down to that elapsed-seconds
     /// window (plus a short release tail, sample-accurately faded at the
     /// cut points — see [`crate::wav::TrimWindow`]) instead of playing the
@@ -214,19 +216,20 @@ fn measure_range_midi(
     selection: &MeasureRangeSelection,
     options: &MeasureRangeAudioOptions,
     instruments: &[InstrumentInfo],
-) -> Result<Vec<u8>, IrrecoverableError> {
+    count_in: bool,
+) -> Result<(Vec<u8>, f64), IrrecoverableError> {
     let kept = |_: &Score| options.enabled_tracks.map(<[String]>::to_vec);
     match measure_range_score(source, filename, selection, instruments, kept)? {
         Some(score) => {
-            crate::midi::write_midi_with_metronome(&instruments_only(score), options.metronome)
+            crate::midi::write_playback_midi(&instruments_only(score), options.metronome, count_in)
         }
-        None => Ok(Vec::new()),
+        None => Ok((Vec::new(), 0.0)),
     }
 }
 
 /// Parse, group, optionally filter tracks, and synthesize WAV for a consecutive measure range.
 ///
-/// BPM and key context is accumulated from all measures before the range's start.
+/// Returns the WAV and the offset in seconds to the start of the score.
 #[cfg(feature = "wav")]
 pub fn write_wav_for_measure_range_from_source(
     source: &str,
@@ -235,14 +238,32 @@ pub fn write_wav_for_measure_range_from_source(
     options: &MeasureRangeAudioOptions,
     sf2_bytes: &[u8],
     instruments: &[InstrumentInfo],
-) -> Result<Vec<u8>, IrrecoverableError> {
-    let midi_bytes = measure_range_midi(source, filename, selection, options, instruments)?;
-    crate::wav::write_wav(&midi_bytes, sf2_bytes, options.trim, options.vocals)
+) -> Result<(Vec<u8>, f64), IrrecoverableError> {
+    let (midi, count_in_seconds) = measure_range_midi(
+        source,
+        filename,
+        selection,
+        options,
+        instruments,
+        options.count_in && options.trim.is_none(),
+    )?;
+    let delayed_vocals;
+    let vocals = if count_in_seconds > 0.0 && !options.vocals.is_empty() {
+        let offset = (count_in_seconds * f64::from(crate::wav::SAMPLE_RATE)).round() as usize;
+        let mut padded = vec![0.0; offset];
+        padded.extend_from_slice(options.vocals);
+        delayed_vocals = padded;
+        &delayed_vocals
+    } else {
+        options.vocals
+    };
+    let wav = crate::wav::write_wav(&midi, sf2_bytes, options.trim, vocals)?;
+    Ok((wav, count_in_seconds))
 }
 
 /// Parse, group, optionally filter tracks, and synthesize MP3 for a consecutive measure range.
 ///
-/// BPM and key context is accumulated from all measures before the range's start.
+/// Returns the WAV and the offset in seconds to the start of the score.
 #[cfg(feature = "mp3")]
 pub fn write_mp3_for_measure_range_from_source(
     source: &str,
@@ -252,7 +273,8 @@ pub fn write_mp3_for_measure_range_from_source(
     sf2_bytes: &[u8],
     instruments: &[InstrumentInfo],
 ) -> Result<Vec<u8>, IrrecoverableError> {
-    let midi_bytes = measure_range_midi(source, filename, selection, options, instruments)?;
+    let (midi_bytes, _) =
+        measure_range_midi(source, filename, selection, options, instruments, false)?;
     crate::wav::write_mp3(&midi_bytes, sf2_bytes, options.trim, options.vocals)
 }
 

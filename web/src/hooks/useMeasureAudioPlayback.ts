@@ -118,6 +118,7 @@ export function useMeasureAudioPlayback({
        * than playing the whole `[startMeasureIndex, endMeasureIndex]`
        * range. Only "play selection" (`playNoteSelection`) passes this. */
       trimToSelectedNoteCells?: NoteCell[],
+      countIn = false,
     ) => {
       const worker = workerRef.current
       if (!worker) return
@@ -135,7 +136,7 @@ export function useMeasureAudioPlayback({
         sequenceEntryStartIndex,
         sequenceEntryEndIndex,
         enabledTracks: enabledTracksOverride ?? enabledTracksRef.current,
-        metronome: metronomeEnabledRef.current,
+        clicks: { metronome: metronomeEnabledRef.current, countIn },
         // Always the part-visibility toggle's own state (never the
         // selection override above) — see `visibleTracks`'s doc comment in
         // `worker/messages.ts`.
@@ -235,18 +236,17 @@ export function useMeasureAudioPlayback({
   // measure or end at the last one (e.g. `B, A`).
   const playAll = useCallback(() => {
     if (totalMeasures === 0) return
-    if (sequenceEntryCount > 0) {
-      playMeasureRange(
-        0,
-        totalMeasures - 1,
-        true,
-        true,
-        0,
-        sequenceEntryCount - 1,
-      )
-      return
-    }
-    playMeasureRange(0, totalMeasures - 1, true, true)
+    playMeasureRange(
+      0,
+      totalMeasures - 1,
+      true,
+      true,
+      sequenceEntryCount > 0 ? 0 : undefined,
+      sequenceEntryCount > 0 ? sequenceEntryCount - 1 : undefined,
+      undefined,
+      undefined,
+      true,
+    )
   }, [playMeasureRange, totalMeasures, sequenceEntryCount])
 
   // Plays only the range-selected parts (see `useNoteSelection`), muting

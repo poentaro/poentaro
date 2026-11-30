@@ -13,7 +13,7 @@ score """
     """,
 "#;
     let soundfont = include_bytes!("../../../fonts/GeneralUser_GS.sf2").to_vec();
-    let resp = generate_wav_for_measure_range_response(
+    let (wav, count_in_seconds) = generate_wav_for_measure_range_response(
         source,
         0,
         0,
@@ -22,19 +22,14 @@ score """
         None,
         None,
         false,
+        true,
         None,
         soundfont,
         Vec::new(),
-    );
-    match resp {
-        GenerateWavResponse::Ok { wav } => {
-            assert!(wav.len() > 4);
-            assert_eq!(&wav[0..4], b"RIFF");
-        }
-        GenerateWavResponse::Err { diagnostics } => {
-            panic!("expected Ok: {}", diagnostics[0].message);
-        }
-    }
+    )
+    .unwrap_or_else(|diagnostics| panic!("expected Ok: {}", diagnostics[0].message));
+    assert_eq!(&wav[..4], b"RIFF");
+    assert!((count_in_seconds - 2.0).abs() < f64::EPSILON);
 }
 
 #[test]

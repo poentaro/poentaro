@@ -27,6 +27,7 @@ pub use navigation::{
     earliest_playback_position, expand_for_measure_range, expand_navigation,
     expand_navigation_with_note_positions, expand_navigation_with_origins, ExpandedMeasureOrigin,
 };
+const DEFAULT_MICROS_PER_BEAT: u32 = 500_000;
 pub(crate) const TPQ: u16 = 480; // ticks per quarter note
 use crate::grouper::DEFAULT_VELOCITY;
 const CHORD_CHANNEL: u8 = 3;
@@ -258,11 +259,27 @@ pub fn write_midi_with_metronome(
     score: &Score,
     metronome: bool,
 ) -> Result<Vec<u8>, IrrecoverableError> {
+    write_playback_midi(score, metronome, false).map(|(midi, _)| midi)
+}
+
+pub(crate) fn write_playback_midi(
+    score: &Score,
+    metronome: bool,
+    count_in: bool,
+) -> Result<(Vec<u8>, f64), IrrecoverableError> {
+    let opening = score.measures.first().filter(|_| count_in);
     let mut raw: Vec<RawEvent> = Vec::new();
     let part_channels = build_part_channel_assignments(&score.measures);
-    write_program_change_preamble(score, &part_channels, metronome, &mut raw);
+    write_program_change_preamble(
+        score,
+        &part_channels,
+        metronome || opening.is_some(),
+        &mut raw,
+    );
 
-    let mut current_tick: u32 = 0;
+    let (mut current_tick, count_in_seconds) = opening.map_or((0, 0.0), |first| {
+        metronome::prepend_count_in(first, &mut raw)
+    });
     let mut tie_state = TieState::default();
     let mut active_key = KeyChange::default();
     let mut measure_start_ticks = vec![current_tick];
@@ -290,7 +307,7 @@ pub fn write_midi_with_metronome(
     sort_raw_events(&mut raw);
 
     let track = build_track_events(&raw);
-    write_smf(track)
+    Ok((write_smf(track)?, count_in_seconds))
 }
 
 pub use timing::{

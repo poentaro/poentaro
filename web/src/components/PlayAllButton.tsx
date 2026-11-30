@@ -53,7 +53,9 @@ export function PlayAllButton({
         )}
       </button>
       <div className="play-measure-tooltip" role="tooltip">
-        <span className="play-measure-tooltip-text">Play entire score</span>
+        <span className="play-measure-tooltip-text">
+          Play entire score with a one-measure count-in
+        </span>
       </div>
     </div>
   )

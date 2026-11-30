@@ -11,7 +11,8 @@ use poentaro::{write_wav_from_source_filtered, AudioExport};
 use super::diagnostic_from_error;
 use crate::opened_document::open_checked;
 use crate::types::{
-    GenerateSplitWavsResponse, GenerateWavResponse, NoteTimingOut, NoteTimingsResponse,
+    DiagnosticOut, GenerateSplitWavsResponse, GenerateWavResponse, NoteTimingOut,
+    NoteTimingsResponse,
 };
 
 #[allow(clippy::needless_pass_by_value)]
@@ -52,15 +53,14 @@ pub(crate) fn generate_wav_for_measure_range_response(
     sequence_entry_range: Option<std::ops::RangeInclusive<usize>>,
     enabled_tracks: Option<&[String]>,
     metronome: bool,
+    count_in: bool,
     trim: Option<wav::TrimWindow>,
     soundfont: Vec<u8>,
     vocals: Vec<f32>,
-) -> GenerateWavResponse {
-    if let Err(diagnostics) = open_checked(source, &[]) {
-        return GenerateWavResponse::Err { diagnostics };
-    }
+) -> Result<(Vec<u8>, f64), Vec<DiagnosticOut>> {
+    open_checked(source, &[])?;
 
-    match write_wav_for_measure_range_from_source(
+    write_wav_for_measure_range_from_source(
         source,
         "input.poentaro",
         &MeasureRangeSelection {
@@ -72,17 +72,14 @@ pub(crate) fn generate_wav_for_measure_range_response(
         &MeasureRangeAudioOptions {
             enabled_tracks,
             metronome,
+            count_in,
             trim,
             vocals: &vocals,
         },
         &soundfont,
         &[],
-    ) {
-        Ok(wav) => GenerateWavResponse::Ok { wav },
-        Err(e) => GenerateWavResponse::Err {
-            diagnostics: vec![diagnostic_from_error(&e)],
-        },
-    }
+    )
+    .map_err(|e| vec![diagnostic_from_error(&e)])
 }
 
 pub(crate) fn list_note_timings_response(

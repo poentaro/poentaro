@@ -3,6 +3,7 @@ import type {
   MeasureRangeIn,
   NoteTiming,
   PageLayout,
+  PlaybackClicks,
   ScoreOrder,
   SequenceEntryRange,
   StaffClef,
@@ -157,7 +158,7 @@ export type WorkerRequest =
       sequenceEntryEndIndex?: number
       enabledTracks?: string[]
       /** Whether a click sounds on every beat of the generated clip. */
-      metronome: boolean
+      clicks: PlaybackClicks
       /**
        * The part-visibility toggle's current state — unlike `enabledTracks`
        * (which "play selection" overrides down to just the range-selected
