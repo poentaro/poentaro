@@ -7,6 +7,7 @@ fn note(start_seconds: f64, end_seconds: f64, syllable: SungSyllable) -> SungNot
         start_seconds,
         end_seconds,
         midi: 60,
+        gain: 1.0,
         syllable,
     }
 }

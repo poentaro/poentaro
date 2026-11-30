@@ -28,7 +28,7 @@ pub use navigation::{
     expand_navigation_with_note_positions, expand_navigation_with_origins, ExpandedMeasureOrigin,
 };
 pub(crate) const TPQ: u16 = 480; // ticks per quarter note
-const VELOCITY: u8 = 80;
+use crate::grouper::DEFAULT_VELOCITY;
 const CHORD_CHANNEL: u8 = 3;
 const PERCUSSION_CHANNEL: u8 = 9;
 const GM_STANDARD_KIT_PROGRAM: u8 = 0;
@@ -124,6 +124,7 @@ pub(crate) enum RawKind {
     NoteOn {
         channel: u8,
         note: u8,
+        velocity: u8,
     },
     NoteOff {
         channel: u8,
@@ -338,14 +339,7 @@ pub(crate) fn process_measure(
     }
 
     for (part, state) in chord_parts.iter().zip(chord_part_states.iter_mut()) {
-        let chord_duration = process_chord_events(
-            &part.notes.events,
-            current_tick,
-            raw,
-            active_key,
-            state,
-            part.resolution_multiplier,
-        );
+        let chord_duration = process_chord_events(part, current_tick, raw, active_key, state);
         if chord_duration > measure_duration {
             measure_duration = chord_duration;
         }
@@ -378,6 +372,8 @@ mod channel_volume_tests;
 mod percussion_tests;
 #[cfg(test)]
 mod tests;
+#[cfg(test)]
+mod tests_dynamics;
 #[cfg(test)]
 mod tests_metronome;
 #[cfg(test)]

@@ -3,7 +3,7 @@ use midly::{Format, Header, MetaMessage, MidiMessage, Smf, Timing, TrackEvent, T
 
 use crate::error::{IrrecoverableError, IrrecoverableErrorKind, Span};
 
-use super::{RawEvent, RawKind, TPQ, VELOCITY};
+use super::{RawEvent, RawKind, TPQ};
 
 pub(super) fn sort_raw_events(raw: &mut [RawEvent]) {
     raw.sort_by_key(|e| {
@@ -49,13 +49,17 @@ fn raw_event_to_track_event(event: &RawEvent, delta: u32) -> TrackEvent<'static>
                 },
             },
         },
-        RawKind::NoteOn { channel, note } => TrackEvent {
+        RawKind::NoteOn {
+            channel,
+            note,
+            velocity,
+        } => TrackEvent {
             delta: u28::from(delta),
             kind: TrackEventKind::Midi {
                 channel: u4::from(*channel),
                 message: MidiMessage::NoteOn {
                     key: u7::from(*note),
-                    vel: u7::from(VELOCITY),
+                    vel: u7::from(*velocity),
                 },
             },
         },

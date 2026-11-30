@@ -41,3 +41,23 @@ fn a_singing_part_with_no_words_to_sing_is_left_out() {
         .collect::<Vec<_>>();
     assert_eq!(voices, vec![Voice::Soprano]);
 }
+
+#[test]
+fn a_singing_part_keeps_its_own_dynamics() {
+    let source = r#"
+parts ["Soprano" [S]: notes { sound: chimera soprano }, "Alto" [A]: notes { sound: chimera alto }, "Words" [w]: lyrics [S, A]],
+score """
+[S] !p !< 1 2 !end !f 3 4
+[A] !mf 1 2 3 4
+[w] 我 们 欢 唱
+""",
+"#;
+    let score = crate::compile(source, "dynamics.poentaro", &[]).expect("score");
+    let plan = singing_plan(&score, 44_100).expect("plan");
+    let gains = plan
+        .parts
+        .iter()
+        .map(|part| part.notes.iter().map(|note| note.gain).collect::<Vec<_>>())
+        .collect::<Vec<_>>();
+    assert_eq!(gains, [vec![0.6, 0.9, 1.2, 1.2], vec![1.0; 4]]);
+}
