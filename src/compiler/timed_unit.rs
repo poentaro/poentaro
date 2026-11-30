@@ -55,6 +55,7 @@ impl TimedUnit for GroupedNote {
             dotted: self.dotted,
             double_dotted: self.double_dotted,
             fermata: self.fermata,
+            accent: self.accent,
             head_label: None,
         }
     }

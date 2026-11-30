@@ -726,6 +726,14 @@ Rules:
 
 A tie differs from a slur `(…)` in that it requires identical pitch, and carries distinct semantic meaning (duration extension vs. phrasing).
 
+### Accent (`>`)
+
+Add `>` directly to a pitched note to draw an accent above its head in that
+part. In `1> - 2 3`, the sustained first note carries one accent. The suffix
+can follow octave and duration marks, as in `5'_>`, and can combine with a
+fermata, as in `5'>^`. Chord symbols, rests, and percussion hits do not take
+this suffix.
+
 ### Fermata (`^`)
 
 Add `^` to a note or rest digit to place a fermata (𝄐) above it. The mark

@@ -251,6 +251,7 @@ fn note_or_rest_to_absolute(content: &PostArcGridContent) -> Option<AbsoluteCont
             dotted,
             double_dotted,
             fermata,
+            accent,
             head_label,
         } => Some(AbsoluteContent::NoteHead {
             pitch: pitch.clone(),
@@ -259,6 +260,7 @@ fn note_or_rest_to_absolute(content: &PostArcGridContent) -> Option<AbsoluteCont
             dotted: *dotted,
             double_dotted: *double_dotted,
             fermata: *fermata,
+            accent: *accent,
             head_label: head_label.clone(),
         }),
         PostArcGridContent::Rest {

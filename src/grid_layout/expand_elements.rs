@@ -276,6 +276,7 @@ fn push_low_octave_note_head(
         dotted,
         double_dotted,
         fermata,
+        accent,
         head_label,
     } = content
     else {
@@ -296,6 +297,7 @@ fn push_low_octave_note_head(
             dotted: *dotted,
             double_dotted: *double_dotted,
             fermata: *fermata,
+            accent: *accent,
             head_label: head_label.clone(),
         },
     );
@@ -317,7 +319,7 @@ fn push_note_element(
     grid_col: u32,
     content: &ElementContent,
 ) {
-    match content {
+    let grid_content = match content {
         ElementContent::NoteHead {
             pitch,
             accidental,
@@ -325,76 +327,58 @@ fn push_note_element(
             dotted,
             double_dotted,
             fermata,
+            accent,
             head_label,
-        } => push_head(
-            sub_rows,
-            head_sub,
-            grid_col,
-            GridContent::NoteHead {
-                pitch: pitch.clone(),
-                accidental: accidental.clone(),
-                octave: *octave,
-                dotted: *dotted,
-                double_dotted: *double_dotted,
-                fermata: *fermata,
-                head_label: head_label.clone(),
-            },
-        ),
+        } => GridContent::NoteHead {
+            pitch: pitch.clone(),
+            accidental: accidental.clone(),
+            octave: *octave,
+            dotted: *dotted,
+            double_dotted: *double_dotted,
+            fermata: *fermata,
+            accent: *accent,
+            head_label: head_label.clone(),
+        },
         ElementContent::Rest {
             dotted,
             double_dotted,
             fermata,
             implicit_fill,
-        } => push_head(
-            sub_rows,
-            head_sub,
-            grid_col,
-            GridContent::Rest {
-                dotted: *dotted,
-                double_dotted: *double_dotted,
-                fermata: *fermata,
-                implicit_fill: *implicit_fill,
-            },
-        ),
+        } => GridContent::Rest {
+            dotted: *dotted,
+            double_dotted: *double_dotted,
+            fermata: *fermata,
+            implicit_fill: *implicit_fill,
+        },
         ElementContent::MultiMeasureRest { count } => {
             push_multi_measure_rest(sub_rows, head_sub, grid_col, *count as u32);
+            return;
         }
         ElementContent::NoteDash {
             dotted,
             double_dotted,
-        } => push_head(
-            sub_rows,
-            head_sub,
-            grid_col,
-            GridContent::NoteDash {
-                dotted: *dotted,
-                double_dotted: *double_dotted,
-            },
-        ),
-        ElementContent::PercussionHit => {
-            push_head(sub_rows, head_sub, grid_col, GridContent::PercussionHit);
-        }
+        } => GridContent::NoteDash {
+            dotted: *dotted,
+            double_dotted: *double_dotted,
+        },
+        ElementContent::PercussionHit => GridContent::PercussionHit,
         ElementContent::ChordSymbol {
             text,
             dotted,
             double_dotted,
             ..
-        } => push_head(
-            sub_rows,
-            head_sub,
-            grid_col,
-            GridContent::ChordSymbol {
-                text: text.clone(),
-                dotted: *dotted,
-                double_dotted: *double_dotted,
-            },
-        ),
+        } => GridContent::ChordSymbol {
+            text: text.clone(),
+            dotted: *dotted,
+            double_dotted: *double_dotted,
+        },
         ElementContent::Underline { .. }
         | ElementContent::BarLine
         | ElementContent::Lyric { .. }
         | ElementContent::LyricLine { .. }
         | ElementContent::Breath
         | ElementContent::DynamicLevel(_)
-        | ElementContent::Hairpin(_) => {}
-    }
+        | ElementContent::Hairpin(_) => return,
+    };
+    push_head(sub_rows, head_sub, grid_col, grid_content);
 }

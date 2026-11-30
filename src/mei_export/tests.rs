@@ -327,6 +327,19 @@ fn the_cello_view_puts_every_staff_in_bass_clef() {
 }
 
 #[test]
+fn accents_are_exported_on_the_marked_notes() {
+    let mei = mei_of(include_str!("../../demo/19-accents.poentaro"));
+    let accented: Vec<_> = mei
+        .lines()
+        .filter(|line| line.contains(r#"artic="acc""#))
+        .collect();
+    assert_eq!(accented.len(), 3);
+    assert!(accented[0].contains(r#"pname="c" oct="4" dur="2""#));
+    assert!(accented[1].contains(r#"pname="a" oct="3""#));
+    assert!(accented[2].contains(r#"pname="g" oct="5""#));
+}
+
+#[test]
 fn fermatas_stay_on_the_marked_note_and_rest() {
     let marked = include_str!("../../demo/17-fermata.poentaro");
     let output = crate::render_svgs_from_source(marked, "fermata.poentaro", &[]).unwrap();

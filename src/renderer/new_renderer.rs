@@ -205,19 +205,29 @@ fn render_note_glyph(
     params: &RenderElementParams,
 ) -> Vec<SvgElement> {
     let mut glyphs = render_note_body(elem, content, params);
-    let octave = match content {
+    let (octave, fermata, accent) = match content {
         AbsoluteContent::NoteHead {
-            fermata: true,
             octave,
+            fermata,
+            accent,
             ..
-        } => Some(*octave),
-        AbsoluteContent::Rest { fermata: true, .. } => Some(0),
-        _ => None,
+        } => (*octave, *fermata, *accent),
+        AbsoluteContent::Rest { fermata, .. } => (0, *fermata, false),
+        _ => return glyphs,
     };
-    if let Some(octave) = octave {
+    if accent {
+        glyphs.extend(glyph_renderers::render_accent(
+            elem,
+            octave,
+            params.notes_font_size,
+            params.note_number_width,
+        ));
+    }
+    if fermata {
         glyphs.extend(glyph_renderers::render_fermata(
             elem,
             octave,
+            accent,
             params.notes_font_size,
             params.note_number_width,
         ));
@@ -245,6 +255,7 @@ fn render_note_body(
             octave,
             dotted,
             double_dotted,
+            accent,
             head_label,
             ..
         } => render_note_head(
@@ -257,6 +268,7 @@ fn render_note_body(
             *octave,
             &DotState::new(*dotted, *double_dotted),
             &NoteRenderParams {
+                accent: *accent,
                 base_font_size: notes_font_size,
                 note_number_width,
                 bold: notes_style.bold,

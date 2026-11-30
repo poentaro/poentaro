@@ -317,6 +317,7 @@ impl<'a, H: TimedUnitHead> TimedRecursiveDescentParser<'a, H> {
                 dotted: duration_meta.dotted,
                 double_dotted: duration_meta.double_dotted,
                 fermata: duration_meta.fermata,
+                accent: duration_meta.accent,
                 octave,
                 group_membership: 0,
                 group_continuation: 0,

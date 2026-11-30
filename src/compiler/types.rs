@@ -183,6 +183,7 @@ pub enum ElementContent {
         dotted: bool,
         double_dotted: bool,
         fermata: bool,
+        accent: bool,
         head_label: Option<NoteHeadLabel>,
     },
     Rest {

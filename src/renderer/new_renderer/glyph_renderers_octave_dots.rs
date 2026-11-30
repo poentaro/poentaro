@@ -49,6 +49,7 @@ pub(super) fn inline_octave_dots(
     y: f32,
     octave: i8,
     base_font_size: f32,
+    accent: bool,
 ) -> Vec<SvgElement> {
     let OctaveDotMetrics {
         radius: dot_radius,
@@ -56,7 +57,7 @@ pub(super) fn inline_octave_dots(
     } = OctaveDotMetrics::new(base_font_size);
     // Octave-up dots sit above the digit and need extra clearance (`gap`) that
     // octave-down dots, sitting below, don't.
-    let gap = dot_radius * 2.0;
+    let gap = dot_radius * 2.0 + if accent { base_font_size * 0.16 } else { 0.0 };
     (0..octave.unsigned_abs())
         .map(|i| {
             let offset = dot_radius + (i as f32) * dot_spacing;

@@ -25,6 +25,7 @@ fn note(duration: u32, tuplet: Option<TupletInfo>) -> Spanned<ScoreEvent> {
             dotted: false,
             double_dotted: false,
             fermata: false,
+            accent: false,
             slur_group_close_at_duration: None,
             tuplet,
         }),

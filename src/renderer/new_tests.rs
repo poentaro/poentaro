@@ -73,6 +73,7 @@ fn note_head_produces_text_element() {
         dotted: false,
         double_dotted: false,
         fermata: false,
+        accent: false,
         head_label: None,
     });
     let docs = render_new(&[page], &cfg());
@@ -160,6 +161,7 @@ fn sharp_accidental_renders_left_of_the_digit_in_the_note_s_own_text_run() {
         dotted: false,
         double_dotted: false,
         fermata: false,
+        accent: false,
         head_label: None,
     });
     let note_x = 100.0_f32;
@@ -262,6 +264,7 @@ fn upper_octave_note_produces_dot_glyph() {
         dotted: false,
         double_dotted: false,
         fermata: false,
+        accent: false,
         head_label: None,
     });
     let docs = render_new(&[page], &cfg());
@@ -284,6 +287,7 @@ fn dotted_note_produces_dot_circles_not_appended_text() {
         dotted: true,
         double_dotted: true,
         fermata: false,
+        accent: false,
         head_label: None,
     });
     let docs = render_new(&[page], &cfg());

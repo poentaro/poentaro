@@ -22,6 +22,7 @@ fn note_row(id: &str, source_part_index: usize) -> MeasureRow {
                 dotted: false,
                 double_dotted: false,
                 fermata: false,
+                accent: false,
                 head_label: None,
             },
             note_id: Some(0),

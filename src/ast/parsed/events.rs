@@ -131,6 +131,7 @@ pub struct ParsedNote {
     /// `dotted` is also `true`.
     pub double_dotted: bool,
     pub fermata: bool,
+    pub accent: bool,
     /// When the slur group closes on an extension within this note (e.g. `(5 -)`),
     /// this holds the offset in quarter-beats from the note's start where the slur arc
     /// should end. `None` means the slur closes at the note's head position (normal case).

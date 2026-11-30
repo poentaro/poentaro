@@ -48,7 +48,7 @@ pub(crate) fn system_musical_height_pt(
             };
             musical
                 + diagrams
-                + bands.fermata_clearance(idx, base)
+                + bands.articulation_clearance(idx, base)
                 + bands.dynamics_band_height(idx, base)
         })
         .sum()

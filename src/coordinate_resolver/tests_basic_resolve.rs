@@ -185,6 +185,7 @@ fn low_octave_dots_resolve_to_the_same_x_as_their_note_head() {
             dotted: false,
             double_dotted: false,
             fermata: false,
+            accent: false,
             head_label: None,
         },
         ..el

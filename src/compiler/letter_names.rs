@@ -169,6 +169,7 @@ fn spell_content(
             dotted,
             double_dotted,
             fermata,
+            accent,
             head_label: _,
         } => ElementContent::NoteHead {
             head_label: Some(NoteHeadLabel {
@@ -181,6 +182,7 @@ fn spell_content(
             dotted,
             double_dotted,
             fermata,
+            accent,
         },
         ElementContent::ChordSymbol {
             text,

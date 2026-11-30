@@ -201,6 +201,7 @@ fn slurred_same_pitch_notes_produce_two_note_ons() {
             dotted: false,
             double_dotted: false,
             fermata: false,
+            accent: false,
             slur_group_close_at_duration: None,
             tuplet: None,
         })

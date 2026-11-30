@@ -59,6 +59,7 @@ fn make_block_with_notes(row_id: &str, note_count: u32, bar_col: u32) -> Measure
                 dotted: false,
                 double_dotted: false,
                 fermata: false,
+                accent: false,
                 head_label: None,
             },
             note_id: None,

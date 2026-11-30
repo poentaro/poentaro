@@ -100,6 +100,10 @@ pub trait TimedUnitHead: Sized {
         false
     }
 
+    fn allows_accent() -> bool {
+        false
+    }
+
     fn to_event(head: &Self, attrs: EventAttrs) -> ScoreEvent;
 }
 
@@ -111,6 +115,7 @@ pub struct EventAttrs {
     pub dotted: bool,
     pub double_dotted: bool,
     pub fermata: bool,
+    pub accent: bool,
     pub octave: i8,
     pub group_membership: u8,
     pub group_continuation: u8,

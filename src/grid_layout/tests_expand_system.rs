@@ -108,6 +108,7 @@ fn make_block_with_lyric_part(bar_col: u32) -> MeasureBlock {
                             dotted: false,
                             double_dotted: false,
                             fermata: false,
+                            accent: false,
                             head_label: None,
                         },
                         note_id: None,

@@ -55,6 +55,7 @@ pub(super) fn svg_variant_to_wit(variant: crate::svg_types::SvgVariantOut) -> Sv
         SvgVariantOut::GuitarDiagram => SvgVariant::GuitarDiagram,
         SvgVariantOut::Breath => SvgVariant::Breath,
         SvgVariantOut::Fermata => SvgVariant::Fermata,
+        SvgVariantOut::Accent => SvgVariant::Accent,
     }
 }
 

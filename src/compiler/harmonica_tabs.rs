@@ -208,6 +208,7 @@ fn with_tab(element: ColumnElement, fingering: Option<Fingering>) -> ColumnEleme
             dotted,
             double_dotted,
             fermata,
+            accent,
             head_label: _,
         } => ColumnElement {
             content: ElementContent::NoteHead {
@@ -221,6 +222,7 @@ fn with_tab(element: ColumnElement, fingering: Option<Fingering>) -> ColumnEleme
                 dotted,
                 double_dotted,
                 fermata,
+                accent,
             },
             ..element
         },

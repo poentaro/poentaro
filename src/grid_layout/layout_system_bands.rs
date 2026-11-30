@@ -14,11 +14,11 @@ use std::collections::{HashMap, HashSet};
 /// highlight/click/playback-cursor row-counting passes (`grid_layout::highlight`,
 /// `grid_layout::playback_cursor`) all must agree on this or their row indices
 /// drift apart.
-#[derive(Debug, Clone, Default, PartialEq, Eq)]
+#[derive(Debug, Clone, Default, PartialEq)]
 pub(crate) struct SystemBands {
     pub(crate) tuplet_part_indices: HashSet<usize>,
     dynamics_part_indices: HashSet<usize>,
-    fermata_octaves: HashMap<usize, i8>,
+    articulation_clearances: HashMap<usize, f32>,
     pub(crate) guitar_diagram_part_indices: HashSet<usize>,
 }
 
@@ -45,23 +45,33 @@ impl SystemBands {
                         })
                 })
                 .collect(),
-            fermata_octaves: (0..part_count)
+            articulation_clearances: (0..part_count)
                 .filter_map(|idx| {
-                    let octave = system
+                    let clearance = system
                         .iter()
                         .filter_map(|block| block.rows.get(idx))
                         .flat_map(|row| &row.elements)
                         .filter_map(|element| match element.content {
                             ElementContent::NoteHead {
-                                fermata: true,
+                                fermata,
+                                accent,
                                 octave,
                                 ..
-                            } => Some(octave.max(0)),
-                            ElementContent::Rest { fermata: true, .. } => Some(0),
+                            } if fermata || accent => {
+                                let marks = match (fermata, accent) {
+                                    (true, true) => 1.50,
+                                    (true, false) => 0.92,
+                                    _ => 0.74,
+                                };
+                                let upper_octave_gap =
+                                    if accent && octave > 0 { 0.30 } else { 0.0 };
+                                Some(marks + upper_octave_gap + 0.30 * f32::from(octave.max(0)))
+                            }
+                            ElementContent::Rest { fermata: true, .. } => Some(0.92),
                             _ => None,
                         })
-                        .max()?;
-                    Some((idx, octave))
+                        .reduce(f32::max)?;
+                    Some((idx, clearance))
                 })
                 .collect(),
             guitar_diagram_part_indices: (0..part_count)
@@ -84,10 +94,10 @@ impl SystemBands {
         }
     }
 
-    pub(crate) fn fermata_clearance(&self, part_idx: usize, base: f32) -> f32 {
-        self.fermata_octaves
+    pub(crate) fn articulation_clearance(&self, part_idx: usize, base: f32) -> f32 {
+        self.articulation_clearances
             .get(&part_idx)
-            .map_or(0.0, |&octave| base * (0.92 + 0.30 * f32::from(octave)))
+            .map_or(0.0, |clearance| base * clearance)
     }
 
     pub(crate) fn dynamics_band_height(&self, part_idx: usize, base: f32) -> f32 {
