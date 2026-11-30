@@ -15,7 +15,7 @@ PUBLIC DATA Credential for (access: Access) WITH [
 ],
 
 # The server's own record of a signed-in account.
-PUBLIC DATA Account WITH [],
+PUBLIC SERVER DATA Account,
 
 # What a handler receives.
 PUBLIC DATA Caller for (access: Access) WITH [

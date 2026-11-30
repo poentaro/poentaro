@@ -1,9 +1,6 @@
 ## What endpoints answer with.
 
-## Times, as the generated code maps them.
-
-PUBLIC DATA Instant WITH [],
-PUBLIC DATA Duration WITH [],
+## `Instant` and `Duration` are the prelude's.
 
 PUBLIC RECORD Session WITH [
   # Send `token` as a bearer token to every endpoint that isn't public.
