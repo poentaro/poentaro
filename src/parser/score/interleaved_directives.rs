@@ -1,4 +1,4 @@
-use crate::ast::parsed::{KeyChange, ScoreEvent, TempoChange, TempoDirection};
+use crate::ast::parsed::{BarLineKind, KeyChange, ScoreEvent, TempoChange, TempoDirection};
 use crate::desugar::SourceLine;
 use crate::error::{Diagnostic, RecoverableError, Span, Spanned, Warning};
 use crate::parser::score::directive_keyword::{
@@ -176,6 +176,10 @@ fn directive_event(
         } => {
             parse_bool_directive_value(value, span, errors).map(ScoreEvent::HideRestingPartsChange)
         }
+        Assignment {
+            key: DirectiveKey::BarLine,
+            value,
+        } => parse_bar_line_value(value, span, errors).map(ScoreEvent::BarLine),
     };
     event.map(|event| Spanned::new(event, span))
 }
@@ -289,6 +293,24 @@ pub(crate) fn directive_keyword_spans(content: &str, base_offset: usize) -> Vec<
                 })
         })
         .collect()
+}
+
+fn parse_bar_line_value(
+    value: &str,
+    span: Span,
+    errors: &mut Vec<RecoverableError>,
+) -> Option<BarLineKind> {
+    match value {
+        "double" => Some(BarLineKind::Double),
+        "final" => Some(BarLineKind::Final),
+        _ => {
+            errors.push(RecoverableError::general(
+                span,
+                format!("invalid barline: '{value}', expected 'double' or 'final'"),
+            ));
+            None
+        }
+    }
 }
 
 fn parse_bool_directive_value(

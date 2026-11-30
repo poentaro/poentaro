@@ -19,7 +19,14 @@ score """
     [M] 1 2 3 4
     [Mv1] _
 
-    label="Inline bpm= & key"
+    label="Inline bpm= & key" barline=double
     [M] bpm=130 1=Eb4 1 2 3 4
+    [Mv1] _
+
+    label="Double & final barlines" barline=final
+    [M] 5 6 7 1'
+    [Mv1] _
+
+    [M] 1' 7 6 5
     [Mv1] _
     """,

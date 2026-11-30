@@ -58,6 +58,21 @@ pub enum ScoreEvent {
     /// `break` — forces a new system to start at this measure. Applies only
     /// to the measure it's written on; does not persist to later measures.
     SystemBreak,
+    /// `barline=double` / `barline=final` — how this measure's closing bar
+    /// line is drawn. Applies only to the measure it's written on.
+    BarLine(BarLineKind),
+}
+
+/// How a bar line is drawn. `Double` is two thin lines (a section end);
+/// `Final` is the thin-then-thick bar that ends a piece. The score's own
+/// closing bar line is always `Final` unless its measure says otherwise
+/// (see `grid_layout::layout::mark_final_bar_line`).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum BarLineKind {
+    #[default]
+    Single,
+    Double,
+    Final,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]

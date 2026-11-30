@@ -41,6 +41,8 @@ pub(crate) struct MeasureRenderParams {
     /// density-drift issue the leading barline has, mirrored at the right
     /// margin.
     pub(crate) is_last_block: bool,
+    /// How the measure's closing `BarLine` is drawn.
+    pub(crate) closing_bar_line: BarLineKind,
 }
 
 /// The collapsed multi-measure-rest glyph gets a fixed wide `column_span`
@@ -58,17 +60,19 @@ fn push_multi_measure_rest(sub_rows: &mut [GridRow], head_sub: usize, column: u3
     }
 }
 
-fn push_bar_line(sub_rows: &mut [GridRow], column: u32, bar_height: f32, halign: HAlign) {
+fn push_bar_line(
+    sub_rows: &mut [GridRow],
+    column: u32,
+    params: &MeasureRenderParams,
+    halign: HAlign,
+) {
+    let bar_line = GridContent::BarLine {
+        height_pt: params.bar_height,
+        kind: params.closing_bar_line,
+    };
     if let Some(row) = sub_rows.get_mut(0) {
-        row.elements.push(grid_el(
-            column,
-            GridContent::BarLine {
-                height_pt: bar_height,
-                kind: BarLineKind::Single,
-            },
-            halign,
-            VAlign::Top,
-        ));
+        row.elements
+            .push(grid_el(column, bar_line, halign, VAlign::Top));
     }
 }
 
@@ -207,7 +211,7 @@ pub(crate) fn expand_measure_elements(
                     } else {
                         HAlign::Center
                     };
-                    push_bar_line(sub_rows, grid_col, params.bar_height, halign);
+                    push_bar_line(sub_rows, grid_col, params, halign);
                 }
             }
             ElementContent::Lyric { .. } | ElementContent::LyricLine { .. } => {} // handled in lyric-row branch above

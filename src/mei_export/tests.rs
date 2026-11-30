@@ -389,3 +389,6 @@ score """
     );
     assert!(mei_of(source).contains("<rest dur=\"1\" fermata=\"above\"/>"));
 }
+
+#[path = "tests_bar_line.rs"]
+mod tests_bar_line;

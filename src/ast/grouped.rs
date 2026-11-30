@@ -1,4 +1,4 @@
-use crate::ast::parsed::{KeyChange, Offset, Syllable};
+use crate::ast::parsed::{BarLineKind, KeyChange, Offset, Syllable};
 use crate::error::{Diagnostic, RecoverableError, Span, Warning};
 
 #[path = "grouped_tempo.rs"]
@@ -227,6 +227,9 @@ pub struct MultiPartMeasure {
     /// to start at this measure (see `grid_layout::layout_systems::pack_into_systems`).
     /// Applies only to this measure; does not persist to later ones.
     pub system_break: bool,
+    /// `barline=` directive on this measure's directive line: how the bar
+    /// line closing this measure is drawn. Applies only to this measure.
+    pub closing_bar_line: BarLineKind,
     pub parts: Vec<PartRow>,
     /// Byte range of this measure's note events in the original source.
     /// Used to map editor cursor position to a measure index.
@@ -329,6 +332,7 @@ pub(crate) struct MeasureDirectives {
     pub(crate) merge_duplicate_measures_across_parts: bool,
     pub(crate) hide_resting_parts: bool,
     pub(crate) system_break: bool,
+    pub(crate) closing_bar_line: BarLineKind,
 }
 
 pub(crate) struct GroupedScore {

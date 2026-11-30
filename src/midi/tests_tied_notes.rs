@@ -65,6 +65,7 @@ fn tied_note_measure(
         merge_duplicate_measures_across_parts: true,
         hide_resting_parts: true,
         system_break: false,
+        closing_bar_line: crate::compiler::types::BarLineKind::Single,
         parts: vec![tied_note_part(tied)],
         source_span: Span::new(0, 0),
         diagnostics: vec![],

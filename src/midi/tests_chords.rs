@@ -99,6 +99,7 @@ fn chord_major_expands_to_three_notes() {
             merge_duplicate_measures_across_parts: true,
             hide_resting_parts: true,
             system_break: false,
+            closing_bar_line: crate::compiler::types::BarLineKind::Single,
             parts: vec![PartRow::Timed(PartSlice {
                 name: None,
                 resolution_multiplier: 1,
@@ -231,6 +232,7 @@ fn slurred_same_pitch_notes_produce_two_note_ons() {
             merge_duplicate_measures_across_parts: true,
             hide_resting_parts: true,
             system_break: false,
+            closing_bar_line: crate::compiler::types::BarLineKind::Single,
             parts: vec![PartRow::Timed(PartSlice {
                 name: None,
                 resolution_multiplier: 1,

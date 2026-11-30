@@ -63,6 +63,7 @@ fn bare_measure(index: usize) -> MultiPartMeasure {
         merge_duplicate_measures_across_parts: true,
         hide_resting_parts: true,
         system_break: false,
+        closing_bar_line: crate::compiler::types::BarLineKind::Single,
         parts: vec![],
         source_span: Span::new(index, index + 1),
         diagnostics: vec![],

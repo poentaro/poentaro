@@ -7,6 +7,7 @@
 //! (`n{start}-{end}`), and every measure's `xml:id` is listed in
 //! [`MeiDocument::measures`]; Verovio carries both through to its SVG output.
 
+mod bar_line;
 mod duration;
 mod harmony;
 mod layer;
@@ -341,10 +342,11 @@ fn lyrics_only_staff_def(staff_number: usize, key: &KeyChange, time: &TimeSignat
 fn document_xml(score: &Score, score_def: &str, measures: &[MeasureXml]) -> String {
     let body = measures
         .iter()
+        .zip(bar_line::right_bar_attributes(score))
         .enumerate()
-        .map(|(index, measure)| {
+        .map(|(index, (measure, right))| {
             format!(
-                "{}<measure xml:id=\"{}\" n=\"{}\">\n{}{}</measure>\n",
+                "{}<measure xml:id=\"{}\" n=\"{}\"{right}>\n{}{}</measure>\n",
                 measure.preamble,
                 measure_element_id(index),
                 index + 1,

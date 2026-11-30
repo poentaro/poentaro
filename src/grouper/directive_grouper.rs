@@ -1,5 +1,5 @@
 use crate::ast::grouped::{MeasureDirectives, TimeSignature};
-use crate::ast::parsed::{Accidental, KeyChange, Note, NoteName, ScoreEvent};
+use crate::ast::parsed::{Accidental, BarLineKind, KeyChange, Note, NoteName, ScoreEvent};
 use crate::error::Spanned;
 
 #[path = "tempo.rs"]
@@ -125,6 +125,7 @@ impl DirectiveGrouper {
                     .current_merge_duplicate_measures_across_parts,
                 hide_resting_parts: self.current_hide_resting_parts,
                 system_break: pending_system_break,
+                closing_bar_line: closing_bar_line(events),
             });
             self.bpm_changed = false;
             self.time_sig_changed = false;
@@ -132,4 +133,16 @@ impl DirectiveGrouper {
         }
         result
     }
+}
+
+/// The `barline=` kind on a measure's directive line (the last one wins).
+fn closing_bar_line(events: &[Spanned<ScoreEvent>]) -> BarLineKind {
+    events
+        .iter()
+        .rev()
+        .find_map(|event| match event.value {
+            ScoreEvent::BarLine(kind) => Some(kind),
+            _ => None,
+        })
+        .unwrap_or_default()
 }

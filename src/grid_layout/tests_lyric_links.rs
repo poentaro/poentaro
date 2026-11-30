@@ -57,6 +57,7 @@ fn spans_of(rows: Vec<MeasureRow>, links: &[LyricLink]) -> Vec<NoteRowSpan> {
         represents_measures: 1,
         merge_duplicate_measures_across_parts: true,
         system_break: false,
+        closing_bar_line: crate::compiler::types::BarLineKind::Single,
         source_span: crate::error::Span::new(0, 0),
     };
     note_row_spans(links, &[block], 0, &SystemBands::default())

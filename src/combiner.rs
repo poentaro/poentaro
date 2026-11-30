@@ -3,7 +3,7 @@ use crate::ast::grouped::{
     MultiPartMeasure, PartRow, PartSlice, DEFAULT_HIDE_RESTING_PARTS,
     DEFAULT_MERGE_DUPLICATE_MEASURES_ACROSS_PARTS,
 };
-use crate::ast::parsed::PartKind;
+use crate::ast::parsed::{BarLineKind, PartKind};
 use crate::error::{Diagnostic, RecoverableError, Span};
 use crate::lyric_paired_target::{enters_tied, paired_target_index, target_part};
 
@@ -116,6 +116,7 @@ fn combine_measure(
         merge_duplicate_measures_across_parts: directives.merge_duplicate_measures_across_parts,
         hide_resting_parts: directives.hide_resting_parts,
         system_break: directives.system_break,
+        closing_bar_line: directives.closing_bar_line,
         parts: part_rows,
         source_span,
         diagnostics: measure_diagnostics,
@@ -173,6 +174,7 @@ pub(crate) fn combine(grouped_score: &GroupedScore) -> (Vec<MultiPartMeasure>, V
         merge_duplicate_measures_across_parts: DEFAULT_MERGE_DUPLICATE_MEASURES_ACROSS_PARTS,
         hide_resting_parts: DEFAULT_HIDE_RESTING_PARTS,
         system_break: false,
+        closing_bar_line: BarLineKind::Single,
     };
     let combined = (0..max_len)
         .map(|measure_idx| combine_measure(grouped_score, measure_idx, &directives_fallback))

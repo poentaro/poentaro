@@ -119,19 +119,18 @@ fn system_overflow_diagnostic(
     )))
 }
 
-/// Turns the score's closing bar line into a [`BarLineKind::Final`] double
-/// bar. `rows` must be the expanded rows of the score's last system, whose
-/// only `HAlign::End` bar line is its last measure's closing one (every other
-/// closing bar line is `HAlign::Center`, and the system's leading one is
-/// `HAlign::Start` — see `expand_elements::MeasureRenderParams::is_last_block`).
+/// Turns the score's closing bar line `Final` unless its `barline=` chose a
+/// kind. `rows` are the score's last system, whose only `HAlign::End` bar
+/// line closes its last measure (see `MeasureRenderParams::is_last_block`).
 pub(crate) fn mark_final_bar_line(rows: &mut [GridRow]) {
     rows.iter_mut()
         .flat_map(|row| row.elements.iter_mut())
         .filter(|e| e.halign == HAlign::End)
-        .for_each(|e| {
-            if let GridContent::BarLine { kind, .. } = &mut e.content {
+        .for_each(|e| match &mut e.content {
+            GridContent::BarLine { kind, .. } if *kind == BarLineKind::Single => {
                 *kind = BarLineKind::Final;
             }
+            _ => {}
         });
 }
 

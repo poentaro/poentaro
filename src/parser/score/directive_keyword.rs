@@ -12,6 +12,7 @@ keyword_enum! {
         Label => "label",
         MergeDuplicateMeasuresAcrossParts => "merge_duplicate_measures_across_parts",
         HideRestingParts => "hide_resting_parts",
+        BarLine => "barline",
     }
 }
 

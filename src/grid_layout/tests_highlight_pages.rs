@@ -17,6 +17,7 @@ fn erroneous_measure_produces_error_highlight() {
         represents_measures: 1,
         merge_duplicate_measures_across_parts: true,
         system_break: false,
+        closing_bar_line: crate::compiler::types::BarLineKind::Single,
         source_span: Span::new(0, 0),
     };
     let header = Header {

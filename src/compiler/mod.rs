@@ -328,6 +328,7 @@ fn compile_measure(
         represents_measures: 1,
         merge_duplicate_measures_across_parts: measure.merge_duplicate_measures_across_parts,
         system_break: measure.system_break,
+        closing_bar_line: measure.closing_bar_line,
         source_span: measure.source_span,
     }
 }
