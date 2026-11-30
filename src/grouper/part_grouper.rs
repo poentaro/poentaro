@@ -358,7 +358,8 @@ impl PartGrouper {
             | ScoreEvent::LabelChange(_)
             | ScoreEvent::MergeDuplicateMeasuresAcrossPartsChange(_)
             | ScoreEvent::HideRestingPartsChange(_)
-            | ScoreEvent::SystemBreak => {
+            | ScoreEvent::SystemBreak
+            | ScoreEvent::BarLine(_) => {
                 Ok(()) // handled by DirectiveGrouper
             }
             ScoreEvent::TimeSignatureChange {

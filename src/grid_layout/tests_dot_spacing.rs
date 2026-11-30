@@ -86,6 +86,7 @@ fn make_block(row_id: &str, content: ElementContent, bar_col: u32) -> MeasureBlo
         represents_measures: 1,
         merge_duplicate_measures_across_parts: true,
         system_break: false,
+        closing_bar_line: crate::compiler::types::BarLineKind::Single,
         source_span: crate::error::Span::new(0, 0),
     }
 }

@@ -174,6 +174,7 @@ pub(crate) fn expand_note_part(
                     bar_height,
                     part_idx,
                     is_last_block: block_idx == last_block_idx,
+                    closing_bar_line: block.closing_bar_line,
                 },
                 &mut sub_rows,
             );

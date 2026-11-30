@@ -159,7 +159,7 @@ pub(crate) fn expand_lyric_part(system: &[MeasureBlock], params: &LyricPartParam
                             valign: VAlign::Top,
                             content: GridContent::BarLine {
                                 height_pt: bar_height,
-                                kind: BarLineKind::Single,
+                                kind: block.closing_bar_line,
                             },
                         });
                     }

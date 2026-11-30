@@ -164,6 +164,7 @@ pub(super) fn one_measure_score() -> Score {
             merge_duplicate_measures_across_parts: true,
             hide_resting_parts: true,
             system_break: false,
+            closing_bar_line: crate::compiler::types::BarLineKind::Single,
             parts: vec![PartRow::Timed(PartSlice {
                 name: None,
                 resolution_multiplier: 1,
@@ -255,6 +256,7 @@ fn one_note_score_with_octave_offset(octave_offset: i8) -> Score {
             merge_duplicate_measures_across_parts: true,
             hide_resting_parts: true,
             system_break: false,
+            closing_bar_line: crate::compiler::types::BarLineKind::Single,
             parts: vec![PartRow::Timed(PartSlice {
                 name: None,
                 resolution_multiplier: 1,

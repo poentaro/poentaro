@@ -3,7 +3,7 @@
 //! line-count lint.
 
 use super::types::{
-    ColumnElement, ElementContent, MeasureBlock, MeasureRow, MULTI_MEASURE_REST_WIDTH,
+    BarLineKind, ColumnElement, ElementContent, MeasureBlock, MeasureRow, MULTI_MEASURE_REST_WIDTH,
 };
 use crate::ast::grouped::MultiPartMeasure;
 use crate::error::Span;
@@ -80,6 +80,9 @@ fn merge_rest_run(run: &[MeasureBlock]) -> MeasureBlock {
         .map(|first| first.merge_duplicate_measures_across_parts)
         .unwrap_or(true);
     let system_break = run.first().is_some_and(|first| first.system_break);
+    let closing_bar_line = run
+        .last()
+        .map_or(BarLineKind::Single, |last| last.closing_bar_line);
     let source_span = run
         .iter()
         .map(|block| block.source_span)
@@ -92,6 +95,7 @@ fn merge_rest_run(run: &[MeasureBlock]) -> MeasureBlock {
         represents_measures: count,
         merge_duplicate_measures_across_parts,
         system_break,
+        closing_bar_line,
         source_span,
     }
 }
@@ -115,16 +119,23 @@ pub(super) fn merge_rest_runs(
     // wrong setting to the measures after the change. A `system_break` measure
     // starts a fresh id for the same reason as a label: merging it into an
     // earlier run would move the forced system boundary to wherever that run
-    // started, instead of the measure the user actually marked. Non-collapsible
-    // measures get `None` and are never merged.
+    // started, instead of the measure the user actually marked. Likewise a
+    // measure after a `barline=` measure starts a fresh id, so the double or
+    // final bar line stays where it was written. Non-collapsible measures get
+    // `None` and are never merged.
     let mut next_run_id = 0usize;
     let mut in_run = false;
     let mut prev_settings: Option<(bool, bool)> = None;
+    let mut prev_closes_section = false;
     let run_ids: Vec<Option<usize>> = measures
         .iter()
         .zip(&blocks)
         .enumerate()
         .map(|(measure_index, (measure, block))| {
+            let closes_section = std::mem::replace(
+                &mut prev_closes_section,
+                measure.closing_bar_line != BarLineKind::Single,
+            );
             if !is_collapsible(measure, measure_index, block) {
                 in_run = false;
                 prev_settings = None;
@@ -137,6 +148,7 @@ pub(super) fn merge_rest_runs(
             if in_run
                 && (measure.label.is_some()
                     || measure.system_break
+                    || closes_section
                     || prev_settings != Some(settings))
             {
                 next_run_id += 1;

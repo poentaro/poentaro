@@ -119,6 +119,7 @@ pub(super) fn is_inline_directive(event: &ScoreEvent) -> bool {
             | ScoreEvent::MergeDuplicateMeasuresAcrossPartsChange(_)
             | ScoreEvent::HideRestingPartsChange(_)
             | ScoreEvent::SystemBreak
+            | ScoreEvent::BarLine(_)
     )
 }
 

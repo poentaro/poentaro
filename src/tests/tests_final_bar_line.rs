@@ -83,3 +83,78 @@ fn final_bar_line_is_only_on_the_last_page() {
     );
     assert_eq!(last.last(), Some(&BarLineKind::Final));
 }
+
+fn score_with(body: &str) -> String {
+    format!("metadata {{ max measures per system 4 }},\n\nparts [\"a\": notes],\n\nscore \"\"\"\n{body}\n\"\"\",\n")
+}
+
+fn bar_line_kinds(body: &str) -> Vec<BarLineKind> {
+    bar_line_kinds_by_page(&score_with(body), 842.0)
+        .into_iter()
+        .flatten()
+        .collect()
+}
+
+#[test]
+fn barline_double_closes_its_own_measure() {
+    let kinds =
+        bar_line_kinds("[a] 1 2 3 4\n\nbarline=double\n[a] 5 6 7 1\n\nlabel=\"B\"\n[a] 1 2 3 4");
+    // Leading bar, then one closing bar per measure.
+    assert_eq!(
+        kinds,
+        vec![
+            BarLineKind::Single,
+            BarLineKind::Single,
+            BarLineKind::Double,
+            BarLineKind::Final,
+        ]
+    );
+}
+
+#[test]
+fn barline_final_can_end_a_measure_before_the_last() {
+    let kinds = bar_line_kinds("barline=final\n[a] 1 2 3 4\n\n[a] 5 6 7 1");
+    assert_eq!(
+        kinds,
+        vec![BarLineKind::Single, BarLineKind::Final, BarLineKind::Final]
+    );
+}
+
+#[test]
+fn barline_double_on_the_last_measure_replaces_the_final_bar() {
+    let kinds = bar_line_kinds("[a] 1 2 3 4\n\nbarline=double\n[a] 5 6 7 1");
+    assert_eq!(kinds.last(), Some(&BarLineKind::Double));
+    assert!(!kinds.contains(&BarLineKind::Final), "{kinds:?}");
+}
+
+#[test]
+fn barline_stays_where_written_inside_a_multi_measure_rest() {
+    let kinds = bar_line_kinds(
+        "[a] 0 0 0 0\n\nbarline=double\n[a] 0 0 0 0\n\n[a] 0 0 0 0\n\n[a] 0 0 0 0\n\n[a] 1 2 3 4",
+    );
+    // Two collapsed rests (bars 1–2 and 3–4), split at the double bar.
+    assert_eq!(
+        kinds,
+        vec![
+            BarLineKind::Single,
+            BarLineKind::Double,
+            BarLineKind::Single,
+            BarLineKind::Final,
+        ]
+    );
+}
+
+#[test]
+fn invalid_barline_value_is_an_error() {
+    let score = compile(&score_with("barline=triple\n[a] 1 2 3 4"), "test", &[]).unwrap();
+    let messages: Vec<String> = score
+        .measures
+        .iter()
+        .flat_map(|measure| &measure.diagnostics)
+        .map(|d| d.message())
+        .collect();
+    assert!(
+        messages.iter().any(|m| m.contains("invalid barline")),
+        "{messages:?}"
+    );
+}

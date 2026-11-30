@@ -327,7 +327,7 @@ bpm=92 key=C4 time=4/4 label="Verse 1"
 
 ### Group layout
 
-1. **Optional directive line** — first line containing at least one directive keyword (`bpm=`, `tempo=`, `key=`, `time=`, `label=`, `annotation=`, `merge_duplicate_measures_across_parts=`, or `hide_resting_parts=`)
+1. **Optional directive line** — first line containing at least one directive keyword (`bpm=`, `tempo=`, `key=`, `time=`, `label=`, `annotation=`, `merge_duplicate_measures_across_parts=`, `hide_resting_parts=`, `barline=`, or `break`)
 2. **Data lines** — most data lines begin with a `[Abbrev]` prefix (see below); a line with no prefix is an error (`score_line_missing_key_prefix`) and is dropped
 
 Lines are trimmed; leading/trailing spaces on a line are ignored. A completely empty line separates measure groups (it is not a data line).
@@ -417,6 +417,7 @@ bpm=92 key=C4 time=4/4 label="Verse 1"
 | `annotation=` | `annotation="Watch the conductor"` | Plain text printed above this measure |
 | `merge_duplicate_measures_across_parts=` | `merge_duplicate_measures_across_parts=no` | Overrides the `metadata` default from this measure onward (`yes`/`no`) |
 | `hide_resting_parts=` | `hide_resting_parts=no` | Overrides the `metadata` default from this measure onward (`yes`/`no`) |
+| `barline=` | `barline=double`, `barline=final` | Ends this measure with a double bar line (`‖`, a section end) or a final bar line (thin + thick, the end of the piece) |
 | `break` | `break` | Forces a new system (line) to start at this measure |
 
 Rules:
@@ -447,6 +448,16 @@ Rules:
   Here the last chorus is in D4 (`1` = D4).
 - `merge_duplicate_measures_across_parts` and `hide_resting_parts` also persist until the next directive line overrides them; unset, they start from the `metadata` value (or its default of `yes`) for the first measure.
 - `break` is a bare keyword (no `=value`). It applies only to the measure it's written on — it does not persist — and forces that measure to start a new system, even if `max_measures_per_system` hasn't been reached yet. It's a no-op if the measure would already be first in its system (e.g. it's the very first measure of the score, or the previous measure already filled its system). Since it changes where a system boundary falls, a `break` measure is never absorbed into a collapsed multi-measure rest run that would otherwise start before it — see [Multi-measure rests](#multi-measure-rests).
+
+- `barline=` applies only to the measure it's written on and draws the bar line that **closes** that measure, in every part and in the staff views. Playback is unchanged. A section `label=` does not imply a double bar line; write `barline=double` on the measure before it. The score's last measure always ends with a final bar line unless its own `barline=` says otherwise.
+
+  ```
+  barline=double
+  [Melody] 5 6 7 1'
+
+  label="B"
+  [Melody] 1' 7 6 5
+  ```
 
 ### Gradual tempo changes
 
@@ -828,7 +839,7 @@ Other time signatures skip these checks for now. Violations are diagnostics atta
 
 ### Multi-measure rests
 
-This isn't new input syntax — it's automatic rendering behavior. When 2 or more consecutive measures are entirely rests (on every currently-visible part, after any `--tracks` filtering) and none of them carries its own directive (label, navigation marker, time signature/BPM/key change) or diagnostic, they render as a single wide rest bar showing the collapsed measure count, instead of one rest measure per bar. A single isolated all-rest measure still renders normally. A lyric part with no syllables counts as resting, so when only lyric parts are visible (the notes they sing along to being hidden or not soloed), a run of blank lyric measures collapses too; while any visible part still plays in those measures, nothing collapses.
+This isn't new input syntax — it's automatic rendering behavior. When 2 or more consecutive measures are entirely rests (on every currently-visible part, after any `--tracks` filtering) and none of them carries its own directive (label, navigation marker, time signature/BPM/key change) or diagnostic, they render as a single wide rest bar showing the collapsed measure count, instead of one rest measure per bar. A single isolated all-rest measure still renders normally. A `barline=` measure ends its run, so the double or final bar line stays where it was written. A lyric part with no syllables counts as resting, so when only lyric parts are visible (the notes they sing along to being hidden or not soloed), a run of blank lyric measures collapses too; while any visible part still plays in those measures, nothing collapses.
 
 ### Examples
 

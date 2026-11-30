@@ -9,14 +9,7 @@ pub enum ArcKind {
     Tie,
 }
 
-/// How a bar line is drawn. `Final` is the thin-then-thick double bar that
-/// closes the whole score — only ever the last measure's closing bar line
-/// on the last page (see `grid_layout::layout::mark_final_bar_line`).
-#[derive(Debug, Clone, Copy, PartialEq)]
-pub enum BarLineKind {
-    Single,
-    Final,
-}
+pub use crate::ast::parsed::BarLineKind;
 
 /// Column width (in grid-layout columns) reserved for a collapsed
 /// `MultiMeasureRest` block, regardless of how many source measures it
@@ -44,6 +37,9 @@ pub struct MeasureBlock {
     /// `grid_layout::layout_systems::pack_into_systems`). A no-op if the block
     /// would already start a system.
     pub system_break: bool,
+    /// How this block's closing bar line is drawn (the `barline=` directive
+    /// on its measure, or its last measure's for a multi-measure rest).
+    pub closing_bar_line: BarLineKind,
     /// Source span of the measure(s) this block was compiled from (see
     /// `MultiPartMeasure::source_span`) — carried forward so a layout-stage
     /// diagnostic (e.g. `WarningKind::MeasureOverflow`) can point at real
