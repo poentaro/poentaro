@@ -272,6 +272,7 @@ fn resolve_metadata(metadata: ParsedMetadata) -> Metadata {
             .part_label_width_pt
             .unwrap_or(DEFAULT_PART_LABEL_WIDTH_PT),
         page_margin_pt: metadata.page_margin_pt.unwrap_or(DEFAULT_PAGE_MARGIN_PT),
+        dynamics_font_size: metadata.dynamics_font_size,
         title_style: styles.title_style,
         subtitle_style: styles.subtitle_style,
         author_style: styles.author_style,

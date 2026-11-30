@@ -12,6 +12,7 @@ pub struct RenderConfig {
     /// Blank margin in points on every side of the page (see
     /// `Metadata::page_margin_pt`).
     pub page_margin_pt: u32,
+    pub dynamics_font_size: Option<u32>,
     pub max_measures_per_system: u32,
     pub lyrics_font_size: u32,
     pub notes_font_size: u32,
@@ -110,6 +111,10 @@ pub struct RenderConfig {
 }
 
 impl RenderConfig {
+    pub fn dynamics_font_size(&self) -> f32 {
+        crate::ast::grouped::resolve_dynamics_font_size(self.dynamics_font_size, self.row_height)
+    }
+
     /// The page margin and part-label column every page is laid out in (see
     /// `grid_layout::PageFrame`).
     pub fn page_frame(&self) -> crate::grid_layout::PageFrame {
@@ -125,6 +130,7 @@ impl RenderConfig {
             note_number_width: meta.note_number_width,
             part_label_width_pt: meta.part_label_width_pt,
             page_margin_pt: meta.page_margin_pt,
+            dynamics_font_size: meta.dynamics_font_size,
             max_measures_per_system: meta.max_measures_per_system,
             lyrics_font_size: meta.lyrics.font_size,
             notes_font_size: meta.notes.font_size,
@@ -242,14 +248,15 @@ impl RenderConfig {
         self.page_number_vertical_padding_pt as f32
     }
 
-    /// `lyric_font_sizes()` plus `lyric_click_target_padding_pt()` plus
-    /// `notes_vertical_padding_pt()`, bundled for the grid_layout functions
-    /// that need all three together (see `LyricSizing`).
+    /// Vertical sizing for lyrics, note rows, and dynamics bands.
     pub(crate) fn lyric_sizing(&self) -> LyricSizing {
         LyricSizing {
             font_sizes: self.lyric_font_sizes(),
             click_target_padding_pt: self.lyric_click_target_padding_pt(),
             notes_vertical_padding_pt: self.notes_vertical_padding_pt(),
+            dynamics_font_extra_height: (self.dynamics_font_size()
+                - crate::ast::grouped::resolve_dynamics_font_size(None, self.row_height))
+            .max(0.0),
         }
     }
 
@@ -318,6 +325,7 @@ mod tests {
             parts_list_columns: 3,
             part_label_width_pt: 40,
             page_margin_pt: 25,
+            dynamics_font_size: None,
             lyrics: crate::ast::grouped::TextStyle {
                 vertical_padding_pt: 12,
                 ..text_style(18)

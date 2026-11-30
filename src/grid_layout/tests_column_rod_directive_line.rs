@@ -139,6 +139,7 @@ fn measure_rod_widens_to_fit_a_long_directive_line() {
             },
             click_target_padding_pt: 12.0,
             notes_vertical_padding_pt: 0.0,
+            dynamics_font_extra_height: 0.0,
         },
     );
     let geometry = rows[0].column_geometry(usable_width, label_width);
@@ -214,6 +215,7 @@ fn two_adjacent_directive_lines_do_not_overlap() {
             },
             click_target_padding_pt: 12.0,
             notes_vertical_padding_pt: 0.0,
+            dynamics_font_extra_height: 0.0,
         },
     );
     let geometry = rows[0].column_geometry(usable_width, label_width);

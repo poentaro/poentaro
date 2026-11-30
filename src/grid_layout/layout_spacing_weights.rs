@@ -169,7 +169,7 @@ pub(super) fn column_weight(content: &ElementContent, config: &RenderConfig) -> 
         ElementContent::DynamicLevel(level) => font_metrics::text_width_for_family(
             FontFamily::Serif,
             level,
-            crate::grid_layout::dynamic_font_size(config.row_height as f32),
+            config.dynamics_font_size(),
         ),
         ElementContent::Hairpin(_) | ElementContent::Breath => 0.0,
         ElementContent::NoteHead {

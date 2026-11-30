@@ -18,6 +18,8 @@ pub(crate) struct LyricSizing {
     /// everywhere a system's per-part vertical sizing needs to reach, so
     /// riding along on it avoids adding a new parameter at every hop.
     pub(crate) notes_vertical_padding_pt: f32,
+    /// Additional space for dynamics text larger than its row-height default.
+    pub(crate) dynamics_font_extra_height: f32,
 }
 
 /// Returns the 7 sub-row_heights for a Note/Chord part, in order:

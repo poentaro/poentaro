@@ -95,6 +95,7 @@ keyed!(NumberField {
     PartsListColumns,
     PartLabelWidthPt,
     PageMarginPt,
+    DynamicsFontSize,
 });
 keyed!(FlagField {
     MergeDuplicateMeasuresAcrossParts,
@@ -134,6 +135,7 @@ value!(TextStyle {
 value!(NumberField {
     RowHeight, MaxMeasuresPerSystem, NoteNumberWidth, PartsListColumns,
     PartLabelWidthPt, PageMarginPt,
+    DynamicsFontSize,
 } . number: Positive);
 value!(FlagField { MergeDuplicateMeasuresAcrossParts, HideRestingParts, HideSystemDividers } . flag: Flag);
 

@@ -240,7 +240,11 @@ pub(crate) fn expand_system_to_rows(
                     part_tuplet_brackets,
                     has_guitar_diagrams: bands.has_guitar_diagrams(part_idx),
                     articulation_clearance: bands.articulation_clearance(part_idx, base),
-                    dynamics_band_height: bands.dynamics_band_height(part_idx, base),
+                    dynamics_band_height: bands.dynamics_band_height(
+                        part_idx,
+                        base,
+                        lyric_sizing.dynamics_font_extra_height,
+                    ),
                     measure_layout,
                     notes_vertical_padding_pt: lyric_sizing.notes_vertical_padding_pt,
                 },

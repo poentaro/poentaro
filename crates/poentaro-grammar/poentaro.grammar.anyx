@@ -78,6 +78,7 @@ number field: ONE OF [
   parts list columns: ANYFIX CALL [key: WORDS "parts list columns", number: positive],
   part label width pt: ANYFIX CALL [key: WORDS "part label width pt", number: positive],
   page margin pt: ANYFIX CALL [key: WORDS "page margin pt", number: positive],
+  dynamics font size: ANYFIX CALL [key: WORDS "dynamics font size", number: positive],
 ],
 
 ## `hide resting parts : yes`.

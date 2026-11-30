@@ -268,6 +268,7 @@ fn dense_measure_renders_wider_than_sparse_measure_in_same_system() {
             },
             click_target_padding_pt: 12.0,
             notes_vertical_padding_pt: 0.0,
+            dynamics_font_extra_height: 0.0,
         },
     );
     let row = &rows[0];
@@ -307,6 +308,7 @@ fn equal_density_measures_render_at_equal_width() {
             },
             click_target_padding_pt: 12.0,
             notes_vertical_padding_pt: 0.0,
+            dynamics_font_extra_height: 0.0,
         },
     );
     let row = &rows[0];
@@ -347,6 +349,7 @@ fn proportional_widths_sum_to_full_usable_music_width() {
             },
             click_target_padding_pt: 12.0,
             notes_vertical_padding_pt: 0.0,
+            dynamics_font_extra_height: 0.0,
         },
     );
     let row = &rows[0];

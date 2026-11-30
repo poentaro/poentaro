@@ -78,6 +78,7 @@ fn metadata_number_key_from_wit(key: MetadataNumberKey) -> parsed::MetadataNumbe
         MetadataNumberKey::PartsListColumns => parsed::MetadataNumberKey::PartsListColumns,
         MetadataNumberKey::PartLabelWidthPt => parsed::MetadataNumberKey::PartLabelWidthPt,
         MetadataNumberKey::PageMarginPt => parsed::MetadataNumberKey::PageMarginPt,
+        MetadataNumberKey::DynamicsFontSize => parsed::MetadataNumberKey::DynamicsFontSize,
     }
 }
 
@@ -155,7 +156,7 @@ fn font_size_default_to_wit(rule: grouped::FontSizeDefault) -> FontSizeDefault {
     }
 }
 
-fn metadata_defaults_to_wit(defaults: &grouped::Metadata) -> MetadataDefaults {
+fn metadata_defaults_to_wit(defaults: &grouped::Metadata, row_height: u32) -> MetadataDefaults {
     MetadataDefaults {
         title: defaults.title.clone(),
         subtitle: defaults.subtitle.clone(),
@@ -166,6 +167,10 @@ fn metadata_defaults_to_wit(defaults: &grouped::Metadata) -> MetadataDefaults {
         parts_list_columns: defaults.parts_list_columns,
         part_label_width_pt: defaults.part_label_width_pt,
         page_margin_pt: defaults.page_margin_pt,
+        dynamics_font_size: grouped::resolve_dynamics_font_size(
+            defaults.dynamics_font_size,
+            row_height,
+        ),
         merge_duplicate_measures_across_parts: defaults.merge_duplicate_measures_across_parts,
         hide_resting_parts: defaults.hide_resting_parts,
         hide_system_dividers: defaults.hide_system_dividers,
@@ -190,7 +195,10 @@ pub(super) fn metadata_fields_to_wit(fields: source_edit::MetadataFields) -> Met
                 font_size_default: font_size_default_to_wit(kind.font_size_default()),
             })
             .collect(),
-        defaults: metadata_defaults_to_wit(&defaults),
+        defaults: metadata_defaults_to_wit(
+            &defaults,
+            metadata.row_height.unwrap_or(defaults.row_height),
+        ),
         title: metadata.title,
         subtitle: metadata.subtitle,
         author: metadata.author,
@@ -200,6 +208,7 @@ pub(super) fn metadata_fields_to_wit(fields: source_edit::MetadataFields) -> Met
         parts_list_columns: metadata.parts_list_columns,
         part_label_width_pt: metadata.part_label_width_pt,
         page_margin_pt: metadata.page_margin_pt,
+        dynamics_font_size: metadata.dynamics_font_size,
         merge_duplicate_measures_across_parts: metadata.merge_duplicate_measures_across_parts,
         hide_resting_parts: metadata.hide_resting_parts,
         hide_system_dividers: metadata.hide_system_dividers,

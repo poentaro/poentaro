@@ -18,6 +18,7 @@ use std::collections::{HashMap, HashSet};
 pub(crate) struct SystemBands {
     pub(crate) tuplet_part_indices: HashSet<usize>,
     dynamics_part_indices: HashSet<usize>,
+    dynamic_level_part_indices: HashSet<usize>,
     articulation_clearances: HashMap<usize, f32>,
     pub(crate) guitar_diagram_part_indices: HashSet<usize>,
 }
@@ -43,6 +44,15 @@ impl SystemBands {
                                 )
                             })
                         })
+                })
+                .collect(),
+            dynamic_level_part_indices: (0..part_count)
+                .filter(|&idx| {
+                    system
+                        .iter()
+                        .filter_map(|block| block.rows.get(idx))
+                        .flat_map(|row| &row.elements)
+                        .any(|element| matches!(element.content, ElementContent::DynamicLevel(_)))
                 })
                 .collect(),
             articulation_clearances: (0..part_count)
@@ -100,8 +110,10 @@ impl SystemBands {
             .map_or(0.0, |clearance| base * clearance)
     }
 
-    pub(crate) fn dynamics_band_height(&self, part_idx: usize, base: f32) -> f32 {
-        if self.dynamics_part_indices.contains(&part_idx) {
+    pub(crate) fn dynamics_band_height(&self, part_idx: usize, base: f32, extra: f32) -> f32 {
+        if self.dynamic_level_part_indices.contains(&part_idx) {
+            1.15 * base + extra
+        } else if self.dynamics_part_indices.contains(&part_idx) {
             1.15 * base
         } else {
             0.0

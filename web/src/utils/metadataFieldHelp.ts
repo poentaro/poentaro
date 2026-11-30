@@ -36,6 +36,8 @@ export const metadataFieldHelp: Record<
 
 See **Part Label Width** below for the column's reserved width.`,
 
+  'dynamics-font-size':
+    'Size in points of dynamics markings such as mp and mf in numbered notation. Clear the field to restore its default.',
   'part-label-width-pt': `Fixed width (points) of the part-label column at the start of each system, shared by every system in the score regardless of how many measures/columns that system's music needs.`,
 
   'page-margin-pt': `Blank space (points) on every side of the page, between the paper's edge and the header, music and page number. A wider margin also narrows each system, so measures may wrap differently.`,

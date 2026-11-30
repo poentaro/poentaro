@@ -20,6 +20,15 @@ Feature: Edit Metadata modal
     And I close the metadata modal with Escape
     Then the editor source and stored source both contain "row height 30"
 
+  Scenario: Editing Dynamics Font Size updates the source
+    Given the edit-metadata-modal test fixture is loaded
+    When I open the Edit Metadata modal
+    And I fill the Row Height numeric field with "40"
+    Then the "Dynamics Font Size" field's placeholder is "22"
+    When I fill the "Dynamics Font Size" field with "36"
+    And I close the metadata modal with Escape
+    Then the editor source and stored source both contain "dynamics font size 36"
+
   Scenario: Clearing an optional field removes it from the source
     Given the edit-metadata-modal test fixture is loaded
     When I open the Edit Metadata modal
