@@ -185,7 +185,7 @@ fn build_page_rows(params: &PageRowsParams<'_>) -> PageRowsResult {
             config,
         ));
         if system_has_any_decoration(system) {
-            rows.push(make_decoration_row(system, &measure_layout));
+            rows.push(make_decoration_row(system, &measure_layout, config));
         }
         let abs_sys = abs_system_index_start + sys_idx;
         let system_arcs: HashMap<usize, Vec<GridElement>> = first

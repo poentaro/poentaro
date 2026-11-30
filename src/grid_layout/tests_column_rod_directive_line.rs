@@ -100,6 +100,7 @@ fn measure_rod_widens_to_fit_a_long_directive_line() {
         key: Some("C Major".to_string()),
         bpm: Some(120),
         time_signature: Some((4, 4)),
+        tempo_extender: None,
     };
     wide_directive_block.decorations = vec![decoration.clone()];
     let ordinary_block = make_block_with_notes("S", 4, 4);
@@ -183,6 +184,7 @@ fn two_adjacent_directive_lines_do_not_overlap() {
             key: None,
             bpm: None,
             time_signature: None,
+            tempo_extender: None,
         }];
         block
     };

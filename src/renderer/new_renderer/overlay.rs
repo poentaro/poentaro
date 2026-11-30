@@ -6,7 +6,7 @@ use super::click_targets::{
     render_measure_click_target, render_note_click_target, render_playback_cursor_target,
     render_secondary_click_target,
 };
-use super::directive_line::{render_directive_line, DirectiveLineArgs};
+use super::directive_line::{render_directive_line, render_tempo_extender, DirectiveLineArgs};
 
 /// The text/overlay half of [`render_element`]'s dispatch, split out for length.
 pub(super) fn render_overlay_element(
@@ -70,6 +70,9 @@ pub(super) fn render_overlay_element(
         }
         AbsoluteContent::DirectiveLine { .. } => {
             render_directive_line_overlay(elem, content, directive_row_offset)
+        }
+        AbsoluteContent::TempoExtender { width } => {
+            render_tempo_extender(elem, *width, directive_row_offset)
         }
         // See the matching comment in `render_note_glyph`: `render_element`'s
         // outer match exhaustively routes this fixed set of variants here.

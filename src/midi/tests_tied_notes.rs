@@ -58,6 +58,7 @@ fn tied_note_measure(
         time_signature,
         bpm,
         playback_tempo: None,
+        tempo_extender: None,
         key,
         annotation: None,
         label: None,

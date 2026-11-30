@@ -139,7 +139,7 @@ fn directive_event(
             .or_else(|| {
                 errors.push(RecoverableError::general(
                     span,
-                    "expected tempo=rit:BPM/BEATS, tempo=accel:BPM/BEATS, or tempo=a-tempo",
+                    "expected tempo=rit:BPM/BEATS, tempo=accel:BPM/BEATS (optionally followed by :\"TEXT\" and/or ...), or tempo=a-tempo",
                 ));
                 None
             }),
@@ -184,11 +184,18 @@ fn parse_tempo_value(value: &str) -> Option<TempoChange> {
     if value == "a-tempo" {
         return Some(TempoChange::Restore);
     }
-    let (direction, range) = value.split_once(':')?;
+    let (value, extender) = value
+        .strip_suffix("...")
+        .map_or((value, false), |rest| (rest, true));
+    let (direction, rest) = value.split_once(':')?;
     let direction = match direction {
         "rit" => TempoDirection::Slower,
         "accel" => TempoDirection::Faster,
         _ => return None,
+    };
+    let (range, marking) = match rest.split_once(':') {
+        Some((range, quoted)) => (range, Some(parse_tempo_marking(quoted)?)),
+        None => (rest, None),
     };
     let (target_bpm, quarter_notes) = range.split_once('/')?;
     let target_bpm = target_bpm
@@ -200,7 +207,18 @@ fn parse_tempo_value(value: &str) -> Option<TempoChange> {
         direction,
         target_bpm,
         quarter_notes,
+        marking,
+        extender,
     })
+}
+
+/// The `"poco rit."` of `tempo=rit:80/8:"poco rit."`: nonempty quoted text.
+fn parse_tempo_marking(quoted: &str) -> Option<String> {
+    quoted
+        .strip_prefix('"')
+        .and_then(|rest| rest.strip_suffix('"'))
+        .filter(|text| !text.trim().is_empty() && !text.contains('"'))
+        .map(str::to_owned)
 }
 
 /// Returns the text and its source span inside the quotes.

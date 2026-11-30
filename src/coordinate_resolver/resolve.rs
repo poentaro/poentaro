@@ -197,7 +197,10 @@ fn resolve_row_element(
         }
         HAlign::End => x_start + span_width,
     };
-    let bottom_padding = if matches!(el.content, GridContent::DirectiveLine { .. }) {
+    let bottom_padding = if matches!(
+        el.content,
+        GridContent::DirectiveLine { .. } | GridContent::TempoExtender { .. }
+    ) {
         crate::font_metrics::DIRECTIVE_LINE_BOTTOM_PADDING
     } else if el.valign == VAlign::Bottom && matches!(el.content, GridContent::Text { .. }) {
         // The only `GridContent::Text` element ever bottom-aligned is the

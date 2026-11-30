@@ -19,6 +19,11 @@ pub struct AbsoluteElement {
 #[derive(Debug, Clone)]
 pub enum AbsoluteContent {
     DynamicLevel(&'static str),
+    /// A gradual tempo change's dotted extender line, `width` points long,
+    /// drawn on the directive row.
+    TempoExtender {
+        width: f32,
+    },
     Breath,
     Hairpin {
         width: f32,

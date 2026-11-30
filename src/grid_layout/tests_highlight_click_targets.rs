@@ -15,6 +15,7 @@ fn block_with_directive(col_count: u32, label: Option<&str>, bar_number: u32) ->
         key: None,
         bpm: None,
         time_signature: None,
+        tempo_extender: None,
     }];
     block
 }

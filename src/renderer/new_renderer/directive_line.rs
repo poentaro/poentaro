@@ -145,6 +145,27 @@ fn render_annotation(text: &str, x: f32, y: f32) -> SvgElement {
     }
 }
 
+/// A tempo change's extender: evenly spaced dots on the marking's baseline,
+/// moved by `directive_row_offset` like the rest of the directive row.
+pub(super) fn render_tempo_extender(
+    elem: &AbsoluteElement,
+    width: f32,
+    directive_row_offset: Offset,
+) -> Vec<SvgElement> {
+    const DOT_SPACING: f32 = 4.0;
+    let x = elem.x + directive_row_offset.x as f32;
+    let y = elem.y + directive_row_offset.y as f32 + ANNOTATION_FONT_SIZE * 0.25;
+    let count = (width / DOT_SPACING).floor() as usize + 1;
+    (0..count)
+        .map(|index| SvgElement {
+            x: x + index as f32 * DOT_SPACING,
+            y,
+            variant: Some(SvgVariant::DirectiveLine),
+            kind: SvgKind::Circle { r: 0.6 },
+        })
+        .collect()
+}
+
 /// The directive-line elements a section-label group wraps alongside the
 /// label's own text/box, so they move together under `directive_row_offset`.
 struct SectionLabelSiblingElements {

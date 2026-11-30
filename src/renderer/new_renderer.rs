@@ -193,7 +193,8 @@ fn render_element(elem: &AbsoluteElement, params: &RenderElementParams) -> Vec<S
         | AbsoluteContent::PartLabelClickTarget { .. }
         | AbsoluteContent::LyricClickTarget { .. }
         | AbsoluteContent::LyricLabelClickTarget { .. }
-        | AbsoluteContent::DirectiveLine { .. } => {
+        | AbsoluteContent::DirectiveLine { .. }
+        | AbsoluteContent::TempoExtender { .. } => {
             render_overlay_element(elem, &elem.content, *directive_row_offset)
         }
     }

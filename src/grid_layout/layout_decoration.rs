@@ -9,6 +9,8 @@ use crate::grid_layout::layout::{
 use crate::grid_layout::types::{
     GridContent, GridElement, GridRow, HAlign, Header, MeasureColumnLayout, PartListEntry, VAlign,
 };
+use crate::render_config::RenderConfig;
+use tempo_extender::tempo_extender_elements;
 
 /// Whether `block`'s (index `index` within its system) `DirectiveLine`
 /// decoration actually draws a line — the system's first block always does;
@@ -52,6 +54,7 @@ pub(crate) fn directive_line_rod_width(
         key,
         bpm,
         time_signature,
+        ..
     } = dec;
     let bar_number_span = bar_number.map(|n| TextSpan {
         content: n.to_string(),
@@ -113,6 +116,7 @@ fn directive_line_element(dec: &Decoration, col: u32, index: usize) -> Option<Gr
         key,
         bpm,
         time_signature,
+        ..
     } = dec;
     let show_directives = directive_line_should_emit(index, dec);
     if !show_directives && annotation.is_none() {
@@ -137,6 +141,7 @@ fn directive_line_element(dec: &Decoration, col: u32, index: usize) -> Option<Gr
 pub(super) fn make_decoration_row(
     system: &[MeasureBlock],
     measure_layout: &[MeasureColumnLayout],
+    config: &RenderConfig,
 ) -> GridRow {
     let total_musical_cols: u32 = system.iter().map(block_column_width).sum();
     let music_column_count = MUSIC_START_COL + total_musical_cols;
@@ -160,6 +165,7 @@ pub(super) fn make_decoration_row(
         }
         leading_barline_col += block_column_width(block);
     }
+    elements.extend(tempo_extender_elements(system, config));
 
     GridRow {
         height_pt: crate::font_metrics::directive_line_row_height(),
@@ -373,3 +379,6 @@ fn make_part_list_rows(entries: &[&PartListEntry], header: &Header) -> Vec<GridR
         })
         .collect()
 }
+
+#[path = "layout_tempo_extender.rs"]
+mod tempo_extender;

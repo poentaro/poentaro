@@ -4,6 +4,7 @@ use crate::error::{Diagnostic, RecoverableError, Span, Warning};
 #[path = "grouped_tempo.rs"]
 mod grouped_tempo;
 pub(crate) use grouped_tempo::PlaybackTempo;
+pub use grouped_tempo::TempoExtender;
 
 // ── Public final types ────────────────────────────────────────────────────────
 
@@ -210,6 +211,7 @@ pub struct MultiPartMeasure {
     pub time_signature: Option<TimeSignature>,
     pub bpm: Option<u32>,
     pub(crate) playback_tempo: Option<PlaybackTempo>,
+    pub tempo_extender: Option<TempoExtender>,
     pub key: Option<KeyChange>,
     pub annotation: Option<String>,
     pub label: Option<String>,
@@ -319,6 +321,7 @@ pub(crate) struct MeasureDirectives {
     pub(crate) time_signature: Option<TimeSignature>,
     pub(crate) bpm: Option<u32>,
     pub(crate) playback_tempo: Option<PlaybackTempo>,
+    pub(crate) tempo_extender: Option<TempoExtender>,
     pub(crate) tempo_diagnostics: Vec<Diagnostic>,
     pub(crate) key: Option<KeyChange>,
     pub(crate) annotation: Option<String>,

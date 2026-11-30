@@ -153,6 +153,7 @@ pub(super) fn one_measure_score() -> Score {
             }),
             bpm: Some(120),
             playback_tempo: None,
+            tempo_extender: None,
             key: Some(KeyChange {
                 note: Note {
                     name: NoteName::C,
@@ -244,6 +245,7 @@ fn one_note_score_with_octave_offset(octave_offset: i8) -> Score {
             }),
             bpm: Some(120),
             playback_tempo: None,
+            tempo_extender: None,
             key: Some(KeyChange {
                 note: Note {
                     name: NoteName::C,

@@ -10,6 +10,7 @@ mod lyrics;
 mod measure_audio;
 mod navigation_sequence_entry_range;
 mod render;
+mod tempo_extender;
 
 pub(super) fn count_note_on_events(midi_bytes: &[u8]) -> usize {
     let smf = Smf::parse(midi_bytes).expect("valid MIDI");

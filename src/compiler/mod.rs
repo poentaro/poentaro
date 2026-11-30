@@ -361,6 +361,7 @@ fn collect_decorations(measure: &MultiPartMeasure, bar_number: usize) -> Vec<Dec
             .time_signature
             .as_ref()
             .map(|ts| (ts.numerator as u32, ts.denominator as u32)),
+        tempo_extender: measure.tempo_extender,
     }]
 }
 
