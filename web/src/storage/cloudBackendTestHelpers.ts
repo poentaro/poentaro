@@ -1,6 +1,4 @@
-import { readFileSync } from 'node:fs'
-import { instantiate } from '../../../crates/poentaro-wasm/pkg-component/poentaro_wasm.js'
-import { setWasmRoot } from '../poentaroWasm'
+import { loadWasmForTests } from '../testing/loadWasmForTests'
 import { type CloudBackendConfig, createCloudBackend } from './cloudBackend'
 import { baseSnapshotHooks } from './cloudBackendOutbox'
 import { createFakeAppFiles, type FakeFile } from './fakeAppFiles'
@@ -14,17 +12,6 @@ const config = {
   token: 'test-token',
   account: 'test-account',
   workerHost: 'localhost:8787',
-}
-
-export async function installRealWasm(): Promise<void> {
-  const bytes = readFileSync(
-    new URL(
-      '../../../crates/poentaro-wasm/pkg-component/poentaro_wasm.core.wasm',
-      import.meta.url,
-    ),
-  )
-  const module = await WebAssembly.compile(bytes)
-  setWasmRoot(await instantiate(() => module, {}))
 }
 
 /** A cloud backend whose outbox runs on the real wasm decisions, an
@@ -74,7 +61,7 @@ export function createTestBackend(
       bases,
       texts,
       app: server.app,
-      ensureWasm: installRealWasm,
+      ensureWasm: loadWasmForTests,
     },
   )
   return {

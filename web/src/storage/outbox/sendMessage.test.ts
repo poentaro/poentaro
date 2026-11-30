@@ -2,11 +2,11 @@ import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import type { Message, SendRequest } from '../../poentaroWasm'
 import { SessionEnded } from '../../protocol/transport'
 import { WorkerRequestError } from '../../syncedShare/workerClient'
-import { installRealWasm } from '../cloudBackendTestHelpers'
+import { loadWasmForTests } from '../../testing/loadWasmForTests'
 import { createFakeAppFiles, type FakeFile } from '../fakeAppFiles'
 import { sendMessage } from './sendMessage'
 
-beforeAll(installRealWasm)
+beforeAll(loadWasmForTests)
 
 afterEach(() => {
   vi.useRealTimers()
