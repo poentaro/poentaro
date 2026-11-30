@@ -45,14 +45,13 @@ fn dynamics_font_size_applies_to_level_markings_and_can_follow_row_height() {
     let level_size = |source: &str| {
         let output = render(source);
         assert!(output.diagnostics.is_empty(), "{:?}", output.diagnostics);
+        let glyph = dynamic_glyphs::glyph("mf").unwrap();
         output
             .documents
             .iter()
             .flat_map(|page| &page.elements)
             .find_map(|element| match &element.kind {
-                SvgKind::Text {
-                    content, font_size, ..
-                } if content == "mf" => Some(*font_size),
+                SvgKind::FilledOutline { path, scale } if *path == glyph.path => Some(*scale),
                 _ => None,
             })
             .expect("the mf level is rendered")
@@ -62,14 +61,27 @@ fn dynamics_font_size_applies_to_level_markings_and_can_follow_row_height() {
 }
 
 #[test]
+fn svg_exports_all_six_italic_dynamics_as_outlines() {
+    let source = DEMO
+        .replace("!p 1 2", "!p 1 !mp 2")
+        .replace("!f 5 !> 4", "!f 5 !> !ff 4");
+    let output = render(&source);
+    assert!(output.diagnostics.is_empty(), "{:?}", output.diagnostics);
+    let svg = serializer::serialize(&output.documents, None).concat();
+
+    for level in ["pp", "p", "mp", "mf", "f", "ff"] {
+        let glyph = dynamic_glyphs::glyph(level).unwrap();
+        assert!(
+            svg.contains(&format!(r#"<path d="{}""#, glyph.path)),
+            "missing outline for {level}"
+        );
+    }
+}
+
+#[test]
 fn a_hairpin_runs_across_barlines_and_continues_after_a_system_break() {
     let output = render(DEMO);
     assert!(output.diagnostics.is_empty(), "{:?}", output.diagnostics);
-    let svg = serializer::serialize(&output.documents, None).concat();
-    for level in ["p", "f", "pp"] {
-        assert!(svg.contains(&format!(">{level}</text>")));
-    }
-
     let sides = hairpin_sides(&output.documents);
     // One continuous crescendo on system one; the diminuendo is split over two systems.
     assert_eq!(sides.len(), 6);

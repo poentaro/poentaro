@@ -1,6 +1,4 @@
-use crate::compositor::types::{
-    AbsoluteElement, DominantBaseline, FontFamily, FontWeight, TextAnchor,
-};
+use crate::compositor::types::AbsoluteElement;
 use crate::renderer::new_types::{SvgElement, SvgKind, SvgVariant};
 
 use super::RenderElementParams;
@@ -10,21 +8,18 @@ pub(super) fn level(
     level: &str,
     params: &RenderElementParams,
 ) -> Vec<SvgElement> {
-    vec![SvgElement {
-        x: elem.x,
-        y: elem.y - 0.24 * params.row_height,
-        variant: Some(SvgVariant::Text),
-        kind: SvgKind::Text {
-            content: level.to_string(),
-            font_size: params.dynamics_font_size,
-            anchor: TextAnchor::Start,
-            baseline: DominantBaseline::Middle,
-            font: FontFamily::Serif,
-            weight: FontWeight::Bold,
-            italic: true,
-            underline: false,
-        },
-    }]
+    crate::dynamic_glyphs::glyph(level)
+        .map(|glyph| SvgElement {
+            x: elem.x,
+            y: elem.y - 0.24 * params.row_height + 0.2 * params.dynamics_font_size,
+            variant: Some(SvgVariant::Text),
+            kind: SvgKind::FilledOutline {
+                path: glyph.path,
+                scale: params.dynamics_font_size,
+            },
+        })
+        .into_iter()
+        .collect()
 }
 
 pub(super) fn hairpin(
