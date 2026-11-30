@@ -1,6 +1,6 @@
 use crate::ast::grouped::{
     GroupedChordNote, GroupedMeasure, GroupedNote, GroupedPart, GroupedPercussionHit, GroupedRest,
-    NoteEvent, Notes, PositionedDynamic, TimeSignature,
+    NoteEvent, Notes, PositionedPartMark, TimeSignature,
 };
 use crate::ast::parsed::{
     ParsedChordNote, ParsedMeasureSlot, ParsedNote, ParsedPercussionHit, ParsedRest,
@@ -21,7 +21,7 @@ struct PartGrouper {
     slots: Vec<MeasureSlot>,
     current_notes: Vec<NoteEvent>,
     current_beat: u32,
-    dynamics: Vec<PositionedDynamic>,
+    part_marks: Vec<PositionedPartMark>,
     capacity: u32,
     /// Quarter-beat width of one beam group under the time signature currently in
     /// effect (see `GroupedMeasure::beat_group_size`): `4` for simple meters, `6`
@@ -53,7 +53,7 @@ impl PartGrouper {
             slots: Vec::new(),
             current_notes: Vec::new(),
             current_beat: 0,
-            dynamics: Vec::new(),
+            part_marks: Vec::new(),
             capacity,
             beat_group_size: Self::beat_group_size(&current_time_sig),
             resolution_multiplier: 1,
@@ -106,7 +106,7 @@ impl PartGrouper {
         let measure = GroupedMeasure {
             notes: Notes {
                 events: std::mem::take(&mut self.current_notes),
-                dynamics: std::mem::take(&mut self.dynamics),
+                part_marks: std::mem::take(&mut self.part_marks),
                 ..Notes::default()
             },
             source_span,
@@ -343,8 +343,8 @@ impl PartGrouper {
 
     fn process_event(&mut self, spanned: Spanned<ScoreEvent>) -> Result<(), IrrecoverableError> {
         match spanned.value {
-            ScoreEvent::Dynamic(mark) => {
-                self.dynamics.push(PositionedDynamic {
+            ScoreEvent::PartMark(mark) => {
+                self.part_marks.push(PositionedPartMark {
                     column: self.current_beat,
                     mark: Spanned::new(mark, spanned.span),
                 });

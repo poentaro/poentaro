@@ -76,11 +76,11 @@ fn apply_depth_to_event(event: &mut ScoreEvent, membership: u8, continuation: u8
     }
 }
 
-/// Zero-time dynamics at the end of a slur do not move its closing note.
-pub(super) fn without_trailing_dynamics(atoms: &mut [DepthEvent]) -> &mut [DepthEvent] {
+/// Zero-time part marks at the end of a slur do not move its closing note.
+pub(super) fn without_trailing_part_marks(atoms: &mut [DepthEvent]) -> &mut [DepthEvent] {
     let len = atoms
         .iter()
-        .rposition(|atom| !matches!(atom.spanned.value, ScoreEvent::Dynamic(_)))
+        .rposition(|atom| !matches!(atom.spanned.value, ScoreEvent::PartMark(_)))
         .map_or(0, |index| index + 1);
     atoms.get_mut(..len).unwrap_or_default()
 }

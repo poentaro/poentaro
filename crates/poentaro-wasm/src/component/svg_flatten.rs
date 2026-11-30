@@ -88,6 +88,10 @@ pub(super) fn svg_kind_out_to_wit(kind: &crate::svg_types::SvgKindOut) -> SvgKin
         SvgKindOut::RoundedBar { width, height } => {
             SvgKind::RoundedBar(svg_rounded_bar_kind_to_wit(*width, *height))
         }
+        SvgKindOut::FilledOutline { path, scale } => SvgKind::FilledOutline(SvgFilledOutlineKind {
+            path: path.clone(),
+            scale: *scale,
+        }),
         SvgKindOut::Path {
             control_x,
             control_y,

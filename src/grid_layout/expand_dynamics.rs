@@ -2,7 +2,7 @@ use crate::compiler::types::{ElementContent, MeasureRow};
 use crate::grid_layout::layout::MUSIC_START_COL;
 use crate::grid_layout::types::{GridContent, GridElement, GridRow, HAlign, VAlign};
 
-pub(super) fn add_dynamics(row: &MeasureRow, offset: u32, width: u32, sub_rows: &mut [GridRow]) {
+pub(super) fn add_part_marks(row: &MeasureRow, offset: u32, width: u32, sub_rows: &mut [GridRow]) {
     let Some(band) = sub_rows.first_mut() else {
         return;
     };
@@ -11,6 +11,10 @@ pub(super) fn add_dynamics(row: &MeasureRow, offset: u32, width: u32, sub_rows: 
     let part_end = row.elements.last().map_or(0, |element| element.column);
     for element in row.elements.iter().filter_map(|element| {
         let (start, end, content) = match element.content {
+            ElementContent::Breath => {
+                let column = first + element.column;
+                (column, column, GridContent::Breath)
+            }
             ElementContent::DynamicLevel(level) => {
                 let column = first + element.column;
                 (column, column, GridContent::DynamicLevel(level))

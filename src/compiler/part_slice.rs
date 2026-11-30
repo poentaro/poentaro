@@ -5,12 +5,11 @@ use super::timed_unit::TimedUnit;
 use super::tuplet_spans::{finish_tuplet_spans, record_tuplet_tag, TupletSpanContext};
 use super::PartSliceResult;
 use crate::ast::grouped::{GroupedRest, LyricsSlice, NoteEvent, PartSlice};
+use crate::ast::parsed::PartMark;
 use crate::chord_lyric_placement::place_chord_syllables;
 use crate::compiler::types::{ArcKind, ColumnElement, ElementContent, SlurSpan, TupletSpan};
 use crate::lyric_slots::measure_lyric_slots;
 use crate::pinyin::PinyinSyllable;
-
-// ── Top-level entry point ─────────────────────────────────────────────────────
 
 pub(super) struct PartSliceInput {
     pub(super) pending_opens: Vec<Option<PendingSlurOpen>>,
@@ -76,28 +75,7 @@ pub(super) fn compile_part_slice(
 
     preserve_cross_measure_slur_opens(&pending_chains, &mut pending_slur_opens, measure_index);
 
-    elements.extend(slice.notes.dynamics.iter().filter_map(|dynamic| {
-        let crate::ast::parsed::DynamicMark::Level(level) = dynamic.mark.value else {
-            return None;
-        };
-        Some(ColumnElement {
-            column: dynamic.column,
-            content: ElementContent::DynamicLevel(level),
-            note_id: None,
-        })
-    }));
-    elements.extend(
-        slice
-            .notes
-            .hairpins
-            .iter()
-            .copied()
-            .map(|hairpin| ColumnElement {
-                column: hairpin.from.unwrap_or(0),
-                content: ElementContent::Hairpin(hairpin),
-                note_id: None,
-            }),
-    );
+    append_part_marks(slice, &mut elements);
     elements.push(ColumnElement {
         column: col,
         content: ElementContent::BarLine,
@@ -113,6 +91,33 @@ pub(super) fn compile_part_slice(
         final_tie_note_id: prev_tie_note_id,
         final_next_note_id: next_note_id,
     }
+}
+
+fn append_part_marks(slice: &PartSlice, elements: &mut Vec<ColumnElement>) {
+    elements.extend(slice.notes.part_marks.iter().filter_map(|mark| {
+        let content = match mark.mark.value {
+            PartMark::Level(level) => ElementContent::DynamicLevel(level),
+            PartMark::Breath => ElementContent::Breath,
+            PartMark::Start { .. } | PartMark::End => return None,
+        };
+        Some(ColumnElement {
+            column: mark.column,
+            content,
+            note_id: None,
+        })
+    }));
+    elements.extend(
+        slice
+            .notes
+            .hairpins
+            .iter()
+            .copied()
+            .map(|hairpin| ColumnElement {
+                column: hairpin.from.unwrap_or(0),
+                content: ElementContent::Hairpin(hairpin),
+                note_id: None,
+            }),
+    );
 }
 
 /// Compiles a lyric part's row: a `Lyric` element at the column of each of its

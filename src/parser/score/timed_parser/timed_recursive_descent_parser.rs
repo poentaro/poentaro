@@ -155,7 +155,7 @@ impl<'a, H: TimedUnitHead> TimedRecursiveDescentParser<'a, H> {
                     let offset = *offset;
                     self.parse_repeat_unit(offset)?;
                 }
-                Some(TimedLexToken::Dynamic(mark)) => self.push_mark(ScoreEvent::Dynamic(*mark)),
+                Some(TimedLexToken::PartMark(mark)) => self.push_mark(ScoreEvent::PartMark(*mark)),
                 Some(TimedLexToken::Bpm(bpm)) => self.push_mark(ScoreEvent::BpmChange(*bpm)),
                 Some(TimedLexToken::KeyChange(key)) => {
                     self.push_mark(ScoreEvent::KeyChange(key.clone()))

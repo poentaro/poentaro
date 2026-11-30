@@ -1,0 +1,8 @@
+metadata { title "Breath marks", max measures per system 1 },
+
+parts ["Soprano" [S]: notes, "Alto" [A]: notes],
+
+score """
+    [S] 1 2 3 !breath 4
+    [A] 5 6 7 1
+    """,

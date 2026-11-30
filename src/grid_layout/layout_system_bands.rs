@@ -37,7 +37,9 @@ impl SystemBands {
                             row.elements.iter().any(|element| {
                                 matches!(
                                     element.content,
-                                    ElementContent::DynamicLevel(_) | ElementContent::Hairpin(_)
+                                    ElementContent::DynamicLevel(_)
+                                        | ElementContent::Hairpin(_)
+                                        | ElementContent::Breath
                                 )
                             })
                         })

@@ -26,7 +26,7 @@ pub struct BassDegree {
 
 #[derive(Debug, Clone, PartialEq)]
 pub enum ScoreEvent {
-    Dynamic(DynamicMark),
+    PartMark(PartMark),
     Note(ParsedNote),
     Chord(ParsedChordNote),
     PercussionHit(ParsedPercussionHit),
@@ -60,7 +60,8 @@ pub enum ScoreEvent {
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum DynamicMark {
+pub enum PartMark {
+    Breath,
     Level(&'static str),
     Start { crescendo: bool },
     End,

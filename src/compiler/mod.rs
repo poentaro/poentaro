@@ -180,7 +180,7 @@ pub(crate) fn is_resting(part_row: &PartRow) -> bool {
 
     // A non-lyric part is resting if all its notes are rests
     let events = slice.timing_events();
-    slice.notes.dynamics.is_empty()
+    slice.notes.part_marks.is_empty()
         && slice.notes.hairpins.is_empty()
         && !events.is_empty()
         && events

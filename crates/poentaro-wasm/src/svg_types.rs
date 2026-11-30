@@ -36,6 +36,7 @@ pub enum SvgVariantOut {
     Lyric,
     DirectiveLine,
     GuitarDiagram,
+    Breath,
     Fermata,
 }
 
@@ -81,6 +82,10 @@ pub enum SvgKindOut {
     RoundedBar {
         width: f32,
         height: f32,
+    },
+    FilledOutline {
+        path: String,
+        scale: f32,
     },
     Path {
         control_x: f32,

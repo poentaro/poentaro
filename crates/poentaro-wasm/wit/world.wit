@@ -235,6 +235,11 @@ world poentaro-wasm {
         height: f32,
     }
 
+    record svg-filled-outline-kind {
+        path: string,
+        scale: f32,
+    }
+
     record svg-path-kind {
         control-x: f32,
         control-y: f32,
@@ -294,6 +299,7 @@ world poentaro-wasm {
         circle(svg-circle-kind),
         ring-circle(svg-ring-circle-kind),
         rounded-bar(svg-rounded-bar-kind),
+        filled-outline(svg-filled-outline-kind),
         path(svg-path-kind),
         rect(svg-rect-kind),
         error-rect(svg-error-rect-kind),
@@ -323,6 +329,7 @@ world poentaro-wasm {
         lyric,
         directive-line,
         guitar-diagram,
+        breath,
         fermata,
     }
 

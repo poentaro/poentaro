@@ -164,7 +164,7 @@ pub(crate) fn expand_note_part(
     for (block_idx, block) in system.iter().enumerate() {
         let col_w = block_column_width(block);
         if let Some(part_row) = block.rows.get(part_idx) {
-            dynamics::add_dynamics(part_row, measure_col_offset, col_w, &mut sub_rows);
+            dynamics::add_part_marks(part_row, measure_col_offset, col_w, &mut sub_rows);
             expand_measure_elements(
                 part_row,
                 measure_col_offset,

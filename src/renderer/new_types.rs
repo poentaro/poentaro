@@ -24,6 +24,7 @@ pub enum SvgVariant {
     Underline,
     TieOrSlur,
     Fermata,
+    Breath,
     TupletBracket,
     BarLine,
     Lyric,
@@ -46,6 +47,7 @@ impl SvgVariant {
             Self::HorizontalLine => "horizontal-line",
             Self::Underline => "underline",
             Self::TieOrSlur => "tie-or-slur",
+            Self::Breath => "breath",
             Self::Fermata => "fermata",
             Self::TupletBracket => "tuplet-bracket",
             Self::BarLine => "bar-line",
@@ -238,6 +240,10 @@ pub enum SvgKind {
     RoundedBar {
         width: f32,
         height: f32,
+    },
+    FilledOutline {
+        path: &'static str,
+        scale: f32,
     },
     Path {
         // Quadratic bezier: x/y from SvgElement; control and end vary

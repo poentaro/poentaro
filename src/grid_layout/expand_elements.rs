@@ -32,7 +32,6 @@ pub(crate) fn push_head(
 
 pub(crate) struct MeasureRenderParams {
     pub(crate) head_sub: usize,
-    /// The guitar-diagram band, when the part draws one in this system.
     pub(crate) guitar_diagram_sub: Option<usize>,
     pub(crate) bar_height: f32,
     pub(crate) part_idx: usize,
@@ -394,6 +393,7 @@ fn push_note_element(
         | ElementContent::BarLine
         | ElementContent::Lyric { .. }
         | ElementContent::LyricLine { .. }
+        | ElementContent::Breath
         | ElementContent::DynamicLevel(_)
         | ElementContent::Hairpin(_) => {}
     }
