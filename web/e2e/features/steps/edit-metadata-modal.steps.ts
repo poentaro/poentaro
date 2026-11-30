@@ -238,9 +238,8 @@ When(
   'I choose {string} in the {string} dropdown',
   async ({ page }, optionLabel: string, ariaLabel: string) => {
     const modal = editMetadataModal(page)
-    await modal
-      .getByLabel(ariaLabel, { exact: true })
-      .selectOption({ label: optionLabel })
+    await modal.getByRole('button', { name: ariaLabel, exact: true }).click()
+    await page.getByRole('menuitem', { name: optionLabel, exact: true }).click()
   },
 )
 

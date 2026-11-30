@@ -1,6 +1,4 @@
-use crate::compositor::types::{
-    AbsoluteElement, DominantBaseline, FontFamily, FontWeight, TextAnchor,
-};
+use crate::compositor::types::{AbsoluteElement, DominantBaseline, FontWeight, TextAnchor};
 use crate::renderer::new_types::{SvgElement, SvgKind, SvgVariant};
 
 use super::RenderElementParams;
@@ -10,19 +8,24 @@ pub(super) fn level(
     level: &str,
     params: &RenderElementParams,
 ) -> Vec<SvgElement> {
+    let style = params.dynamics;
     vec![SvgElement {
-        x: elem.x,
+        x: elem.x + style.horizontal_padding_pt as f32,
         y: elem.y - 0.24 * params.row_height,
-        variant: Some(SvgVariant::Text),
+        variant: Some(SvgVariant::DynamicLevel),
         kind: SvgKind::Text {
             content: level.to_string(),
             font_size: params.dynamics_font_size,
             anchor: TextAnchor::Start,
             baseline: DominantBaseline::Middle,
-            font: FontFamily::Serif,
-            weight: FontWeight::Bold,
-            italic: true,
-            underline: false,
+            font: style.font_family,
+            weight: if style.bold {
+                FontWeight::Bold
+            } else {
+                FontWeight::Normal
+            },
+            italic: style.italic,
+            underline: style.underline,
         },
     }]
 }

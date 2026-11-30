@@ -39,6 +39,7 @@ fn render_page(page: &AbsolutePage, config: &RenderConfig) -> SvgDocument {
         chords_font_size,
         note_dash_font_size,
         dynamics_font_size: config.dynamics_font_size(),
+        dynamics: config.dynamics,
         note_number_width,
         directive_row_offset: config.directive_row_offset,
         notes_style: GlyphStyle {
@@ -107,6 +108,7 @@ struct RenderElementParams {
     chords_font_size: f32,
     note_dash_font_size: f32,
     dynamics_font_size: f32,
+    dynamics: crate::ast::grouped::TextStyle,
     note_number_width: f32,
     directive_row_offset: Offset,
     notes_style: GlyphStyle,

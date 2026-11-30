@@ -1,4 +1,4 @@
-metadata { title "Dynamics", max measures per system 2, dynamics font size 18 },
+metadata { title "Dynamics", max measures per system 2, dynamics style { font size 18, horizontal padding pt 3, vertical padding pt 2, bold: no, italic: no, underline: yes, font family: sans serif } },
 
 parts ["Melody" [M]: notes, "Harmony" [H]: notes],
 

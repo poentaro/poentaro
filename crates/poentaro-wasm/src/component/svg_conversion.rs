@@ -37,6 +37,7 @@ pub(super) fn svg_variant_to_wit(variant: crate::svg_types::SvgVariantOut) -> Sv
     use crate::svg_types::SvgVariantOut;
     match variant {
         SvgVariantOut::Text => SvgVariant::Text,
+        SvgVariantOut::DynamicLevel => SvgVariant::DynamicLevel,
         SvgVariantOut::NoteHead => SvgVariant::NoteHead,
         SvgVariantOut::UnplayableNoteHead => SvgVariant::UnplayableNoteHead,
         SvgVariantOut::HarmonicaSlide => SvgVariant::HarmonicaSlide,

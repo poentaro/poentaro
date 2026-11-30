@@ -68,6 +68,7 @@ text style: ONE OF [
   notes style: ANYFIX CALL [key: WORDS "notes style", style: style record],
   chords style: ANYFIX CALL [key: WORDS "chords style", style: style record],
   note dash style: ANYFIX CALL [key: WORDS "note dash style", style: style record],
+  dynamics style: ANYFIX CALL [key: WORDS "dynamics style", style: style record],
 ],
 
 ## `max measures per system 4`.

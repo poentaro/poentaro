@@ -6,8 +6,6 @@ mod grouped_tempo;
 pub(crate) use grouped_tempo::PlaybackTempo;
 pub use grouped_tempo::TempoExtender;
 
-// ── Public final types ────────────────────────────────────────────────────────
-
 #[path = "grouped_text_style.rs"]
 mod grouped_text_style;
 pub(crate) use grouped_text_style::{default_font_size, resolve_text_style, TextStyleDefaults};
@@ -43,7 +41,9 @@ pub struct Metadata {
     /// Blank margin in points on every side of the page: the space between
     /// the paper's edge and the header, music and page number. Default: 25.
     pub page_margin_pt: u32,
+    /// Explicit size only. The numbered renderer uses an unrounded percentage when unset.
     pub dynamics_font_size: Option<u32>,
+    pub dynamics: TextStyle,
     /// Title text style. `font_size` default: 150% of `row_height`.
     pub title_style: TextStyle,
     /// Subtitle text style. `font_size` default: 80% of `row_height`.

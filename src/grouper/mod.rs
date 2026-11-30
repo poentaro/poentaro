@@ -174,6 +174,7 @@ struct ResolvedTextStyles {
     notes: TextStyle,
     chords: TextStyle,
     note_dash: TextStyle,
+    dynamics: TextStyle,
 }
 
 /// Resolves every text kind's `TextStyle`, applying each documented default
@@ -236,6 +237,17 @@ fn resolve_text_styles(metadata: &ParsedMetadata, row_height: u32) -> ResolvedTe
                 font_family: crate::compositor::types::FontFamily::Monospace,
             },
         ),
+        dynamics: resolve_text_style(
+            metadata.dynamics_style,
+            font_size(TextStyleKind::Dynamics),
+            0,
+            0,
+            TextStyleDefaults {
+                bold: true,
+                italic: true,
+                font_family: crate::compositor::types::FontFamily::Serif,
+            },
+        ),
         note_dash: resolve_text_style(
             metadata.note_dash_style,
             font_size(TextStyleKind::NoteDash),
@@ -270,7 +282,8 @@ fn resolve_metadata(metadata: ParsedMetadata) -> Metadata {
             .part_label_width_pt
             .unwrap_or(DEFAULT_PART_LABEL_WIDTH_PT),
         page_margin_pt: metadata.page_margin_pt.unwrap_or(DEFAULT_PAGE_MARGIN_PT),
-        dynamics_font_size: metadata.dynamics_font_size,
+        dynamics_font_size: metadata.dynamics_style.font_size,
+        dynamics: styles.dynamics,
         title_style: styles.title_style,
         subtitle_style: styles.subtitle_style,
         author_style: styles.author_style,

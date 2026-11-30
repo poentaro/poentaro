@@ -166,11 +166,13 @@ fn note_head_weight(
 
 pub(super) fn column_weight(content: &ElementContent, config: &RenderConfig) -> f32 {
     match content {
-        ElementContent::DynamicLevel(level) => font_metrics::text_width_for_family(
-            FontFamily::Serif,
-            level,
-            config.dynamics_font_size(),
-        ),
+        ElementContent::DynamicLevel(level) => {
+            font_metrics::text_width_for_family(
+                config.dynamics.font_family,
+                level,
+                config.dynamics_font_size(),
+            ) + config.dynamics.horizontal_padding_pt as f32
+        }
         ElementContent::Hairpin(_) | ElementContent::Breath => 0.0,
         ElementContent::NoteHead {
             pitch,

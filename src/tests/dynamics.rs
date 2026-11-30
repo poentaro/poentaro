@@ -37,7 +37,12 @@ fn hairpin_sides(documents: &[SvgDocument]) -> Vec<HairpinSide> {
 
 #[test]
 fn dynamics_font_size_applies_to_level_markings_and_can_follow_row_height() {
-    let source = DEMO.replace("dynamics font size 18", "row height 40");
+    let source = DEMO
+        .replace(
+            "max measures per system 2",
+            "max measures per system 2, row height 40",
+        )
+        .replace("font size 18, ", "");
     let level_size = |source: &str| {
         let output = render(source);
         assert!(output.diagnostics.is_empty(), "{:?}", output.diagnostics);
@@ -55,6 +60,8 @@ fn dynamics_font_size_applies_to_level_markings_and_can_follow_row_height() {
     };
     assert_eq!(level_size(&source), 22.0);
     assert_eq!(level_size(DEMO), 18.0);
+    let legacy = source.replace("row height 40", "row height 40, dynamics font size 19");
+    assert_eq!(level_size(&legacy), 19.0);
 }
 
 #[test]
@@ -100,4 +107,56 @@ fn an_unmatched_hairpin_marker_is_reported_without_hiding_the_score() {
         .message()
         .contains("no matching hairpin"));
     assert_eq!(hairpin_sides(&output.documents).len(), 4);
+}
+
+#[test]
+fn dynamics_style_controls_rendered_text_and_spacing() {
+    use crate::compositor::types::{FontFamily, FontWeight};
+    use crate::renderer::new_types::SvgElement;
+
+    fn first_mark(source: &str) -> SvgElement {
+        let output = render(source);
+        assert!(output.diagnostics.is_empty(), "{:?}", output.diagnostics);
+        output
+            .documents
+            .into_iter()
+            .flat_map(|page| page.elements)
+            .find(
+                |element| matches!(&element.kind, SvgKind::Text { content, .. } if content == "p"),
+            )
+            .expect("the p level is rendered")
+    }
+
+    let styled = first_mark(DEMO);
+    assert!(matches!(
+        styled.kind,
+        SvgKind::Text {
+            font: FontFamily::SansSerif,
+            weight: FontWeight::Normal,
+            italic: false,
+            underline: true,
+            ..
+        }
+    ));
+
+    let default = first_mark(&DEMO.replace(
+        "dynamics style { font size 18, horizontal padding pt 3, vertical padding pt 2, bold: no, italic: no, underline: yes, font family: sans serif }",
+        "dynamics font size 18",
+    ));
+    assert!(matches!(
+        default.kind,
+        SvgKind::Text {
+            font: FontFamily::Serif,
+            weight: FontWeight::Bold,
+            italic: true,
+            underline: false,
+            ..
+        }
+    ));
+
+    let without_padding =
+        first_mark(&DEMO.replace("horizontal padding pt 3, vertical padding pt 2, ", ""));
+    // Redistributing column widths can also move the glyph anchor slightly.
+    assert!((styled.x - without_padding.x - 3.0).abs() < 0.1);
+    assert!((styled.y - without_padding.y - 2.0).abs() < 0.01);
 }

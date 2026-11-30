@@ -87,6 +87,7 @@ keyed!(TextStyle {
     NotesStyle,
     ChordsStyle,
     NoteDashStyle,
+    DynamicsStyle,
 });
 keyed!(NumberField {
     RowHeight,
@@ -130,7 +131,7 @@ value!(TextField { Title, Subtitle, Author } . text: Spanned<StringLiteral>);
 value!(TextStyle {
     TitleStyle, SubtitleStyle, AuthorStyle, SequenceStyle, PartLegendStyle,
     MeasureNumberStyle, SectionLabelStyle, PartLabelStyle, PageNumberStyle,
-    RunningTitleStyle, LyricsStyle, NotesStyle, ChordsStyle, NoteDashStyle,
+    RunningTitleStyle, LyricsStyle, NotesStyle, ChordsStyle, NoteDashStyle, DynamicsStyle,
 } . style: StyleRecord);
 value!(NumberField {
     RowHeight, MaxMeasuresPerSystem, NoteNumberWidth, PartsListColumns,

@@ -313,6 +313,7 @@ world poentaro-wasm {
     // element depicts, written onto it as its `data-variant` styling hook.
     enum svg-variant {
         text,
+        dynamic-level,
         note-head,
         unplayable-note-head,
         harmonica-slide,
@@ -944,7 +945,7 @@ world poentaro-wasm {
 
     // One kind's fully resolved style when its style object is left unset.
     record text-style-defaults {
-        font-size: u32,
+        font-size: f64,
         horizontal-padding-pt: u32,
         vertical-padding-pt: u32,
         bold: bool,
@@ -969,7 +970,6 @@ world poentaro-wasm {
         parts-list-columns: u32,
         part-label-width-pt: u32,
         page-margin-pt: u32,
-        dynamics-font-size: f32,
         merge-duplicate-measures-across-parts: bool,
         hide-resting-parts: bool,
         hide-system-dividers: bool,
@@ -996,6 +996,7 @@ world poentaro-wasm {
         notes,
         chords,
         note-dash,
+        dynamics,
     }
 
     // One kind's style object as written in the source; unset components are `none`.
@@ -1041,7 +1042,6 @@ world poentaro-wasm {
         parts-list-columns: option<u32>,
         part-label-width-pt: option<u32>,
         page-margin-pt: option<u32>,
-        dynamics-font-size: option<u32>,
         merge-duplicate-measures-across-parts: option<bool>,
         hide-resting-parts: option<bool>,
         hide-system-dividers: option<bool>,
@@ -1065,7 +1065,6 @@ world poentaro-wasm {
         parts-list-columns,
         part-label-width-pt,
         page-margin-pt,
-        dynamics-font-size,
     }
 
     enum metadata-flag-key {

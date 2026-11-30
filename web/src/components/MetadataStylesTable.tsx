@@ -1,3 +1,4 @@
+import { ChevronDownIcon } from '@radix-ui/react-icons'
 import { hasPreviewStyleFaces } from '../fontRoles'
 import type {
   TextStyleComponentValue,
@@ -5,7 +6,6 @@ import type {
   TextStyleFields,
   TextStyleKind,
 } from '../poentaroWasm'
-import { metadataFieldHelp } from '../utils/metadataFieldHelp'
 import { FieldLabel } from './FieldHelpModal'
 import {
   inheritedStyle,
@@ -20,6 +20,7 @@ import {
   fontFamilyOptionLabels,
   numericColumns,
 } from './metadataStyleColumns'
+import { ResponsiveMenu } from './ResponsiveMenu'
 
 export interface StyleRowSpec {
   kind: TextStyleKind
@@ -99,8 +100,10 @@ const styleToggleButtonDisabledStyle: React.CSSProperties = {
   cursor: 'not-allowed',
 }
 
-const fontFamilySelectStyle: React.CSSProperties = {
+const fontFamilyButtonStyle: React.CSSProperties = {
   width: '100%',
+  justifyContent: 'space-between',
+  paddingInline: '4px',
   height: '22px',
   fontSize: '11px',
   border: '1px solid #cbd5e0',
@@ -193,9 +196,9 @@ function StyleTableRow({
           <NumberStepper
             value={value[column.field] ?? ''}
             defaultValue={placeholder[column.field]}
-            min={0}
+            min={row.kind === 'dynamics' && column.field === 'fontSize' ? 1 : 0}
             aria-label={`${label} ${column.subLabel}`}
-            placeholder={String(placeholder[column.field])}
+            placeholder={String(Number(placeholder[column.field].toFixed(2)))}
             onChange={(text) => onChange(column.edit(optionalNumber(text)))}
           />
         </td>
@@ -203,6 +206,7 @@ function StyleTableRow({
       {booleanColumns.map((column) => {
         const checked = value[column.field] ?? placeholder[column.field]
         const unsupported =
+          row.kind !== 'dynamics' &&
           effectiveFontFamily != null &&
           column.selectsFontFace &&
           !hasPreviewStyleFaces(effectiveFontFamily)
@@ -231,81 +235,42 @@ function StyleTableRow({
       })}
       <td style={tdStyle}>
         {showFontFamily && (
-          <select
-            aria-label={`${label} Font Family`}
-            style={{
-              ...fontFamilySelectStyle,
-              ...mutedIfInherited(value.fontFamily),
-            }}
-            value={value.fontFamily ?? placeholder.fontFamily}
-            onChange={(e) =>
-              onChange({
-                tag: 'font-family',
-                val: fontFamilyChoices.find(
-                  (choice) => choice === e.target.value,
-                ),
-              })
-            }
-          >
-            {fontFamilyChoices.map((option) => (
-              <option key={option} value={option}>
-                {fontFamilyOptionLabels[option]}
-              </option>
-            ))}
-          </select>
+          <ResponsiveMenu.Root>
+            <ResponsiveMenu.Trigger asChild>
+              <button
+                type="button"
+                className="preview-export-btn"
+                aria-label={`${label} Font Family`}
+                style={{
+                  ...fontFamilyButtonStyle,
+                  ...mutedIfInherited(value.fontFamily),
+                }}
+              >
+                {
+                  fontFamilyOptionLabels[
+                    value.fontFamily ?? placeholder.fontFamily
+                  ]
+                }
+                <ChevronDownIcon aria-hidden />
+              </button>
+            </ResponsiveMenu.Trigger>
+            <ResponsiveMenu.Content
+              className="export-menu-list"
+              title={`${label} Font Family`}
+            >
+              {fontFamilyChoices.map((option) => (
+                <ResponsiveMenu.Item
+                  key={option}
+                  className="export-menu-item"
+                  onSelect={() => onChange({ tag: 'font-family', val: option })}
+                >
+                  {fontFamilyOptionLabels[option]}
+                </ResponsiveMenu.Item>
+              ))}
+            </ResponsiveMenu.Content>
+          </ResponsiveMenu.Root>
         )}
       </td>
-    </tr>
-  )
-}
-
-interface DynamicsFontSizeProps {
-  value: number | undefined
-  defaultValue: number
-  editingPreset: boolean
-  onChange: (value: number | undefined) => void
-}
-
-function DynamicsStyleRow({
-  value,
-  defaultValue,
-  editingPreset,
-  onChange,
-  showHelp,
-}: DynamicsFontSizeProps & {
-  showHelp: (label: string, help: string) => void
-}) {
-  const label = 'Dynamics Style'
-  return (
-    <tr>
-      <td style={tdLabelStyle}>
-        <span style={{ display: 'inline-flex', alignItems: 'center' }}>
-          <FieldLabel
-            label={label}
-            help={metadataFieldHelp['dynamics-font-size']}
-            onShowHelp={showHelp}
-          />
-          <ResetOverrideButton
-            label={label}
-            onReset={
-              editingPreset && value != null
-                ? () => onChange(undefined)
-                : undefined
-            }
-          />
-        </span>
-      </td>
-      <td style={tdStyle}>
-        <NumberStepper
-          value={value ?? ''}
-          defaultValue={defaultValue}
-          min={1}
-          aria-label={`${label} Font Size`}
-          placeholder={String(Number(defaultValue.toFixed(2)))}
-          onChange={(text) => onChange(optionalNumber(text))}
-        />
-      </td>
-      <td style={tdStyle} colSpan={6} />
     </tr>
   )
 }
@@ -320,12 +285,10 @@ function DynamicsStyleRow({
  * `MetadataFieldsTableBody`). */
 export function MetadataStylesTable({
   rows,
-  dynamicsFontSize,
   showHelp,
   onChange,
 }: {
   rows: StyleRowSpec[]
-  dynamicsFontSize: DynamicsFontSizeProps
   showHelp: (label: string, help: string) => void
   onChange: (kind: TextStyleKind) => (value: TextStyleComponentValue) => void
 }) {
@@ -367,7 +330,6 @@ export function MetadataStylesTable({
             onChange={onChange(row.kind)}
           />
         ))}
-        <DynamicsStyleRow {...dynamicsFontSize} showHelp={showHelp} />
       </tbody>
     </table>
   )

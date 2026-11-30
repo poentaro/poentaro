@@ -20,6 +20,7 @@ pub struct SvgElementOut {
 #[serde(rename_all = "kebab-case")]
 pub enum SvgVariantOut {
     Text,
+    DynamicLevel,
     NoteHead,
     UnplayableNoteHead,
     HarmonicaSlide,

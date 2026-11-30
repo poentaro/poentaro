@@ -3,6 +3,7 @@ use crate::compositor::types::{DominantBaseline, FontFamily, FontWeight, TextAnc
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum SvgVariant {
     Text,
+    DynamicLevel,
     NoteHead,
     /// A note head whose label (a harmonica tab) names a pitch the
     /// instrument can't play, drawn in red. See `NoteHeadLabel::unplayable`.
@@ -36,6 +37,7 @@ impl SvgVariant {
     pub fn as_str(self) -> &'static str {
         match self {
             Self::Text => "text",
+            Self::DynamicLevel => "dynamic-level",
             Self::NoteHead => "note-head",
             Self::UnplayableNoteHead => "unplayable-note-head",
             Self::HarmonicaSlide => "harmonica-slide",

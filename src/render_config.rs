@@ -13,6 +13,7 @@ pub struct RenderConfig {
     /// `Metadata::page_margin_pt`).
     pub page_margin_pt: u32,
     pub dynamics_font_size: Option<u32>,
+    pub dynamics: crate::ast::grouped::TextStyle,
     /// `None` means no limit (see `Metadata::max_measures_per_system`).
     pub max_measures_per_system: Option<u32>,
     pub lyrics_font_size: u32,
@@ -132,6 +133,7 @@ impl RenderConfig {
             part_label_width_pt: meta.part_label_width_pt,
             page_margin_pt: meta.page_margin_pt,
             dynamics_font_size: meta.dynamics_font_size,
+            dynamics: meta.dynamics,
             max_measures_per_system: meta.max_measures_per_system,
             lyrics_font_size: meta.lyrics.font_size,
             notes_font_size: meta.notes.font_size,
@@ -257,7 +259,8 @@ impl RenderConfig {
             notes_vertical_padding_pt: self.notes_vertical_padding_pt(),
             dynamics_font_extra_height: (self.dynamics_font_size()
                 - crate::ast::grouped::resolve_dynamics_font_size(None, self.row_height))
-            .max(0.0),
+            .max(0.0)
+                + 2.0 * self.dynamics.vertical_padding_pt as f32,
         }
     }
 
@@ -327,6 +330,7 @@ mod tests {
             part_label_width_pt: 40,
             page_margin_pt: 25,
             dynamics_font_size: None,
+            dynamics: Default::default(),
             lyrics: crate::ast::grouped::TextStyle {
                 vertical_padding_pt: 12,
                 ..text_style(18)

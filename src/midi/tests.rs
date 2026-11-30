@@ -41,6 +41,7 @@ fn default_test_metadata() -> Metadata {
         part_label_width_pt: 40,
         page_margin_pt: 25,
         dynamics_font_size: None,
+        dynamics: Default::default(),
         lyrics: text_style(14, 4, 12),
         notes: text_style(14, 4, 0),
         chords: text_style(14, 4, 0),
