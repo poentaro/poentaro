@@ -1,11 +1,12 @@
 name: CI
 
-# Mirrors every job in `lefthook.yml`'s pre-commit pipeline, so a PR gets the
-# same gate a local commit on master does. Auto-fixing jobs (prek, cargo fmt,
-# biome) run here in check-only mode.
+# Runs the complete validation suite for PRs and merge queue candidates.
+# Auto-fixing local jobs (prek, cargo fmt, biome) run here in check-only mode.
 
 on:
   pull_request:
+  merge_group:
+    types: [checks_requested]
   push:
     branches: [master]
   workflow_dispatch:
@@ -113,7 +114,7 @@ jobs:
 
       - name: web-typecheck
         working-directory: web
-        run: pnpm run build:wasm-component && pnpm run build:worker-types && python3 ../scripts/check-wasm-size.py && pnpm exec tsc -b
+        run: python3 ../scripts/check-wasm-size.py && pnpm exec tsc -b
 
   # Builds the live-share-worker once and saves the cargo cache, so each e2e
   # shard below restores a warm build instead of compiling it from scratch.
