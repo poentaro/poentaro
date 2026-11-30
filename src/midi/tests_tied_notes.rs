@@ -22,6 +22,7 @@ fn tied_note_event(tied: bool) -> NoteEvent {
         dotted: false,
         double_dotted: false,
         fermata: false,
+        accent: false,
         slur_group_close_at_duration: None,
         tuplet: None,
     })

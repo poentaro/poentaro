@@ -43,6 +43,7 @@ fn notes_row(note_count: u32, bar_col: u32) -> MeasureRow {
                 dotted: false,
                 double_dotted: false,
                 fermata: false,
+                accent: false,
                 head_label: None,
             },
             note_id: None,

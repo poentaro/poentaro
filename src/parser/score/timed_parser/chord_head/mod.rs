@@ -101,6 +101,7 @@ impl TimedUnitHead for ChordHead {
             dotted,
             double_dotted,
             fermata: _,
+            accent: _,
             octave,
             group_membership,
             group_continuation,

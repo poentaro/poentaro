@@ -38,6 +38,7 @@ pub enum SvgVariantOut {
     GuitarDiagram,
     Breath,
     Fermata,
+    Accent,
 }
 
 #[derive(Debug, Clone, Serialize)]

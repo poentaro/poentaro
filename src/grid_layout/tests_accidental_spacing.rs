@@ -71,6 +71,7 @@ fn make_block_with_accidental_note(
                         dotted: false,
                         double_dotted: false,
                         fermata: false,
+                        accent: false,
                         head_label: None,
                     },
                     note_id: None,

@@ -17,6 +17,7 @@ pub(super) fn to_post_arc_content(content: &GridContent) -> Option<PostArcGridCo
             dotted,
             double_dotted,
             fermata,
+            accent,
             head_label,
         } => Some(PostArcGridContent::NoteHead {
             pitch: pitch.clone(),
@@ -25,6 +26,7 @@ pub(super) fn to_post_arc_content(content: &GridContent) -> Option<PostArcGridCo
             dotted: *dotted,
             double_dotted: *double_dotted,
             fermata: *fermata,
+            accent: *accent,
             head_label: head_label.clone(),
         }),
         GridContent::Rest {

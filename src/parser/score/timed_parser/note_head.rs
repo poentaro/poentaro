@@ -87,12 +87,17 @@ impl TimedUnitHead for NoteHead {
         true
     }
 
+    fn allows_accent() -> bool {
+        true
+    }
+
     fn to_event(head: &Self, attrs: EventAttrs) -> ScoreEvent {
         let EventAttrs {
             duration,
             dotted,
             double_dotted,
             fermata,
+            accent,
             octave,
             group_membership,
             group_continuation,
@@ -123,6 +128,7 @@ impl TimedUnitHead for NoteHead {
                 dotted,
                 double_dotted,
                 fermata,
+                accent,
                 slur_group_close_at_duration: None,
                 tuplet,
             })

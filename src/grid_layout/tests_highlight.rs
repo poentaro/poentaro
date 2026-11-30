@@ -16,6 +16,7 @@ fn simple_block(col_count: u32) -> MeasureBlock {
                 dotted: false,
                 double_dotted: false,
                 fermata: false,
+                accent: false,
                 head_label: None,
             },
             note_id: None,

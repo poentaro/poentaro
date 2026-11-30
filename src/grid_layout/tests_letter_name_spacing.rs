@@ -50,6 +50,7 @@ fn block_with_note(head_label: Option<NoteHeadLabel>, accidental: Accidental) ->
                         dotted: false,
                         double_dotted: false,
                         fermata: false,
+                        accent: false,
                         head_label,
                     },
                     note_id: None,

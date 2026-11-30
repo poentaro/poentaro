@@ -98,6 +98,7 @@ fn note_head(dotted: bool, double_dotted: bool) -> ElementContent {
         dotted,
         double_dotted,
         fermata: false,
+        accent: false,
         head_label: None,
     }
 }

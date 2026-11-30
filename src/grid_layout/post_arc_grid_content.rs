@@ -16,6 +16,7 @@ pub enum PostArcGridContent {
         dotted: bool,
         double_dotted: bool,
         fermata: bool,
+        accent: bool,
         head_label: Option<crate::compiler::NoteHeadLabel>,
     },
     Rest {

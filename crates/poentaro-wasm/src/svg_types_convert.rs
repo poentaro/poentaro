@@ -62,6 +62,7 @@ fn svg_variant_to_out(variant: SvgVariant) -> SvgVariantOut {
         SvgVariant::GuitarDiagram => SvgVariantOut::GuitarDiagram,
         SvgVariant::Breath => SvgVariantOut::Breath,
         SvgVariant::Fermata => SvgVariantOut::Fermata,
+        SvgVariant::Accent => SvgVariantOut::Accent,
     }
 }
 

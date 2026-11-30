@@ -313,9 +313,9 @@ pub(super) fn render_underline(elem: &AbsoluteElement, width: &f32) -> Vec<SvgEl
     }]
 }
 
-#[path = "glyph_renderers_fermata.rs"]
-mod fermata;
-pub(super) use fermata::render_fermata;
+#[path = "glyph_renderers_articulations.rs"]
+mod articulations;
+pub(super) use articulations::{render_accent, render_fermata};
 
 pub(super) fn render_tie_or_slur(
     elem: &AbsoluteElement,

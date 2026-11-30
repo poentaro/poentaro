@@ -140,8 +140,13 @@ fn note_pieces(
             let first = index == 0;
             let tie = tie_attribute(state.tied_in || !first, note.tie_to_next() || index < last);
             let fermata = fermata_attribute(first && note.fermata);
+            let accent = if first && note.accent {
+                " artic=\"acc\""
+            } else {
+                ""
+            };
             let open = format!(
-                "<note xml:id=\"{}\" pname=\"{}\" oct=\"{}\" dur=\"{}\"{}{}{tie}{fermata}",
+                "<note xml:id=\"{}\" pname=\"{}\" oct=\"{}\" dur=\"{}\"{}{}{tie}{fermata}{accent}",
                 if first {
                     id.clone()
                 } else {

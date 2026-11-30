@@ -266,6 +266,7 @@ impl PartGrouper {
                 dotted: pn.dotted,
                 double_dotted: pn.double_dotted,
                 fermata: pn.fermata,
+                accent: pn.accent,
                 slur_group_close_at_duration: pn.slur_group_close_at_duration,
                 tuplet: pn.tuplet,
             }),

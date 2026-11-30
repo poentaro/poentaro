@@ -34,7 +34,7 @@ pub(crate) struct NotePartParams<'a> {
     /// Whether this part draws a guitar-diagram band above everything else
     /// in this system (see `SystemBands`).
     pub(crate) has_guitar_diagrams: bool,
-    pub(crate) fermata_clearance: f32,
+    pub(crate) articulation_clearance: f32,
     pub(crate) dynamics_band_height: f32,
     pub(crate) measure_layout: &'a [MeasureColumnLayout],
     /// See `Metadata::notes.vertical_padding_pt` / `note_part_sub_row_heights`.
@@ -83,7 +83,7 @@ fn build_part_sub_rows(params: &NotePartParams<'_>) -> PartSubRows {
     };
     if !is_chord_only {
         if let Some(above_head) = musical_heights.get_mut(head_sub - 1) {
-            *above_head += params.fermata_clearance;
+            *above_head += params.articulation_clearance;
         }
     }
     let guitar_diagram_heights =
@@ -239,7 +239,7 @@ pub(crate) fn expand_system_to_rows(
                     part_arcs,
                     part_tuplet_brackets,
                     has_guitar_diagrams: bands.has_guitar_diagrams(part_idx),
-                    fermata_clearance: bands.fermata_clearance(part_idx, base),
+                    articulation_clearance: bands.articulation_clearance(part_idx, base),
                     dynamics_band_height: bands.dynamics_band_height(part_idx, base),
                     measure_layout,
                     notes_vertical_padding_pt: lyric_sizing.notes_vertical_padding_pt,

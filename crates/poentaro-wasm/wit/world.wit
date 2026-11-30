@@ -331,6 +331,7 @@ world poentaro-wasm {
         guitar-diagram,
         breath,
         fermata,
+        accent,
     }
 
     // `variant` is a reserved WIT keyword, so the field named `variant` in

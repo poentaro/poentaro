@@ -6,6 +6,7 @@ pub struct DurationParse {
     pub dotted: bool,
     pub double_dotted: bool,
     pub fermata: bool,
+    pub accent: bool,
     pub octave_up: i8,
     pub octave_down: i8,
     pub tie_to_next_span: Option<Span>,
@@ -24,6 +25,7 @@ struct DurationSuffixState {
     /// 3+ dots silently behaves the same as typing exactly 2, with no error.
     dot_count: u32,
     fermata: bool,
+    accent: bool,
     octave_up: i8,
     octave_down: i8,
     tie_to_next_span: Option<Span>,
@@ -38,6 +40,7 @@ struct DurationSuffixContext<'a> {
     is_rest: bool,
     allows_octave: bool,
     allows_fermata: bool,
+    allows_accent: bool,
     state: DurationSuffixState,
 }
 
@@ -69,6 +72,10 @@ impl DurationSuffixContext<'_> {
             }
             '^' if self.allows_fermata => {
                 self.state.fermata = true;
+                Ok(Some(index + 1))
+            }
+            '>' if self.allows_accent => {
+                self.state.accent = true;
                 Ok(Some(index + 1))
             }
             '~' => {
@@ -131,10 +138,12 @@ pub fn parse_duration_suffixes<H: TimedUnitHead>(
         is_rest,
         allows_octave: H::allows_octave_suffixes(),
         allows_fermata: H::allows_fermata(),
+        allows_accent: H::allows_accent() && !is_rest,
         state: DurationSuffixState {
             duration: 4,
             dot_count: 0,
             fermata: false,
+            accent: false,
             octave_up: 0,
             octave_down: 0,
             tie_to_next_span: None,
@@ -199,6 +208,7 @@ pub fn parse_duration_suffixes<H: TimedUnitHead>(
         dotted,
         double_dotted,
         fermata: context.state.fermata,
+        accent: context.state.accent,
         octave_up: context.state.octave_up,
         octave_down: context.state.octave_down,
         tie_to_next_span: context.state.tie_to_next_span,

@@ -2,6 +2,7 @@ pub(super) use super::*;
 
 use midly::{MidiMessage, Smf, TrackEventKind};
 
+mod accents;
 mod annotations;
 mod breath;
 mod dynamics;

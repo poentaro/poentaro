@@ -73,6 +73,7 @@ fn note_head(column: u32) -> ColumnElement {
             dotted: false,
             double_dotted: false,
             fermata: false,
+            accent: false,
             head_label: None,
         },
         note_id: None,

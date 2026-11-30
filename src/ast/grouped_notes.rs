@@ -75,6 +75,7 @@ pub struct GroupedNote {
     /// Only ever `true` when `dotted` is also `true`.
     pub double_dotted: bool,
     pub fermata: bool,
+    pub accent: bool,
     pub slur_group_close_at_duration: Option<u32>,
     /// The innermost `{...}` tuplet bracket this note belonged to before rescaling,
     /// if any.

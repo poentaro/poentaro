@@ -64,6 +64,7 @@ impl TimedUnitHead for PercussionHead {
             dotted,
             double_dotted,
             fermata: _,
+            accent: _,
             group_membership,
             group_continuation,
             tuplet,
