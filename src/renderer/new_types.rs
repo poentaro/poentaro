@@ -241,6 +241,10 @@ pub enum SvgKind {
         width: f32,
         height: f32,
     },
+    FilledOutline {
+        path: &'static str,
+        scale: f32,
+    },
     Path {
         // Quadratic bezier: x/y from SvgElement; control and end vary
         control_x: f32,

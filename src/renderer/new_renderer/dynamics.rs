@@ -44,19 +44,26 @@ pub(super) fn hairpin(
         .collect()
 }
 
+// U+1D112 (MUSICAL SYMBOL BREATH MARK), outlined from Noto Music Regular.
+// The normalized outline makes the glyph portable across SVG and PDF.
+// Source: https://github.com/google/fonts/blob/eb035545e0513acb2589a6a3ac38460530adabb8/ofl/notomusic/NotoMusic-Regular.ttf
+// License: fonts/NotoMusic-OFL.txt.
+const BREATH_OUTLINE: &str = concat!(
+    "M0.3 0.447Q0.287 0.45 0.27 0.452Q0.253 0.453 0.233 0.453",
+    "Q0.13 0.453 0.065 0.39Q0 0.327 0 0.233Q0 0.14 0.073 0.07",
+    "Q0.147 0 0.287 0Q0.437 0 0.518 0.103Q0.6 0.207 0.6 0.357",
+    "Q0.6 0.493 0.538 0.623Q0.477 0.753 0.368 0.852Q0.26 0.95 0.117 1",
+    "L0.103 0.943Q0.22 0.9 0.288 0.798Q0.357 0.697 0.357 0.59Q0.357 0.493 0.3 0.447Z",
+);
+
 pub(super) fn breath(elem: &AbsoluteElement, base: f32) -> SvgElement {
-    let x = elem.x;
-    let y = elem.y + 0.08 * base;
     SvgElement {
-        x: x + 0.05 * base,
-        y,
+        x: elem.x - 0.12 * base,
+        y: elem.y + 0.12 * base,
         variant: Some(SvgVariant::Breath),
-        kind: SvgKind::Path {
-            control_x: x + 0.19 * base,
-            control_y: y + 0.19 * base,
-            end_x: x - 0.04 * base,
-            end_y: y + 0.32 * base,
-            stroke_width: 0.08 * base,
+        kind: SvgKind::FilledOutline {
+            path: BREATH_OUTLINE,
+            scale: 0.34 * base,
         },
     }
 }

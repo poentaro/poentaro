@@ -70,6 +70,14 @@ fn serialize_element(el: &SvgElement, out: &mut String) {
         SvgKind::RingCircle { .. } | SvgKind::RoundedBar { .. } => {
             serialize_guitar_diagram_shape(el, out);
         }
+        SvgKind::FilledOutline { path, scale } => {
+            out.push_str(&format!(
+                r#"<path d="{path}" transform="translate({:.2} {:.2}) scale({scale:.2})"{} fill="black"/>"#,
+                el.x,
+                el.y,
+                variant_attr(el.variant),
+            ));
+        }
         SvgKind::Path {
             control_x,
             control_y,
