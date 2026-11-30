@@ -101,24 +101,9 @@ impl DirectiveGrouper {
                 tempo_extender: self.tempo.take_extender(&self.current_time_sig),
                 playback_tempo: self.tempo.take_measure(&self.current_time_sig),
                 tempo_diagnostics,
-                bpm: if self.bpm_changed {
-                    Some(self.tempo.fixed_bpm())
-                } else {
-                    None
-                },
-                time_signature: if self.time_sig_changed {
-                    Some(TimeSignature {
-                        numerator: self.current_time_sig.numerator,
-                        denominator: self.current_time_sig.denominator,
-                    })
-                } else {
-                    None
-                },
-                key: if self.key_changed {
-                    Some(self.current_key.clone())
-                } else {
-                    None
-                },
+                bpm: self.bpm_changed.then(|| self.tempo.fixed_bpm()),
+                time_signature: self.time_sig_changed.then(|| self.current_time_sig.clone()),
+                key: self.key_changed.then(|| self.current_key.clone()),
                 annotation,
                 label: pending_label,
                 merge_duplicate_measures_across_parts: self

@@ -28,8 +28,7 @@ pub struct Metadata {
     pub author: Option<String>,
     /// Row height in points. Controls font sizes, dot radii, and all vertical spacing. Default: 24.
     pub row_height: u32,
-    /// Maximum number of measures per system line before wrapping. `None`
-    /// (the default) means no limit: a system fills the page width.
+    /// Maximum number of measures per system line. Default `None`: no limit.
     pub max_measures_per_system: Option<u32>,
     /// Estimated rendered width of a single digit note number (0–9) in points. Default: 8.
     pub note_number_width: u32,
