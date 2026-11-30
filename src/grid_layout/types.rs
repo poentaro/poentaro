@@ -133,6 +133,7 @@ pub enum VAlign {
 #[derive(Debug, Clone)]
 pub enum GridContent {
     DynamicLevel(&'static str),
+    Breath,
     Hairpin {
         start_at_barline: bool,
         end_at_barline: bool,

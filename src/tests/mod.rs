@@ -3,6 +3,7 @@ pub(super) use super::*;
 use midly::{MidiMessage, Smf, TrackEventKind};
 
 mod annotations;
+mod breath;
 mod dynamics;
 mod lyrics;
 mod measure_audio;

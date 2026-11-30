@@ -99,17 +99,22 @@ pub(super) fn resolve_span_marking(
                 },
             })
         }
-        _ => resolve_dynamics(el, y, geometry, padding),
+        _ => resolve_part_mark(el, y, geometry, padding),
     }
 }
 
-fn resolve_dynamics(
+fn resolve_part_mark(
     el: &GridElement,
     y: f32,
     geometry: &ColumnGeometry,
     padding: f32,
 ) -> Option<AbsoluteElement> {
     match &el.content {
+        GridContent::Breath => Some(AbsoluteElement {
+            x: geometry.x_start(el.column as f32),
+            y,
+            content: AbsoluteContent::Breath,
+        }),
         GridContent::DynamicLevel(level) => Some(AbsoluteElement {
             x: geometry.glyph_left_anchor_x(el.column as f32, padding),
             y,

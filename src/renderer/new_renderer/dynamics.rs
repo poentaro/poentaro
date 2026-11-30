@@ -43,3 +43,20 @@ pub(super) fn hairpin(
         })
         .collect()
 }
+
+pub(super) fn breath(elem: &AbsoluteElement, base: f32) -> SvgElement {
+    let x = elem.x;
+    let y = elem.y + 0.08 * base;
+    SvgElement {
+        x: x + 0.05 * base,
+        y,
+        variant: Some(SvgVariant::Breath),
+        kind: SvgKind::Path {
+            control_x: x + 0.19 * base,
+            control_y: y + 0.19 * base,
+            end_x: x - 0.04 * base,
+            end_y: y + 0.32 * base,
+            stroke_width: 0.08 * base,
+        },
+    }
+}

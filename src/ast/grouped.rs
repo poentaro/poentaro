@@ -110,15 +110,15 @@ pub struct Metadata {
 #[derive(Clone, Default)]
 pub struct Notes {
     pub events: Vec<NoteEvent>,
-    pub(crate) dynamics: Vec<PositionedDynamic>,
+    pub(crate) part_marks: Vec<PositionedPartMark>,
     pub(crate) hairpins: Vec<HairpinSegment>,
     pub(crate) dynamics_warnings: Vec<Warning>,
 }
 
 #[derive(Clone)]
-pub(crate) struct PositionedDynamic {
+pub(crate) struct PositionedPartMark {
     pub(crate) column: u32,
-    pub(crate) mark: crate::error::Spanned<crate::ast::parsed::DynamicMark>,
+    pub(crate) mark: crate::error::Spanned<crate::ast::parsed::PartMark>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq)]

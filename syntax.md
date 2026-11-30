@@ -715,6 +715,16 @@ Poentaro plays the written duration.
 
 In `1 2 3^ 0^`, both note 3 and the following rest have a fermata.
 
+Place the mark after any octave and duration suffixes, as in `5'_^`.
+A repeat atom after a marked note starts an unmarked note.
+
+### Breath marks
+
+Write `!breath` as a separate token in a part’s score line. In
+`[S] 1 2 3 !breath 4`, the numbered score shows a breath mark between
+the third and fourth beats of the soprano part. The cue leaves the written
+durations and playback timing unchanged.
+
 ### Dynamics
 
 Write `!pp`, `!p`, `!mp`, `!mf`, `!f`, or `!ff` as a separate token in a
@@ -727,9 +737,6 @@ hairpin should end, either before another note or after the last beat of a
 measure. A hairpin can cross barlines and continues on the next system when
 the score wraps. Finish each hairpin before starting another in the same
 part. Dynamics affect the printed numbered score only.
-
-Place the mark after any octave and duration suffixes, as in `5'_^`.
-A repeat atom after a marked note starts an unmarked note.
 
 ### Repeat the last note/chord (`r`, bare `_`/`=`)
 

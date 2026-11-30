@@ -374,7 +374,7 @@ fn cut_offset(cluster_start: usize, tokens: &[Spanned<TimedLexToken>]) -> usize 
         .take_while(|token| {
             matches!(
                 token.value,
-                TimedLexToken::LParen | TimedLexToken::LBrace { .. } | TimedLexToken::Dynamic(_)
+                TimedLexToken::LParen | TimedLexToken::LBrace { .. } | TimedLexToken::PartMark(_)
             )
         })
         .last()

@@ -1,5 +1,5 @@
 use super::super::depth_event::{
-    annotate_slur_close_via_extension, without_trailing_dynamics, DepthEvent,
+    annotate_slur_close_via_extension, without_trailing_part_marks, DepthEvent,
 };
 use super::super::groups::{
     apply_closed_group_depth, apply_open_group_depth, implicit_tuplet_ratio,
@@ -112,7 +112,7 @@ impl<'a, H: TimedUnitHead> TimedRecursiveDescentParser<'a, H> {
                 if let Some(warning) = validate_group_note_count(note_count, &rparen_span) {
                     self.chord_errors.push(Diagnostic::Warning(warning));
                 } else if let Some(slice) = self.staging.get_mut(frame.segment_start..) {
-                    apply_closed_group_depth(without_trailing_dynamics(slice));
+                    apply_closed_group_depth(without_trailing_part_marks(slice));
                 }
             }
             _ => {
@@ -142,7 +142,7 @@ impl<'a, H: TimedUnitHead> TimedRecursiveDescentParser<'a, H> {
         if let Some(warning) = validate_group_note_count(note_count, &rparen_span) {
             self.chord_errors.push(Diagnostic::Warning(warning));
         } else if let Some(slice) = self.staging.get_mut(frame.segment_start..) {
-            let slice = without_trailing_dynamics(slice);
+            let slice = without_trailing_part_marks(slice);
             apply_closed_group_depth(slice);
             annotate_slur_close_via_extension(slice);
         }

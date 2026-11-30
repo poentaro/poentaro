@@ -1,4 +1,4 @@
-use crate::ast::parsed::{DynamicMark, KeyChange};
+use crate::ast::parsed::{KeyChange, PartMark};
 use crate::error::{IrrecoverableError, RecoverableError, Span, Spanned};
 
 #[path = "timed_lexer/directive_lexing.rs"]
@@ -25,7 +25,7 @@ pub enum LexContext {
 
 #[derive(Debug, Clone, PartialEq)]
 pub enum TimedLexToken {
-    Dynamic(DynamicMark),
+    PartMark(PartMark),
     LParen,
     RParen,
     LBrace { num: u32, den: Option<u32> },
@@ -145,7 +145,7 @@ fn lex_one_char(
         context,
     } = ctx;
     match c {
-        '!' if at_word_boundary => lex_dynamic(&line[i..], start, recoverable_errors),
+        '!' if at_word_boundary => lex_part_mark(&line[i..], start, recoverable_errors),
         '(' => emit_single_token(TimedLexToken::LParen, start, len, true),
         ')' => emit_single_token(TimedLexToken::RParen, start, len, true),
         '}' => emit_single_token(TimedLexToken::RBrace, start, len, true),
@@ -335,27 +335,28 @@ fn lex_high_digit_or_error(
     Ok((None, len, false))
 }
 
-fn lex_dynamic(source: &str, start: usize, errors: &mut Vec<RecoverableError>) -> LexCharResult {
+fn lex_part_mark(source: &str, start: usize, errors: &mut Vec<RecoverableError>) -> LexCharResult {
     let end = source
         .find(|c: char| c.is_whitespace() || matches!(c, '(' | ')' | '}'))
         .unwrap_or(source.len());
     let mark = match source.get(..end).unwrap_or_default() {
-        "!pp" => DynamicMark::Level("pp"),
-        "!p" => DynamicMark::Level("p"),
-        "!mp" => DynamicMark::Level("mp"),
-        "!mf" => DynamicMark::Level("mf"),
-        "!f" => DynamicMark::Level("f"),
-        "!ff" => DynamicMark::Level("ff"),
-        "!<" => DynamicMark::Start { crescendo: true },
-        "!>" => DynamicMark::Start { crescendo: false },
-        "!end" => DynamicMark::End,
+        "!breath" => PartMark::Breath,
+        "!pp" => PartMark::Level("pp"),
+        "!p" => PartMark::Level("p"),
+        "!mp" => PartMark::Level("mp"),
+        "!mf" => PartMark::Level("mf"),
+        "!f" => PartMark::Level("f"),
+        "!ff" => PartMark::Level("ff"),
+        "!<" => PartMark::Start { crescendo: true },
+        "!>" => PartMark::Start { crescendo: false },
+        "!end" => PartMark::End,
         _ => {
             errors.push(RecoverableError::general(
                 Span::new(start, start + end),
-                "unknown dynamic marking",
+                "unknown part marking",
             ));
             return Ok((None, end, true));
         }
     };
-    emit_single_token(TimedLexToken::Dynamic(mark), start, end, true)
+    emit_single_token(TimedLexToken::PartMark(mark), start, end, true)
 }

@@ -19,6 +19,7 @@ pub struct AbsoluteElement {
 #[derive(Debug, Clone)]
 pub enum AbsoluteContent {
     DynamicLevel(&'static str),
+    Breath,
     Hairpin {
         width: f32,
         start_opening: f32,

@@ -174,6 +174,7 @@ impl NoteHeadLabel {
 #[derive(Debug, Clone, PartialEq)]
 pub enum ElementContent {
     DynamicLevel(&'static str),
+    Breath,
     Hairpin(crate::ast::grouped::HairpinSegment),
     NoteHead {
         pitch: NumberedPitch,

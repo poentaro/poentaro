@@ -58,15 +58,15 @@ pub(in crate::grouper) fn group_timed_track(
                             .sum();
                         measure
                             .notes
-                            .dynamics
-                            .extend(grouper.dynamics.drain(..).map(|mut dynamic| {
-                                dynamic.column = end;
-                                dynamic
+                            .part_marks
+                            .extend(grouper.part_marks.drain(..).map(|mut mark| {
+                                mark.column = end;
+                                mark
                             }));
                     }
                 }
                 grouper.flush_measure();
-                grouper.dynamics.clear();
+                grouper.part_marks.clear();
             }
         }
     }

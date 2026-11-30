@@ -1,5 +1,5 @@
-use crate::ast::grouped::{GroupedMeasure, HairpinSegment, PositionedDynamic};
-use crate::ast::parsed::DynamicMark;
+use crate::ast::grouped::{GroupedMeasure, HairpinSegment, PositionedPartMark};
+use crate::ast::parsed::PartMark;
 use crate::error::{Span, Warning};
 
 #[derive(Clone, Copy)]
@@ -20,22 +20,22 @@ pub(super) fn resolve(measures: &mut [GroupedMeasure]) {
         let Some(measure) = measures.get_mut(index) else {
             continue;
         };
-        let marks = std::mem::take(&mut measure.notes.dynamics);
-        for PositionedDynamic { column, mark } in marks {
+        let marks = std::mem::take(&mut measure.notes.part_marks);
+        for PositionedPartMark { column, mark } in marks {
             let at = Position {
                 measure: index,
                 column,
             };
             match mark.value {
-                DynamicMark::Level(_) => {
+                PartMark::Level(_) | PartMark::Breath => {
                     if let Some(measure) = measures.get_mut(index) {
                         measure
                             .notes
-                            .dynamics
-                            .push(PositionedDynamic { column, mark });
+                            .part_marks
+                            .push(PositionedPartMark { column, mark });
                     }
                 }
-                DynamicMark::Start { crescendo } => {
+                PartMark::Start { crescendo } => {
                     if open.is_some() {
                         warn(
                             measures,
@@ -51,7 +51,7 @@ pub(super) fn resolve(measures: &mut [GroupedMeasure]) {
                         });
                     }
                 }
-                DynamicMark::End => match open.take() {
+                PartMark::End => match open.take() {
                     Some(OpenHairpin {
                         from, crescendo, ..
                     }) if from.measure != at.measure || from.column < at.column => {

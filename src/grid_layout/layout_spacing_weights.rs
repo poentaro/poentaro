@@ -171,7 +171,7 @@ pub(super) fn column_weight(content: &ElementContent, config: &RenderConfig) -> 
             level,
             crate::grid_layout::dynamic_font_size(config.row_height as f32),
         ),
-        ElementContent::Hairpin(_) => 0.0,
+        ElementContent::Hairpin(_) | ElementContent::Breath => 0.0,
         ElementContent::NoteHead {
             pitch,
             accidental,
