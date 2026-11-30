@@ -32,6 +32,7 @@ pub(super) struct ApiServer<'a> {
 }
 
 /// A verified session: what `account_from` makes of a bearer token.
+#[derive(Clone)]
 pub(crate) struct SignedIn {
     token: String,
     user_id: String,

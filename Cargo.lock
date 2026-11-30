@@ -97,28 +97,28 @@ checksum = "330a5ed07fa54e4702c9d6c4174f74427fc0ef6e214bbd677ae50a5099946470"
 [[package]]
 name = "anyx"
 version = "0.1.0"
-source = "git+https://github.com/wongjiahau/anyx?rev=c125fa4edb764b596137aa2ddd000242b81fa640#c125fa4edb764b596137aa2ddd000242b81fa640"
+source = "git+https://github.com/wongjiahau/anyx?rev=e7bb1c27121cc4a8b5bc5713d2e149e95d3731d4#e7bb1c27121cc4a8b5bc5713d2e149e95d3731d4"
 
 [[package]]
 name = "anyx"
 version = "0.1.0"
-source = "git+https://github.com/wongjiahau/anyx?rev=e7bb1c27121cc4a8b5bc5713d2e149e95d3731d4#e7bb1c27121cc4a8b5bc5713d2e149e95d3731d4"
+source = "git+https://github.com/wongjiahau/anyx?rev=f30c16e49715bcca352be2a8558356cccc3eb29b#f30c16e49715bcca352be2a8558356cccc3eb29b"
 
 [[package]]
 name = "anyx-core"
 version = "0.1.0"
-source = "git+https://github.com/wongjiahau/anyx?rev=c125fa4edb764b596137aa2ddd000242b81fa640#c125fa4edb764b596137aa2ddd000242b81fa640"
+source = "git+https://github.com/wongjiahau/anyx?rev=f30c16e49715bcca352be2a8558356cccc3eb29b#f30c16e49715bcca352be2a8558356cccc3eb29b"
 dependencies = [
- "anyx 0.1.0 (git+https://github.com/wongjiahau/anyx?rev=c125fa4edb764b596137aa2ddd000242b81fa640)",
+ "anyx 0.1.0 (git+https://github.com/wongjiahau/anyx?rev=f30c16e49715bcca352be2a8558356cccc3eb29b)",
  "regex",
 ]
 
 [[package]]
 name = "anyx-core-generate"
 version = "0.1.0"
-source = "git+https://github.com/wongjiahau/anyx?rev=c125fa4edb764b596137aa2ddd000242b81fa640#c125fa4edb764b596137aa2ddd000242b81fa640"
+source = "git+https://github.com/wongjiahau/anyx?rev=f30c16e49715bcca352be2a8558356cccc3eb29b#f30c16e49715bcca352be2a8558356cccc3eb29b"
 dependencies = [
- "anyx 0.1.0 (git+https://github.com/wongjiahau/anyx?rev=c125fa4edb764b596137aa2ddd000242b81fa640)",
+ "anyx 0.1.0 (git+https://github.com/wongjiahau/anyx?rev=f30c16e49715bcca352be2a8558356cccc3eb29b)",
  "anyx-core",
  "serde_json",
 ]
