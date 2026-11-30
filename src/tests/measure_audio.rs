@@ -218,6 +218,7 @@ fn write_wav_for_measure_range_from_source_second_measure_uses_context_key() {
         &MeasureRangeAudioOptions {
             enabled_tracks: None,
             metronome: false,
+            count_in: false,
             trim: None,
             vocals: &[],
         },
@@ -231,7 +232,7 @@ fn write_wav_for_measure_range_from_source_second_measure_uses_context_key() {
 #[test]
 fn write_wav_for_measure_range_from_source_returns_riff_wav() {
     let source = two_measure_source();
-    let wav = write_wav_for_measure_range_from_source(
+    let (wav, count_in_seconds) = write_wav_for_measure_range_from_source(
         source,
         "test.poentaro",
         &MeasureRangeSelection {
@@ -243,6 +244,7 @@ fn write_wav_for_measure_range_from_source_returns_riff_wav() {
         &MeasureRangeAudioOptions {
             enabled_tracks: None,
             metronome: false,
+            count_in: false,
             trim: None,
             vocals: &[],
         },
@@ -250,6 +252,7 @@ fn write_wav_for_measure_range_from_source_returns_riff_wav() {
         &[],
     )
     .unwrap();
+    assert!(count_in_seconds.abs() < f64::EPSILON);
     assert!(wav.len() > 4);
     assert_eq!(&wav[0..4], b"RIFF");
 }
@@ -270,6 +273,7 @@ fn write_wav_for_measure_range_from_source_out_of_range_clamps_to_last_measure()
         &MeasureRangeAudioOptions {
             enabled_tracks: None,
             metronome: false,
+            count_in: false,
             trim: None,
             vocals: &[],
         },

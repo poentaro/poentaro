@@ -242,14 +242,14 @@ pub(super) fn generate_wav_for_measure_range(
     sequence_entry_start_index: Option<u32>,
     sequence_entry_end_index: Option<u32>,
     enabled_tracks: Option<Vec<String>>,
-    metronome: bool,
+    clicks: PlaybackClicks,
     trim_start_s: Option<f64>,
     trim_end_s: Option<f64>,
     trim_next_note_start_s: Option<f64>,
     soundfont: Vec<u8>,
     vocals: Vec<f32>,
-) -> GenerateWavResponse {
-    generate_wav_response_to_wit(crate::responses::generate_wav_for_measure_range_response(
+) -> MeasureRangeWavResponse {
+    match crate::responses::generate_wav_for_measure_range_response(
         &source,
         start_index as usize,
         end_index as usize,
@@ -260,11 +260,18 @@ pub(super) fn generate_wav_for_measure_range(
             sequence_entry_end_index.map(|v| v as usize),
         ),
         enabled_tracks.as_deref(),
-        metronome,
+        clicks.metronome,
+        clicks.count_in,
         crate::trim_window(trim_start_s, trim_end_s, trim_next_note_start_s),
         soundfont,
         vocals,
-    ))
+    ) {
+        Ok((wav, count_in_seconds)) => MeasureRangeWavResponse::Ok(MeasureRangeWav {
+            wav,
+            count_in_seconds,
+        }),
+        Err(diagnostics) => MeasureRangeWavResponse::Err(diagnostics_error_to_wit(&diagnostics)),
+    }
 }
 
 pub(super) fn generate_mp3_for_measure_range(

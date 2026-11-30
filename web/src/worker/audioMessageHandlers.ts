@@ -94,19 +94,15 @@ export async function handleGenerateAudio(
   postMessage({ type: 'audioErr', id: msg.id } satisfies WorkerResponse)
 }
 
-/** Shifts every timing's `startS`/`endS` back by `trimStartS`, so they
- * stay relative to the start of a clip that Rust has sample-accurately
- * trimmed down to `[trimStartS, trimEndS]` (see `crate::wav::TrimWindow`)
- * instead of the full, untrimmed measure-range clip they were originally
- * computed against. */
+/** Aligns score timings with the clip after Rust adds a count-in or trims its start. */
 function shiftNoteTimings(
   timings: NoteTiming[],
-  trimStartS: number,
+  offsetS: number,
 ): NoteTiming[] {
   return timings.map((t) => ({
     ...t,
-    startS: t.startS - trimStartS,
-    endS: t.endS - trimStartS,
+    startS: t.startS + offsetS,
+    endS: t.endS + offsetS,
   }))
 }
 
@@ -181,7 +177,7 @@ export async function handleGenerateMeasureRangeAudio(
     msg.sequenceEntryStartIndex,
     msg.sequenceEntryEndIndex,
     msg.enabledTracks,
-    msg.metronome,
+    msg.clicks,
     trim?.startS,
     trim?.endS,
     trim?.nextNoteStartS,
@@ -190,13 +186,14 @@ export async function handleGenerateMeasureRangeAudio(
   )
   if (wavResult.tag === 'ok') {
     const wavBuffer = binaryBufferFromResult(wavResult.val.wav)
+    const offsetS = wavResult.val.countInSeconds - (trim?.startS ?? 0)
     postMessage(
       {
         type: 'measureRangeAudio',
         id: msg.id,
         wav: wavBuffer,
-        noteTimings: trim
-          ? shiftNoteTimings(fullRangeNoteTimings, trim.startS)
+        noteTimings: offsetS
+          ? shiftNoteTimings(fullRangeNoteTimings, offsetS)
           : fullRangeNoteTimings,
       } satisfies WorkerResponse,
       { transfer: [wavBuffer] },

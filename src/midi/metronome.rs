@@ -1,6 +1,6 @@
 use crate::ast::grouped::{MultiPartMeasure, TimeSignature};
 
-use super::{RawEvent, RawKind, PERCUSSION_CHANNEL, TPQ};
+use super::{tempo_events, RawEvent, RawKind, DEFAULT_MICROS_PER_BEAT, PERCUSSION_CHANNEL, TPQ};
 
 /// General MIDI percussion key for "Metronome Bell", used on the first beat of a measure.
 pub(super) const ACCENT_KEY: u8 = 34;
@@ -32,48 +32,70 @@ pub(super) fn metronome_events(
             if let Some(time_signature) = &measure.time_signature {
                 active_time_signature = Some(time_signature);
             }
-            let beat_ticks = beat_ticks(active_time_signature);
-            (start_tick..end_tick)
-                .step_by(beat_ticks)
-                .enumerate()
-                .flat_map(|(beat_index, tick)| {
-                    let note = if beat_index == 0 {
-                        ACCENT_KEY
-                    } else {
-                        BEAT_KEY
-                    };
-                    [
-                        RawEvent {
-                            tick,
-                            kind: RawKind::NoteOn {
-                                velocity: super::DEFAULT_VELOCITY,
-                                channel: PERCUSSION_CHANNEL,
-                                note,
-                            },
-                        },
-                        RawEvent {
-                            tick: tick + TICK_LENGTH,
-                            kind: RawKind::NoteOff {
-                                channel: PERCUSSION_CHANNEL,
-                                note,
-                            },
-                        },
-                    ]
-                })
-                .collect::<Vec<_>>()
+            clicks(start_tick, end_tick, active_time_signature)
         })
         .collect()
 }
 
+/// Add a full bar at the opening tempo, even when the score starts with a pickup.
+pub(super) fn prepend_count_in(first: &MultiPartMeasure, raw: &mut Vec<RawEvent>) -> (u32, f64) {
+    let time_signature = first.time_signature.as_ref();
+    let (numerator, denominator) = meter(time_signature);
+    let ticks = u32::from(TPQ) * 4 * u32::from(numerator) / u32::from(denominator.max(1));
+
+    // A zero-duration span emits only the tempo at the start, including for a ramp.
+    tempo_events::append(first, 0, 0, raw);
+    let micros_per_beat = raw
+        .last()
+        .and_then(|event| match event.kind {
+            RawKind::Tempo(micros) => Some(micros),
+            _ => None,
+        })
+        .unwrap_or(DEFAULT_MICROS_PER_BEAT);
+    raw.extend(clicks(0, ticks, time_signature));
+
+    let seconds = f64::from(ticks) / f64::from(TPQ) * f64::from(micros_per_beat) / 1_000_000.0;
+    (ticks, seconds)
+}
+
+fn clicks(
+    start_tick: u32,
+    end_tick: u32,
+    time_signature: Option<&TimeSignature>,
+) -> impl Iterator<Item = RawEvent> {
+    let beat_ticks = beat_ticks(time_signature);
+    (start_tick..end_tick)
+        .step_by(beat_ticks)
+        .enumerate()
+        .flat_map(|(beat_index, tick)| {
+            let note = if beat_index == 0 {
+                ACCENT_KEY
+            } else {
+                BEAT_KEY
+            };
+            [
+                RawEvent {
+                    tick,
+                    kind: RawKind::NoteOn {
+                        velocity: super::DEFAULT_VELOCITY,
+                        channel: PERCUSSION_CHANNEL,
+                        note,
+                    },
+                },
+                RawEvent {
+                    tick: tick + TICK_LENGTH,
+                    kind: RawKind::NoteOff {
+                        channel: PERCUSSION_CHANNEL,
+                        note,
+                    },
+                },
+            ]
+        })
+}
+
 /// Length of one beat in ticks. Compound meters (6/8, 9/8, 12/8) beat on the dotted quarter.
 fn beat_ticks(time_signature: Option<&TimeSignature>) -> usize {
-    let (numerator, denominator) = time_signature.map_or(
-        (
-            DEFAULT_TIME_SIGNATURE_NUMERATOR,
-            DEFAULT_TIME_SIGNATURE_DENOMINATOR,
-        ),
-        |t| (t.numerator, t.denominator),
-    );
+    let (numerator, denominator) = meter(time_signature);
     let denominator_unit_ticks = u32::from(TPQ) * 4 / u32::from(denominator.max(1));
     let is_compound = denominator == 8 && numerator > 3 && numerator % 3 == 0;
     let ticks = if is_compound {
@@ -82,4 +104,14 @@ fn beat_ticks(time_signature: Option<&TimeSignature>) -> usize {
         denominator_unit_ticks
     };
     ticks.max(1) as usize
+}
+
+fn meter(time_signature: Option<&TimeSignature>) -> (u8, u8) {
+    time_signature.map_or(
+        (
+            DEFAULT_TIME_SIGNATURE_NUMERATOR,
+            DEFAULT_TIME_SIGNATURE_DENOMINATOR,
+        ),
+        |t| (t.numerator, t.denominator),
+    )
 }

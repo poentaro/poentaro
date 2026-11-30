@@ -78,7 +78,7 @@ vi.mock('../../../crates/poentaro-wasm/pkg-component/poentaro_wasm.js', () => ({
           })),
           generateWavForMeasureRange: vi.fn(() => ({
             tag: 'ok',
-            val: { wav: new Uint8Array() },
+            val: { wav: new Uint8Array(), countInSeconds: 0 },
           })),
           listNoteTimings: vi.fn(() => ({
             tag: 'ok',
@@ -154,7 +154,7 @@ const raceMessages: WorkerRequest[] = [
     endMeasureIndex: 0,
     extendToLastOccurrence: false,
     respectSequence: false,
-    metronome: false,
+    clicks: { metronome: false, countIn: false },
   },
   {
     type: 'renderWithHighlightRange',

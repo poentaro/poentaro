@@ -70,7 +70,7 @@ pub fn measure_start_times_seconds(score: &Score) -> Result<Vec<f64>, Irrecovera
 pub(super) fn ticks_to_seconds(tick: u32, tempo_changes: &[(u32, u32)], tpq: u16) -> f64 {
     let mut elapsed_seconds = 0.0f64;
     let mut last_tick = 0u32;
-    let mut micros_per_beat = 500_000u32;
+    let mut micros_per_beat = super::DEFAULT_MICROS_PER_BEAT;
     for &(change_tick, micros) in tempo_changes {
         if change_tick >= tick {
             break;
