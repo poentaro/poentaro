@@ -6,6 +6,7 @@ use crate::renderer::new_renderer::GlyphStyle;
 use crate::renderer::new_types::{SvgElement, SvgKind, SvgVariant};
 
 pub(super) struct NoteRenderParams<'a> {
+    pub(super) accent: bool,
     pub(super) base_font_size: &'a f32,
     pub(super) note_number_width: &'a f32,
     pub(super) bold: bool,
@@ -113,6 +114,7 @@ pub(super) fn render_note_head(
     params: &NoteRenderParams<'_>,
 ) -> Vec<SvgElement> {
     let NoteRenderParams {
+        accent,
         base_font_size,
         note_number_width,
         bold,
@@ -121,7 +123,6 @@ pub(super) fn render_note_head(
         font_family,
     } = params;
     let mut results = Vec::new();
-
     // The sharp/flat accidental (if any) and its digit draw as one text run,
     // with the accidental leading, so the digit itself still lands at
     // `elem.x` (see `coordinate_resolver::resolve::flush_left_padding`,
@@ -163,12 +164,15 @@ pub(super) fn render_note_head(
         dots,
     ));
 
-    // Every decoration below still wants to sit relative to the digit's
-    // nominal center, so `center` reconstructs that from the flat,
-    // user-configurable `note_number_width` box, exactly as before this
-    // glyph was flush-left anchored.
+    // Center octave dots on the digit within its configured width.
     let center = elem.x + *note_number_width * 0.5;
-    results.extend(inline_octave_dots(center, elem.y, octave, **base_font_size));
+    results.extend(inline_octave_dots(
+        center,
+        elem.y,
+        octave,
+        **base_font_size,
+        *accent,
+    ));
     results.extend(glyph.slide_arrow(run_x, elem.y, *font_family, **base_font_size));
 
     results

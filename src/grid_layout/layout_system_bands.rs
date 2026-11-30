@@ -59,11 +59,13 @@ impl SystemBands {
                                 ..
                             } if fermata || accent => {
                                 let marks = match (fermata, accent) {
-                                    (true, true) => 1.32,
+                                    (true, true) => 1.50,
                                     (true, false) => 0.92,
                                     _ => 0.74,
                                 };
-                                Some(marks + 0.30 * f32::from(octave.max(0)))
+                                let upper_octave_gap =
+                                    if accent && octave > 0 { 0.30 } else { 0.0 };
+                                Some(marks + upper_octave_gap + 0.30 * f32::from(octave.max(0)))
                             }
                             ElementContent::Rest { fermata: true, .. } => Some(0.92),
                             _ => None,

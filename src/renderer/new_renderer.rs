@@ -255,6 +255,7 @@ fn render_note_body(
             octave,
             dotted,
             double_dotted,
+            accent,
             head_label,
             ..
         } => render_note_head(
@@ -267,6 +268,7 @@ fn render_note_body(
             *octave,
             &DotState::new(*dotted, *double_dotted),
             &NoteRenderParams {
+                accent: *accent,
                 base_font_size: notes_font_size,
                 note_number_width,
                 bold: notes_style.bold,

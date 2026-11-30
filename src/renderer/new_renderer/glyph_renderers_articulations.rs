@@ -12,7 +12,11 @@ pub(in crate::renderer::new_renderer) fn render_fermata(
     let center = elem.x + width * 0.5;
     // SVG middle alignment can place the ink above the nominal half-em.
     // Raise the dot and arc together to leave a visible gap over the glyph.
-    let accent_gap = if accent { 0.40 } else { 0.0 };
+    let accent_gap = if accent {
+        0.58 + upper_octave_accent_raise(octave)
+    } else {
+        0.0
+    };
     let y = elem.y - size * (1.10 + accent_gap + 0.30 * f32::from(octave.max(0)));
     let half_width = size * 0.30;
     [
@@ -39,7 +43,8 @@ pub(in crate::renderer::new_renderer) fn render_accent(
     width: f32,
 ) -> [SvgElement; 2] {
     let center = elem.x + width * 0.5;
-    let y = elem.y - size * (0.99 + 0.30 * f32::from(octave.max(0)));
+    let y = elem.y
+        - size * (0.99 + 0.30 * f32::from(octave.max(0)) + upper_octave_accent_raise(octave));
     let half_width = size * 0.28;
     [-1.0, 1.0].map(|side| SvgElement {
         x: center - half_width,
@@ -51,4 +56,13 @@ pub(in crate::renderer::new_renderer) fn render_accent(
             stroke_width: size * 0.065,
         },
     })
+}
+
+// A raised octave dot needs clearance from both the digit and the accent.
+fn upper_octave_accent_raise(octave: i8) -> f32 {
+    if octave > 0 {
+        0.30
+    } else {
+        0.0
+    }
 }
