@@ -320,6 +320,21 @@ Then('the preview pane scroll position is greater than 0', async ({ page }) => {
 })
 
 Then(
+  'the {string} field is in the Text Style table',
+  async ({ page }, ariaLabel: string) => {
+    const styles = editMetadataModal(page)
+      .getByRole('table')
+      .filter({
+        has: page.getByRole('columnheader', {
+          name: 'Text Style',
+          exact: true,
+        }),
+      })
+    await expect(styles.getByLabel(ariaLabel, { exact: true })).toBeVisible()
+  },
+)
+
+Then(
   "the {string} field's placeholder is {string}",
   async ({ page }, ariaLabel: string, placeholder: string) => {
     await expect(

@@ -169,6 +169,16 @@ export function EditMetadataModal({
               <div style={{ overflowX: 'auto' }}>
                 <MetadataStylesTable
                   rows={styleRows}
+                  dynamicsFontSize={{
+                    value: metadata.dynamicsFontSize,
+                    defaultValue: metadata.defaults.dynamicsFontSize,
+                    editingPreset,
+                    onChange: (value) =>
+                      onFieldChange({
+                        tag: 'number',
+                        val: { key: 'dynamics-font-size', value },
+                      }),
+                  }}
                   showHelp={showHelp}
                   onChange={setStyle}
                 />

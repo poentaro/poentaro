@@ -5,6 +5,7 @@ import type {
   TextStyleFields,
   TextStyleKind,
 } from '../poentaroWasm'
+import { metadataFieldHelp } from '../utils/metadataFieldHelp'
 import { FieldLabel } from './FieldHelpModal'
 import {
   inheritedStyle,
@@ -258,6 +259,57 @@ function StyleTableRow({
   )
 }
 
+interface DynamicsFontSizeProps {
+  value: number | undefined
+  defaultValue: number
+  editingPreset: boolean
+  onChange: (value: number | undefined) => void
+}
+
+function DynamicsStyleRow({
+  value,
+  defaultValue,
+  editingPreset,
+  onChange,
+  showHelp,
+}: DynamicsFontSizeProps & {
+  showHelp: (label: string, help: string) => void
+}) {
+  const label = 'Dynamics Style'
+  return (
+    <tr>
+      <td style={tdLabelStyle}>
+        <span style={{ display: 'inline-flex', alignItems: 'center' }}>
+          <FieldLabel
+            label={label}
+            help={metadataFieldHelp['dynamics-font-size']}
+            onShowHelp={showHelp}
+          />
+          <ResetOverrideButton
+            label={label}
+            onReset={
+              editingPreset && value != null
+                ? () => onChange(undefined)
+                : undefined
+            }
+          />
+        </span>
+      </td>
+      <td style={tdStyle}>
+        <NumberStepper
+          value={value ?? ''}
+          defaultValue={defaultValue}
+          min={1}
+          aria-label={`${label} Font Size`}
+          placeholder={String(Number(defaultValue.toFixed(2)))}
+          onChange={(text) => onChange(optionalNumber(text))}
+        />
+      </td>
+      <td style={tdStyle} colSpan={6} />
+    </tr>
+  )
+}
+
 /** The "Text Styles" half of `EditMetadataModal`'s field table: one row per
  * `<kind> = { font_size: N, horizontal_padding_pt: N, vertical_padding_pt:
  * N, bold: yes/no, italic: yes/no, underline: yes/no, font_family: ... }`
@@ -268,10 +320,12 @@ function StyleTableRow({
  * `MetadataFieldsTableBody`). */
 export function MetadataStylesTable({
   rows,
+  dynamicsFontSize,
   showHelp,
   onChange,
 }: {
   rows: StyleRowSpec[]
+  dynamicsFontSize: DynamicsFontSizeProps
   showHelp: (label: string, help: string) => void
   onChange: (kind: TextStyleKind) => (value: TextStyleComponentValue) => void
 }) {
@@ -313,6 +367,7 @@ export function MetadataStylesTable({
             onChange={onChange(row.kind)}
           />
         ))}
+        <DynamicsStyleRow {...dynamicsFontSize} showHelp={showHelp} />
       </tbody>
     </table>
   )
