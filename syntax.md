@@ -775,7 +775,7 @@ durations and playback timing unchanged.
 ### Dynamics
 
 Write `!pp`, `!p`, `!mp`, `!mf`, `!f`, or `!ff` as a separate token in a
-part’s score line. The dynamic is printed above that part at the current beat.
+part’s score line. The dynamic is printed in italics above that part at the current beat.
 For example, `!p 1 2 !mf 3 4` marks the first note piano and the third note
 mezzo-forte.
 

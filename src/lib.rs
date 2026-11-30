@@ -24,6 +24,7 @@ pub mod coordinate_resolver;
 pub mod desugar;
 pub mod document;
 mod document_render;
+mod dynamic_glyphs;
 pub mod error;
 pub mod error_reporter;
 pub mod file_tree;

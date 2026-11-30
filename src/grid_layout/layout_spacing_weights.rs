@@ -166,11 +166,8 @@ fn note_head_weight(
 
 pub(super) fn column_weight(content: &ElementContent, config: &RenderConfig) -> f32 {
     match content {
-        ElementContent::DynamicLevel(level) => font_metrics::text_width_for_family(
-            FontFamily::Serif,
-            level,
-            config.dynamics_font_size(),
-        ),
+        ElementContent::DynamicLevel(level) => crate::dynamic_glyphs::glyph(level)
+            .map_or(0.0, |glyph| glyph.width * config.dynamics_font_size()),
         ElementContent::Hairpin(_) | ElementContent::Breath => 0.0,
         ElementContent::NoteHead {
             pitch,
