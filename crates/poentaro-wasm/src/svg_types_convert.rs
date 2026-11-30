@@ -60,6 +60,7 @@ fn svg_variant_to_out(variant: SvgVariant) -> SvgVariantOut {
         SvgVariant::Lyric => SvgVariantOut::Lyric,
         SvgVariant::DirectiveLine => SvgVariantOut::DirectiveLine,
         SvgVariant::GuitarDiagram => SvgVariantOut::GuitarDiagram,
+        SvgVariant::Breath => SvgVariantOut::Breath,
         SvgVariant::Fermata => SvgVariantOut::Fermata,
     }
 }
@@ -210,6 +211,7 @@ fn svg_kind_to_out(kind: &SvgKind) -> SvgKindOut {
         SvgKind::Circle { r } => SvgKindOut::Circle { r: *r },
         SvgKind::RingCircle { r, stroke_width } => ring_circle_to_out(*r, *stroke_width),
         SvgKind::RoundedBar { width, height } => rounded_bar_to_out(*width, *height),
+        SvgKind::FilledOutline { path, scale } => filled_outline_to_out(path, *scale),
         SvgKind::Path {
             control_x,
             control_y,
@@ -283,5 +285,12 @@ fn text_with_tspans_to_out(
         baseline: dominant_baseline_to_out(baseline),
         font: font_family_to_out(font),
         spans: spans.iter().map(tspan_to_out).collect(),
+    }
+}
+
+fn filled_outline_to_out(path: &str, scale: f32) -> SvgKindOut {
+    SvgKindOut::FilledOutline {
+        path: path.to_owned(),
+        scale,
     }
 }

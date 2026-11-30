@@ -124,6 +124,16 @@ function renderSvgElement(doc: SvgDocument, index: number): ReactNode {
           fill="black"
         />
       )
+    case 'filled-outline':
+      return (
+        <path
+          key={key}
+          d={kind.path}
+          transform={`translate(${el.x} ${el.y}) scale(${kind.scale})`}
+          data-variant={el.variantTag satisfies DataVariant | undefined}
+          fill="black"
+        />
+      )
     case 'path':
       return (
         <path
