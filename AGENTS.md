@@ -145,6 +145,22 @@ expects), `sqruff` (SQL linter used by the pre-commit `sqruff` job — see
 because 0.34.1 fails to compile from crates.io (a `PathBuf == str` type error
 in `sqruff-cli-lib`) and newer releases require a rustc ahead of this repo's.
 
+### Building in multiple worktrees
+
+On a shared development machine, set `CARGO_BUILD_JOBS=2` in each
+agent's shell before running Cargo or `just worktree-setup`. If you have
+sccache installed, opt in with `RUSTC_WRAPPER=sccache` and
+`SCCACHE_CACHE_SIZE=2G` in those shells. The cache can reuse eligible
+compilation results across worktrees. Keep Cargo's target directory
+per worktree, since build and transpile commands consume files from
+that worktree's `target/`. If you have a global target override, set
+`CARGO_TARGET_DIR="$PWD/target"` from the worktree root. sccache still
+leaves build outputs on disk.
+
+The pre-commit hook runs quick checks before builds. The full Rust
+test suite, syntax examples, and browser suites run in PR CI. For local
+Rust testing, run `cargo test -p <package>` for the package you changed.
+
 ## Generating an SVG
 
 ```sh
