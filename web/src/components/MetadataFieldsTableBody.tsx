@@ -109,15 +109,6 @@ export function MetadataFieldsTableBody({
         onChange={setNumber('row-height')}
       />
       <NumberFieldRow
-        label="Dynamics Font Size"
-        help={metadataFieldHelp['dynamics-font-size']}
-        onShowHelp={showHelp}
-        value={metadata.dynamicsFontSize ?? ''}
-        placeholder={String(Number(d.dynamicsFontSize.toFixed(2)))}
-        onReset={resetNumber('dynamics-font-size', metadata.dynamicsFontSize)}
-        onChange={setNumber('dynamics-font-size')}
-      />
-      <NumberFieldRow
         label="Max Measures Per System"
         help={metadataFieldHelp['max-measures-per-system']}
         onShowHelp={showHelp}
