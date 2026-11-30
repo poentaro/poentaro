@@ -49,6 +49,7 @@ keyword_enum! {
         PartsListColumns => "parts_list_columns",
         PartLabelWidthPt => "part_label_width_pt",
         PageMarginPt => "page_margin_pt",
+        DynamicsFontSize => "dynamics_font_size",
     }
 }
 

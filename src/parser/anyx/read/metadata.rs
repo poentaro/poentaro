@@ -94,6 +94,7 @@ fn number_key(field: &NumberField) -> MetadataNumberKey {
         NumberField::PartsListColumns { .. } => MetadataNumberKey::PartsListColumns,
         NumberField::PartLabelWidthPt { .. } => MetadataNumberKey::PartLabelWidthPt,
         NumberField::PageMarginPt { .. } => MetadataNumberKey::PageMarginPt,
+        NumberField::DynamicsFontSize { .. } => MetadataNumberKey::DynamicsFontSize,
     }
 }
 

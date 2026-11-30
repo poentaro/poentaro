@@ -54,6 +54,7 @@ impl ParsedMetadata {
             MetadataNumberKey::PartsListColumns => &mut self.parts_list_columns,
             MetadataNumberKey::PartLabelWidthPt => &mut self.part_label_width_pt,
             MetadataNumberKey::PageMarginPt => &mut self.page_margin_pt,
+            MetadataNumberKey::DynamicsFontSize => &mut self.dynamics_font_size,
         }
     }
 
@@ -65,6 +66,7 @@ impl ParsedMetadata {
             MetadataNumberKey::PartsListColumns => self.parts_list_columns,
             MetadataNumberKey::PartLabelWidthPt => self.part_label_width_pt,
             MetadataNumberKey::PageMarginPt => self.page_margin_pt,
+            MetadataNumberKey::DynamicsFontSize => self.dynamics_font_size,
         }
     }
 

@@ -199,6 +199,7 @@ fn multi_measure_rest_block_renders_wide_enough_for_its_count_label_when_squeeze
             },
             click_target_padding_pt: 12.0,
             notes_vertical_padding_pt: 0.0,
+            dynamics_font_extra_height: 0.0,
         },
     );
     let row = &rows[0];
@@ -246,6 +247,7 @@ fn multi_measure_rest_block_keeps_horizontal_padding_even_when_squeezed_by_dense
             },
             click_target_padding_pt: 12.0,
             notes_vertical_padding_pt: 0.0,
+            dynamics_font_extra_height: 0.0,
         },
     );
     let row = &rows[0];

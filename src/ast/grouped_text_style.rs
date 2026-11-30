@@ -13,6 +13,11 @@ pub const DEFAULT_PART_LABEL_WIDTH_PT: u32 = 40;
 
 /// Default `page_margin_pt`, used when unset in `metadata`.
 pub const DEFAULT_PAGE_MARGIN_PT: u32 = 25;
+
+/// Dynamics have historically rendered at 55% of the row height.
+pub fn resolve_dynamics_font_size(size: Option<u32>, row_height: u32) -> f32 {
+    size.map_or_else(|| 0.55 * row_height as f32, |size| size as f32)
+}
 /// Default `parts_list_columns`, used when unset in `metadata`.
 pub const DEFAULT_PARTS_LIST_COLUMNS: u32 = 4;
 /// Default `merge_duplicate_measures_across_parts`, used when unset in `metadata`.

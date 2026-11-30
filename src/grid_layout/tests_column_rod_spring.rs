@@ -104,6 +104,7 @@ fn column_widths_and_rods(
             },
             click_target_padding_pt: 12.0,
             notes_vertical_padding_pt: 0.0,
+            dynamics_font_extra_height: 0.0,
         },
     );
     let geometry = rows[0].column_geometry(usable_width_pt, label_width_pt);
@@ -200,6 +201,7 @@ fn dense_note_column_stays_clear_of_its_trailing_bar_line_even_when_tightly_pack
             },
             click_target_padding_pt: 12.0,
             notes_vertical_padding_pt: 0.0,
+            dynamics_font_extra_height: 0.0,
         },
     );
     let geometry = rows[0].column_geometry(usable_width, label_width);

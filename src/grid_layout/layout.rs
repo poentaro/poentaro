@@ -83,8 +83,7 @@ fn system_total_height(
     let Some(first) = system.first() else {
         return 0.0;
     };
-    let musical =
-        system_musical_height_pt(first, base, bands, lyric_sizing.notes_vertical_padding_pt);
+    let musical = system_musical_height_pt(first, base, bands, lyric_sizing);
     let lyric = system_lyric_height_pt(system, base, lyric_sizing);
     let deco = if system_has_any_decoration(system) {
         crate::font_metrics::directive_line_row_height()

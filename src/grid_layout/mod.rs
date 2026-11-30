@@ -81,7 +81,3 @@ mod tests_measure_spacing;
 mod tests_measure_spacing_multi_measure_rest;
 #[cfg(test)]
 mod tests_system_break;
-
-pub(crate) fn dynamic_font_size(base: f32) -> f32 {
-    0.55 * base
-}

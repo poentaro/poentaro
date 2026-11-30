@@ -215,6 +215,11 @@ pub enum NumberField {
         number: Positive,
         span: Span,
     },
+    DynamicsFontSize {
+        key: Span,
+        number: Positive,
+        span: Span,
+    },
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -556,7 +561,8 @@ impl NumberField {
             | NumberField::NoteNumberWidth { span, .. }
             | NumberField::PartsListColumns { span, .. }
             | NumberField::PartLabelWidthPt { span, .. }
-            | NumberField::PageMarginPt { span, .. } => *span,
+            | NumberField::PageMarginPt { span, .. }
+            | NumberField::DynamicsFontSize { span, .. } => *span,
         }
     }
 }
@@ -903,6 +909,10 @@ impl support::Errors for NumberField {
                 support::Errors::errors(number, found);
             }
             NumberField::PageMarginPt { key, number, .. } => {
+                support::Errors::errors(key, found);
+                support::Errors::errors(number, found);
+            }
+            NumberField::DynamicsFontSize { key, number, .. } => {
                 support::Errors::errors(key, found);
                 support::Errors::errors(number, found);
             }
@@ -1665,6 +1675,7 @@ pub fn decode_number_field(node: &Node) -> Result<NumberField, DecodeError> {
         .or_else(|error| error.or(decode_number_field_parts_list_columns(node)))
         .or_else(|error| error.or(decode_number_field_part_label_width_pt(node)))
         .or_else(|error| error.or(decode_number_field_page_margin_pt(node)))
+        .or_else(|error| error.or(decode_number_field_dynamics_font_size(node)))
 }
 
 fn decode_number_field_row_height(node: &Node) -> Result<NumberField, DecodeError> {
@@ -1726,6 +1737,17 @@ fn decode_number_field_page_margin_pt(node: &Node) -> Result<NumberField, Decode
     let mut parts = support::call(node, "the call `page margin pt _`")?;
     let decoded = NumberField::PageMarginPt {
         key: parts.word_span("page margin pt")?,
+        number: parts.one(decode_positive, "a positive")?,
+        span: node.span,
+    };
+    parts.finish()?;
+    Ok(decoded)
+}
+
+fn decode_number_field_dynamics_font_size(node: &Node) -> Result<NumberField, DecodeError> {
+    let mut parts = support::call(node, "the call `dynamics font size _`")?;
+    let decoded = NumberField::DynamicsFontSize {
+        key: parts.word_span("dynamics font size")?,
         number: parts.one(decode_positive, "a positive")?,
         span: node.span,
     };

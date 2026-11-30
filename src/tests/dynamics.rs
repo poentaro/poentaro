@@ -36,6 +36,28 @@ fn hairpin_sides(documents: &[SvgDocument]) -> Vec<HairpinSide> {
 }
 
 #[test]
+fn dynamics_font_size_applies_to_level_markings_and_can_follow_row_height() {
+    let source = DEMO.replace("dynamics font size 18", "row height 40");
+    let level_size = |source: &str| {
+        let output = render(source);
+        assert!(output.diagnostics.is_empty(), "{:?}", output.diagnostics);
+        output
+            .documents
+            .iter()
+            .flat_map(|page| &page.elements)
+            .find_map(|element| match &element.kind {
+                SvgKind::Text {
+                    content, font_size, ..
+                } if content == "mf" => Some(*font_size),
+                _ => None,
+            })
+            .expect("the mf level is rendered")
+    };
+    assert_eq!(level_size(&source), 22.0);
+    assert_eq!(level_size(DEMO), 18.0);
+}
+
+#[test]
 fn a_hairpin_runs_across_barlines_and_continues_after_a_system_break() {
     let output = render(DEMO);
     assert!(output.diagnostics.is_empty(), "{:?}", output.diagnostics);

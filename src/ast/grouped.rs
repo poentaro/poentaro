@@ -11,13 +11,13 @@ pub(crate) use grouped_tempo::PlaybackTempo;
 mod grouped_text_style;
 pub(crate) use grouped_text_style::{default_font_size, resolve_text_style, TextStyleDefaults};
 pub use grouped_text_style::{
-    FontSizeDefault, TextStyle, DEFAULT_CHORDS_HORIZONTAL_PADDING_PT, DEFAULT_DIRECTIVE_ROW_OFFSET,
-    DEFAULT_HEADER_VERTICAL_PADDING_PT, DEFAULT_HIDE_RESTING_PARTS, DEFAULT_HIDE_SYSTEM_DIVIDERS,
-    DEFAULT_LYRICS_HORIZONTAL_PADDING_PT, DEFAULT_LYRIC_CLICK_TARGET_PADDING_PT,
-    DEFAULT_MAX_MEASURES_PER_SYSTEM, DEFAULT_MERGE_DUPLICATE_MEASURES_ACROSS_PARTS,
-    DEFAULT_NOTES_HORIZONTAL_PADDING_PT, DEFAULT_NOTE_DASH_HORIZONTAL_PADDING_PT,
-    DEFAULT_NOTE_NUMBER_WIDTH, DEFAULT_PAGE_MARGIN_PT, DEFAULT_PARTS_LIST_COLUMNS,
-    DEFAULT_PART_LABEL_WIDTH_PT, DEFAULT_ROW_HEIGHT,
+    resolve_dynamics_font_size, FontSizeDefault, TextStyle, DEFAULT_CHORDS_HORIZONTAL_PADDING_PT,
+    DEFAULT_DIRECTIVE_ROW_OFFSET, DEFAULT_HEADER_VERTICAL_PADDING_PT, DEFAULT_HIDE_RESTING_PARTS,
+    DEFAULT_HIDE_SYSTEM_DIVIDERS, DEFAULT_LYRICS_HORIZONTAL_PADDING_PT,
+    DEFAULT_LYRIC_CLICK_TARGET_PADDING_PT, DEFAULT_MAX_MEASURES_PER_SYSTEM,
+    DEFAULT_MERGE_DUPLICATE_MEASURES_ACROSS_PARTS, DEFAULT_NOTES_HORIZONTAL_PADDING_PT,
+    DEFAULT_NOTE_DASH_HORIZONTAL_PADDING_PT, DEFAULT_NOTE_NUMBER_WIDTH, DEFAULT_PAGE_MARGIN_PT,
+    DEFAULT_PARTS_LIST_COLUMNS, DEFAULT_PART_LABEL_WIDTH_PT, DEFAULT_ROW_HEIGHT,
 };
 
 #[derive(Debug, Clone)]
@@ -42,6 +42,7 @@ pub struct Metadata {
     /// Blank margin in points on every side of the page: the space between
     /// the paper's edge and the header, music and page number. Default: 25.
     pub page_margin_pt: u32,
+    pub dynamics_font_size: Option<u32>,
     /// Title text style. `font_size` default: 150% of `row_height`.
     pub title_style: TextStyle,
     /// Subtitle text style. `font_size` default: 80% of `row_height`.

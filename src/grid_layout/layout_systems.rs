@@ -24,7 +24,7 @@ pub(crate) fn system_musical_height_pt(
     block: &MeasureBlock,
     base: f32,
     bands: &SystemBands,
-    notes_vertical_padding_pt: f32,
+    lyric_sizing: LyricSizing,
 ) -> f32 {
     block
         .rows
@@ -38,7 +38,7 @@ pub(crate) fn system_musical_height_pt(
                 note_part_height_pt(
                     base,
                     bands.has_tuplet_bracket(idx),
-                    notes_vertical_padding_pt,
+                    lyric_sizing.notes_vertical_padding_pt,
                 )
             };
             let diagrams = if bands.has_guitar_diagrams(idx) {
@@ -49,7 +49,7 @@ pub(crate) fn system_musical_height_pt(
             musical
                 + diagrams
                 + bands.articulation_clearance(idx, base)
-                + bands.dynamics_band_height(idx, base)
+                + bands.dynamics_band_height(idx, base, lyric_sizing.dynamics_font_extra_height)
         })
         .sum()
 }
@@ -380,7 +380,7 @@ pub(crate) fn compute_bar_height(
     let Some(first) = system.first() else {
         return 0.0;
     };
-    system_musical_height_pt(first, base, bands, lyric_sizing.notes_vertical_padding_pt)
+    system_musical_height_pt(first, base, bands, lyric_sizing)
         + system_lyric_height_pt(system, base, lyric_sizing)
 }
 
