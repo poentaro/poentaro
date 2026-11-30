@@ -963,7 +963,8 @@ world poentaro-wasm {
         subtitle: option<string>,
         author: option<string>,
         row-height: u32,
-        max-measures-per-system: u32,
+        // `none` means no limit.
+        max-measures-per-system: option<u32>,
         note-number-width: u32,
         parts-list-columns: u32,
         part-label-width-pt: u32,

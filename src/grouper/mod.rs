@@ -2,10 +2,10 @@ use crate::ast::grouped::{
     default_font_size, resolve_text_style, GroupedScore, GroupedTrack, Metadata, Score, TextStyle,
     TextStyleDefaults, DEFAULT_CHORDS_HORIZONTAL_PADDING_PT, DEFAULT_DIRECTIVE_ROW_OFFSET,
     DEFAULT_HIDE_RESTING_PARTS, DEFAULT_HIDE_SYSTEM_DIVIDERS, DEFAULT_LYRICS_HORIZONTAL_PADDING_PT,
-    DEFAULT_LYRIC_CLICK_TARGET_PADDING_PT, DEFAULT_MAX_MEASURES_PER_SYSTEM,
-    DEFAULT_MERGE_DUPLICATE_MEASURES_ACROSS_PARTS, DEFAULT_NOTES_HORIZONTAL_PADDING_PT,
-    DEFAULT_NOTE_DASH_HORIZONTAL_PADDING_PT, DEFAULT_NOTE_NUMBER_WIDTH, DEFAULT_PAGE_MARGIN_PT,
-    DEFAULT_PARTS_LIST_COLUMNS, DEFAULT_PART_LABEL_WIDTH_PT, DEFAULT_ROW_HEIGHT,
+    DEFAULT_LYRIC_CLICK_TARGET_PADDING_PT, DEFAULT_MERGE_DUPLICATE_MEASURES_ACROSS_PARTS,
+    DEFAULT_NOTES_HORIZONTAL_PADDING_PT, DEFAULT_NOTE_DASH_HORIZONTAL_PADDING_PT,
+    DEFAULT_NOTE_NUMBER_WIDTH, DEFAULT_PAGE_MARGIN_PT, DEFAULT_PARTS_LIST_COLUMNS,
+    DEFAULT_PART_LABEL_WIDTH_PT, DEFAULT_ROW_HEIGHT,
 };
 use crate::ast::parsed::{ParsedDocument, ParsedMeasureSlot, ParsedMetadata, ParsedTrack};
 use crate::ast::parsed::{PartKind, TextStyleKind};
@@ -259,9 +259,7 @@ fn resolve_metadata(metadata: ParsedMetadata) -> Metadata {
         subtitle: metadata.subtitle,
         author: metadata.author,
         row_height,
-        max_measures_per_system: metadata
-            .max_measures_per_system
-            .unwrap_or(DEFAULT_MAX_MEASURES_PER_SYSTEM),
+        max_measures_per_system: metadata.max_measures_per_system,
         note_number_width: metadata
             .note_number_width
             .unwrap_or(DEFAULT_NOTE_NUMBER_WIDTH),

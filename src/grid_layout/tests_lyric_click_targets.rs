@@ -25,7 +25,7 @@ pub(super) fn no_header() -> Header {
 pub(super) fn test_render_config() -> RenderConfig {
     RenderConfig {
         row_height: 24,
-        max_measures_per_system: 28,
+        max_measures_per_system: Some(28),
         note_number_width: 8,
         part_label_width_pt: 40,
         lyrics_font_size: 14,

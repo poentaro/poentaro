@@ -13,14 +13,13 @@ import { Given, Then, When } from './fixtures'
  * undoing whatever scroll position the user's own `scrollIntoViewIfNeeded`
  * (needed to reach the second click's target at all) left the preview at.
  *
- * Many single-measure systems (`break` on every measure) so the score
- * reliably overflows the preview's own scrollable height without depending
- * on the default `max_measures_per_system` packing.
+ * Many four-measure systems (`max measures per system 4`) so the score
+ * reliably overflows the preview's own scrollable height.
  */
 const measures = Array.from({ length: 60 }, () => '[M] 1 2 3 4').join('\n\n')
 
 const scrollPreservingSource = [
-  'metadata { title "scroll preserving range test" },',
+  'metadata { title "scroll preserving range test", max measures per system 4 },',
   '',
   'parts ["Melody" [M]: notes],',
   '',

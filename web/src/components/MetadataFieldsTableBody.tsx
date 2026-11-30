@@ -113,7 +113,7 @@ export function MetadataFieldsTableBody({
         help={metadataFieldHelp['max-measures-per-system']}
         onShowHelp={showHelp}
         value={metadata.maxMeasuresPerSystem ?? ''}
-        placeholder={String(d.maxMeasuresPerSystem)}
+        placeholder={d.maxMeasuresPerSystem?.toString() ?? 'No limit'}
         onReset={resetNumber(
           'max-measures-per-system',
           metadata.maxMeasuresPerSystem,

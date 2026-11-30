@@ -4,8 +4,6 @@ use crate::ast::parsed::TextStyleKind;
 
 /// Default `row_height` in points, used when unset in `metadata`.
 pub const DEFAULT_ROW_HEIGHT: u32 = 24;
-/// Default `max_measures_per_system`, used when unset in `metadata`.
-pub const DEFAULT_MAX_MEASURES_PER_SYSTEM: u32 = 4;
 /// Default `note_number_width` in points, used when unset in `metadata`.
 pub const DEFAULT_NOTE_NUMBER_WIDTH: u32 = 8;
 /// Default `part_label_width_pt`, used when unset in `metadata`.

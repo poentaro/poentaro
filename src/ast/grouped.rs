@@ -15,10 +15,10 @@ pub use grouped_text_style::{
     resolve_dynamics_font_size, FontSizeDefault, TextStyle, DEFAULT_CHORDS_HORIZONTAL_PADDING_PT,
     DEFAULT_DIRECTIVE_ROW_OFFSET, DEFAULT_HEADER_VERTICAL_PADDING_PT, DEFAULT_HIDE_RESTING_PARTS,
     DEFAULT_HIDE_SYSTEM_DIVIDERS, DEFAULT_LYRICS_HORIZONTAL_PADDING_PT,
-    DEFAULT_LYRIC_CLICK_TARGET_PADDING_PT, DEFAULT_MAX_MEASURES_PER_SYSTEM,
-    DEFAULT_MERGE_DUPLICATE_MEASURES_ACROSS_PARTS, DEFAULT_NOTES_HORIZONTAL_PADDING_PT,
-    DEFAULT_NOTE_DASH_HORIZONTAL_PADDING_PT, DEFAULT_NOTE_NUMBER_WIDTH, DEFAULT_PAGE_MARGIN_PT,
-    DEFAULT_PARTS_LIST_COLUMNS, DEFAULT_PART_LABEL_WIDTH_PT, DEFAULT_ROW_HEIGHT,
+    DEFAULT_LYRIC_CLICK_TARGET_PADDING_PT, DEFAULT_MERGE_DUPLICATE_MEASURES_ACROSS_PARTS,
+    DEFAULT_NOTES_HORIZONTAL_PADDING_PT, DEFAULT_NOTE_DASH_HORIZONTAL_PADDING_PT,
+    DEFAULT_NOTE_NUMBER_WIDTH, DEFAULT_PAGE_MARGIN_PT, DEFAULT_PARTS_LIST_COLUMNS,
+    DEFAULT_PART_LABEL_WIDTH_PT, DEFAULT_ROW_HEIGHT,
 };
 
 #[derive(Debug, Clone)]
@@ -28,8 +28,8 @@ pub struct Metadata {
     pub author: Option<String>,
     /// Row height in points. Controls font sizes, dot radii, and all vertical spacing. Default: 24.
     pub row_height: u32,
-    /// Maximum number of measures per system line before wrapping. Default: 4.
-    pub max_measures_per_system: u32,
+    /// Maximum number of measures per system line. Default `None`: no limit.
+    pub max_measures_per_system: Option<u32>,
     /// Estimated rendered width of a single digit note number (0–9) in points. Default: 8.
     pub note_number_width: u32,
     /// Number of columns in the parts list header. Default: 4.

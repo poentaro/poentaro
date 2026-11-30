@@ -13,7 +13,8 @@ pub struct RenderConfig {
     /// `Metadata::page_margin_pt`).
     pub page_margin_pt: u32,
     pub dynamics_font_size: Option<u32>,
-    pub max_measures_per_system: u32,
+    /// `None` means no limit (see `Metadata::max_measures_per_system`).
+    pub max_measures_per_system: Option<u32>,
     pub lyrics_font_size: u32,
     pub notes_font_size: u32,
     pub chords_font_size: u32,
@@ -321,7 +322,7 @@ mod tests {
             author: None,
             row_height: 30,
             note_number_width: 12,
-            max_measures_per_system: 6,
+            max_measures_per_system: Some(6),
             parts_list_columns: 3,
             part_label_width_pt: 40,
             page_margin_pt: 25,
@@ -361,7 +362,7 @@ mod tests {
         assert_eq!(cfg.row_height, 30);
         assert_eq!(cfg.note_number_width, 12);
         assert_eq!(cfg.part_label_width_pt, 40);
-        assert_eq!(cfg.max_measures_per_system, 6);
+        assert_eq!(cfg.max_measures_per_system, Some(6));
         assert_eq!(cfg.lyrics_font_size, 18);
         assert_eq!(cfg.lyric_font_size(), 18.0);
         assert_eq!(cfg.note_dash_font_size(), 18.0);

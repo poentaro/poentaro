@@ -73,7 +73,7 @@ Affects:
 - Bar-line and multi-measure-rest thickness
 - The default **Font Size** of every text style whose default is a percentage of the row height (unless set explicitly)`,
 
-  'max-measures-per-system': `Maximum number of measures placed on one system (row) before wrapping to a new system line.`,
+  'max-measures-per-system': `Maximum number of measures placed on one system (row) before wrapping to a new system line. Leave empty for no limit: each system fills the page width.`,
 
   'note-number-width': `Offset (points) used to:
 - Place an accidental (♯/♭) away from its note head
