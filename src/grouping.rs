@@ -43,21 +43,35 @@ fn timed_beat_fields(event: &ScoreEvent) -> Option<TimedBeatFields> {
 struct HalfBarCrossingCheck {
     group_membership: u8,
     tied_from_previous: bool,
+    is_rest: bool,
     pos: u32,
     head_duration: u32,
-    half_bar_boundary: u32,
+    /// Where the note ends, extensions included.
+    end: u32,
+    multiplier: u32,
     span: Span,
+}
+
+/// A note starting on beat 2 that ends on beat 4 (quarter–half–quarter
+/// syncopation) or at the end of the bar leaves beat 3 implied by a beat that
+/// is still visible, so standard beaming practice accepts it unsplit. Rests get
+/// no such exemption: a rest must show beat 3.
+fn is_accepted_beat_two_syncopation(check: &HalfBarCrossingCheck) -> bool {
+    let beat = 4 * check.multiplier;
+    !check.is_rest && check.pos == beat && [3 * beat, 4 * beat].contains(&check.end)
 }
 
 fn push_half_bar_crossing_warning(
     check: &HalfBarCrossingCheck,
     recoverable_errors: &mut Vec<Diagnostic>,
 ) {
+    let half_bar_boundary = HALF_BAR_BOUNDARY * check.multiplier;
     if check.group_membership == 0
         && !check.tied_from_previous
         && check.pos > 0
-        && check.pos < check.half_bar_boundary
-        && check.pos + check.head_duration > check.half_bar_boundary
+        && check.pos < half_bar_boundary
+        && check.pos + check.head_duration > half_bar_boundary
+        && !is_accepted_beat_two_syncopation(check)
     {
         recoverable_errors.push(Diagnostic::Warning(Warning::half_bar_boundary_crossed(
             check.span,
@@ -126,7 +140,6 @@ pub fn validate_measure_grouping(
         return Ok(vec![]);
     }
 
-    let half_bar_boundary = HALF_BAR_BOUNDARY * multiplier;
     let mut pos = 0u32;
     let mut index = 0usize;
     let mut tied_from_previous = false;
@@ -150,9 +163,11 @@ pub fn validate_measure_grouping(
                     &HalfBarCrossingCheck {
                         group_membership: fields.group_membership,
                         tied_from_previous,
+                        is_rest: matches!(event.value, ScoreEvent::Rest(_)),
                         pos,
                         head_duration: timed_head_duration(events, index),
-                        half_bar_boundary,
+                        end: pos + timed_cluster_duration(events, index, multiplier),
+                        multiplier,
                         span: event.span,
                     },
                     &mut recoverable_errors,
@@ -304,3 +319,7 @@ mod tests;
 #[cfg(test)]
 #[path = "grouping_tuplet_tests.rs"]
 mod grouping_tuplet_tests;
+
+#[cfg(test)]
+#[path = "grouping_half_bar_tests.rs"]
+mod grouping_half_bar_tests;
