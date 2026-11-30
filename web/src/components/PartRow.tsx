@@ -242,6 +242,7 @@ export function PartRow({
               userSelect: 'none',
               touchAction: 'none',
               width: '80px',
+              flexShrink: 0,
               height: '20px',
             }}
           >

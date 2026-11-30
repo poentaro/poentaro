@@ -96,25 +96,13 @@ export function EditPartsModal({
               ×
             </Dialog.Close>
           </div>
-          <div style={{ overflowY: 'auto', flex: 1 }}>
+          <div style={{ overflow: 'auto', flex: 1 }}>
             <table
               style={{
                 width: '100%',
                 borderCollapse: 'collapse',
-                tableLayout: 'fixed',
               }}
             >
-              <colgroup>
-                <col style={{ width: '10%' }} />
-                <col style={{ width: '5%' }} />
-                <col style={{ width: '15%' }} />
-                <col style={{ width: '11%' }} />
-                <col style={{ width: '15%' }} />
-                <col style={{ width: '14%' }} />
-                <col style={{ width: '12%' }} />
-                <col style={{ width: '9%' }} />
-                <col style={{ width: '9%' }} />
-              </colgroup>
               <thead>
                 <tr>
                   <th style={thStyle}>Name</th>
