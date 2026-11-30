@@ -8,7 +8,9 @@ use super::chord_voicing::{voice_chord, ChordPitchClasses};
 use super::midi_notes::{
     accidental_offset, duration_to_ticks, resolve_midi_note, resolve_midi_note_with_accidental,
 };
-use super::{ChordPartState, RawEvent, RawKind, CHORD_CHANNEL, PERCUSSION_CHANNEL};
+use super::{
+    ChordPartState, RawEvent, RawKind, CHORD_CHANNEL, DEFAULT_VELOCITY, PERCUSSION_CHANNEL,
+};
 
 pub(super) enum EventResolution {
     Skip,
@@ -33,6 +35,7 @@ pub(super) fn process_measure_notes(
     let duration = process_events_with_ties(
         &EventProcessingContext {
             events: &part.notes.events,
+            velocities: &part.notes.attack_velocities,
             current_tick,
             channel,
             multiplier: part.resolution_multiplier,
@@ -79,6 +82,7 @@ pub(super) fn flush_pending_ties_at_tick(
 #[derive(Clone, Copy)]
 struct EventProcessingContext<'a> {
     events: &'a [NoteEvent],
+    velocities: &'a [u8],
     current_tick: u32,
     channel: u8,
     multiplier: u32,
@@ -92,12 +96,13 @@ fn process_events_with_ties(
 ) -> u32 {
     let &EventProcessingContext {
         events,
+        velocities,
         current_tick,
         channel,
         multiplier,
     } = context;
     let mut tick = current_tick;
-    for event in events {
+    for (index, event) in events.iter().enumerate() {
         match resolve(event) {
             EventResolution::Skip => {}
             EventResolution::Rest { duration } => {
@@ -115,7 +120,11 @@ fn process_events_with_ties(
                 for &n in &new_notes {
                     raw.push(RawEvent {
                         tick,
-                        kind: RawKind::NoteOn { channel, note: n },
+                        kind: RawKind::NoteOn {
+                            channel,
+                            note: n,
+                            velocity: velocities.get(index).copied().unwrap_or(DEFAULT_VELOCITY),
+                        },
                     });
                 }
                 let off_tick = tick + duration_to_ticks(duration, multiplier);
@@ -139,12 +148,11 @@ fn process_events_with_ties(
 }
 
 pub(super) fn process_chord_events(
-    events: &[NoteEvent],
+    part: &crate::ast::grouped::PartSlice,
     current_tick: u32,
     raw: &mut Vec<RawEvent>,
     active_key: &KeyChange,
     state: &mut ChordPartState,
-    multiplier: u32,
 ) -> u32 {
     let ChordPartState {
         ties,
@@ -152,10 +160,11 @@ pub(super) fn process_chord_events(
     } = state;
     process_events_with_ties(
         &EventProcessingContext {
-            events,
+            events: &part.notes.events,
+            velocities: &part.notes.attack_velocities,
             current_tick,
             channel: CHORD_CHANNEL,
-            multiplier,
+            multiplier: part.resolution_multiplier,
         },
         raw,
         ties,
@@ -190,6 +199,7 @@ pub(super) fn process_percussion_events(
     process_events_with_ties(
         &EventProcessingContext {
             events: &part.notes.events,
+            velocities: &part.notes.attack_velocities,
             current_tick,
             channel: PERCUSSION_CHANNEL,
             multiplier: part.resolution_multiplier,

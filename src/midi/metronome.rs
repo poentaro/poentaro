@@ -46,6 +46,7 @@ pub(super) fn metronome_events(
                         RawEvent {
                             tick,
                             kind: RawKind::NoteOn {
+                                velocity: super::DEFAULT_VELOCITY,
                                 channel: PERCUSSION_CHANNEL,
                                 note,
                             },

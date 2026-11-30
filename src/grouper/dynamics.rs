@@ -3,9 +3,15 @@ use crate::ast::parsed::PartMark;
 use crate::error::{Span, Warning};
 
 #[derive(Clone, Copy)]
-struct Position {
-    measure: usize,
-    column: u32,
+pub(super) struct Position {
+    pub(super) measure: usize,
+    pub(super) column: u32,
+}
+
+pub(super) struct Hairpin {
+    pub(super) from: Position,
+    pub(super) to: Position,
+    pub(super) crescendo: bool,
 }
 
 struct OpenHairpin {
@@ -16,6 +22,7 @@ struct OpenHairpin {
 
 pub(super) fn resolve(measures: &mut [GroupedMeasure]) {
     let mut open = None;
+    let mut hairpins = Vec::new();
     for index in 0..measures.len() {
         let Some(measure) = measures.get_mut(index) else {
             continue;
@@ -56,6 +63,11 @@ pub(super) fn resolve(measures: &mut [GroupedMeasure]) {
                         from, crescendo, ..
                     }) if from.measure != at.measure || from.column < at.column => {
                         add_segments(measures, from, at, crescendo);
+                        hairpins.push(Hairpin {
+                            from,
+                            to: at,
+                            crescendo,
+                        });
                     }
                     Some(_) => warn(
                         measures,
@@ -76,6 +88,7 @@ pub(super) fn resolve(measures: &mut [GroupedMeasure]) {
     if let Some(OpenHairpin { from, span, .. }) = open {
         warn(measures, from.measure, span, "hairpin is missing !end");
     }
+    super::dynamics_playback::resolve(measures, &hairpins);
 }
 
 fn warn(measures: &mut [GroupedMeasure], index: usize, span: Span, message: &str) {
@@ -137,7 +150,7 @@ fn add_segments(measures: &mut [GroupedMeasure], from: Position, to: Position, c
     }
 }
 
-fn measure_length(measure: &GroupedMeasure) -> u32 {
+pub(super) fn measure_length(measure: &GroupedMeasure) -> u32 {
     let length = measure
         .notes
         .events

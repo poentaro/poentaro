@@ -39,8 +39,8 @@ impl Voice {
 }
 
 /// Every part in `plan` sung and summed into one mono track at the plan's
-/// sample rate, starting at the score's time zero. Each part peaks at its
-/// volume, where 1.0 is the instruments' peak.
+/// sample rate, starting at the score's time zero. Each part is scaled by
+/// its volume and note dynamics.
 pub fn sing(plan: &SingingPlan) -> Vec<f32> {
     mix(plan, &sing_pieces(plan))
 }
@@ -86,8 +86,7 @@ pub fn sing_piece(plan: &SingingPlan, index: usize) -> Option<SungPiece> {
     Some(render_piece(&piece, f64::from(plan.sample_rate)))
 }
 
-/// `pieces` (in any order) summed into one track, each part scaled so it
-/// peaks at its volume.
+/// `pieces` (in any order) summed into one track with part volumes and note dynamics.
 pub fn mix(plan: &SingingPlan, pieces: &[SungPiece]) -> Vec<f32> {
     plan.parts
         .iter()
@@ -101,9 +100,35 @@ pub fn mix(plan: &SingingPlan, pieces: &[SungPiece]) -> Vec<f32> {
                 },
             );
             let peak = f32::from(part.volume_percent) / 100.0;
-            add_at(&mut mix, 0, &scaled_to_peak(voice, peak));
+            let mut voice = scaled_to_peak(voice, peak);
+            apply_note_gains(&mut voice, &part.notes, plan.sample_rate);
+            add_at(&mut mix, 0, &voice);
             mix
         })
+}
+
+/// Apply dynamics after peak normalization so a quiet part stays quiet.
+fn apply_note_gains(samples: &mut [f32], notes: &[SungNote], sample_rate: u32) {
+    if notes.iter().all(|note| note.gain == 1.0) {
+        return;
+    }
+    let mut attacks = notes
+        .iter()
+        .filter(|note| note.syllable != SungSyllable::Silent)
+        .peekable();
+    let mut gain = attacks.peek().map_or(1.0, |note| note.gain);
+    let mut target = gain;
+    // Smooth changes over a few milliseconds to avoid clicks in connected phrases.
+    let smoothing = 1.0 / (sample_rate as f32 * 0.003).max(1.0);
+    for (index, sample) in samples.iter_mut().enumerate() {
+        while let Some(note) = attacks
+            .next_if(|note| (note.start_seconds * f64::from(sample_rate)).round() as usize <= index)
+        {
+            target = note.gain;
+        }
+        gain += (target - gain) * smoothing;
+        *sample *= gain;
+    }
 }
 
 /// Every piece sung, one thread per core.

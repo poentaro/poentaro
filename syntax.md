@@ -736,7 +736,12 @@ Start a crescendo with `!<` or a diminuendo with `!>`. Place `!end` where the
 hairpin should end, either before another note or after the last beat of a
 measure. A hairpin can cross barlines and continues on the next system when
 the score wraps. Finish each hairpin before starting another in the same
-part. Dynamics affect the printed numbered score only.
+part. Dynamics also set the loudness of new note attacks independently for
+each part during playback and in MIDI exports. A level holds until another
+mark changes it. Hairpins interpolate over musical time, including across
+barlines. A level within a hairpin or at its end sets the loudness at that
+position. Without a level at the end, the hairpin makes a fixed increase or
+decrease from the last level, and the resulting loudness holds.
 
 ### Repeat the last note/chord (`r`, bare `_`/`=`)
 

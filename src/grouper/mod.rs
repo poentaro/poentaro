@@ -17,6 +17,9 @@ mod empty_note_measures;
 
 mod directive_grouper;
 mod dynamics;
+mod dynamics_playback;
+#[cfg(feature = "midi")]
+pub(crate) use dynamics_playback::DEFAULT_VELOCITY;
 mod lyrics_pairing;
 mod metadata_defaults;
 mod part_grouper;

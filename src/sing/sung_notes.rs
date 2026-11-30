@@ -4,9 +4,10 @@
 use itertools::Itertools;
 use poentaro_singer::{SungNote, SungSyllable};
 
-use crate::ast::grouped::{NoteEvent, PartSlice, Score};
+use crate::ast::grouped::{NoteEvent, Notes, PartSlice, Score};
 use crate::ast::parsed::{KeyChange, Syllable};
 use crate::error::IrrecoverableError;
+use crate::grouper::DEFAULT_VELOCITY;
 use crate::lyric_slots::{measure_lyric_slots, MeasureTime};
 use crate::midi::{measure_start_times_seconds, resolve_midi_note_with_accidental};
 
@@ -60,7 +61,7 @@ pub fn sung_notes(score: &Score, singer: &str) -> Result<Vec<SungNote>, Irrecove
             60.0 / bpm as f64 / 4.0 / singer_slice.resolution_multiplier.max(1) as f64;
         let mut offset_units = 0u32;
 
-        for event in &singer_slice.notes.events {
+        for (index, event) in singer_slice.notes.events.iter().enumerate() {
             let column = offset_units;
             let start_seconds = measure_start + offset_units as f64 * seconds_per_unit;
             let end_seconds = start_seconds + event.duration() as f64 * seconds_per_unit;
@@ -91,6 +92,7 @@ pub fn sung_notes(score: &Score, singer: &str) -> Result<Vec<SungNote>, Irrecove
                         start_seconds,
                         end_seconds,
                         midi,
+                        gain: note_gain(&singer_slice.notes, index),
                         syllable,
                     });
                 }
@@ -100,6 +102,15 @@ pub fn sung_notes(score: &Score, singer: &str) -> Result<Vec<SungNote>, Irrecove
         }
     }
     Ok(notes)
+}
+
+fn note_gain(notes: &Notes, index: usize) -> f32 {
+    let velocity = notes
+        .attack_velocities
+        .get(index)
+        .copied()
+        .unwrap_or(DEFAULT_VELOCITY);
+    f32::from(velocity) / f32::from(DEFAULT_VELOCITY)
 }
 
 /// The syllables a singer sings in one measure, and when.

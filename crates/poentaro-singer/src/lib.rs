@@ -44,7 +44,14 @@ pub struct SungNote {
     pub start_seconds: f64,
     pub end_seconds: f64,
     pub midi: u8,
+    /// Relative loudness at the note attack, before applying the part volume.
+    #[serde(default = "unity_gain")]
+    pub gain: f32,
     pub syllable: SungSyllable,
+}
+
+fn unity_gain() -> f32 {
+    1.0
 }
 
 /// What a note sings.

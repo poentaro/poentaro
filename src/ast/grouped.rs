@@ -112,6 +112,8 @@ pub struct Notes {
     pub events: Vec<NoteEvent>,
     pub(crate) part_marks: Vec<PositionedPartMark>,
     pub(crate) hairpins: Vec<HairpinSegment>,
+    /// Resolved playback velocity by event index. Empty for parts without dynamics.
+    pub(crate) attack_velocities: Vec<u8>,
     pub(crate) dynamics_warnings: Vec<Warning>,
 }
 
