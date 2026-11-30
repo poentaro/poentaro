@@ -102,23 +102,23 @@ source = "git+https://github.com/wongjiahau/anyx?rev=e7bb1c27121cc4a8b5bc5713d2e
 [[package]]
 name = "anyx"
 version = "0.1.0"
-source = "git+https://github.com/wongjiahau/anyx?rev=f30c16e49715bcca352be2a8558356cccc3eb29b#f30c16e49715bcca352be2a8558356cccc3eb29b"
+source = "git+https://github.com/wongjiahau/anyx?rev=ff0881eecfce0d6d8ab96d84bdc1e287a47ca0ff#ff0881eecfce0d6d8ab96d84bdc1e287a47ca0ff"
 
 [[package]]
 name = "anyx-core"
 version = "0.1.0"
-source = "git+https://github.com/wongjiahau/anyx?rev=f30c16e49715bcca352be2a8558356cccc3eb29b#f30c16e49715bcca352be2a8558356cccc3eb29b"
+source = "git+https://github.com/wongjiahau/anyx?rev=ff0881eecfce0d6d8ab96d84bdc1e287a47ca0ff#ff0881eecfce0d6d8ab96d84bdc1e287a47ca0ff"
 dependencies = [
- "anyx 0.1.0 (git+https://github.com/wongjiahau/anyx?rev=f30c16e49715bcca352be2a8558356cccc3eb29b)",
+ "anyx 0.1.0 (git+https://github.com/wongjiahau/anyx?rev=ff0881eecfce0d6d8ab96d84bdc1e287a47ca0ff)",
  "regex",
 ]
 
 [[package]]
 name = "anyx-core-generate"
 version = "0.1.0"
-source = "git+https://github.com/wongjiahau/anyx?rev=f30c16e49715bcca352be2a8558356cccc3eb29b#f30c16e49715bcca352be2a8558356cccc3eb29b"
+source = "git+https://github.com/wongjiahau/anyx?rev=ff0881eecfce0d6d8ab96d84bdc1e287a47ca0ff#ff0881eecfce0d6d8ab96d84bdc1e287a47ca0ff"
 dependencies = [
- "anyx 0.1.0 (git+https://github.com/wongjiahau/anyx?rev=f30c16e49715bcca352be2a8558356cccc3eb29b)",
+ "anyx 0.1.0 (git+https://github.com/wongjiahau/anyx?rev=ff0881eecfce0d6d8ab96d84bdc1e287a47ca0ff)",
  "anyx-core",
  "serde_json",
 ]
