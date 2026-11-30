@@ -99,7 +99,7 @@ score """
 }
 
 #[test]
-fn max_measures_per_system_defaults_to_4() {
+fn max_measures_per_system_defaults_to_unlimited() {
     let score = parse_and_group(
         r#"metadata { title "t", author "a" },
 
@@ -112,7 +112,7 @@ score """
     """,
 "#,
     );
-    assert_eq!(score.metadata.max_measures_per_system, 4);
+    assert_eq!(score.metadata.max_measures_per_system, None);
 }
 
 #[test]

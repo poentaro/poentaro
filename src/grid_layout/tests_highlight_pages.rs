@@ -36,7 +36,7 @@ fn erroneous_measure_produces_error_highlight() {
     };
     let config = crate::render_config::RenderConfig {
         row_height: 24,
-        max_measures_per_system: 28,
+        max_measures_per_system: Some(28),
         note_number_width: 8,
         part_label_width_pt: 40,
         lyrics_font_size: 14,
@@ -95,7 +95,7 @@ fn click_target_row_start_skips_hidden_system_divider() {
 
     let shown_config = crate::render_config::RenderConfig {
         row_height: 24,
-        max_measures_per_system: 1,
+        max_measures_per_system: Some(1),
         note_number_width: 8,
         part_label_width_pt: 40,
         lyrics_font_size: 14,
@@ -180,7 +180,7 @@ fn non_erroneous_measure_produces_no_error_highlight() {
     };
     let config = crate::render_config::RenderConfig {
         row_height: 24,
-        max_measures_per_system: 28,
+        max_measures_per_system: Some(28),
         note_number_width: 8,
         part_label_width_pt: 40,
         lyrics_font_size: 14,

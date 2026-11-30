@@ -129,8 +129,8 @@ fn lyric_row(id: &str) -> MeasureRow {
 
 use crate::compiler::types::MeasureBlock;
 use crate::grid_layout::layout::{
-    chord_part_sub_row_heights, is_chord_only_row, is_lyric_row, note_part_sub_row_heights,
-    pack_into_systems,
+    build_measure_column_layout, chord_part_sub_row_heights, is_chord_only_row, is_lyric_row,
+    note_part_sub_row_heights, pack_into_systems,
 };
 
 pub(crate) fn make_block(row_id: &str, bar_col: u32) -> MeasureBlock {
@@ -178,7 +178,7 @@ fn cfg() -> RenderConfig {
         row_height: 30,
         note_number_width: 12,
         part_label_width_pt: 40,
-        max_measures_per_system: 2,
+        max_measures_per_system: Some(2),
         lyrics_font_size: 18,
         notes_font_size: 18,
         note_dash_font_size: 18,
@@ -246,6 +246,44 @@ fn blocks_exceeding_max_measures_per_system_split_into_two_systems() {
     assert_eq!(systems.len(), 2);
     assert_eq!(systems[0].len(), 2);
     assert_eq!(systems[1].len(), 1);
+}
+
+#[test]
+fn unset_max_measures_per_system_puts_no_cap_on_the_count() {
+    let blocks = vec![make_block("S", 3); 10];
+    let config = RenderConfig {
+        max_measures_per_system: None,
+        ..cfg()
+    };
+    let systems = pack_into_systems(&blocks, &config, f32::INFINITY);
+    assert_eq!(systems.len(), 1);
+    assert_eq!(systems[0].len(), 10);
+}
+
+#[test]
+fn uncapped_systems_leave_measures_room_beyond_their_rods() {
+    let block = make_block("S", 3);
+    let rod_pt = build_measure_column_layout(std::slice::from_ref(&block), &cfg())[0].rod_pt;
+    let blocks = vec![block; 8];
+    // Rods of four measures fit the width exactly, but only two fit at
+    // twice their rod.
+    let width_pt = 4.0 * rod_pt + 0.5;
+    let capped = RenderConfig {
+        max_measures_per_system: Some(100),
+        ..cfg()
+    };
+    let uncapped = RenderConfig {
+        max_measures_per_system: None,
+        ..cfg()
+    };
+    let lengths = |config: &RenderConfig| {
+        pack_into_systems(&blocks, config, width_pt)
+            .iter()
+            .map(Vec::len)
+            .collect::<Vec<_>>()
+    };
+    assert_eq!(lengths(&capped), vec![4, 4]);
+    assert_eq!(lengths(&uncapped), vec![2, 2, 2, 2]);
 }
 
 #[cfg(test)]

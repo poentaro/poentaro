@@ -15,14 +15,14 @@ import { Given, Then, When } from './fixtures'
  * note. The second click's marquee is then built from a stale anchor point,
  * so it misses the intended range.
  *
- * Self-contained source with many single-measure systems (`break` on every
- * measure) so the score reliably overflows a single page without depending
- * on the default `max_measures_per_system` packing.
+ * Self-contained source with many four-measure systems
+ * (`max measures per system 4`) so the score reliably overflows a single
+ * page.
  */
 const measures = Array.from({ length: 60 }, () => '[M] 1 2 3 4').join('\n\n')
 
 const crossPageSource = [
-  'metadata { title "cross page range test" },',
+  'metadata { title "cross page range test", max measures per system 4 },',
   '',
   'parts ["Melody" [M]: notes],',
   '',

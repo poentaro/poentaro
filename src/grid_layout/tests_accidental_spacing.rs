@@ -12,7 +12,7 @@ fn test_config() -> RenderConfig {
         row_height: 30,
         note_number_width: 12,
         part_label_width_pt: 40,
-        max_measures_per_system: 48,
+        max_measures_per_system: Some(48),
         lyrics_font_size: 18,
         notes_font_size: 18,
         note_dash_font_size: 18,

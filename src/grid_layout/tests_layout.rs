@@ -31,7 +31,7 @@ fn cfg_wide() -> RenderConfig {
         note_number_width: 12,
         part_label_width_pt: 40,
         page_margin_pt: 25,
-        max_measures_per_system: 48,
+        max_measures_per_system: Some(48),
         lyrics_font_size: 18,
         notes_font_size: 18,
         note_dash_font_size: 18,
@@ -246,7 +246,7 @@ fn footer_element_valign_is_bottom() {
 
 fn cfg_one_measure_per_system(hide_system_dividers: bool) -> RenderConfig {
     RenderConfig {
-        max_measures_per_system: 1,
+        max_measures_per_system: Some(1),
         hide_system_dividers,
         ..cfg_wide()
     }

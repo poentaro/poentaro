@@ -290,9 +290,13 @@ fn clear_label_if_lone_resting_row(padded: &mut [MeasureBlock]) {
     }
 }
 
+/// How far past their rods measures must be able to stretch for a system
+/// with no `max_measures_per_system` to take another one.
+const UNCAPPED_ROD_STRETCH: f32 = 2.0;
+
 /// Break `blocks` into systems. Each system is a `Vec<MeasureBlock>`, packed
-/// purely by count (chunks of up to `config.max_measures_per_system`
-/// measures) — differing parts or lyric verse counts across measures never
+/// greedily up to the page width (and, when set, at most
+/// `config.max_measures_per_system` measures) — differing parts or lyric verse counts across measures never
 /// force an early break. Each system's rows are the union of every row
 /// across its measures (see [`union_row_order`]); measures missing a row
 /// their system has get it padded in (see [`pad_chunk_to_union`]).
@@ -302,27 +306,33 @@ fn clear_label_if_lone_resting_row(padded: &mut [MeasureBlock]) {
 /// `max_measures_per_system` — a no-op if the block would already be first
 /// in its system.
 ///
-/// `max_measures_per_system` is only a ceiling: a block also starts a new
+/// `max_measures_per_system` is only an optional ceiling: a block also starts a new
 /// system when adding it would push the system's summed column rods past
 /// `usable_music_width_pt` (see [`overflows_with`]), so a view with wider
 /// note heads (e.g. guitar's `1 (C)`) breaks earlier instead of overflowing
-/// the page. A block that overflows on its own still gets a system to
+/// the page. Uncapped, the rods must fit the width / [`UNCAPPED_ROD_STRETCH`]. A block that overflows on its own still gets a system to
 /// itself — the overflow warning then flags it.
 pub(crate) fn pack_into_systems(
     blocks: &[MeasureBlock],
     config: &RenderConfig,
     usable_music_width_pt: f32,
 ) -> Vec<Vec<MeasureBlock>> {
+    let packing_width_pt = match config.max_measures_per_system {
+        Some(_) => usable_music_width_pt,
+        None => usable_music_width_pt / UNCAPPED_ROD_STRETCH,
+    };
     let mut systems: Vec<Vec<MeasureBlock>> = Vec::new();
     let mut current: Vec<MeasureBlock> = Vec::new();
 
     for block in blocks {
         let needs_new = if let Some(first) = current.first() {
-            current.len() as u32 >= config.max_measures_per_system
+            config
+                .max_measures_per_system
+                .is_some_and(|max| current.len() as u32 >= max)
                 || block.merge_duplicate_measures_across_parts
                     != first.merge_duplicate_measures_across_parts
                 || block.system_break
-                || overflows_with(&current, block, config, usable_music_width_pt)
+                || overflows_with(&current, block, config, packing_width_pt)
         } else {
             false
         };
