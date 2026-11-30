@@ -112,6 +112,10 @@ def repo_relative(path: Path, target_dir: Path) -> str | None:
     if resolved.is_relative_to(target_dir) or not resolved.is_relative_to(REPO) or not resolved.exists():
         return None
     relative = resolved.relative_to(REPO).as_posix()
+    # Build scripts watch `.git/HEAD` to stamp the commit into the build. Git's
+    # own files are never part of a pushed change, so no filter can match them.
+    if relative == ".git" or relative.startswith(".git/"):
+        return None
     # A directory input stands for every file in it.
     return f"{relative}/any-file" if resolved.is_dir() else relative
 
