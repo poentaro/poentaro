@@ -3,19 +3,20 @@ use crate::compositor::types::{
 };
 use crate::renderer::new_types::{SvgElement, SvgKind, SvgVariant};
 
+use super::RenderElementParams;
+
 pub(super) fn level(
     elem: &AbsoluteElement,
     level: &str,
-    base: f32,
-    font_size: f32,
+    params: &RenderElementParams,
 ) -> Vec<SvgElement> {
     vec![SvgElement {
         x: elem.x,
-        y: elem.y - 0.24 * base,
+        y: elem.y - 0.24 * params.row_height,
         variant: Some(SvgVariant::Text),
         kind: SvgKind::Text {
             content: level.to_string(),
-            font_size,
+            font_size: params.dynamics_font_size,
             anchor: TextAnchor::Start,
             baseline: DominantBaseline::Middle,
             font: FontFamily::Serif,

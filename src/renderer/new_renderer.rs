@@ -168,9 +168,7 @@ fn render_element(elem: &AbsoluteElement, params: &RenderElementParams) -> Vec<S
             *lyrics_font_family,
         ),
         AbsoluteContent::Breath => vec![dynamics::breath(elem, *row_height)],
-        AbsoluteContent::DynamicLevel(level) => {
-            dynamics::level(elem, level, *row_height, params.dynamics_font_size)
-        }
+        AbsoluteContent::DynamicLevel(level) => dynamics::level(elem, level, params),
         AbsoluteContent::Hairpin {
             width,
             start_opening,
