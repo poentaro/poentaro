@@ -187,3 +187,33 @@ fn resolve_part_mark(
         _ => None,
     }
 }
+
+// The grid has already combined each hairpin's same-system continuations.
+pub(super) fn separate_touching_hairpins(elements: &mut [AbsoluteElement]) {
+    const HALF_GAP_PT: f32 = 2.0;
+    // Computing the previous endpoint from its width can round the shared anchor.
+    const ANCHOR_EPSILON_PT: f32 = 0.001;
+
+    let hairpins = elements.iter_mut().filter_map(|element| {
+        if let AbsoluteContent::Hairpin { width, .. } = &mut element.content {
+            Some((&mut element.x, width))
+        } else {
+            None
+        }
+    });
+
+    let mut previous: Option<(&mut f32, &mut f32)> = None;
+    for (start, width) in hairpins {
+        if let Some((previous_start, previous_width)) = previous {
+            let previous_end = *previous_start + *previous_width;
+            if (previous_end - *start).abs() <= ANCHOR_EPSILON_PT {
+                // Keep even very short wedges visible.
+                *previous_width -= HALF_GAP_PT.min(*previous_width * 0.25);
+                let inset = HALF_GAP_PT.min(*width * 0.25);
+                *start += inset;
+                *width -= inset;
+            }
+        }
+        previous = Some((start, width));
+    }
+}

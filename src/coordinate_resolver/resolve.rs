@@ -13,7 +13,7 @@ use super::flush_left::{flush_left_padding, is_flush_left_glyph};
 use super::highlights::{resolve_error_highlights, resolve_measure_highlights};
 use super::post_arc_conversion::to_post_arc_content;
 use super::rest_run::{resolve_implicit_fill_rest, resolve_multi_measure_rest};
-use super::span_marking::resolve_span_marking;
+use super::span_marking::{resolve_span_marking, separate_touching_hairpins};
 
 /// Font sizes used to measure lyric syllable width.
 #[derive(Clone, Copy, Default)]
@@ -286,10 +286,14 @@ fn resolve_page(
     for row in &page.rows {
         row_tops.push(row_y);
         let geometry = page_geometry.row_geometry(row);
+        let row_element_start = elements.len();
         for el in &row.elements {
             if let Some(element) = resolve_row_element(el, row, row_y, &geometry, row_config)? {
                 elements.push(element);
             }
+        }
+        if let Some(row_elements) = elements.get_mut(row_element_start..) {
+            separate_touching_hairpins(row_elements);
         }
         row_y += row.height_pt;
     }

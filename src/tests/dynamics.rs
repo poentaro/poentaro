@@ -15,6 +15,8 @@ fn render(source: &str) -> RenderDocumentOutput {
 }
 
 struct HairpinSide {
+    start_x: f32,
+    end_x: f32,
     start_y: f32,
     end_y: f32,
 }
@@ -26,6 +28,8 @@ fn hairpin_sides(documents: &[SvgDocument]) -> Vec<HairpinSide> {
         .filter_map(|element| match element.kind {
             SvgKind::Line { x2, y2, .. } if x2 > element.x && y2 != element.y => {
                 Some(HairpinSide {
+                    start_x: element.x,
+                    end_x: x2,
                     start_y: element.y,
                     end_y: y2,
                 })
@@ -74,6 +78,32 @@ fn a_hairpin_runs_across_barlines_and_continues_after_a_system_break() {
     assert!(sides[2].start_y < sides[3].start_y);
     assert_ne!(sides[2].end_y, sides[3].end_y);
     assert_eq!(sides[4].end_y, sides[5].end_y);
+}
+
+#[test]
+fn hairpins_sharing_a_note_anchor_have_a_visible_gap() {
+    let source = r#"
+metadata { row height 20 },
+parts ["Melody" [M]: notes],
+score """
+    [M] !< 3 4 5 6
+
+    [M] 5 4 !end !> 2 1 !end
+    """,
+"#;
+    let output = render(source);
+    assert!(output.diagnostics.is_empty(), "{:?}", output.diagnostics);
+    let sides = hairpin_sides(&output.documents);
+    assert_eq!(sides.len(), 4);
+    let crescendo_top = &sides[0];
+    let crescendo_bottom = &sides[1];
+    let diminuendo_top = &sides[2];
+    let diminuendo_bottom = &sides[3];
+    assert_eq!(crescendo_top.start_y, crescendo_bottom.start_y);
+    assert!(crescendo_top.end_y < crescendo_bottom.end_y);
+    assert!(diminuendo_top.start_y < diminuendo_bottom.start_y);
+    assert_eq!(diminuendo_top.end_y, diminuendo_bottom.end_y);
+    assert!(diminuendo_top.start_x - crescendo_top.end_x > 1.0);
 }
 
 #[test]
