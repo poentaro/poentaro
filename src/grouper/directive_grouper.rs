@@ -98,6 +98,7 @@ impl DirectiveGrouper {
             }
             let tempo_diagnostics = self.tempo.apply_measure(events, &mut annotation);
             result.push(MeasureDirectives {
+                tempo_extender: self.tempo.take_extender(&self.current_time_sig),
                 playback_tempo: self.tempo.take_measure(&self.current_time_sig),
                 tempo_diagnostics,
                 bpm: if self.bpm_changed {

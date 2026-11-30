@@ -61,6 +61,7 @@ fn directive_line(
         key: key.map(|s| s.to_string()),
         bpm,
         time_signature,
+        tempo_extender: None,
     }
 }
 

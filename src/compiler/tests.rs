@@ -106,6 +106,7 @@ fn time_signature_appears_as_decoration() {
             d,
             Decoration::DirectiveLine {
                 time_signature: Some((4, 4)),
+                tempo_extender: None,
                 ..
             }
         )

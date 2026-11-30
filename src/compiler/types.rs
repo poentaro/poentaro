@@ -309,5 +309,6 @@ pub enum Decoration {
         key: Option<String>,
         bpm: Option<u32>,
         time_signature: Option<(u32, u32)>,
+        tempo_extender: Option<crate::ast::grouped::TempoExtender>,
     },
 }

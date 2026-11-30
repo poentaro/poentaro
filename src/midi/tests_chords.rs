@@ -91,6 +91,7 @@ fn chord_major_expands_to_three_notes() {
             }),
             bpm: Some(120),
             playback_tempo: None,
+            tempo_extender: None,
             key: Some(key),
             annotation: None,
             label: None,
@@ -216,6 +217,7 @@ fn slurred_same_pitch_notes_produce_two_note_ons() {
             }),
             bpm: Some(120),
             playback_tempo: None,
+            tempo_extender: None,
             key: Some(KeyChange {
                 note: Note {
                     name: NoteName::C,

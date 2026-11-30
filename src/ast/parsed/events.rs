@@ -60,12 +60,18 @@ pub enum ScoreEvent {
     SystemBreak,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub enum TempoChange {
     Ramp {
         direction: TempoDirection,
         target_bpm: u32,
         quarter_notes: u32,
+        /// The printed wording (`tempo=rit:80/8:"poco rit."`); `None` prints
+        /// the direction's default marking.
+        marking: Option<String>,
+        /// A trailing `...` draws a dotted line from the marking to the end
+        /// of the change.
+        extender: bool,
     },
     Restore,
 }

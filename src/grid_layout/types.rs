@@ -133,6 +133,11 @@ pub enum VAlign {
 #[derive(Debug, Clone)]
 pub enum GridContent {
     DynamicLevel(&'static str),
+    /// A tempo change's dotted extender line (see `layout_tempo_extender.rs`).
+    TempoExtender {
+        marking_width: f32,
+        ends_at_note: bool,
+    },
     Breath,
     Hairpin {
         start_at_barline: bool,

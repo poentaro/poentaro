@@ -99,8 +99,47 @@ pub(super) fn resolve_span_marking(
                 },
             })
         }
+        GridContent::TempoExtender {
+            marking_width,
+            ends_at_note,
+        } => resolve_tempo_extender(el, y, geometry, *marking_width, *ends_at_note, config),
         _ => resolve_part_mark(el, y, geometry, padding),
     }
+}
+
+fn resolve_tempo_extender(
+    el: &GridElement,
+    y: f32,
+    geometry: &ColumnGeometry,
+    marking_width: f32,
+    ends_at_note: bool,
+    config: RowResolveConfig,
+) -> Option<AbsoluteElement> {
+    let start_gap = if marking_width > 0.0 {
+        TEMPO_EXTENDER_GAP
+    } else {
+        0.0
+    };
+    let x = geometry.x_start(el.column as f32) + marking_width + start_gap;
+    let last = span_last_column(el);
+    let end = if ends_at_note {
+        let padding = config.paddings.notes + config.note_number_width * 0.5;
+        geometry.glyph_left_anchor_x(last, padding) - config.note_number_width * 0.5
+    } else {
+        geometry.x_start(last)
+    } - TEMPO_EXTENDER_GAP;
+    (end > x).then_some(AbsoluteElement {
+        x,
+        y,
+        content: AbsoluteContent::TempoExtender { width: end - x },
+    })
+}
+
+/// Clear space between a tempo extender and the marking or note beside it.
+const TEMPO_EXTENDER_GAP: f32 = 3.0;
+
+fn span_last_column(el: &GridElement) -> f32 {
+    (el.column + el.column_span - 1) as f32
 }
 
 fn resolve_part_mark(

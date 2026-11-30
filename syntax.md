@@ -410,7 +410,7 @@ bpm=92 key=C4 time=4/4 label="Verse 1"
 | Directive | Example | Effect |
 |-----------|---------|--------|
 | `bpm=` | `bpm=120` | Tempo (quarter notes per minute) |
-| `tempo=` | `tempo=rit:80/8`, `tempo=accel:144/4`, `tempo=a-tempo` | Gradual tempo change or return to the tempo before it |
+| `tempo=` | `tempo=rit:80/8`, `tempo=accel:144/4`, `tempo=rit:80/8:"poco rit."...`, `tempo=a-tempo` | Gradual tempo change or return to the tempo before it |
 | `key=` | `key=C4`, `key=F#3`, `key=Bb4`, `key=+2`, `key=-1` | Key signature (`1` = this note), or a shift of the current key by `N` semitones |
 | `time=` | `time=4/4`, `time=3/4` | Time signature |
 | `label=` | `label="Verse 1"` | Section label rendered above the row group |
@@ -459,8 +459,16 @@ starts at the measure's first beat and applies to every part.
   notes. The target BPM must be a whole number between 4 and 60,000,000 and must
   be in the direction of the change. The length is a positive whole number of
   quarter notes, regardless of the time signature.
+- `tempo=rit:80/8:"poco rit."` prints **poco rit.** instead of **rit.** Any
+  nonempty quoted text works (`"rall."`, `"molto rit."`, `"string."`); playback
+  is the same as without it.
+- A trailing `...` (`tempo=rit:80/8...`, `tempo=accel:144/4:"accel. poco a poco"...`)
+  draws a dotted line from the marking to where the change ends: the bar line,
+  or the note it ends on when that falls mid-measure. The line continues across
+  measures and onto the next system.
 - Playback and MIDI move toward the target and stay there after reaching it.
-  A new `bpm=` sets the tempo immediately and ends any active transition.
+  A new `bpm=` sets the tempo immediately and ends any active transition and
+  its dotted line.
   If `bpm=` and `tempo=` share a line, the fixed BPM is applied first.
 - `tempo=a-tempo` prints **a tempo** and restores the BPM in effect at the start
   of the most recent transition, even if that transition is still in progress.
