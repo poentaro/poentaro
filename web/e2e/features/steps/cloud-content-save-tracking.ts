@@ -1,8 +1,8 @@
 import type { Page } from '@playwright/test'
-import type { FileSummary } from '../../../src/generated/protocol/app'
+import type { FileSummary } from '../../../src/generated/protocol/api'
 import { appCallTo, outcomesOf } from '../../appCalls'
 
-const WRITE = 'write file _ at revision _ content _'
+const WRITE = 'write _ to file _ at revision _'
 const LIST = 'list files'
 
 // Shared observation helper for the cloud backend's content-save requests,
@@ -56,7 +56,7 @@ export function installContentSaveTracking(page: Page): ContentSaveTracker {
   page.on('request', async (request) => {
     const call = await appCallTo(request, WRITE)
     if (!call) return
-    const [id, , content] = call.arguments
+    const [content, id] = call.arguments
     if (typeof id !== 'string' || typeof content !== 'string') return
     tracker.records.push({ id, content })
   })

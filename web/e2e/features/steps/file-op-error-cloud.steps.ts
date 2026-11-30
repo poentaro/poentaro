@@ -20,14 +20,18 @@ Given(
     // create), so the real worker behaves normally once this one-shot
     // failure has fired.
     let createCount = 0
-    await routeAppCall(page, 'create file _ at _ content _', async (route) => {
-      createCount += 1
-      if (createCount === 1) {
-        await route.fulfill({ status: 500, body: 'Internal Server Error' })
-        return
-      }
-      await route.fallback()
-    })
+    await routeAppCall(
+      page,
+      'create file _ at _ containing _',
+      async (route) => {
+        createCount += 1
+        if (createCount === 1) {
+          await route.fulfill({ status: 500, body: 'Internal Server Error' })
+          return
+        }
+        await route.fallback()
+      },
+    )
   },
 )
 

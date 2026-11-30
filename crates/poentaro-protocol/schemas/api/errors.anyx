@@ -1,0 +1,150 @@
+USE "records.anyx",
+
+## ---------------------------------------------------------------------------
+## Errors shared by several endpoints.
+
+PUBLIC DATA Rate limit error WITH [
+  # Too many requests from this address in the last minute.
+  too many requests,
+],
+
+PUBLIC DATA Size error WITH [
+  # The payload or shared folder exceeds its limit; `message` explains it.
+  too large (message: Text),
+],
+
+PUBLIC DATA Credential error WITH [
+  # This isn't shaped like an email.
+  invalid email,
+  rate limited (error: Rate limit error),
+],
+
+PUBLIC DATA Lookup error WITH [
+  # This account has no file with this id.
+  missing,
+],
+
+PUBLIC DATA File error WITH [
+  # The file is in the trash. Restore it first.
+  trashed,
+  not found (error: Lookup error),
+],
+
+PUBLIC DATA Conflict error WITH [
+  (path: Text) would be both file and folder,
+],
+
+PUBLIC DATA Bad path WITH [
+  # The path isn't valid, such as an empty folder name or a `..`.
+  invalid path (message: Text),
+],
+
+PUBLIC DATA Path error WITH [
+  # Another file, in the trash or not, has this path.
+  taken,
+  path conflict (error: Conflict error),
+  bad path (error: Bad path),
+],
+
+PUBLIC DATA Folder lookup error WITH [
+  # No file is in this folder.
+  no such folder,
+],
+
+PUBLIC DATA Stop sharing error WITH [
+  # There is no link to stop.
+  no link to stop,
+],
+
+## ---------------------------------------------------------------------------
+## Errors of one endpoint each.
+
+PUBLIC DATA Sign up error WITH [
+  # This email already has an account. Sign in instead.
+  email taken,
+  # The password isn't strong enough; `message` says why.
+  weak password (message: Text),
+  sign up refused (error: Credential error),
+],
+
+PUBLIC DATA Sign in error WITH [
+  # The email has no account, or the password is wrong.
+  incorrect,
+  # Too many wrong passwords for this email.
+  locked for (duration: Duration),
+  sign in refused (error: Credential error),
+],
+
+PUBLIC DATA Upload handoff error WITH [
+  handoff too large (error: Size error),
+  handoff rate limited (error: Rate limit error),
+],
+
+PUBLIC DATA Claim handoff error WITH [
+  # No handoff has this id, or it was claimed already.
+  no such handoff,
+],
+
+PUBLIC DATA Change password error WITH [
+  # `current password` isn't the account's password.
+  incorrect password,
+  # Too many wrong passwords for this email.
+  password locked for (duration: Duration),
+  # The new password isn't strong enough; `message` says why.
+  weak new password (message: Text),
+],
+
+PUBLIC DATA Write error WITH [
+  # Someone saved first. The file is now at `revision`, with `content`.
+  already at revision (revision: Integer) containing (content: Text),
+  write refused (error: File error),
+],
+
+PUBLIC DATA Create error WITH [
+  # Another file already has this id.
+  id taken,
+  create refused (error: Path error),
+],
+
+PUBLIC DATA Move file error WITH [
+  move refused (error: Path error),
+  move not found (error: Lookup error),
+],
+
+PUBLIC DATA Restore error WITH [
+  # The file isn't in the trash.
+  not trashed,
+  restore conflict (error: Conflict error),
+  restore not found (error: Lookup error),
+],
+
+PUBLIC DATA Read version error WITH [
+  # The file has no earlier version at this revision.
+  no such version,
+  version not found (error: Lookup error),
+],
+
+PUBLIC DATA Move folder error WITH [
+  # Nothing moved.
+  (paths: List of (Text)) taken by other files,
+  folder not found (error: Folder lookup error),
+  folder conflict (error: Conflict error),
+  bad folder path (error: Bad path),
+],
+
+PUBLIC DATA Revoke key error WITH [
+  # No key of this account has this id.
+  missing key,
+],
+
+PUBLIC DATA Share folder error WITH [
+  # The folder holds too much to share; `message` says how much.
+  folder too large (message: Text),
+  shared folder not found (error: Folder lookup error),
+  bad shared folder path (error: Bad path),
+],
+
+PUBLIC DATA Stop sharing folder error WITH [
+  folder never shared (error: Stop sharing error),
+  bad stopped folder path (error: Bad path),
+],

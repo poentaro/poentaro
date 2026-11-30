@@ -55,10 +55,10 @@ describe('createCloudBackend: file text cache', () => {
 
   it("remembers the server's text from a conflict answer", async () => {
     const { texts, looper, server } = createTestBackend(seed)
-    server.failNext('write file _ at revision _ content _', {
+    server.failNext('write _ to file _ at revision _', {
       kind: 'error',
       error: {
-        kind: 'conflictAtRevisionContent',
+        kind: 'already at revision containing',
         revision: 7,
         content: 'theirs',
       },

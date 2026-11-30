@@ -1,5 +1,5 @@
 import { expect, type Page, type Route } from '@playwright/test'
-import { type AppRefusal, refuseCall, routeAppCall } from './appCalls'
+import { type AppRefusal, answerCall, routeAppCall } from './appCalls'
 
 // Generic helpers for e2e scenarios about the cloud outbox (content saves,
 // and later the structural / visibility / conflict phases). Plain functions,
@@ -37,7 +37,7 @@ const rulesByPage = new WeakMap<Page, RuleState[]>()
 /** Maps a worker file id to its current name (see `ContentSaveTracker`). */
 export type FileNameResolver = (fileId: string) => string | undefined
 
-const WRITE = 'write file _ at revision _ content _'
+const WRITE = 'write _ to file _ at revision _'
 
 async function handleContentSave(
   route: Route,
@@ -68,12 +68,29 @@ async function handleContentSave(
       })
       return
     case 'refuse':
-      await refuseCall(route, fault.error)
+      await answerCall(route, {
+        kind: 'error',
+        error: writeRefusal(fault.error),
+      })
       return
     case 'drop-response':
       await route.fetch()
       await route.abort('failed')
       return
+  }
+}
+
+/** A `write file` call's `Write error` for a file that is `trashed` or
+ * `missing`, as the worker writes it. */
+function writeRefusal(
+  refusal: AppRefusal,
+): { kind: string } & Record<string, unknown> {
+  return {
+    kind: 'write refused',
+    error:
+      refusal === 'trashed'
+        ? { kind: 'trashed' }
+        : { kind: 'not found', error: { kind: refusal } },
   }
 }
 
@@ -96,7 +113,7 @@ export async function interceptContentSaves(
   const rules: RuleState[] = [{ rule, used: 0 }]
   rulesByPage.set(page, rules)
   await routeAppCall(page, WRITE, (route, call) =>
-    handleContentSave(route, String(call.arguments[0]), rules, nameForId),
+    handleContentSave(route, String(call.arguments[1]), rules, nameForId),
   )
 }
 

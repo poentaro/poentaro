@@ -1,0 +1,127 @@
+## Poentaro's API for the web app, in the anyx core: one schema for what anyone
+## calls and what a signed-in account calls.
+## An endpoint is `authenticated` unless its type says `(public)`.
+
+USE "framework.anyx",
+USE "records.anyx",
+USE "errors.anyx",
+
+## ---------------------------------------------------------------------------
+## Endpoints. `(read only) Endpoint ...` and the like are `authenticated`: a
+## public one says `(public)` too.
+
+FUNCTION (effect: Effect) Endpoint returning (response: Type) failing with (error: Type) : Kind IS
+  ⁽(authenticated) (effect) Endpoint returning (response) failing with (error),
+
+DATA (access: Access) (effect: Effect) Endpoint
+  returning (response: Type) failing with (error: Type) : Kind WITH [
+
+  ## Public: from `poentaro public`.
+
+  sign up (email: Text) password (password: Text)
+    : (public) (writing) Endpoint returning (Session) failing with (Sign up error),
+  sign in (email: Text) password (password: Text)
+    : (public) (writing) Endpoint returning (Session) failing with (Sign in error),
+  # What a link shows. Open it again to see the owner's later saves.
+  open shared link (share id: Text)
+    : (public) (read only) Endpoint returning (Shared) failing with (Size error),
+  # Hands what an old origin kept in the browser to the new origin. The
+  # server never reads `payload`.
+  upload origin handoff (payload: Text)
+    : (public) (writing) Endpoint returning (Migration id) failing with (Upload handoff error),
+  # The payload as it was uploaded. A handoff can be claimed once.
+  claim origin handoff (id: Migration id)
+    : (public) (writing) Endpoint returning (Text) failing with (Claim handoff error),
+
+  ## Signed in: from `poentaro app`.
+
+  # Ends this session.
+  sign out : (idempotent) Endpoint returning (Nothing) failing with (Never),
+  # Ends every other session of the account. This one stays signed in.
+  change password from (current password: Text) to (new password: Text)
+    : (writing) Endpoint returning (Nothing) failing with (Change password error),
+
+  # Every file this account owns, the trash included.
+  list files : (read only) Endpoint returning (List of (File summary)) failing with (Never),
+  # A file and its score. A file in the trash can be read too.
+  read file (id: Text) : (read only) Endpoint returning (File) failing with (Lookup error),
+  # Saves the score, if the file is still at `revision`. A score that
+  # doesn't parse is saved too.
+  write (content: Text) to file (id: Text) at revision (revision: Integer)
+    : (writing) Endpoint returning (Integer) failing with (Write error),
+  # Makes a new file, and its folders if they don't exist.
+  create file (id: Text) at (path: Text) containing (content: Text)
+    : (writing) Endpoint returning (File summary) failing with (Create error),
+  # Moves or renames a file. Its link keeps working.
+  move file (id: Text) to (path: Text)
+    : (writing) Endpoint returning (Nothing) failing with (Move file error),
+  # Moves the file to the trash. `restore file` brings it back.
+  trash file (id: Text)
+    : (idempotent) Endpoint returning (Nothing) failing with (Lookup error),
+  # Brings a file back from the trash. If its path has been taken since, it
+  # comes back under a free one, such as `hymn 2.poentaro`.
+  restore file (id: Text) : (writing) Endpoint returning (Text) failing with (Restore error),
+
+  # The file's earlier versions, newest first.
+  list versions of file (id: Text)
+    : (read only) Endpoint returning (List of (Version)) failing with (Lookup error),
+  read file (id: Text) at revision (revision: Integer)
+    : (read only) Endpoint returning (Text) failing with (Read version error),
+
+  # Moves a folder and every file in it that isn't in the trash: all of
+  # them, or none. Moving a folder that is already at `new path` succeeds.
+  move folder (path: Text) to (new path: Text)
+    : (writing) Endpoint returning (List of (File summary)) failing with (Move folder error),
+
+  # The account's keys, newest first.
+  list agent keys : (read only) Endpoint returning (List of (Key)) failing with (Never),
+  create agent key : (writing) Endpoint returning (Created key) failing with (Never),
+  revoke agent key (id: Key id)
+    : (idempotent) Endpoint returning (Nothing) failing with (Revoke key error),
+
+  # A file has one link for good, so it's the same link every time.
+  start sharing file (id: Text) : (writing) Endpoint returning (Text) failing with (File error),
+  stop sharing file (id: Text)
+    : (writing) Endpoint returning (Nothing) failing with (Stop sharing error),
+  sharing status of file (id: Text)
+    : (read only) Endpoint returning (Status) failing with (Never),
+  start sharing folder (path: Text)
+    : (writing) Endpoint returning (Text) failing with (Share folder error),
+  stop sharing folder (path: Text)
+    : (writing) Endpoint returning (Nothing) failing with (Stop sharing folder error),
+  sharing status of folder (path: Text)
+    : (read only) Endpoint returning (Status) failing with (Bad path),
+  # Every live link. A file or folder is also shared through any shared
+  # folder it's in.
+  list shared links : (read only) Endpoint returning (Links) failing with (Never),
+],
+
+## ---------------------------------------------------------------------------
+## Served: the server implements these.
+
+SERVER FUNCTION account from (token: Text) : Optional (Account),
+
+SERVER FUNCTION handle
+  (endpoint: (| access: Access |) (| effect: Effect |) Endpoint
+    returning (| response: Type |) failing with (| error: Type |))
+  as (caller: (access) Caller)
+  : Reply of (response) or (error),
+
+## ---------------------------------------------------------------------------
+## What a client calls: each request is `serve` at one endpoint. The generator
+## writes both sides, a client method and a server function per endpoint,
+## which checks the credential and calls that endpoint's handler.
+
+CALLABLE FUNCTION serve
+  (endpoint: (| access: Access |) (| effect: Effect |) Endpoint
+    returning (| response: Type |) failing with (| error: Type |))
+  with (credential: (access) Credential)
+  : Reply of (response) or (error) IS
+  ⁽MATCH credential WITH [
+    WHEN anonymous THEN handle (endpoint) as (nobody),
+    WHEN bearer token (token) THEN ⁽MATCH account from (token) WITH [
+      WHEN nothing of (none) THEN unauthenticated (response) or (error),
+      WHEN something of (some) is (account) THEN
+        handle (endpoint) as (signed in as (account)),
+    ],
+  ],

@@ -134,7 +134,7 @@ export function useSyncedShareViewer(
               path,
               content,
             })),
-            emptyFolders: doc.folder.emptyFolders,
+            emptyFolders: doc.folder.folders,
           })
         } else {
           setSyncedShareViewerPreview({

@@ -77,7 +77,7 @@ describe('createCloudBackend: empty folders are placeholder files', () => {
     const { backend, server } = createTestBackend([
       listed('id-a', 'a.poentaro'),
     ])
-    server.hang('create file _ at _ content _')
+    server.hang('create file _ at _ containing _')
     await backend.createFolder(emptyStore, undefined, 'New folder')
 
     const state = await backend.load()
