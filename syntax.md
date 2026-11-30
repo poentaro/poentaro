@@ -327,7 +327,7 @@ bpm=92 key=C4 time=4/4 label="Verse 1"
 
 ### Group layout
 
-1. **Optional directive line** — first line containing at least one directive keyword (`bpm=`, `key=`, `time=`, `label=`, `annotation=`, `merge_duplicate_measures_across_parts=`, or `hide_resting_parts=`)
+1. **Optional directive line** — first line containing at least one directive keyword (`bpm=`, `tempo=`, `key=`, `time=`, `label=`, `annotation=`, `merge_duplicate_measures_across_parts=`, or `hide_resting_parts=`)
 2. **Data lines** — most data lines begin with a `[Abbrev]` prefix (see below); a line with no prefix is an error (`score_line_missing_key_prefix`) and is dropped
 
 Lines are trimmed; leading/trailing spaces on a line are ignored. A completely empty line separates measure groups (it is not a data line).
@@ -409,7 +409,8 @@ bpm=92 key=C4 time=4/4 label="Verse 1"
 
 | Directive | Example | Effect |
 |-----------|---------|--------|
-| `bpm=` | `bpm=120` | Tempo (beats per minute) |
+| `bpm=` | `bpm=120` | Tempo (quarter notes per minute) |
+| `tempo=` | `tempo=rit:80/8`, `tempo=accel:144/4`, `tempo=a-tempo` | Gradual tempo change or return to the tempo before it |
 | `key=` | `key=C4`, `key=F#3`, `key=Bb4`, `key=+2`, `key=-1` | Key signature (`1` = this note), or a shift of the current key by `N` semitones |
 | `time=` | `time=4/4`, `time=3/4` | Time signature |
 | `label=` | `label="Verse 1"` | Section label rendered above the row group |
@@ -446,6 +447,24 @@ Rules:
   Here the last chorus is in D4 (`1` = D4).
 - `merge_duplicate_measures_across_parts` and `hide_resting_parts` also persist until the next directive line overrides them; unset, they start from the `metadata` value (or its default of `yes`) for the first measure.
 - `break` is a bare keyword (no `=value`). It applies only to the measure it's written on — it does not persist — and forces that measure to start a new system, even if `max_measures_per_system` hasn't been reached yet. It's a no-op if the measure would already be first in its system (e.g. it's the very first measure of the score, or the previous measure already filled its system). Since it changes where a system boundary falls, a `break` measure is never absorbed into a collapsed multi-measure rest run that would otherwise start before it — see [Multi-measure rests](#multi-measure-rests).
+
+### Gradual tempo changes
+
+Write one `tempo=` instruction on a measure's directive line. The instruction
+starts at the measure's first beat and applies to every part.
+
+- `tempo=rit:80/8` prints **rit.** and slows to 80 BPM over eight quarter notes.
+  In 4/4, this takes two measures.
+- `tempo=accel:144/4` prints **accel.** and speeds up to 144 BPM over four quarter
+  notes. The target BPM must be a whole number between 4 and 60,000,000 and must
+  be in the direction of the change. The length is a positive whole number of
+  quarter notes, regardless of the time signature.
+- Playback and MIDI move toward the target and stay there after reaching it.
+  A new `bpm=` sets the tempo immediately and ends any active transition.
+  If `bpm=` and `tempo=` share a line, the fixed BPM is applied first.
+- `tempo=a-tempo` prints **a tempo** and restores the BPM in effect at the start
+  of the most recent transition, even if that transition is still in progress.
+  Each transition can be restored once.
 
 ### Rendering
 

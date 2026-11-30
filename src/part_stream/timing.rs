@@ -111,6 +111,7 @@ pub(super) fn is_inline_directive(event: &ScoreEvent) -> bool {
     matches!(
         event,
         ScoreEvent::BpmChange(_)
+            | ScoreEvent::TempoChange(_)
             | ScoreEvent::KeyChange(_)
             | ScoreEvent::TimeSignatureChange { .. }
             | ScoreEvent::Annotation(_)

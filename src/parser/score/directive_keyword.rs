@@ -5,6 +5,7 @@ keyword_enum! {
     /// The key of a `key=value` directive-line token.
     pub enum DirectiveKey {
         Bpm => "bpm",
+        Tempo => "tempo",
         Key => "key",
         Time => "time",
         Annotation => "annotation",

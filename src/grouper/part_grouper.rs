@@ -351,6 +351,7 @@ impl PartGrouper {
                 Ok(())
             }
             ScoreEvent::BpmChange(_)
+            | ScoreEvent::TempoChange(_)
             | ScoreEvent::KeyChange(_)
             | ScoreEvent::Annotation(_)
             | ScoreEvent::LabelChange(_)

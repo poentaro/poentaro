@@ -102,11 +102,13 @@ fn combine_measure(
                 collect_part_measure_diagnostics(part.measures.get(measure_idx))
             }
         }))
+        .chain(directives.tempo_diagnostics.iter().cloned())
         .chain(part_row_diagnostics)
         .collect();
     MultiPartMeasure {
         time_signature: directives.time_signature.clone(),
         bpm: directives.bpm,
+        playback_tempo: directives.playback_tempo,
         key: directives.key.clone(),
         annotation: directives.annotation.clone(),
         label: directives.label.clone(),
@@ -161,6 +163,8 @@ pub(crate) fn combine(grouped_score: &GroupedScore) -> (Vec<MultiPartMeasure>, V
     let directives_fallback = MeasureDirectives {
         time_signature: None,
         bpm: None,
+        playback_tempo: None,
+        tempo_diagnostics: Vec::new(),
         key: None,
         annotation: None,
         label: None,

@@ -2,8 +2,12 @@ use crate::ast::grouped::{MeasureDirectives, TimeSignature};
 use crate::ast::parsed::{Accidental, KeyChange, Note, NoteName, ScoreEvent};
 use crate::error::Spanned;
 
+#[path = "tempo.rs"]
+mod tempo;
+use tempo::TempoState;
+
 pub(super) struct DirectiveGrouper {
-    current_bpm: u32,
+    tempo: TempoState,
     current_time_sig: TimeSignature,
     current_key: KeyChange,
     current_merge_duplicate_measures_across_parts: bool,
@@ -23,7 +27,7 @@ impl DirectiveGrouper {
         hide_resting_parts: bool,
     ) -> Self {
         Self {
-            current_bpm: 120,
+            tempo: TempoState::default(),
             current_time_sig: TimeSignature {
                 numerator: 4,
                 denominator: 4,
@@ -55,10 +59,7 @@ impl DirectiveGrouper {
             for event in events {
                 match &event.value {
                     ScoreEvent::BpmChange(bpm) => {
-                        if *bpm != self.current_bpm {
-                            self.bpm_changed = true;
-                        }
-                        self.current_bpm = *bpm;
+                        self.bpm_changed |= self.tempo.set_fixed(*bpm);
                     }
                     ScoreEvent::TimeSignatureChange {
                         numerator,
@@ -95,9 +96,12 @@ impl DirectiveGrouper {
                     _ => {}
                 }
             }
+            let tempo_diagnostics = self.tempo.apply_measure(events, &mut annotation);
             result.push(MeasureDirectives {
+                playback_tempo: self.tempo.take_measure(&self.current_time_sig),
+                tempo_diagnostics,
                 bpm: if self.bpm_changed {
-                    Some(self.current_bpm)
+                    Some(self.tempo.fixed_bpm())
                 } else {
                     None
                 },

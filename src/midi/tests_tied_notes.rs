@@ -56,6 +56,7 @@ fn tied_note_measure(
     MultiPartMeasure {
         time_signature,
         bpm,
+        playback_tempo: None,
         key,
         annotation: None,
         label: None,

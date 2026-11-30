@@ -1,0 +1,21 @@
+metadata { title "Gradual Tempo Changes", max measures per system 2 },
+
+parts ["Melody" [M]: notes],
+
+score """
+    bpm=120
+    [M] 1 2 3 4
+
+    tempo=rit:80/8
+    [M] 5 - 4 3
+
+    [M] 2 3 4 5
+
+    tempo=a-tempo
+    [M] 6 5 4 3
+
+    tempo=accel:144/4
+    [M] 2 3 4 5
+
+    [M] 1 - - -
+    """,

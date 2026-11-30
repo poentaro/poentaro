@@ -32,6 +32,7 @@ pub enum ScoreEvent {
     PercussionHit(ParsedPercussionHit),
     Rest(ParsedRest),
     BpmChange(u32),
+    TempoChange(TempoChange),
     KeyChange(KeyChange),
     TimeSignatureChange {
         numerator: u8,
@@ -57,6 +58,31 @@ pub enum ScoreEvent {
     /// `break` — forces a new system to start at this measure. Applies only
     /// to the measure it's written on; does not persist to later measures.
     SystemBreak,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum TempoChange {
+    Ramp {
+        direction: TempoDirection,
+        target_bpm: u32,
+        quarter_notes: u32,
+    },
+    Restore,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum TempoDirection {
+    Slower,
+    Faster,
+}
+
+impl TempoDirection {
+    pub(crate) fn marking(self) -> &'static str {
+        match self {
+            Self::Slower => "rit.",
+            Self::Faster => "accel.",
+        }
+    }
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
