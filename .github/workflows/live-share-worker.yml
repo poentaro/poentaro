@@ -10,10 +10,26 @@ name: Deploy Synced Share worker
 on:
   push:
     branches: [master]
+    # Every file the worker build reads, including the root crate it embeds
+    # (the score parser that validates agent saves, `syntax.md` that `score
+    # syntax` serves). CI's `worker-deploy-paths` step
+    # (`scripts/check-worker-deploy-paths.py`) fails a PR whose worker build
+    # reads a file this list misses, so it can't silently go stale.
     paths:
       - crates/live-share-worker/**
-      - src/file_tree/**
+      - crates/poentaro-grammar/**
+      - crates/poentaro-protocol/**
+      - crates/poentaro-singer/**
       - live-share-worker/migrations/**
+      - src/**
+      - build.rs
+      - syntax.md
+      - file-extension.json
+      - fonts/**
+      - vendor/**
+      - Cargo.toml
+      - Cargo.lock
+      - mise.toml
       - .github/workflows/live-share-worker.yml
   workflow_dispatch:
 
