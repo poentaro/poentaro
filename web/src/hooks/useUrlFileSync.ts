@@ -17,6 +17,11 @@ import { readFileNameFromUrl, writeFileNameToUrl } from '../urlFileParam'
  * active file, never a stale default it would otherwise briefly (or, if the
  * URL's file turns out not to exist, permanently) overwrite the URL with.
  *
+ * Opening a different file pushes a history entry, so Back returns to the
+ * previous file; Back/Forward (`popstate`) then reopens the file the URL
+ * names through `openFile`, like a click in the file tree. When the previous
+ * file no longer exists (renamed or deleted), the entry is replaced instead.
+ *
  * Skipped entirely while a synced-share link (`?s=`) is open: a viewer's `store.active`
  * is just whatever local file happened to be selected before/independent of
  * the synced share, and it must not leak into the address bar as `?file=`.
@@ -29,6 +34,9 @@ export function useUrlFileSync(
   const initialUrlFileAppliedRef = useRef(false)
   const [initialSelectionReady, setInitialSelectionReady] = useState(false)
   const isSyncedShareViewer = parseSyncedShare() !== null
+  const storeRef = useRef(store)
+  storeRef.current = store
+  const writtenActiveRef = useRef<string | null>(null)
 
   useEffect(() => {
     if (
@@ -50,6 +58,25 @@ export function useUrlFileSync(
 
   useEffect(() => {
     if (!initialSelectionReady || isSyncedShareViewer) return
-    writeFileNameToUrl(store.active)
+    const previous = writtenActiveRef.current
+    writtenActiveRef.current = store.active
+    const isFileSwitch =
+      previous !== null && previous in storeRef.current.userFiles
+    writeFileNameToUrl(store.active, isFileSwitch ? 'push' : 'replace')
   }, [initialSelectionReady, isSyncedShareViewer, store.active])
+
+  useEffect(() => {
+    if (!initialSelectionReady || isSyncedShareViewer) return
+    const onPopState = () => {
+      const { active, userFiles } = storeRef.current
+      const urlFile = readFileNameFromUrl()
+      if (urlFile === null || urlFile === active) return
+      // A file deleted since its history entry was made can't be reopened:
+      // point the entry back at the file that is still open.
+      if (urlFile in userFiles) void openFile(urlFile)
+      else writeFileNameToUrl(active, 'replace')
+    }
+    window.addEventListener('popstate', onPopState)
+    return () => window.removeEventListener('popstate', onPopState)
+  }, [initialSelectionReady, isSyncedShareViewer, openFile])
 }
