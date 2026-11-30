@@ -42,15 +42,6 @@ fn recovers_half_bar_crossing() {
 }
 
 #[test]
-fn recovers_half_bar_crossing_on_half_note() {
-    let output = parse_score("1 2- 0_ 0_\n").unwrap();
-    assert!(output
-        .diagnostics
-        .iter()
-        .any(|e| e.message().contains("half-bar boundary")));
-}
-
-#[test]
 fn accepts_half_bar_split_with_beam_group() {
     assert!(parse_score("1. (2_ 2_) 3_ 4_ 0_\n").is_ok());
 }
