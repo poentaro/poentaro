@@ -13,7 +13,7 @@ import { createTestBackend } from './cloudBackendTestHelpers'
 // offline-retry/name-collision-retry coverage -- split out to stay under
 // this repo's 400-line cap.
 
-const WRITE = 'write file _ at revision _ content _'
+const WRITE = 'write _ to file _ at revision _'
 
 describe('createCloudBackend: load()', () => {
   it('lists the files and partitions them by trashedAt', async () => {
@@ -89,13 +89,13 @@ describe('createCloudBackend: saveContent()', () => {
 
     expect(server.lastCall()).toEqual({
       method: WRITE,
-      args: ['id-a', 3, 'new content'],
+      args: ['new content', 'id-a', 3],
     })
     expect(backend.status()).toBe('idle')
 
     await backend.saveContent(seededState())
     await looper.whenIdle()
-    expect(server.lastCall()?.args[1]).toBe(4)
+    expect(server.lastCall()?.args[2]).toBe(4)
   })
 
   it('writes at revision 0 a file never seen via load()', async () => {
@@ -106,7 +106,7 @@ describe('createCloudBackend: saveContent()', () => {
     await backend.saveContent(seededState())
     await looper.whenIdle()
 
-    expect(server.lastCall()?.args[1]).toBe(0)
+    expect(server.lastCall()?.args[2]).toBe(0)
   })
 
   it('on a revision conflict, reports the conflict and keeps the message', async () => {
@@ -114,7 +114,7 @@ describe('createCloudBackend: saveContent()', () => {
     server.failNext(WRITE, {
       kind: 'error',
       error: {
-        kind: 'conflict at revision content',
+        kind: 'already at revision containing',
         revision: 7,
         content: 'theirs',
       },

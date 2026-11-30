@@ -46,7 +46,7 @@ async function changeServerCopy(
   if (!file) throw new Error(`no server file named ${fileName}`)
   await valueOrFail(
     'write file',
-    client.writeFileAtRevisionContent(file.id, file.revision, content),
+    client.writeToFileAtRevision(content, file.id, file.revision),
   )
 }
 

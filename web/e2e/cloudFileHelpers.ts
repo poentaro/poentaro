@@ -68,7 +68,7 @@ export async function seedCloudFile(
 ) {
   const client = await appClient(await seedTokenFor(email))
   const result = settled(
-    await client.createFileAtContent(crypto.randomUUID(), name, content),
+    await client.createFileAtContaining(crypto.randomUUID(), name, content),
   )
   if (result.kind === 'value')
     return {
@@ -103,7 +103,7 @@ async function reseedExistingFile(
     await valueOrFail('restore file', client.restoreFile(existing.id))
   const revision = await valueOrFail(
     'write file',
-    client.writeFileAtRevisionContent(existing.id, existing.revision, content),
+    client.writeToFileAtRevision(content, existing.id, existing.revision),
   )
   return { id: existing.id, name, content, revision, trashedAt: null }
 }
@@ -127,7 +127,7 @@ export async function tryCreateCloudFile(
 ): Promise<CloudWriteOutcome> {
   const client = await appClient(await seedTokenFor(email))
   const result = settled(
-    await client.createFileAtContent(
+    await client.createFileAtContaining(
       crypto.randomUUID(),
       name,
       DEFAULT_CLOUD_FILE_CONTENT,

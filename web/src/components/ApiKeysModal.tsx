@@ -56,7 +56,7 @@ function day(instant: ApiKeySummary['expiresAt']): string {
 }
 
 function keyStatus(key: ApiKeySummary): string {
-  if (key.expired) return 'Expired'
+  if (key.state.kind === 'expired') return 'Expired'
   const used =
     key.lastUsedAt === null || key.lastUsedAt === undefined
       ? 'Never used'

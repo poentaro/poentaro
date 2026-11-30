@@ -139,7 +139,7 @@ async function createFile(
   content: string,
 ): Promise<SendResult | Refusal> {
   const id = request.fileId
-  const outcome = settled(await app.createFileAtContent(id, name, content))
+  const outcome = settled(await app.createFileAtContaining(id, name, content))
   if (outcome.kind === 'value') return ok(outcome.value.revision)
   // An earlier try made it and its answer was lost.
   if (outcome.error.kind === 'id taken') {
@@ -166,17 +166,17 @@ async function saveContent(
   deps: SendMessageDeps,
 ): Promise<SendResult | Refusal> {
   const outcome = settled(
-    await app.writeFileAtRevisionContent(
+    await app.writeToFileAtRevision(
+      content,
       request.fileId,
       Number(request.expectedRevision),
-      content,
     ),
   )
   if (outcome.kind === 'value') return ok(outcome.value)
   switch (outcome.error.kind) {
     // The server holding exactly our text means the earlier answer was
     // lost, not the write.
-    case 'conflict at revision content': {
+    case 'already at revision containing': {
       const current = outcome.error
       deps.onServerText?.(request.fileId, current.revision, current.content)
       return current.content === content

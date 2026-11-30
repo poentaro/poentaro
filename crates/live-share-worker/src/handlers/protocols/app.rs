@@ -5,7 +5,7 @@ mod files;
 mod links;
 
 use poentaro_protocol::api::ChangePasswordError;
-use poentaro_protocol::api::{CreatedKey, Key, RevokeKeyError};
+use poentaro_protocol::api::{CreatedKey, Key, KeyState, RevokeKeyError};
 use worker::D1Database;
 
 use super::{instant, internal};
@@ -68,7 +68,11 @@ fn key(summary: ApiKeySummary) -> Key {
         created_at: instant(summary.created_at),
         last_used_at: summary.last_used_at.map(instant),
         expires_at: instant(summary.expires_at),
-        expired: summary.expired,
+        state: if summary.expired {
+            KeyState::Expired
+        } else {
+            KeyState::Active
+        },
     }
 }
 

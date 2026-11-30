@@ -1,26 +1,26 @@
 ## Who may call an endpoint, and what a call can end in.
 
-PUBLIC DATA Access WITH [public, bearer],
+PUBLIC DATA Access WITH [public, authenticated],
 
 PUBLIC DATA Effect WITH [
-  reads,
+  read only,
   idempotent,
-  writes,
+  writing,
 ],
 
 # What the client sends.
-PUBLIC DATA Credential for (access: Access) WITH [
-  anonymous : Credential for (public),
-  bearer token (token: Text) : Credential for (bearer),
+PUBLIC DATA (access: Access) Credential WITH [
+  anonymous : (public) Credential,
+  bearer token (token: Text) : (authenticated) Credential,
 ],
 
 # The server's own record of a signed-in account.
 PUBLIC SERVER DATA Account,
 
 # What a handler receives.
-PUBLIC DATA Caller for (access: Access) WITH [
-  nobody : Caller for (public),
-  signed in as (account: Account) : Caller for (bearer),
+PUBLIC DATA (access: Access) Caller WITH [
+  nobody : (public) Caller,
+  signed in as (account: Account) : (authenticated) Caller,
 ],
 
 PUBLIC DATA Reply of (response: Type) or (error: Type) WITH [

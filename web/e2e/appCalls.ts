@@ -14,7 +14,7 @@ export type AppMethod = string
 
 /** One call of a request. */
 export interface AppCall {
-  /** The endpoint's kind on the wire, e.g. `write file at revision content`. */
+  /** The endpoint's kind on the wire, e.g. `write to file at revision`. */
   method: string
   /** The endpoint's fields, in the schema's order. */
   arguments: unknown[]

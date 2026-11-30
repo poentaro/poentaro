@@ -141,11 +141,11 @@ impl poentaro_protocol::api::Server for ApiServer<'_> {
         self.reply(self.app(account).read_file(id).await)
     }
 
-    async fn write_file_at_revision_content(
+    async fn write_to_file_at_revision(
         &self,
+        content: String,
         id: String,
         revision: i64,
-        content: String,
         account: SignedIn,
     ) -> Reply<i64, WriteError> {
         self.reply(
@@ -155,7 +155,7 @@ impl poentaro_protocol::api::Server for ApiServer<'_> {
         )
     }
 
-    async fn create_file_at_content(
+    async fn create_file_at_containing(
         &self,
         id: String,
         path: String,

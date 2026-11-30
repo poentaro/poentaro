@@ -9,22 +9,22 @@ PUBLIC RECORD Session WITH [
 
 PUBLIC RECORD Shared file WITH [
   named (name: Text),
-  with content (content: Text),
+  containing (content: Text),
   at revision (revision: Integer),
 ],
 
 PUBLIC RECORD Folder file WITH [
   # Relative to the shared folder, such as `Advent/O Come.poentaro`.
   at (path: Text),
-  with content (content: Text),
+  containing (content: Text),
   at revision (revision: Integer),
 ],
 
 PUBLIC RECORD Shared folder WITH [
   named (name: Text),
-  with files (files: List of (Folder file)),
+  holding (files: List of (Folder file)),
   # The folders with no file in them.
-  with empty folders (empty folders: List of (Text)),
+  and empty folders (folders: List of (Text)),
 ],
 
 PUBLIC DATA Shared WITH [
@@ -47,7 +47,7 @@ PUBLIC RECORD File summary WITH [
 
 PUBLIC RECORD File WITH [
   .(summary: File summary),
-  with content (content: Text),
+  containing (content: Text),
 ],
 
 PUBLIC RECORD Version WITH [
@@ -61,8 +61,10 @@ PUBLIC RECORD Key WITH [
   last used at (last used at: Optional (Instant)),
   expires at (expires at: Instant),
   # Whether it had stopped working when it was listed.
-  expired (expired: Boolean),
+  .(state: Key state),
 ],
+
+PUBLIC DATA Key state WITH [active, expired],
 
 PUBLIC RECORD Created key WITH [
   .(key: Key),

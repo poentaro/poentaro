@@ -82,7 +82,7 @@ impl AppServer<'_> {
                     Some(file) if file.trashed_at.is_some() => WriteError::WriteRefused {
                         error: FileError::Trashed,
                     },
-                    Some(file) => WriteError::ConflictAtRevisionContent {
+                    Some(file) => WriteError::AlreadyAtRevisionContaining {
                         revision: file.revision,
                         content: file.content,
                     },

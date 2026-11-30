@@ -37,7 +37,7 @@ const rulesByPage = new WeakMap<Page, RuleState[]>()
 /** Maps a worker file id to its current name (see `ContentSaveTracker`). */
 export type FileNameResolver = (fileId: string) => string | undefined
 
-const WRITE = 'write file _ at revision _ content _'
+const WRITE = 'write _ to file _ at revision _'
 
 async function handleContentSave(
   route: Route,
@@ -113,7 +113,7 @@ export async function interceptContentSaves(
   const rules: RuleState[] = [{ rule, used: 0 }]
   rulesByPage.set(page, rules)
   await routeAppCall(page, WRITE, (route, call) =>
-    handleContentSave(route, String(call.arguments[0]), rules, nameForId),
+    handleContentSave(route, String(call.arguments[1]), rules, nameForId),
   )
 }
 

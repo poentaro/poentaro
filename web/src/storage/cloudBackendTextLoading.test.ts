@@ -3,7 +3,7 @@ import { type FileStoreState, loadedText } from '../fileStore'
 import { createTestBackend } from './cloudBackendTestHelpers'
 
 const READ = 'read file _'
-const WRITE = 'write file _ at revision _ content _'
+const WRITE = 'write _ to file _ at revision _'
 
 const seed = [
   { id: 'id-a', path: 'a.poentaro', content: 'A text', revision: 2 },

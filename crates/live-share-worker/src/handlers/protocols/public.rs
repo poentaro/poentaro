@@ -133,7 +133,7 @@ fn shared(doc: SyncedDoc) -> Shared {
                         revision: file.revision,
                     })
                     .collect(),
-                empty_folders: folder.empty_folders,
+                folders: folder.empty_folders,
             },
         },
         SyncedDoc {

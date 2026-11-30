@@ -96,7 +96,7 @@ PUBLIC DATA Change password error WITH [
 
 PUBLIC DATA Write error WITH [
   # Someone saved first. The file is now at `revision`, with `content`.
-  conflict at revision (revision: Integer) content (content: Text),
+  already at revision (revision: Integer) containing (content: Text),
   write refused (error: File error),
 ],
 

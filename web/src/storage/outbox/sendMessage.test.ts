@@ -33,7 +33,7 @@ const fileOne: FakeFile = {
   revision: 3,
 }
 
-const WRITE = 'write file _ at revision _ content _'
+const WRITE = 'write _ to file _ at revision _'
 
 function send(message: Message, seed: FakeFile[] = [fileOne]) {
   const server = createFakeAppFiles(seed)
@@ -57,7 +57,7 @@ describe('sendMessage success', () => {
     expect(await result).toEqual({ tag: 'ok', val: { revision: 4n } })
     expect(server.lastCall()).toEqual({
       method: WRITE,
-      args: ['file-1', 3, '1 2 3'],
+      args: ['1 2 3', 'file-1', 3],
     })
   })
 
@@ -121,7 +121,7 @@ describe('sendMessage failures', () => {
     const pending = sendMessage(requestFor(saveContent('x')), {
       app: async () => ({
         ...calls,
-        writeFileAtRevisionContent: () => new Promise(() => undefined),
+        writeToFileAtRevision: () => new Promise(() => undefined),
       }),
       timeoutMs: 15_000,
     })

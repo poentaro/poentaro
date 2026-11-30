@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest'
 import { DEMO_FILE_NAMES, type FileStoreState, loadedFiles } from '../fileStore'
 import { createTestBackend } from './cloudBackendTestHelpers'
 
-const CREATE = 'create file _ at _ content _'
-const WRITE = 'write file _ at revision _ content _'
+const CREATE = 'create file _ at _ containing _'
+const WRITE = 'write _ to file _ at revision _'
 
 const emptyState: FileStoreState = {
   active: DEMO_FILE_NAMES[0] ?? '',
@@ -117,7 +117,7 @@ describe('createCloudBackend: ordering within a file', () => {
       CREATE,
       WRITE,
     ])
-    expect(server.lastCall()?.args).toEqual([id, 0, 'edited'])
+    expect(server.lastCall()?.args).toEqual(['edited', id, 0])
     expect(backend.status()).toBe('idle')
   })
 })

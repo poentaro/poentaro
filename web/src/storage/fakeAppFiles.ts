@@ -140,33 +140,29 @@ export function createFakeAppFiles(seed: FakeFile[] = []) {
             })
           : error(MISSING)
       }),
-    writeFileAtRevisionContent: (id, revision, content) =>
-      call(
-        'write file _ at revision _ content _',
-        [id, revision, content],
-        () => {
-          const file = files.get(id)
-          if (!file) {
-            return error({
-              kind: 'write refused',
-              error: { kind: 'not found', error: MISSING },
-            })
-          }
-          if (file.trashedAt) {
-            return error({ kind: 'write refused', error: { kind: 'trashed' } })
-          }
-          if (file.revision !== revision) {
-            return error({
-              kind: 'conflict at revision content',
-              revision: file.revision,
-              content: file.content,
-            })
-          }
-          return value(save(file, content))
-        },
-      ),
-    createFileAtContent: (id, path, content) =>
-      call('create file _ at _ content _', [id, path, content], () => {
+    writeToFileAtRevision: (content, id, revision) =>
+      call('write _ to file _ at revision _', [content, id, revision], () => {
+        const file = files.get(id)
+        if (!file) {
+          return error({
+            kind: 'write refused',
+            error: { kind: 'not found', error: MISSING },
+          })
+        }
+        if (file.trashedAt) {
+          return error({ kind: 'write refused', error: { kind: 'trashed' } })
+        }
+        if (file.revision !== revision) {
+          return error({
+            kind: 'already at revision containing',
+            revision: file.revision,
+            content: file.content,
+          })
+        }
+        return value(save(file, content))
+      }),
+    createFileAtContaining: (id, path, content) =>
+      call('create file _ at _ containing _', [id, path, content], () => {
         if (files.has(id)) return error({ kind: 'id taken' })
         if (holder(path)) {
           return error({ kind: 'create refused', error: PATH_TAKEN })

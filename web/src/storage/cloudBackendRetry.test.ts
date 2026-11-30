@@ -7,7 +7,7 @@ import { createTestBackend } from './cloudBackendTestHelpers'
 // -- split out of `cloudBackend.test.ts` to stay under this repo's
 // 400-line cap. See that file for load/createFile/saveContent coverage.
 
-const WRITE = 'write file _ at revision _ content _'
+const WRITE = 'write _ to file _ at revision _'
 
 function stateWith(content: string): FileStoreState {
   return {
@@ -37,7 +37,7 @@ describe('createCloudBackend: forceOverwrite()', () => {
 
     expect(server.lastCall()).toEqual({
       method: WRITE,
-      args: ['id-a', 9, 'mine'],
+      args: ['mine', 'id-a', 9],
     })
     expect(backend.status()).toBe('idle')
     expect(backend.lastError()).toBeNull()
