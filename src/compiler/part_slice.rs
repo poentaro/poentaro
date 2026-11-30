@@ -333,7 +333,7 @@ fn compile_rest(
         content: ElementContent::Rest {
             dotted: rest.dotted,
             double_dotted: rest.double_dotted,
-            fermata: rest.fermata,
+            fermata: rest.fermata.is_some(),
             implicit_fill: rest.implicit_fill,
         },
         note_id: Some(note_id),

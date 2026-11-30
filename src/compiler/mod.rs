@@ -185,7 +185,7 @@ pub(crate) fn is_resting(part_row: &PartRow) -> bool {
         && !events.is_empty()
         && events
             .iter()
-            .all(|e| matches!(e, NoteEvent::Rest(rest) if !rest.fermata))
+            .all(|e| matches!(e, NoteEvent::Rest(rest) if rest.fermata.is_none()))
 }
 
 /// Whether a lyric part's note ids advance past this measure: when the part

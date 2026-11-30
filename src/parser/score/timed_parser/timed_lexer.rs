@@ -188,6 +188,14 @@ fn lex_one_char(
             },
             recoverable_errors,
         ),
+        '^' if !at_word_boundary && context == LexContext::Notes && line[i..].starts_with("^+") => {
+            let digits = line[i..]
+                .bytes()
+                .skip(2)
+                .take_while(u8::is_ascii_digit)
+                .count();
+            Ok((None, 2 + digits, false))
+        }
         '|' => skip_unexpected_char(start, len, c, recoverable_errors),
         // `r`/`_`/`=` glued directly after a tie (`~`) still start a fresh repeat atom
         // (`5~_`) even though we're mid-word — this mirrors `repeat_atom_boundary`

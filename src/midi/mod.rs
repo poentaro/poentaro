@@ -1,7 +1,7 @@
 use std::collections::HashMap;
 
 use crate::ast::grouped::Score;
-use crate::ast::parsed::{KeyChange, PartKind};
+use crate::ast::parsed::PartKind;
 use crate::error::IrrecoverableError;
 use crate::parser::parts_parser::DEFAULT_PART_VOLUME;
 
@@ -10,23 +10,23 @@ pub use crate::ast::parsed::NumberedPitch;
 mod channel_volume;
 mod chord_voicing;
 mod event_processing;
+mod fermata;
 mod metronome;
 mod midi_notes;
 mod navigation;
+mod score_events;
 mod timing;
 mod timing_note_events;
 mod timing_note_timings;
 mod timing_range;
 use channel_volume::channel_volume_control_value;
-use event_processing::{
-    flush_pending_ties, flush_pending_ties_at_tick, process_chord_events, process_measure_notes,
-    process_percussion_events,
-};
-pub(crate) use midi_notes::resolve_midi_note_with_accidental;
+use event_processing::{flush_pending_ties, flush_pending_ties_at_tick};
+pub(crate) use midi_notes::{duration_to_ticks, resolve_midi_note_with_accidental};
 pub use navigation::{
     earliest_playback_position, expand_for_measure_range, expand_navigation,
     expand_navigation_with_note_positions, expand_navigation_with_origins, ExpandedMeasureOrigin,
 };
+use score_events::write_score_events;
 const DEFAULT_MICROS_PER_BEAT: u32 = 500_000;
 pub(crate) const TPQ: u16 = 480; // ticks per quarter note
 use crate::grouper::DEFAULT_VELOCITY;
@@ -277,24 +277,13 @@ pub(crate) fn write_playback_midi(
         &mut raw,
     );
 
-    let (mut current_tick, count_in_seconds) = opening.map_or((0, 0.0), |first| {
+    let (start_tick, count_in_seconds) = opening.map_or((0, 0.0), |first| {
         metronome::prepend_count_in(first, &mut raw)
     });
-    let mut tie_state = TieState::default();
-    let mut active_key = KeyChange::default();
-    let mut measure_start_ticks = vec![current_tick];
-
-    for measure in &score.measures {
-        current_tick = process_measure(
-            measure,
-            current_tick,
-            &mut raw,
-            &mut tie_state,
-            &mut active_key,
-            &part_channels,
-        )?;
-        measure_start_ticks.push(current_tick);
-    }
+    let score_event_start = raw.len();
+    let measure_start_ticks =
+        write_score_events(&score.measures, start_tick, &mut raw, &part_channels)?;
+    let current_tick = measure_start_ticks.last().copied().unwrap_or(start_tick);
 
     if metronome {
         raw.extend(metronome::metronome_events(
@@ -303,12 +292,23 @@ pub(crate) fn write_playback_midi(
         ));
     }
 
-    tie_state.flush(&mut raw, current_tick);
+    let holds = fermata::FermataHolds::new(&score.measures, &measure_start_ticks);
+    for event in raw.iter_mut().skip(score_event_start) {
+        event.tick = holds.playback_tick(event.tick);
+    }
+    // A final held rest can outlast the last sounding MIDI event.
+    let end_tick = if holds.is_empty() {
+        0
+    } else {
+        holds.playback_tick(current_tick)
+    };
     sort_raw_events(&mut raw);
 
-    let track = build_track_events(&raw);
+    let track = build_track_events(&raw, end_tick);
     Ok((write_smf(track)?, count_in_seconds))
 }
+
+pub(crate) use timing::PlaybackTimeline;
 
 pub use timing::{
     build_measure_range_score, measure_start_times_seconds, note_timings_seconds,
@@ -316,68 +316,6 @@ pub use timing::{
 };
 #[cfg(test)]
 pub(crate) use timing_range::write_midi_for_measure_range_with_metronome;
-
-pub(crate) fn process_measure(
-    measure: &crate::ast::grouped::MultiPartMeasure,
-    current_tick: u32,
-    raw: &mut Vec<RawEvent>,
-    tie_state: &mut TieState,
-    active_key: &mut KeyChange,
-    part_channels: &[PartChannelAssignment],
-) -> Result<u32, IrrecoverableError> {
-    let TieState {
-        per_part_ties,
-        chord_parts: chord_part_states,
-        percussion_ties,
-    } = tie_state;
-    if let Some(key) = &measure.key {
-        *active_key = key.clone();
-    }
-
-    let mut measure_duration: u32 = 0;
-
-    // Ditto parts still sound — only rendering skips them.
-    let notes_parts = parts_matching(measure, is_melodic);
-
-    for part in &notes_parts {
-        let channel = channel_for_part(part_channels, &part.name);
-        let ties = per_part_ties.entry(channel).or_default();
-        let part_duration =
-            process_measure_notes(part, current_tick, raw, ties, active_key, channel)?;
-        if part_duration > measure_duration {
-            measure_duration = part_duration;
-        }
-    }
-
-    let chord_parts = parts_matching(measure, |kind| kind == PartKind::Chords);
-
-    while chord_part_states.len() < chord_parts.len() {
-        chord_part_states.push(ChordPartState::default());
-    }
-
-    for (part, state) in chord_parts.iter().zip(chord_part_states.iter_mut()) {
-        let chord_duration = process_chord_events(part, current_tick, raw, active_key, state);
-        if chord_duration > measure_duration {
-            measure_duration = chord_duration;
-        }
-    }
-
-    let percussion_parts = parts_matching(measure, |kind| kind == PartKind::Percussion);
-
-    for part in &percussion_parts {
-        // All percussion parts share channel 9, so their tied notes are tracked in one
-        // shared map keyed by GM key number, which is unique per percussion part by
-        // construction.
-        let percussion_duration =
-            process_percussion_events(part, current_tick, raw, percussion_ties);
-        if percussion_duration > measure_duration {
-            measure_duration = percussion_duration;
-        }
-    }
-
-    tempo_events::append(measure, current_tick, measure_duration, raw);
-    Ok(current_tick + measure_duration)
-}
 
 mod smf_writer;
 mod tempo_events;
@@ -398,3 +336,6 @@ mod tests_part_channel_assignment;
 
 #[cfg(test)]
 mod tests_tempo;
+
+#[cfg(test)]
+mod tests_fermata;

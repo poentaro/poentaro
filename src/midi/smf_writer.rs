@@ -16,7 +16,7 @@ pub(super) fn sort_raw_events(raw: &mut [RawEvent]) {
     });
 }
 
-pub(super) fn build_track_events(raw: &[RawEvent]) -> Vec<TrackEvent<'static>> {
+pub(super) fn build_track_events(raw: &[RawEvent], end_tick: u32) -> Vec<TrackEvent<'static>> {
     let mut track: Vec<TrackEvent> = Vec::new();
     let mut last_tick: u32 = 0;
 
@@ -27,7 +27,7 @@ pub(super) fn build_track_events(raw: &[RawEvent]) -> Vec<TrackEvent<'static>> {
     }
 
     track.push(TrackEvent {
-        delta: u28::from(0u32),
+        delta: u28::from(end_tick.saturating_sub(last_tick)),
         kind: TrackEventKind::Meta(MetaMessage::EndOfTrack),
     });
 

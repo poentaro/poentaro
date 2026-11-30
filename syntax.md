@@ -758,7 +758,16 @@ this suffix.
 
 Add `^` to a note or rest digit to place a fermata (𝄐) above it. The mark
 asks performers to hold the sound or silence beyond its written duration.
-Poentaro plays the written duration.
+A bare `^` keeps the written duration in playback. Add `^+N` to hold for
+`N` extra quarter-note beats (an integer from 0 to 255). For example,
+`1 2 3^+2 0^+1` holds note 3 for two extra beats and the rest for one.
+Separate a timed fermata from the next note digit with a space.
+
+The hold pauses the whole ensemble at the written end of the marked note or
+rest. Notes sounding across that point sustain through the hold. If several
+parts mark the same point, playback uses the longest hold. App playback and
+MIDI export use the same timing. The hold leaves the written rhythm and
+engraving intact.
 
 In `1 2 3^ 0^`, both note 3 and the following rest have a fermata.
 
