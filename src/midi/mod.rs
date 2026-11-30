@@ -312,14 +312,6 @@ pub(crate) fn process_measure(
         chord_parts: chord_part_states,
         percussion_ties,
     } = tie_state;
-    if let Some(bpm) = measure.bpm {
-        let micros = 60_000_000 / bpm;
-        raw.push(RawEvent {
-            tick: current_tick,
-            kind: RawKind::Tempo(micros),
-        });
-    }
-
     if let Some(key) = &measure.key {
         *active_key = key.clone();
     }
@@ -372,10 +364,12 @@ pub(crate) fn process_measure(
         }
     }
 
+    tempo_events::append(measure, current_tick, measure_duration, raw);
     Ok(current_tick + measure_duration)
 }
 
 mod smf_writer;
+mod tempo_events;
 use smf_writer::{build_track_events, sort_raw_events, write_smf};
 
 #[cfg(test)]
@@ -388,3 +382,6 @@ mod tests;
 mod tests_metronome;
 #[cfg(test)]
 mod tests_part_channel_assignment;
+
+#[cfg(test)]
+mod tests_tempo;

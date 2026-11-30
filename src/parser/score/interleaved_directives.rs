@@ -1,4 +1,4 @@
-use crate::ast::parsed::{KeyChange, ScoreEvent};
+use crate::ast::parsed::{KeyChange, ScoreEvent, TempoChange, TempoDirection};
 use crate::desugar::SourceLine;
 use crate::error::{Diagnostic, RecoverableError, Span, Spanned, Warning};
 use crate::parser::score::directive_keyword::{
@@ -122,8 +122,8 @@ fn directive_event(
             key: DirectiveKey::Bpm,
             value,
         } => match value.parse::<u32>() {
-            Ok(bpm) => Some(ScoreEvent::BpmChange(bpm)),
-            Err(_) => {
+            Ok(bpm) if bpm > 0 => Some(ScoreEvent::BpmChange(bpm)),
+            _ => {
                 errors.push(RecoverableError::general(
                     span,
                     format!("invalid bpm value: {value}"),
@@ -131,6 +131,18 @@ fn directive_event(
                 None
             }
         },
+        Assignment {
+            key: DirectiveKey::Tempo,
+            value,
+        } => parse_tempo_value(value)
+            .map(ScoreEvent::TempoChange)
+            .or_else(|| {
+                errors.push(RecoverableError::general(
+                    span,
+                    "expected tempo=rit:BPM/BEATS, tempo=accel:BPM/BEATS, or tempo=a-tempo",
+                ));
+                None
+            }),
         Assignment {
             key: DirectiveKey::Key,
             value,
@@ -166,6 +178,29 @@ fn directive_event(
         }
     };
     event.map(|event| Spanned::new(event, span))
+}
+
+fn parse_tempo_value(value: &str) -> Option<TempoChange> {
+    if value == "a-tempo" {
+        return Some(TempoChange::Restore);
+    }
+    let (direction, range) = value.split_once(':')?;
+    let direction = match direction {
+        "rit" => TempoDirection::Slower,
+        "accel" => TempoDirection::Faster,
+        _ => return None,
+    };
+    let (target_bpm, quarter_notes) = range.split_once('/')?;
+    let target_bpm = target_bpm
+        .parse()
+        .ok()
+        .filter(|bpm| (4..=60_000_000).contains(bpm))?;
+    let quarter_notes = quarter_notes.parse().ok().filter(|&beats| beats > 0)?;
+    Some(TempoChange::Ramp {
+        direction,
+        target_bpm,
+        quarter_notes,
+    })
 }
 
 /// Returns the text and its source span inside the quotes.

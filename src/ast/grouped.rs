@@ -1,6 +1,10 @@
 use crate::ast::parsed::{KeyChange, Offset, Syllable};
 use crate::error::{Diagnostic, RecoverableError, Span, Warning};
 
+#[path = "grouped_tempo.rs"]
+mod grouped_tempo;
+pub(crate) use grouped_tempo::PlaybackTempo;
+
 // ── Public final types ────────────────────────────────────────────────────────
 
 #[path = "grouped_text_style.rs"]
@@ -202,6 +206,7 @@ pub struct PartSlice {
 pub struct MultiPartMeasure {
     pub time_signature: Option<TimeSignature>,
     pub bpm: Option<u32>,
+    pub(crate) playback_tempo: Option<PlaybackTempo>,
     pub key: Option<KeyChange>,
     pub annotation: Option<String>,
     pub label: Option<String>,
@@ -310,6 +315,8 @@ pub struct Score {
 pub(crate) struct MeasureDirectives {
     pub(crate) time_signature: Option<TimeSignature>,
     pub(crate) bpm: Option<u32>,
+    pub(crate) playback_tempo: Option<PlaybackTempo>,
+    pub(crate) tempo_diagnostics: Vec<Diagnostic>,
     pub(crate) key: Option<KeyChange>,
     pub(crate) annotation: Option<String>,
     pub(crate) label: Option<String>,
