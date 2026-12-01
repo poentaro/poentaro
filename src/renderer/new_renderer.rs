@@ -74,10 +74,11 @@ fn render_page(page: &AbsolutePage, config: &RenderConfig) -> SvgDocument {
         lyrics_font_family: config.lyrics_font_family,
     };
 
+    let hairpins = dynamics::hairpin_spans(&page.elements);
     let elements = page
         .elements
         .iter()
-        .flat_map(|elem| render_element(elem, &params))
+        .flat_map(|elem| render_element(elem, &params, &hairpins))
         .collect();
 
     SvgDocument {
@@ -119,7 +120,11 @@ struct RenderElementParams {
     lyrics_font_family: FontFamily,
 }
 
-fn render_element(elem: &AbsoluteElement, params: &RenderElementParams) -> Vec<SvgElement> {
+fn render_element(
+    elem: &AbsoluteElement,
+    params: &RenderElementParams,
+    hairpins: &dynamics::HairpinSpans,
+) -> Vec<SvgElement> {
     let RenderElementParams {
         row_height,
         lyric_font_size,
@@ -169,7 +174,7 @@ fn render_element(elem: &AbsoluteElement, params: &RenderElementParams) -> Vec<S
             *lyrics_style,
             *lyrics_font_family,
         ),
-        AbsoluteContent::Breath => vec![dynamics::breath(elem, *row_height)],
+        AbsoluteContent::Breath => vec![dynamics::breath(elem, *row_height, hairpins)],
         AbsoluteContent::DynamicLevel(level) => dynamics::level(elem, level, params),
         AbsoluteContent::Hairpin {
             width,
