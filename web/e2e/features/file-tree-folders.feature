@@ -27,6 +27,28 @@ Feature: Folder rows have their own actions menu, folders can be deleted to the 
     And I name the new file "untitled"
     Then the file switcher toolbar button shows the folder prefix "Hymns /" and the file name "untitled"
 
+  Scenario: New file here can pick an existing destination
+    When the file tree app loads
+    And I open the file tree list
+    And I choose "New file here" from the actions menu of the folder "Hymns"
+    Then Escape closes the destination picker and returns focus to it
+    When I pick "Empty" as the new file destination
+    And I name the new file "Evening Song"
+    Then the file switcher toolbar button shows the folder prefix "Empty /" and the file name "Evening Song"
+
+  Scenario: New file here can create a score directly in a different new folder
+    When the file tree app loads
+    And I open the file tree list
+    And I choose "New file here" from the actions menu of the folder "Hymns"
+    And I type "Evening Song" in the new file dialog
+    And I pick "Empty" as the new file destination
+    And I choose to create a new destination folder
+    And I enter "Winter/Encore" as the new destination folder name
+    Then the new file dialog cannot be confirmed
+    When I enter "Winter" as the new destination folder name
+    And I name the new file "Evening Song"
+    Then the file switcher toolbar button shows the folder prefix "Empty / Winter /" and the file name "Evening Song"
+
   Scenario: New folder here creates a folder inside that folder and shows it
     When the file tree app loads
     And I open the file tree list

@@ -26,6 +26,14 @@
   font-size: 0.8rem;
 }
 
+/* Fixed mobile drawers need a viewport-relative containing block. */
+.file-dialog-new-entry {
+  inset: 0;
+  height: fit-content;
+  margin: auto;
+  transform: none;
+}
+
 .file-dialog-header {
   display: flex;
   align-items: center;
@@ -50,6 +58,12 @@
   padding: 0.25rem 0.5rem;
 }
 
+.file-dialog-form {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
 .file-dialog-body {
   display: flex;
   flex-direction: column;
@@ -65,7 +79,14 @@
   overflow-wrap: anywhere;
 }
 
+.file-dialog-field {
+  min-width: 0;
+  display: grid;
+  gap: 0.25rem;
+}
+
 .file-dialog-input {
+  min-width: 0;
   font-family: inherit;
   /* 16px keeps iOS from zooming the page when the input is focused. */
   font-size: 16px;
@@ -135,6 +156,56 @@
 }
 
 /* Folder picker */
+
+.file-destination-trigger {
+  justify-content: space-between;
+  height: auto;
+  min-height: 2.25rem;
+  text-align: left;
+}
+
+.file-destination-trigger span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.file-destination-trigger svg {
+  flex: none;
+}
+
+.file-destination-choice {
+  justify-content: space-between;
+  overflow-wrap: anywhere;
+}
+
+.file-destination-choice span {
+  padding-inline-start: min(calc(var(--folder-depth) * 0.75rem), 4rem);
+}
+
+.file-destination-choice[data-highlighted],
+.file-destination-new[data-highlighted] {
+  background: var(--hover, rgba(128, 128, 128, 0.15));
+  outline: none;
+}
+
+.file-destination-menu:not(.responsive-menu-drawer-body) {
+  width: var(--radix-dropdown-menu-trigger-width);
+  max-height: var(--radix-dropdown-menu-content-available-height);
+  overflow-y: auto;
+}
+
+.file-dialog-folder-draft {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 0.5rem;
+}
+
+.file-dialog-folder-draft .file-dialog-field {
+  flex: 1 1 10rem;
+}
 
 .move-targets {
   list-style: none;
