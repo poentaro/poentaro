@@ -1,5 +1,5 @@
 use super::*;
-use crate::renderer::new_types::{SvgDocument, SvgKind};
+use crate::renderer::new_types::{SvgDocument, SvgKind, SvgVariant};
 
 const DEMO: &str = include_str!("../../demo/18-dynamics.poentaro");
 
@@ -193,4 +193,36 @@ fn dynamics_style_controls_rendered_text_and_spacing() {
     // Redistributing column widths can also move the glyph anchor slightly.
     assert!((styled.x - without_padding.x - 3.0).abs() < 0.1);
     assert!((styled.y - without_padding.y - 2.0).abs() < 0.01);
+}
+
+#[test]
+fn breath_marks_clear_a_diminuendo_without_moving_marks_past_it() {
+    let source = r#"
+metadata { row height 20 },
+parts ["Alto" [A]: notes],
+score """
+    [A] !> 1 - - -
+
+    [A] 1 - !end !breath 2 !breath 1
+    """,
+"#;
+    let output = render(source);
+    assert!(output.diagnostics.is_empty(), "{:?}", output.diagnostics);
+    let sides = hairpin_sides(&output.documents);
+    let marks: Vec<_> = output.documents[0]
+        .elements
+        .iter()
+        .filter(|element| element.variant == Some(SvgVariant::Breath))
+        .collect();
+    let [overlapping, after] = marks[..] else {
+        panic!("expected two breath marks");
+    };
+    let SvgKind::FilledOutline { scale, .. } = overlapping.kind else {
+        panic!("expected a breath mark outline");
+    };
+    let upper = &sides[0];
+    assert!(overlapping.x > upper.start_x && overlapping.x < upper.end_x);
+    assert!(overlapping.y + scale < upper.start_y);
+    assert!(after.x > upper.end_x);
+    assert!(after.y < upper.end_y && after.y + scale > upper.end_y);
 }
