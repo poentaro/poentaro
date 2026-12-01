@@ -12,11 +12,6 @@
   min-inline-size: 0;
 }
 
-.part-toggles--collapsed {
-  padding: 0;
-  min-height: 0;
-}
-
 .visually-hidden {
   position: absolute;
   inline-size: 1px;

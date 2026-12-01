@@ -7,6 +7,8 @@ export type PreviewView = 'pages' | 'max'
 
 export interface PreviewLayout {
   view: PreviewView
+  fullscreen: boolean
+  setFullscreen: (fullscreen: boolean) => void
   setView: (view: PreviewView) => void
   scoreOrder: ScoreOrder
   setScoreOrder: (order: ScoreOrder) => void
@@ -32,7 +34,9 @@ const A4: PageLayout = { tag: 'a4' }
  * to render it on. Only max view follows the preview's width, so resizing
  * re-renders nothing on A4 pages. */
 export function usePreviewLayout(): PreviewLayout {
-  const [view, setViewState] = useState<PreviewView>(storedView)
+  const [preferredView, setViewState] = useState<PreviewView>(storedView)
+  const [fullscreen, setFullscreen] = useState(false)
+  const view = fullscreen ? 'max' : preferredView
   const [scoreOrder, setScoreOrder] = useState<ScoreOrder>('written')
   const [containerWidth, setContainerWidthState] = useState(0)
   const setView = useCallback((next: PreviewView) => {
@@ -55,6 +59,8 @@ export function usePreviewLayout(): PreviewLayout {
   )
   return {
     view,
+    fullscreen,
+    setFullscreen,
     setView,
     scoreOrder,
     setScoreOrder,
