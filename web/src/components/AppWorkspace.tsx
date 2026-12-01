@@ -16,6 +16,7 @@ import { NotationToggle } from './NotationToggle'
 import { PageViewToggle } from './PageViewToggle'
 import { PitchDrawer } from './PitchDrawer'
 import { Preview } from './Preview'
+import { PreviewFullscreenButton } from './PreviewFullscreenButton'
 import { PartFocusEditor } from './partFocus/PartFocusEditor'
 import { PartFocusMenu } from './partFocus/PartFocusMenu'
 import { ScoreOrderToggle } from './ScoreOrderToggle'
@@ -96,6 +97,7 @@ export function AppWorkspace({
   onPartFocusDraftChange,
 }: AppWorkspaceProps) {
   const staffView = staffClefFor(staffNotation.notation) !== undefined
+  const [previewFullscreen, setPreviewFullscreen] = useState(false)
   const [editorPaneEl, setEditorPaneEl] = useState<HTMLDivElement | null>(null)
   // The editor's current selection, in byte offsets — `null` for a plain
   // caret (nothing to shift), tracked purely to enable/disable the "Octave
@@ -125,8 +127,7 @@ export function AppWorkspace({
     describeSelection,
   )
   const isMobile = useMediaQuery(MOBILE_BREAKPOINT_QUERY)
-  // Shared by the main editor and the part focus editor, which reports in
-  // draft source terms.
+  // Both editors report selection lines, with the part editor using its draft.
   const handleSelectionLinesChange = (
     firstLine: number,
     lastLine: number,
@@ -148,10 +149,9 @@ export function AppWorkspace({
     handleLyricEditorSelectionChange(ranges)
     setSelectionByteRanges(isEmpty ? null : ranges)
   }
-  // On mobile, showing the editor collapses the preview.
-  const previewCollapsed = isMobile && !hideEditor && !editorCollapsed
-  // On mobile the divider sits between a stacked editor (above) and preview
-  // (below), so the chevron points up/down instead of left/right.
+  const previewCollapsed =
+    isMobile && !hideEditor && !editorCollapsed && !previewFullscreen
+  // The divider chevron points vertically when the panes stack on mobile.
   const toggleIconRotationDeg = isMobile
     ? editorCollapsed
       ? -90
@@ -160,7 +160,7 @@ export function AppWorkspace({
       ? 180
       : 0
 
-  // Default to showing the preview on mobile, where only one pane fits.
+  // Default to the preview on mobile.
   useEffect(() => {
     if (window.matchMedia(MOBILE_BREAKPOINT_QUERY).matches) {
       setEditorCollapsed(() => true)
@@ -168,7 +168,7 @@ export function AppWorkspace({
   }, [setEditorCollapsed])
 
   return (
-    <main className="workspace">
+    <main className="workspace" data-preview-fullscreen={previewFullscreen}>
       <section
         className={`pane pane--editor pane--collapsible${editorCollapsed ? ' pane--editor-collapsed' : ''}`}
       >
@@ -350,6 +350,10 @@ export function AppWorkspace({
                   onChange={staffNotation.setNotation}
                 />
                 <ScoreOrderToggle layout={previewLayout} />
+                <PreviewFullscreenButton
+                  fullscreen={previewFullscreen}
+                  onToggle={() => setPreviewFullscreen(!previewFullscreen)}
+                />
               </>
             }
             maxView={previewLayout.view === 'max'}

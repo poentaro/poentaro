@@ -254,6 +254,11 @@
   }
 }
 
+.workspace[data-preview-fullscreen="true"] > .pane--editor,
+.workspace[data-preview-fullscreen="true"] > .pane-divider {
+  display: none;
+}
+
 /* Editor */
 
 .editor {
