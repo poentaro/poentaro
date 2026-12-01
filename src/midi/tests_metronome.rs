@@ -226,3 +226,12 @@ fn count_in_uses_opening_compound_meter_and_tempo_before_the_score() {
     });
     assert_eq!(first_melody_tick, Some(1440));
 }
+
+#[test]
+fn fermata_holds_delay_score_clicks_without_adding_beats_or_delaying_the_count_in() {
+    let score = compile(&score_source("time=4/4 bpm=120\n[a] 1 2^+2 3 4\n"));
+    let (midi, count_in_seconds) = super::write_playback_midi(&score, true, true).unwrap();
+    let ticks: Vec<_> = clicks(&midi).into_iter().map(|click| click.tick).collect();
+    assert_eq!(ticks, [0, 480, 960, 1440, 1920, 2400, 3840, 4320]);
+    assert!((count_in_seconds - 2.0).abs() < f64::EPSILON);
+}

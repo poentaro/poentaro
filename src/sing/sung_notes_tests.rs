@@ -164,3 +164,19 @@ fn a_singer_takes_the_words_on_its_own_rhythm_while_the_bottommost_part_rests() 
         ]
     );
 }
+
+#[test]
+fn a_singer_sustains_through_a_hold_marked_in_another_part() {
+    let source = r#"parts ["Singer" [M]: notes { sound: chimera soprano },
+      "Bass" [B]: notes, "Words" [L]: lyrics [M]],
+    score """
+      time=2/4 bpm=120
+      [M] 1 -
+      [B] 1^+2 2
+      [L] hold
+    ""","#;
+    let score = crate::compile(source, "test.poentaro", &[]).unwrap();
+    let notes = sung_notes(&score, "M").unwrap();
+    assert_eq!(notes.len(), 1);
+    assert!((notes.first().unwrap().end_seconds - 2.0).abs() < f64::EPSILON);
+}

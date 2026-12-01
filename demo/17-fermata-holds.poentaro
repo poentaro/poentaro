@@ -1,0 +1,12 @@
+metadata { title "Fermata holds", max measures per system 1 },
+
+parts ["Melody" [M]: notes, "Bass" [B]: notes],
+
+score """
+    time=4/4 bpm=120
+    [M] 1 2^+2 3 4
+    [B] 1, - - -
+
+    [M] 5 0^+1 4 3
+    [B] 5, 0^+1 4, 1,
+    """,

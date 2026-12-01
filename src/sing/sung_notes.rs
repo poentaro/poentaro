@@ -1,7 +1,6 @@
 //! A singing part's notes in playback order, each with the syllable its
 //! lyric part puts on it.
 
-use itertools::Itertools;
 use poentaro_singer::{SungNote, SungSyllable};
 
 use crate::ast::grouped::{NoteEvent, Notes, PartSlice, Score};
@@ -9,10 +8,7 @@ use crate::ast::parsed::{KeyChange, Syllable};
 use crate::error::IrrecoverableError;
 use crate::grouper::DEFAULT_VELOCITY;
 use crate::lyric_slots::{measure_lyric_slots, MeasureTime};
-use crate::midi::{measure_start_times_seconds, resolve_midi_note_with_accidental};
-
-/// Default tempo before any `bpm=`, matching the MIDI writer.
-const DEFAULT_BPM: u32 = 120;
+use crate::midi::{duration_to_ticks, resolve_midi_note_with_accidental, PlaybackTimeline};
 
 /// The notes `singer` (a notes part with a voice) sings across `score`
 /// (already expanded to playback order), with the syllables of the lyric part
@@ -21,28 +17,16 @@ const DEFAULT_BPM: u32 = 120;
 /// the note before it; a tie onto another pitch, or a slur onto a note no
 /// syllable starts on, holds the syllable before.
 pub fn sung_notes(score: &Score, singer: &str) -> Result<Vec<SungNote>, IrrecoverableError> {
-    // The instruments' length of each measure, from the MIDI writer.
-    let instrument_lengths = measure_start_times_seconds(score)?
-        .into_iter()
-        .tuple_windows()
-        .map(|(start, end)| end - start)
-        .collect::<Vec<_>>();
+    let timeline = PlaybackTimeline::new(&score.measures)?;
     let mut key = KeyChange::default();
-    let mut bpm = DEFAULT_BPM;
     let mut tied = false;
     let mut slurred = false;
     let mut notes: Vec<SungNote> = Vec::new();
 
-    let mut next_measure_start = 0.0;
-    for (index, measure) in score.measures.iter().enumerate() {
+    for (measure, &measure_start) in score.measures.iter().zip(&timeline.measure_start_ticks) {
         if let Some(measure_key) = &measure.key {
             key = measure_key.clone();
         }
-        if let Some(measure_bpm) = measure.bpm {
-            bpm = measure_bpm;
-        }
-        let measure_start = next_measure_start;
-        next_measure_start += instrument_lengths.get(index).copied().unwrap_or(0.0);
         let slices = measure
             .parts
             .iter()
@@ -57,14 +41,13 @@ pub fn sung_notes(score: &Score, singer: &str) -> Result<Vec<SungNote>, Irrecove
             continue;
         };
         let lyrics = MeasureLyrics::sung_on(&slices, singer_slice);
-        let seconds_per_unit =
-            60.0 / bpm as f64 / 4.0 / singer_slice.resolution_multiplier.max(1) as f64;
-        let mut offset_units = 0u32;
-
+        let mut offset_units = 0;
+        let mut tick = measure_start;
         for (index, event) in singer_slice.notes.events.iter().enumerate() {
             let column = offset_units;
-            let start_seconds = measure_start + offset_units as f64 * seconds_per_unit;
-            let end_seconds = start_seconds + event.duration() as f64 * seconds_per_unit;
+            let start_seconds = timeline.seconds_at(tick);
+            tick += duration_to_ticks(event.duration(), singer_slice.resolution_multiplier);
+            let end_seconds = timeline.seconds_at(tick);
             offset_units += event.duration();
             let NoteEvent::Note(note) = event else {
                 tied = false;

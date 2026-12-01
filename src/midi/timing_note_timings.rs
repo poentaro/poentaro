@@ -5,13 +5,12 @@ use crate::filters::apply_track_filter;
 use super::navigation::{
     expand_navigation_with_note_positions, filter_expanded_tracks, ExpandedMeasureOrigin,
 };
-use super::timing::{measure_tick_boundaries_and_tempo, ticks_to_seconds};
+use super::timing::PlaybackTimeline;
 use super::timing_note_events::{
     build_written_note_id_lookup, record_measure_note_timings, MeasureTimingContext,
     PartTimingCursor,
 };
 use super::timing_range::build_measure_range_score;
-use super::TPQ;
 use crate::compiler::compile;
 
 /// Physically drops parts `visible_tracks` excludes, mirroring
@@ -144,8 +143,7 @@ pub fn note_timings_seconds(
     filter_expanded_tracks(&mut expanded, &mut origins, enabled_tracks);
     // Tick boundaries/tempo are built over the expanded (playback-order)
     // measures, matching `write_midi`.
-    let (measure_start_ticks, tempo_changes) =
-        measure_tick_boundaries_and_tempo(&expanded.measures)?;
+    let timeline = PlaybackTimeline::new(&expanded.measures)?;
 
     let mut cursors = new_part_timing_cursors(score);
     // (source_part_index, note_id, start_tick, end_tick)
@@ -154,7 +152,7 @@ pub fn note_timings_seconds(
     for (measure, (tick_window, origin)) in expanded
         .measures
         .iter()
-        .zip(measure_start_ticks.windows(2).zip(origins.iter()))
+        .zip(timeline.measure_start_ticks.windows(2).zip(origins.iter()))
     {
         let Some(ctx) = measure_timing_context(
             tick_window,
@@ -174,8 +172,8 @@ pub fn note_timings_seconds(
             |(source_part_index, note_id, start_tick, end_tick)| NoteTiming {
                 source_part_index,
                 note_id,
-                start_s: ticks_to_seconds(start_tick, &tempo_changes, TPQ),
-                end_s: ticks_to_seconds(end_tick, &tempo_changes, TPQ),
+                start_s: timeline.seconds_at(start_tick),
+                end_s: timeline.seconds_at(end_tick),
             },
         )
         .collect())
@@ -230,14 +228,14 @@ pub fn note_timings_seconds_for_range(
         return Ok(Vec::new());
     };
 
-    let (measure_start_ticks, tempo_changes) =
-        measure_tick_boundaries_and_tempo(&range_score.measures)?;
+    let timeline = PlaybackTimeline::new(&range_score.measures)?;
 
     let mut cursors = new_part_timing_cursors(score);
     let mut results: Vec<(usize, usize, u32, u32)> = Vec::new();
 
     for (measure, (tick_window, origin)) in range_score.measures.iter().zip(
-        measure_start_ticks
+        timeline
+            .measure_start_ticks
             .windows(2)
             .zip(origins.iter().skip(start_pos)),
     ) {
@@ -259,8 +257,8 @@ pub fn note_timings_seconds_for_range(
             |(source_part_index, note_id, start_tick, end_tick)| NoteTiming {
                 source_part_index,
                 note_id,
-                start_s: ticks_to_seconds(start_tick, &tempo_changes, TPQ),
-                end_s: ticks_to_seconds(end_tick, &tempo_changes, TPQ),
+                start_s: timeline.seconds_at(start_tick),
+                end_s: timeline.seconds_at(end_tick),
             },
         )
         .collect())
@@ -313,8 +311,7 @@ pub fn note_timings_seconds_for_literal_range(
         .collect();
     filter_expanded_tracks(&mut range_score, &mut origins, enabled_tracks);
 
-    let (measure_start_ticks, tempo_changes) =
-        measure_tick_boundaries_and_tempo(&range_score.measures)?;
+    let timeline = PlaybackTimeline::new(&range_score.measures)?;
 
     let mut cursors = new_part_timing_cursors(score);
     let mut results: Vec<(usize, usize, u32, u32)> = Vec::new();
@@ -322,7 +319,7 @@ pub fn note_timings_seconds_for_literal_range(
     for (measure, (tick_window, origin)) in range_score
         .measures
         .iter()
-        .zip(measure_start_ticks.windows(2).zip(origins.iter()))
+        .zip(timeline.measure_start_ticks.windows(2).zip(origins.iter()))
     {
         let Some(ctx) = measure_timing_context(
             tick_window,
@@ -342,8 +339,8 @@ pub fn note_timings_seconds_for_literal_range(
             |(source_part_index, note_id, start_tick, end_tick)| NoteTiming {
                 source_part_index,
                 note_id,
-                start_s: ticks_to_seconds(start_tick, &tempo_changes, TPQ),
-                end_s: ticks_to_seconds(end_tick, &tempo_changes, TPQ),
+                start_s: timeline.seconds_at(start_tick),
+                end_s: timeline.seconds_at(end_tick),
             },
         )
         .collect())

@@ -1,8 +1,7 @@
 use crate::ast::grouped::{MultiPartMeasure, Score};
-use crate::ast::parsed::KeyChange;
 use crate::error::IrrecoverableError;
 
-use super::{process_measure, RawEvent, RawKind, TieState, TPQ};
+use super::{fermata::FermataHolds, write_score_events, RawKind, TPQ};
 
 pub use super::timing_range::build_measure_range_score;
 
@@ -11,54 +10,51 @@ pub use super::timing_note_timings::{
     NoteTiming,
 };
 
-/// Measure-start tick boundaries (length `measures.len() + 1`) paired with
-/// the tempo table (`(change_tick, micros_per_beat)`, ascending) accumulated
-/// while walking those measures in order.
-pub(super) type TickBoundariesAndTempo = (Vec<u32>, Vec<(u32, u32)>);
+/// Converts written ticks to playback seconds, including tempo and fermata holds.
+pub(crate) struct PlaybackTimeline {
+    pub(crate) measure_start_ticks: Vec<u32>,
+    tempo_changes: Vec<(u32, u32)>,
+    holds: FermataHolds,
+}
 
-/// Shared by every function in this module that needs to convert ticks to
-/// seconds.
-pub(super) fn measure_tick_boundaries_and_tempo(
-    measures: &[MultiPartMeasure],
-) -> Result<TickBoundariesAndTempo, IrrecoverableError> {
-    let mut raw: Vec<RawEvent> = Vec::new();
-    let mut tie_state = TieState::default();
-    let mut active_key = KeyChange::default();
-    let mut current_tick: u32 = 0;
-    let mut boundaries = vec![0u32];
-    let part_channels = super::build_part_channel_assignments(measures);
-
-    for measure in measures {
-        current_tick = process_measure(
-            measure,
-            current_tick,
-            &mut raw,
-            &mut tie_state,
-            &mut active_key,
-            &part_channels,
-        )?;
-        boundaries.push(current_tick);
+impl PlaybackTimeline {
+    pub(crate) fn new(measures: &[MultiPartMeasure]) -> Result<Self, IrrecoverableError> {
+        let mut raw = Vec::new();
+        let channels = super::build_part_channel_assignments(measures);
+        let measure_start_ticks = write_score_events(measures, 0, &mut raw, &channels)?;
+        let holds = FermataHolds::new(measures, &measure_start_ticks);
+        let tempo_changes = raw
+            .iter()
+            .filter_map(|event| match event.kind {
+                RawKind::Tempo(micros) => Some((holds.playback_tick(event.tick), micros)),
+                _ => None,
+            })
+            .collect();
+        Ok(Self {
+            measure_start_ticks,
+            tempo_changes,
+            holds,
+        })
     }
 
-    let tempo_changes: Vec<(u32, u32)> = raw
-        .iter()
-        .filter_map(|event| match event.kind {
-            RawKind::Tempo(micros) => Some((event.tick, micros)),
-            _ => None,
-        })
-        .collect();
-
-    Ok((boundaries, tempo_changes))
+    pub(crate) fn seconds_at(&self, written_tick: u32) -> f64 {
+        ticks_to_seconds(
+            self.holds.playback_tick(written_tick),
+            &self.tempo_changes,
+            TPQ,
+        )
+    }
 }
 
 /// Return the elapsed-seconds offset of each measure boundary in `score`,
 /// accounting for BPM changes. Length is `score.measures.len() + 1`: the
 /// last entry is the total duration of the whole score.
 pub fn measure_start_times_seconds(score: &Score) -> Result<Vec<f64>, IrrecoverableError> {
-    let (boundaries, tempo_changes) = measure_tick_boundaries_and_tempo(&score.measures)?;
-    Ok(boundaries
+    let timeline = PlaybackTimeline::new(&score.measures)?;
+    Ok(timeline
+        .measure_start_ticks
         .iter()
-        .map(|&tick| ticks_to_seconds(tick, &tempo_changes, TPQ))
+        .map(|&tick| timeline.seconds_at(tick))
         .collect())
 }
 

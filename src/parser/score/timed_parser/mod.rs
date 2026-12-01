@@ -114,7 +114,7 @@ pub struct EventAttrs {
     pub duration: u32,
     pub dotted: bool,
     pub double_dotted: bool,
-    pub fermata: bool,
+    pub fermata: Option<u8>,
     pub accent: bool,
     pub octave: i8,
     pub group_membership: u8,

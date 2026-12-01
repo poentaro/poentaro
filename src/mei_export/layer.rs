@@ -66,7 +66,7 @@ pub(super) fn layer_xml(
     let events = &slice.notes.events;
     if events
         .iter()
-        .all(|event| matches!(event, NoteEvent::Rest(rest) if !rest.fermata))
+        .all(|event| matches!(event, NoteEvent::Rest(rest) if rest.fermata.is_none()))
     {
         state.tied_in = false;
         return "<mRest/>".to_string();
@@ -92,7 +92,7 @@ pub(super) fn layer_xml(
             }
             NoteEvent::Rest(_) | NoteEvent::Chord(_) | NoteEvent::Percussion(_) => {
                 state.tied_in = false;
-                let fermata = matches!(event, NoteEvent::Rest(rest) if rest.fermata);
+                let fermata = matches!(event, NoteEvent::Rest(rest) if rest.fermata.is_some());
                 pieces.extend(rest_pieces(start, &durations, fermata));
             }
         }
@@ -139,7 +139,7 @@ fn note_pieces(
             *start += duration.sixteenths;
             let first = index == 0;
             let tie = tie_attribute(state.tied_in || !first, note.tie_to_next() || index < last);
-            let fermata = fermata_attribute(first && note.fermata);
+            let fermata = fermata_attribute(first && note.fermata.is_some());
             let accent = if first && note.accent {
                 " artic=\"acc\""
             } else {

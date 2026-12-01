@@ -5,7 +5,7 @@ pub struct DurationParse {
     pub duration: u32,
     pub dotted: bool,
     pub double_dotted: bool,
-    pub fermata: bool,
+    pub fermata: Option<u8>,
     pub accent: bool,
     pub octave_up: i8,
     pub octave_down: i8,
@@ -24,7 +24,7 @@ struct DurationSuffixState {
     /// behavior purposes when computing `dotted`/`double_dotted` below — typing
     /// 3+ dots silently behaves the same as typing exactly 2, with no error.
     dot_count: u32,
-    fermata: bool,
+    fermata: Option<u8>,
     accent: bool,
     octave_up: i8,
     octave_down: i8,
@@ -71,8 +71,23 @@ impl DurationSuffixContext<'_> {
                 Ok(Some(index + 1))
             }
             '^' if self.allows_fermata => {
-                self.state.fermata = true;
-                Ok(Some(index + 1))
+                let suffix = index + 1;
+                if self.chars.get(suffix) != Some(&'+') {
+                    self.state.fermata.get_or_insert(0);
+                    return Ok(Some(suffix));
+                }
+
+                let digits: String = self
+                    .chars
+                    .iter()
+                    .skip(suffix + 1)
+                    .take_while(|ch| ch.is_ascii_digit())
+                    .collect();
+                let Ok(beats) = digits.parse::<u8>() else {
+                    return self.unexpected_char(suffix, '+');
+                };
+                self.state.fermata = Some(beats);
+                Ok(Some(suffix + 1 + digits.len()))
             }
             '>' if self.allows_accent => {
                 self.state.accent = true;
@@ -142,7 +157,7 @@ pub fn parse_duration_suffixes<H: TimedUnitHead>(
         state: DurationSuffixState {
             duration: 4,
             dot_count: 0,
-            fermata: false,
+            fermata: None,
             accent: false,
             octave_up: 0,
             octave_down: 0,
