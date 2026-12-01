@@ -35,6 +35,11 @@ cargo run -- generate svg simple.poentaro   # render a score to SVG
 just dev                                  # web app + live-share worker locally
 ```
 
+For a native CLI build with full debugger symbols, run
+`cargo build --profile release-debug`. The binary is at
+`target/release-debug/poentaro` with Cargo's default target directory. Standard
+release builds retain source locations in backtraces.
+
 ## Production database (D1)
 
 The live-share worker logs auth events to an `app_log` table in its D1
