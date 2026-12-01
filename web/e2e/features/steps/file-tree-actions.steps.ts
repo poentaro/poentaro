@@ -39,7 +39,18 @@ Then('the new file dialog is open', async ({ page }) => {
 When(
   'I type {string} in the new file dialog',
   async ({ page }, text: string) => {
-    await dialog(page, 'New file').getByRole('textbox').fill(text)
+    await dialog(page, 'New file')
+      .getByRole('textbox', { name: 'File name' })
+      .fill(text)
+  },
+)
+
+When(
+  'I set the new file destination to {string}',
+  async ({ page }, path: string) => {
+    await dialog(page, 'New file')
+      .getByRole('textbox', { name: 'Destination folder' })
+      .fill(path)
   },
 )
 

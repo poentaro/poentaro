@@ -1,5 +1,5 @@
 import * as Dialog from '@radix-ui/react-dialog'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import { useWasmReady } from '../hooks/useWasmReady'
 import './FileDialogs.css'
 
@@ -26,26 +26,32 @@ export function NewEntryDialog({
   onCreate,
   createError,
 }: NewEntryDialogProps) {
-  const noun = kind === 'file' ? 'file' : 'folder'
+  const isFile = kind === 'file'
   const [draft, setDraft] = useState('')
+  const [folderDraft, setFolderDraft] = useState<string>()
+  const errorId = useId()
   const inputRef = useRef<HTMLInputElement>(null)
 
   useEffect(() => {
-    if (!open) setDraft('')
+    if (!open) {
+      setDraft('')
+      setFolderDraft(undefined)
+    }
   }, [open])
 
+  const destination = (isFile ? (folderDraft ?? parent) : parent) || undefined
   const trimmed = draft.trim()
   // The name is checked in Rust, so it can't be confirmed before the wasm
   // component is ready.
   const wasmReady = useWasmReady()
   const error =
-    open && trimmed && wasmReady ? createError(parent, trimmed) : undefined
+    open && trimmed && wasmReady ? createError(destination, trimmed) : undefined
   const canConfirm = trimmed !== '' && wasmReady && error === undefined
 
   const confirm = () => {
     if (!canConfirm) return
     onOpenChange(false)
-    onCreate(parent, trimmed)
+    onCreate(destination, trimmed)
   }
 
   return (
@@ -75,22 +81,46 @@ export function NewEntryDialog({
             }}
           >
             <div className="file-dialog-body">
-              <p className="file-dialog-hint">
-                {parent === undefined
-                  ? `Name the new ${noun}.`
-                  : `Name the new ${noun} inside ${parent}.`}
-              </p>
-              <input
-                ref={inputRef}
-                type="text"
-                className="file-dialog-input"
-                aria-label={kind === 'file' ? 'File name' : 'Folder name'}
-                aria-invalid={error !== undefined}
-                value={draft}
-                onChange={(event) => setDraft(event.target.value)}
-              />
+              {!isFile && (
+                <p className="file-dialog-hint">
+                  {parent === undefined
+                    ? 'Name the new folder.'
+                    : `Name the new folder inside ${parent}.`}
+                </p>
+              )}
+              <label className="file-dialog-field">
+                {isFile ? 'File name' : 'Folder name'}
+                <input
+                  ref={inputRef}
+                  type="text"
+                  className="file-dialog-input"
+                  aria-describedby={error ? errorId : undefined}
+                  aria-invalid={!isFile && error !== undefined}
+                  value={draft}
+                  onChange={(event) => setDraft(event.target.value)}
+                />
+              </label>
+              {isFile && (
+                <>
+                  <label className="file-dialog-field">
+                    Destination folder
+                    <input
+                      type="text"
+                      className="file-dialog-input"
+                      aria-describedby={error ? errorId : undefined}
+                      placeholder="Top level"
+                      value={destination ?? ''}
+                      onChange={(event) => setFolderDraft(event.target.value)}
+                    />
+                  </label>
+                  <p className="file-dialog-hint">
+                    Enter an existing or new folder path, or leave blank for the
+                    top level.
+                  </p>
+                </>
+              )}
               {error ? (
-                <p className="file-dialog-warn" role="alert">
+                <p id={errorId} className="file-dialog-warn" role="alert">
                   {error}
                 </p>
               ) : null}

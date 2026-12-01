@@ -203,6 +203,6 @@ export async function closeBin(page: Page) {
 /** Answers the New file name prompt and confirms it. */
 export async function nameNewFile(page: Page, name: string) {
   const prompt = page.getByRole('dialog', { name: 'New file' })
-  await prompt.getByRole('textbox').fill(name)
+  await prompt.getByRole('textbox', { name: 'File name' }).fill(name)
   await prompt.getByRole('button', { name: 'Create' }).click()
 }

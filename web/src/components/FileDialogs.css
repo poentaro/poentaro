@@ -65,6 +65,11 @@
   overflow-wrap: anywhere;
 }
 
+.file-dialog-field {
+  display: grid;
+  gap: 0.25rem;
+}
+
 .file-dialog-input {
   font-family: inherit;
   /* 16px keeps iOS from zooming the page when the input is focused. */
