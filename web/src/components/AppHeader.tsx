@@ -96,7 +96,7 @@ interface AppHeaderProps {
     parent: string | undefined,
     name: string,
   ) => Promise<FileStoreState | undefined>
-  onDuplicate: () => void
+  onDuplicate: (path: string) => void
   onRename: (from: string, to: string) => void
   onDelete: (name: string) => void
   onMoveFolder: (from: string, to: string) => void

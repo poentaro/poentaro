@@ -1,8 +1,9 @@
 import { useState } from 'react'
-import { loadedText, sortedUserFileNames } from '../fileStore'
+import { displayFileName, loadedText, sortedUserFileNames } from '../fileStore'
 import {
   fileMoveTargets,
   moveDestination,
+  parentFolder,
   renameError,
 } from '../fileStoreQueries'
 import { useExpandedFolders } from '../hooks/useExpandedFolders'
@@ -88,8 +89,23 @@ export function FileSwitcher({
   const listRenameError = (from: string, to: string) =>
     renameError(store, from, to)
   const [shareModalOpen, setShareModalOpen] = useState(false)
-  const [renameOpen, setRenameOpen] = useState(false)
-  const [moveOpen, setMoveOpen] = useState(false)
+  const [fileDialog, setFileDialog] = useState<{
+    kind: 'rename' | 'move'
+    path: string
+  } | null>(null)
+  const dialogPath = fileDialog?.path ?? store.active
+  const fileActions = (path: string) => ({
+    path,
+    duplicating,
+    renamingName,
+    deletingName,
+    onDuplicate: () => onDuplicate(path),
+    onRename: () => setFileDialog({ kind: 'rename', path }),
+    onMove: () => setFileDialog({ kind: 'move', path }),
+    onDelete,
+    onShare: path === store.active ? () => setShareModalOpen(true) : undefined,
+    onOpenHistory: path === store.active ? onOpenHistory : undefined,
+  })
   const [folderDialog, setFolderDialog] = useState<FolderDialogState | null>(
     null,
   )
@@ -187,47 +203,52 @@ export function FileSwitcher({
             creatingFolder,
             importing,
             folderActions,
+            renderFileActions: (row) => (
+              <FileActionsMenu
+                {...fileActions(row.key)}
+                rowName={displayFileName(row.name)}
+              />
+            ),
           }}
         />
       </div>
       <FileActionsMenu
-        activePath={store.active}
-        folderPath={activeLabel.folderPath}
-        creating={creating}
-        creatingFolder={creatingFolder}
-        duplicating={duplicating}
-        importing={importing}
-        isLoadingCloud={isLoadingCloud}
-        renamingName={renamingName}
-        deletingName={deletingName}
-        binNames={binNames}
-        onImportFile={onImportFile ? (file) => onImportFile(file) : undefined}
-        onNewFile={newFilePrompt.open}
-        onNewFolder={newFolderPrompt.open}
-        onDuplicate={onDuplicate}
-        onRename={() => setRenameOpen(true)}
-        onMove={() => setMoveOpen(true)}
-        onShare={() => setShareModalOpen(true)}
-        onDelete={onDelete}
-        onOpenBin={onOpenBin}
-        onOpenHistory={onOpenHistory}
-        onOpenStorageSettings={onOpenStorageSettings}
+        {...fileActions(store.active)}
+        toolbar={{
+          folderPath: activeLabel.folderPath,
+          creating,
+          creatingFolder,
+          importing,
+          isLoadingCloud,
+          binNames,
+          onImportFile: onImportFile ? (file) => onImportFile(file) : undefined,
+          onNewFile: newFilePrompt.open,
+          onNewFolder: newFolderPrompt.open,
+          onOpenBin,
+          onOpenStorageSettings,
+        }}
       />
       <RenameFileDialog
-        open={renameOpen}
-        onOpenChange={setRenameOpen}
-        path={store.active}
+        open={fileDialog?.kind === 'rename'}
+        onOpenChange={(open) => {
+          if (!open) setFileDialog(null)
+        }}
+        path={dialogPath}
         onRename={onRename}
         renameError={listRenameError}
       />
       <MoveToDialog
-        open={moveOpen}
-        onOpenChange={setMoveOpen}
-        path={store.active}
-        currentFolder={activeLabel.folderPath}
-        targets={moveOpen ? fileMoveTargets(store) : []}
-        destination={(folder) => moveDestination(store.active, folder)}
-        moveError={(to) => renameError(store, store.active, to)}
+        open={fileDialog?.kind === 'move'}
+        onOpenChange={(open) => {
+          if (!open) setFileDialog(null)
+        }}
+        path={dialogPath}
+        currentFolder={
+          fileDialog?.kind === 'move' ? parentFolder(dialogPath) : undefined
+        }
+        targets={fileDialog?.kind === 'move' ? fileMoveTargets(store) : []}
+        destination={(folder) => moveDestination(dialogPath, folder)}
+        moveError={(to) => renameError(store, dialogPath, to)}
         onMove={onRename}
       />
       <NewEntryDialog {...newFilePrompt.dialogProps} />

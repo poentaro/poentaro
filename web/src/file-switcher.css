@@ -191,6 +191,16 @@ input.file-tab-name:focus {
   opacity: 1;
 }
 
+.file-row-actions {
+  display: flex;
+  flex: none;
+  margin-left: auto;
+}
+
+.folder-row-menu-trigger.file-row-menu-trigger {
+  opacity: 1;
+}
+
 .folder-row-menu-trigger:hover {
   color: var(--text);
   background: var(--preview-bg);

@@ -89,16 +89,19 @@
   height: 0.9em;
 }
 
-.export-menu-item:hover:not(:disabled) {
+.export-menu-item:hover:not(:disabled, [data-disabled]),
+.export-menu-item[data-highlighted] {
   background: var(--hover, rgba(128, 128, 128, 0.15));
 }
 
-.export-menu-item:disabled {
+.export-menu-item:disabled,
+.export-menu-item[data-disabled] {
   opacity: 0.5;
   cursor: not-allowed;
 }
 
-.export-menu-item--danger:hover:not(:disabled) {
+.export-menu-item--danger:hover:not(:disabled, [data-disabled]),
+.export-menu-item--danger[data-highlighted] {
   color: var(--error);
   background: var(--error-bg);
 }

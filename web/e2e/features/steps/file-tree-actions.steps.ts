@@ -207,3 +207,48 @@ Then('the new folder dialog cannot be confirmed', async ({ page }) => {
     dialog(page, 'New folder').getByRole('button', { name: 'Create' }),
   ).toBeDisabled()
 })
+
+When(
+  'I choose {string} from the row actions for {string}',
+  async ({ page }, action: string, file: string) => {
+    await page
+      .getByRole('button', { name: `Actions for file ${file}`, exact: true })
+      .click()
+    await page.getByRole('menuitem', { name: action, exact: true }).click()
+  },
+)
+
+When(
+  'I move {string} to the bin from the delete dialog',
+  async ({ page }, path: string) => {
+    await dialog(page, `Delete file "${path}"?`)
+      .getByRole('button', { name: 'Move to bin' })
+      .click()
+  },
+)
+
+Then('the file tree shows no file {string}', async ({ page }, file: string) => {
+  await expect(
+    page
+      .getByTestId('file-browser')
+      .getByRole('button', { name: file, exact: true }),
+  ).toHaveCount(0)
+})
+
+When(
+  'I open and dismiss the row actions for {string} with the keyboard',
+  async ({ page }, file: string) => {
+    const trigger = page.getByRole('button', {
+      name: `Actions for file ${file}`,
+      exact: true,
+    })
+    await trigger.press('ArrowDown')
+    await expect(
+      page.getByRole('menuitem', { name: 'Duplicate' }),
+    ).toBeFocused()
+    await page.keyboard.press('ArrowDown')
+    await expect(page.getByRole('menuitem', { name: 'Rename' })).toBeFocused()
+    await page.keyboard.press('Escape')
+    await expect(trigger).toBeFocused()
+  },
+)

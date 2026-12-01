@@ -70,9 +70,15 @@ export function useFileOperations(
   )
 
   const handleDuplicate = useCallback(
-    () =>
-      runFileOp('Could not duplicate file', setDuplicatingFile, (base) =>
-        backend.duplicateFile(base),
+    (path: string) =>
+      runFileOp(
+        'Could not duplicate file',
+        setDuplicatingFile,
+        async (base) => {
+          const source = path === base.active ? base : { ...base, active: path }
+          const next = await backend.duplicateFile(source)
+          return next.active === source.active ? base : next
+        },
       ),
     [runFileOp, backend],
   )

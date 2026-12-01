@@ -106,6 +106,15 @@ export function FileBrowserModal({
               event.preventDefault()
           }}
           onEscapeKeyDown={(event) => {
+            // The dropdown and dialog can use separate Radix dismiss layers.
+            // Escape from inside a dropdown belongs to that dropdown.
+            if (
+              event.target instanceof Element &&
+              event.target.closest('[role="menu"]')
+            ) {
+              event.preventDefault()
+              return
+            }
             // The first Escape clears the search, the next leaves select mode;
             // the one after closes the browser.
             if (query !== '') {

@@ -126,7 +126,7 @@ function Content({
   title,
   children,
 }: ContentProps) {
-  const { isMobile } = useResponsiveMenuContext('Content')
+  const { isMobile, setOpen } = useResponsiveMenuContext('Content')
   const container = useContext(ResponsiveMenuContainerContext) ?? undefined
 
   if (isMobile) {
@@ -154,6 +154,10 @@ function Content({
         className={className}
         align={align}
         sideOffset={sideOffset}
+        onEscapeKeyDown={(event) => {
+          // The containing dialog may already have prevented its own dismissal.
+          if (container && event.defaultPrevented) setOpen(false)
+        }}
       >
         {children}
       </DropdownMenu.Content>
