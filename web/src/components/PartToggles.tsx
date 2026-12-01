@@ -1,6 +1,5 @@
 import * as Tooltip from '@radix-ui/react-tooltip'
-import { ChevronDown, ChevronRight, Headphones } from 'lucide-react'
-import { useState } from 'react'
+import { Headphones } from 'lucide-react'
 import type { PartInfo } from '../types'
 import './PartToggles.css'
 
@@ -106,61 +105,38 @@ export function PartToggles({
   onPartToggle,
   onSoloToggle,
 }: PartTogglesProps) {
-  const [collapsed, setCollapsed] = useState(false)
-
   if (parts.length === 0) {
     return null
   }
 
   return (
     <Tooltip.Provider delayDuration={400}>
-      <fieldset
-        className={[
-          'part-toggles',
-          collapsed ? 'part-toggles--collapsed' : '',
-        ].join(' ')}
-      >
+      <fieldset className="part-toggles">
         <legend className="visually-hidden">Parts</legend>
-        <button
-          type="button"
-          className={[
-            'workspace-toolbar-label',
-            'workspace-toolbar-label--toggle',
-            collapsed ? 'workspace-toolbar-label--toggle-fill' : '',
-          ].join(' ')}
-          onClick={() => setCollapsed((value) => !value)}
-          aria-expanded={!collapsed}
-        >
-          {collapsed ? (
-            <ChevronRight size={12} aria-hidden="true" />
-          ) : (
-            <ChevronDown size={12} aria-hidden="true" />
-          )}
+        <span className="workspace-toolbar-label" aria-hidden="true">
           Parts
-        </button>
+        </span>
         {presetMenu}
-        {collapsed ? null : (
-          <ul className="part-toggles-list toolbar-scroll-list">
-            {parts.map((part) => (
-              <li key={part.abbreviation}>
-                <TogglePill
-                  label={part.abbreviation}
-                  displayName={part.displayName}
-                  lyric={!part.sounds}
-                  visible={!hiddenParts.has(part.abbreviation)}
-                  soloed={soloedParts.has(part.abbreviation)}
-                  anySoloed={soloedParts.size > 0}
-                  onVisibleChange={(visible) =>
-                    onPartToggle(part.abbreviation, visible)
-                  }
-                  onSoloChange={(soloed) =>
-                    onSoloToggle(part.abbreviation, soloed)
-                  }
-                />
-              </li>
-            ))}
-          </ul>
-        )}
+        <ul className="part-toggles-list toolbar-scroll-list">
+          {parts.map((part) => (
+            <li key={part.abbreviation}>
+              <TogglePill
+                label={part.abbreviation}
+                displayName={part.displayName}
+                lyric={!part.sounds}
+                visible={!hiddenParts.has(part.abbreviation)}
+                soloed={soloedParts.has(part.abbreviation)}
+                anySoloed={soloedParts.size > 0}
+                onVisibleChange={(visible) =>
+                  onPartToggle(part.abbreviation, visible)
+                }
+                onSoloChange={(soloed) =>
+                  onSoloToggle(part.abbreviation, soloed)
+                }
+              />
+            </li>
+          ))}
+        </ul>
       </fieldset>
     </Tooltip.Provider>
   )
