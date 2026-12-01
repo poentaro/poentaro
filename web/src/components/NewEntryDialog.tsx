@@ -1,6 +1,9 @@
 import * as Dialog from '@radix-ui/react-dialog'
-import { useEffect, useId, useRef, useState } from 'react'
+import { useCallback, useEffect, useId, useRef, useState } from 'react'
+import { moveDestination } from '../fileStoreQueries'
 import { useWasmReady } from '../hooks/useWasmReady'
+import type { MoveTarget } from '../poentaroWasm'
+import { FolderPicker } from './FolderPicker'
 import './FileDialogs.css'
 
 export interface NewEntryDialogProps {
@@ -11,7 +14,15 @@ export interface NewEntryDialogProps {
   /** The folder the new entry goes inside; `undefined` for the top level. */
   parent: string | undefined
   onCreate: (parent: string | undefined, name: string) => void
-  /** Rust's reason creating this folder would be rejected, if it would. */
+  /** Folder choices and validation for the New file destination. */
+  folderPicker?: {
+    targets: () => MoveTarget[]
+    createFolderError: (
+      parent: string | undefined,
+      name: string,
+    ) => string | undefined
+  }
+  /** Rust's reason creating this entry would be rejected, if it would. */
   createError: (parent: string | undefined, name: string) => string | undefined
 }
 
@@ -24,29 +35,47 @@ export function NewEntryDialog({
   onOpenChange,
   parent,
   onCreate,
+  folderPicker,
   createError,
 }: NewEntryDialogProps) {
   const isFile = kind === 'file'
   const [draft, setDraft] = useState('')
-  const [folderDraft, setFolderDraft] = useState<string>()
+  const [selected, setSelected] = useState<string>()
+  const [newFolder, setNewFolder] = useState<string>()
+  const focusNewFolder = useCallback((input: HTMLInputElement | null) => {
+    input?.focus()
+  }, [])
   const errorId = useId()
   const inputRef = useRef<HTMLInputElement>(null)
 
   useEffect(() => {
     if (!open) {
       setDraft('')
-      setFolderDraft(undefined)
+      setSelected(undefined)
+      setNewFolder(undefined)
     }
   }, [open])
 
-  const destination = (isFile ? (folderDraft ?? parent) : parent) || undefined
+  const folder = (selected ?? parent) || undefined
   const trimmed = draft.trim()
-  // The name is checked in Rust, so it can't be confirmed before the wasm
-  // component is ready.
+  const folderName = newFolder?.trim()
   const wasmReady = useWasmReady()
+  const folderError =
+    open && wasmReady && folderName
+      ? folderPicker?.createFolderError(folder, folderName)
+      : undefined
+  // The file path creates the folder and the score in one operation.
+  const destination =
+    open && wasmReady && folderName && !folderError
+      ? moveDestination(folderName, folder)
+      : folder
   const error =
-    open && trimmed && wasmReady ? createError(destination, trimmed) : undefined
-  const canConfirm = trimmed !== '' && wasmReady && error === undefined
+    folderError ??
+    (open && trimmed && wasmReady
+      ? createError(destination, trimmed)
+      : undefined)
+  const canConfirm =
+    trimmed !== '' && folderName !== '' && wasmReady && error === undefined
 
   const confirm = () => {
     if (!canConfirm) return
@@ -75,6 +104,7 @@ export function NewEntryDialog({
             </Dialog.Close>
           </div>
           <form
+            className="file-dialog-form"
             onSubmit={(event) => {
               event.preventDefault()
               confirm()
@@ -100,23 +130,45 @@ export function NewEntryDialog({
                   onChange={(event) => setDraft(event.target.value)}
                 />
               </label>
-              {isFile && (
+              {folderPicker && wasmReady && (
                 <>
-                  <label className="file-dialog-field">
-                    Destination folder
-                    <input
-                      type="text"
-                      className="file-dialog-input"
-                      aria-describedby={error ? errorId : undefined}
-                      placeholder="Top level"
-                      value={destination ?? ''}
-                      onChange={(event) => setFolderDraft(event.target.value)}
-                    />
-                  </label>
-                  <p className="file-dialog-hint">
-                    Enter an existing or new folder path, or leave blank for the
-                    top level.
-                  </p>
+                  <FolderPicker
+                    label="Destination folder"
+                    targets={folderPicker.targets()}
+                    selected={folder ?? ''}
+                    onSelect={setSelected}
+                  />
+                  {newFolder === undefined ? (
+                    <button
+                      type="button"
+                      className="file-dialog-button file-dialog-secondary-action"
+                      onClick={() => setNewFolder('')}
+                    >
+                      New folder here
+                    </button>
+                  ) : (
+                    <div className="file-dialog-folder-draft">
+                      <label className="file-dialog-field">
+                        New folder name
+                        <input
+                          ref={focusNewFolder}
+                          type="text"
+                          className="file-dialog-input"
+                          aria-describedby={folderError ? errorId : undefined}
+                          aria-invalid={folderError !== undefined}
+                          value={newFolder}
+                          onChange={(event) => setNewFolder(event.target.value)}
+                        />
+                      </label>
+                      <button
+                        type="button"
+                        className="file-dialog-button"
+                        onClick={() => setNewFolder(undefined)}
+                      >
+                        Cancel new folder
+                      </button>
+                    </div>
+                  )}
                 </>
               )}
               {error ? (

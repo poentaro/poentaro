@@ -1,6 +1,10 @@
 import { useState } from 'react'
 import type { FileStoreState } from '../fileStore'
-import { createFileError } from '../fileStoreQueries'
+import {
+  createFileError,
+  createFolderError,
+  fileMoveTargets,
+} from '../fileStoreQueries'
 
 interface NewFilePromptInput {
   store: FileStoreState
@@ -26,6 +30,11 @@ export function useNewFilePrompt({
         if (!open) setTarget(null)
       },
       parent: target?.folder,
+      folderPicker: {
+        targets: () => fileMoveTargets(store),
+        createFolderError: (parent: string | undefined, name: string) =>
+          createFolderError(store, parent, name),
+      },
       createError: (folder: string | undefined, name: string) =>
         createFileError(store, folder, name),
       onCreate: (folder: string | undefined, name: string) => {

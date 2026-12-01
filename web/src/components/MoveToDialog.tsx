@@ -1,8 +1,8 @@
 import * as Dialog from '@radix-ui/react-dialog'
-import type { CSSProperties } from 'react'
 import { useEffect, useState } from 'react'
 import { displayFileName } from '../fileStore'
 import type { MoveTarget } from '../poentaroWasm'
+import { FolderPicker } from './FolderPicker'
 import './FileDialogs.css'
 
 export interface MoveToDialogProps {
@@ -70,23 +70,13 @@ export function MoveToDialog({
             <p className="file-dialog-hint">
               {`Move ${subject ?? displayFileName(path)} into:`}
             </p>
-            <div className="move-targets">
-              {targets.map((folder) => (
-                <button
-                  key={folder.path}
-                  type="button"
-                  aria-pressed={selected === folder.path}
-                  className="move-target"
-                  style={{ '--move-depth': folder.depth } as CSSProperties}
-                  onClick={() => setSelected(folder.path)}
-                >
-                  <span className="move-target-name">{folder.name}</span>
-                  {hasCurrentFolder && folder.path === (currentFolder ?? '') ? (
-                    <span className="move-target-current">current</span>
-                  ) : null}
-                </button>
-              ))}
-            </div>
+            <FolderPicker
+              label="Destination folder"
+              targets={targets}
+              selected={selected}
+              currentPath={hasCurrentFolder ? (currentFolder ?? '') : undefined}
+              onSelect={setSelected}
+            />
             {error ? (
               <p className="file-dialog-warn" role="alert">
                 {error}

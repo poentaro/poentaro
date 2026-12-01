@@ -46,11 +46,27 @@ When(
 )
 
 When(
-  'I set the new file destination to {string}',
-  async ({ page }, path: string) => {
+  'I pick {string} as the new file destination',
+  async ({ page }, folder: string) => {
     await dialog(page, 'New file')
-      .getByRole('textbox', { name: 'Destination folder' })
-      .fill(path)
+      .getByRole('group', { name: 'Destination folder' })
+      .getByRole('button', { name: folder, exact: true })
+      .click()
+  },
+)
+
+When('I choose to create a new destination folder', async ({ page }) => {
+  await dialog(page, 'New file')
+    .getByRole('button', { name: 'New folder here' })
+    .click()
+})
+
+When(
+  'I enter {string} as the new destination folder name',
+  async ({ page }, name: string) => {
+    await dialog(page, 'New file')
+      .getByRole('textbox', { name: 'New folder name' })
+      .fill(name)
   },
 )
 
