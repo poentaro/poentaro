@@ -38,8 +38,9 @@ pub(crate) fn read_metadata_field(
             read_style(metadata.style_mut(style_kind(field)), field.style(), errors);
             Ok(())
         }
-        Ok(MetadataField::Number(field)) => to_u32(field, field.number())
-            .map(|number| *metadata.number_mut(number_key(field)) = Some(number)),
+        Ok(MetadataField::Number(field)) => {
+            to_u32(field, field.number()).map(|number| *number_slot(metadata, field) = Some(number))
+        }
         Ok(MetadataField::Flag(field)) => {
             *metadata.flag_mut(flag_key(field)) = Some(field.flag().is_yes());
             Ok(())
@@ -83,19 +84,21 @@ fn style_kind(field: &TextStyleField) -> TextStyleKind {
         TextStyleField::NotesStyle { .. } => TextStyleKind::Notes,
         TextStyleField::ChordsStyle { .. } => TextStyleKind::Chords,
         TextStyleField::NoteDashStyle { .. } => TextStyleKind::NoteDash,
+        TextStyleField::DynamicsStyle { .. } => TextStyleKind::Dynamics,
     }
 }
 
-fn number_key(field: &NumberField) -> MetadataNumberKey {
-    match field {
+fn number_slot<'m>(metadata: &'m mut ParsedMetadata, field: &NumberField) -> &'m mut Option<u32> {
+    let key = match field {
         NumberField::RowHeight { .. } => MetadataNumberKey::RowHeight,
         NumberField::MaxMeasuresPerSystem { .. } => MetadataNumberKey::MaxMeasuresPerSystem,
         NumberField::NoteNumberWidth { .. } => MetadataNumberKey::NoteNumberWidth,
         NumberField::PartsListColumns { .. } => MetadataNumberKey::PartsListColumns,
         NumberField::PartLabelWidthPt { .. } => MetadataNumberKey::PartLabelWidthPt,
         NumberField::PageMarginPt { .. } => MetadataNumberKey::PageMarginPt,
-        NumberField::DynamicsFontSize { .. } => MetadataNumberKey::DynamicsFontSize,
-    }
+        NumberField::DynamicsFontSize { .. } => return &mut metadata.dynamics_style.font_size,
+    };
+    metadata.number_mut(key)
 }
 
 fn flag_key(field: &FlagField) -> MetadataFlagKey {

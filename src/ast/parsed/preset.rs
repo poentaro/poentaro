@@ -90,7 +90,6 @@ impl ParsedMetadata {
             parts_list_columns: overrides.parts_list_columns.or(self.parts_list_columns),
             part_label_width_pt: overrides.part_label_width_pt.or(self.part_label_width_pt),
             page_margin_pt: overrides.page_margin_pt.or(self.page_margin_pt),
-            dynamics_font_size: overrides.dynamics_font_size.or(self.dynamics_font_size),
             title_style: style(TextStyleKind::Title),
             subtitle_style: style(TextStyleKind::Subtitle),
             author_style: style(TextStyleKind::Author),
@@ -105,6 +104,7 @@ impl ParsedMetadata {
             notes_style: style(TextStyleKind::Notes),
             chords_style: style(TextStyleKind::Chords),
             note_dash_style: style(TextStyleKind::NoteDash),
+            dynamics_style: style(TextStyleKind::Dynamics),
             merge_duplicate_measures_across_parts: overrides
                 .merge_duplicate_measures_across_parts
                 .or(self.merge_duplicate_measures_across_parts),

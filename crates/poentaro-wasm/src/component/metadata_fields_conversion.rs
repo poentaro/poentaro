@@ -40,6 +40,7 @@ fn text_style_kind_to_wit(kind: parsed::TextStyleKind) -> TextStyleKind {
         parsed::TextStyleKind::Notes => TextStyleKind::Notes,
         parsed::TextStyleKind::Chords => TextStyleKind::Chords,
         parsed::TextStyleKind::NoteDash => TextStyleKind::NoteDash,
+        parsed::TextStyleKind::Dynamics => TextStyleKind::Dynamics,
     }
 }
 
@@ -59,6 +60,7 @@ fn text_style_kind_from_wit(kind: TextStyleKind) -> parsed::TextStyleKind {
         TextStyleKind::Notes => parsed::TextStyleKind::Notes,
         TextStyleKind::Chords => parsed::TextStyleKind::Chords,
         TextStyleKind::NoteDash => parsed::TextStyleKind::NoteDash,
+        TextStyleKind::Dynamics => parsed::TextStyleKind::Dynamics,
     }
 }
 
@@ -78,7 +80,6 @@ fn metadata_number_key_from_wit(key: MetadataNumberKey) -> parsed::MetadataNumbe
         MetadataNumberKey::PartsListColumns => parsed::MetadataNumberKey::PartsListColumns,
         MetadataNumberKey::PartLabelWidthPt => parsed::MetadataNumberKey::PartLabelWidthPt,
         MetadataNumberKey::PageMarginPt => parsed::MetadataNumberKey::PageMarginPt,
-        MetadataNumberKey::DynamicsFontSize => parsed::MetadataNumberKey::DynamicsFontSize,
     }
 }
 
@@ -132,9 +133,9 @@ fn font_family_to_wit(family: FontFamily) -> FontFamilyChoice {
     }
 }
 
-fn text_style_defaults_to_wit(style: &grouped::TextStyle) -> TextStyleDefaults {
+fn text_style_defaults_to_wit(style: &grouped::TextStyle, font_size: f64) -> TextStyleDefaults {
     TextStyleDefaults {
-        font_size: style.font_size,
+        font_size,
         horizontal_padding_pt: style.horizontal_padding_pt,
         vertical_padding_pt: style.vertical_padding_pt,
         bold: style.bold,
@@ -156,7 +157,7 @@ fn font_size_default_to_wit(rule: grouped::FontSizeDefault) -> FontSizeDefault {
     }
 }
 
-fn metadata_defaults_to_wit(defaults: &grouped::Metadata, row_height: u32) -> MetadataDefaults {
+fn metadata_defaults_to_wit(defaults: &grouped::Metadata) -> MetadataDefaults {
     MetadataDefaults {
         title: defaults.title.clone(),
         subtitle: defaults.subtitle.clone(),
@@ -167,10 +168,6 @@ fn metadata_defaults_to_wit(defaults: &grouped::Metadata, row_height: u32) -> Me
         parts_list_columns: defaults.parts_list_columns,
         part_label_width_pt: defaults.part_label_width_pt,
         page_margin_pt: defaults.page_margin_pt,
-        dynamics_font_size: grouped::resolve_dynamics_font_size(
-            defaults.dynamics_font_size,
-            row_height,
-        ),
         merge_duplicate_measures_across_parts: defaults.merge_duplicate_measures_across_parts,
         hide_resting_parts: defaults.hide_resting_parts,
         hide_system_dividers: defaults.hide_system_dividers,
@@ -191,14 +188,21 @@ pub(super) fn metadata_fields_to_wit(fields: source_edit::MetadataFields) -> Met
             .map(|&kind| TextStyleEntry {
                 kind: text_style_kind_to_wit(kind),
                 fields: text_style_fields_to_wit(metadata.style(kind)),
-                defaults: text_style_defaults_to_wit(defaults.style(kind)),
+                defaults: text_style_defaults_to_wit(
+                    defaults.style(kind),
+                    if kind == parsed::TextStyleKind::Dynamics {
+                        grouped::resolve_dynamics_font_size(
+                            defaults.dynamics.font_size,
+                            metadata.row_height.unwrap_or(defaults.row_height),
+                        ) as f64
+                    } else {
+                        defaults.style(kind).font_size as f64
+                    },
+                ),
                 font_size_default: font_size_default_to_wit(kind.font_size_default()),
             })
             .collect(),
-        defaults: metadata_defaults_to_wit(
-            &defaults,
-            metadata.row_height.unwrap_or(defaults.row_height),
-        ),
+        defaults: metadata_defaults_to_wit(&defaults),
         title: metadata.title,
         subtitle: metadata.subtitle,
         author: metadata.author,
@@ -208,7 +212,6 @@ pub(super) fn metadata_fields_to_wit(fields: source_edit::MetadataFields) -> Met
         parts_list_columns: metadata.parts_list_columns,
         part_label_width_pt: metadata.part_label_width_pt,
         page_margin_pt: metadata.page_margin_pt,
-        dynamics_font_size: metadata.dynamics_font_size,
         merge_duplicate_measures_across_parts: metadata.merge_duplicate_measures_across_parts,
         hide_resting_parts: metadata.hide_resting_parts,
         hide_system_dividers: metadata.hide_system_dividers,

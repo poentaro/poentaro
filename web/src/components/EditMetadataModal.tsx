@@ -12,6 +12,7 @@ import { FieldHelpModal } from './FieldHelpModal'
 import { MetadataFieldsTableBody } from './MetadataFieldsTableBody'
 import type { StyleRowSpec } from './MetadataStylesTable'
 import { MetadataStylesTable } from './MetadataStylesTable'
+import { ResponsiveMenuContainerContext } from './ResponsiveMenu'
 
 export interface EditMetadataModalProps {
   open: boolean
@@ -42,6 +43,7 @@ const styleRowLabels: Record<TextStyleKind, string> = {
   notes: 'Notes Style',
   chords: 'Chords Style',
   'note-dash': 'Note Dash Style',
+  dynamics: 'Dynamics Style',
 }
 
 /** A style row's "**Font Size** defaults to …" help line, spelled out from
@@ -76,6 +78,9 @@ export function EditMetadataModal({
   container,
 }: EditMetadataModalProps) {
   const editingPreset = presetName != null
+  const [menuContainer, setMenuContainer] = useState<HTMLDivElement | null>(
+    null,
+  )
   const [helpContent, setHelpContent] = useState<{
     label: string
     help: string
@@ -113,6 +118,7 @@ export function EditMetadataModal({
           }}
         />
         <Dialog.Content
+          ref={setMenuContainer}
           data-testid="edit-metadata-modal"
           style={{
             position: container ? 'absolute' : 'fixed',
@@ -167,21 +173,13 @@ export function EditMetadataModal({
           {metadata && (
             <div style={{ overflowY: 'auto', flex: 1 }}>
               <div style={{ overflowX: 'auto' }}>
-                <MetadataStylesTable
-                  rows={styleRows}
-                  dynamicsFontSize={{
-                    value: metadata.dynamicsFontSize,
-                    defaultValue: metadata.defaults.dynamicsFontSize,
-                    editingPreset,
-                    onChange: (value) =>
-                      onFieldChange({
-                        tag: 'number',
-                        val: { key: 'dynamics-font-size', value },
-                      }),
-                  }}
-                  showHelp={showHelp}
-                  onChange={setStyle}
-                />
+                <ResponsiveMenuContainerContext.Provider value={menuContainer}>
+                  <MetadataStylesTable
+                    rows={styleRows}
+                    showHelp={showHelp}
+                    onChange={setStyle}
+                  />
+                </ResponsiveMenuContainerContext.Provider>
               </div>
               <table
                 style={{

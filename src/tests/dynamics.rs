@@ -3,6 +3,13 @@ use crate::renderer::new_types::{SvgDocument, SvgKind};
 
 const DEMO: &str = include_str!("../../demo/18-dynamics.poentaro");
 
+fn outline_demo() -> String {
+    DEMO.replace(
+        ", bold: no, italic: no, underline: yes, font family: sans serif",
+        "",
+    )
+}
+
 fn render(source: &str) -> RenderDocumentOutput {
     render_documents_from_source_with_visibility(
         source,
@@ -41,7 +48,12 @@ fn hairpin_sides(documents: &[SvgDocument]) -> Vec<HairpinSide> {
 
 #[test]
 fn dynamics_font_size_applies_to_level_markings_and_can_follow_row_height() {
-    let source = DEMO.replace("dynamics font size 18", "row height 40");
+    let source = outline_demo()
+        .replace(
+            "max measures per system 2",
+            "max measures per system 2, row height 40",
+        )
+        .replace("font size 18, ", "");
     let level_size = |source: &str| {
         let output = render(source);
         assert!(output.diagnostics.is_empty(), "{:?}", output.diagnostics);
@@ -57,12 +69,14 @@ fn dynamics_font_size_applies_to_level_markings_and_can_follow_row_height() {
             .expect("the mf level is rendered")
     };
     assert_eq!(level_size(&source), 22.0);
-    assert_eq!(level_size(DEMO), 18.0);
+    assert_eq!(level_size(&outline_demo()), 18.0);
+    let legacy = source.replace("row height 40", "row height 40, dynamics font size 19");
+    assert_eq!(level_size(&legacy), 19.0);
 }
 
 #[test]
 fn svg_exports_all_six_italic_dynamics_as_outlines() {
-    let source = DEMO
+    let source = outline_demo()
         .replace("!p 1 2", "!p 1 !mp 2")
         .replace("!f 5 !> 4", "!f 5 !> !ff 4");
     let output = render(&source);
@@ -120,7 +134,7 @@ score """
 
 #[test]
 fn a_trailing_hairpin_end_does_not_extend_or_break_a_slur() {
-    let source = DEMO
+    let source = outline_demo()
         .replace("[M] !p 1 2 !< 3 4", "[M] !< (1 2 3 4 !end)")
         .replace("5 6 !end", "5 6");
     let baseline = source.replace("!< ", "").replace(" !end)", ")");
@@ -142,4 +156,41 @@ fn an_unmatched_hairpin_marker_is_reported_without_hiding_the_score() {
         .message()
         .contains("no matching hairpin"));
     assert_eq!(hairpin_sides(&output.documents).len(), 4);
+}
+
+#[test]
+fn dynamics_style_controls_rendered_text_and_spacing() {
+    use crate::compositor::types::{FontFamily, FontWeight};
+    use crate::renderer::new_types::SvgElement;
+
+    fn first_mark(source: &str) -> SvgElement {
+        let output = render(source);
+        assert!(output.diagnostics.is_empty(), "{:?}", output.diagnostics);
+        output
+            .documents
+            .into_iter()
+            .flat_map(|page| page.elements)
+            .find(
+                |element| matches!(&element.kind, SvgKind::Text { content, .. } if content == "p"),
+            )
+            .expect("the p level is rendered")
+    }
+
+    let styled = first_mark(DEMO);
+    assert!(matches!(
+        styled.kind,
+        SvgKind::Text {
+            font: FontFamily::SansSerif,
+            weight: FontWeight::Normal,
+            italic: false,
+            underline: true,
+            ..
+        }
+    ));
+
+    let without_padding =
+        first_mark(&DEMO.replace("horizontal padding pt 3, vertical padding pt 2, ", ""));
+    // Redistributing column widths can also move the glyph anchor slightly.
+    assert!((styled.x - without_padding.x - 3.0).abs() < 0.1);
+    assert!((styled.y - without_padding.y - 2.0).abs() < 0.01);
 }

@@ -44,6 +44,7 @@ fn svg_element_to_out(el: &SvgElement) -> SvgElementOut {
 fn svg_variant_to_out(variant: SvgVariant) -> SvgVariantOut {
     match variant {
         SvgVariant::Text => SvgVariantOut::Text,
+        SvgVariant::DynamicLevel => SvgVariantOut::DynamicLevel,
         SvgVariant::NoteHead => SvgVariantOut::NoteHead,
         SvgVariant::UnplayableNoteHead => SvgVariantOut::UnplayableNoteHead,
         SvgVariant::HarmonicaSlide => SvgVariantOut::HarmonicaSlide,

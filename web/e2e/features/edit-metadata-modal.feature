@@ -28,7 +28,24 @@ Feature: Edit Metadata modal
     And the "Dynamics Style Font Size" field's placeholder is "22"
     When I fill the "Dynamics Style Font Size" field with "36"
     And I close the metadata modal with Escape
-    Then the editor source and stored source both contain "dynamics font size 36"
+    Then the editor source and stored source both contain "dynamics style { font size 36 }"
+
+  Scenario: Editing Dynamics Style appearance updates the source
+    Given the edit-metadata-modal test fixture is loaded
+    When I open the Edit Metadata modal
+    And I fill the "Dynamics Style H. Padding" field with "8"
+    And I fill the "Dynamics Style V. Padding" field with "4"
+    And I press the "Dynamics Style Bold" toggle
+    And I press the "Dynamics Style Italic" toggle
+    And I press the "Dynamics Style Underline" toggle
+    And I choose "Sans Serif" in the "Dynamics Style Font Family" dropdown
+    And I close the metadata modal with Escape
+    Then the editor source and stored source both contain "horizontal padding pt 8"
+    And the editor source and stored source both contain "vertical padding pt 4"
+    And the editor source and stored source both contain "bold: no"
+    And the editor source and stored source both contain "italic: no"
+    And the editor source and stored source both contain "underline: yes"
+    And the editor source and stored source both contain "font family: sans serif"
 
   Scenario: Clearing an optional field removes it from the source
     Given the edit-metadata-modal test fixture is loaded

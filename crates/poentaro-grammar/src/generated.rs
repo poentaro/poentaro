@@ -181,6 +181,11 @@ pub enum TextStyle {
         style: StyleRecord,
         span: Span,
     },
+    DynamicsStyle {
+        key: Span,
+        style: StyleRecord,
+        span: Span,
+    },
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -548,7 +553,8 @@ impl TextStyle {
             | TextStyle::LyricsStyle { span, .. }
             | TextStyle::NotesStyle { span, .. }
             | TextStyle::ChordsStyle { span, .. }
-            | TextStyle::NoteDashStyle { span, .. } => *span,
+            | TextStyle::NoteDashStyle { span, .. }
+            | TextStyle::DynamicsStyle { span, .. } => *span,
         }
     }
 }
@@ -878,6 +884,10 @@ impl support::Errors for TextStyle {
                 support::Errors::errors(style, found);
             }
             TextStyle::NoteDashStyle { key, style, .. } => {
+                support::Errors::errors(key, found);
+                support::Errors::errors(style, found);
+            }
+            TextStyle::DynamicsStyle { key, style, .. } => {
                 support::Errors::errors(key, found);
                 support::Errors::errors(style, found);
             }
@@ -1512,6 +1522,7 @@ pub fn decode_text_style(node: &Node) -> Result<TextStyle, DecodeError> {
         .or_else(|error| error.or(decode_text_style_notes_style(node)))
         .or_else(|error| error.or(decode_text_style_chords_style(node)))
         .or_else(|error| error.or(decode_text_style_note_dash_style(node)))
+        .or_else(|error| error.or(decode_text_style_dynamics_style(node)))
 }
 
 fn decode_text_style_title_style(node: &Node) -> Result<TextStyle, DecodeError> {
@@ -1661,6 +1672,17 @@ fn decode_text_style_note_dash_style(node: &Node) -> Result<TextStyle, DecodeErr
     let mut parts = support::call(node, "the call `note dash style _`")?;
     let decoded = TextStyle::NoteDashStyle {
         key: parts.word_span("note dash style")?,
+        style: parts.one(decode_style_record, "a style record")?,
+        span: node.span,
+    };
+    parts.finish()?;
+    Ok(decoded)
+}
+
+fn decode_text_style_dynamics_style(node: &Node) -> Result<TextStyle, DecodeError> {
+    let mut parts = support::call(node, "the call `dynamics style _`")?;
+    let decoded = TextStyle::DynamicsStyle {
+        key: parts.word_span("dynamics style")?,
         style: parts.one(decode_style_record, "a style record")?,
         span: node.span,
     };

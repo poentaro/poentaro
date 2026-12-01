@@ -331,7 +331,6 @@ pub struct ParsedMetadata {
     /// Blank margin (points) on every side of the page (see
     /// `Metadata::page_margin_pt`).
     pub page_margin_pt: Option<u32>,
-    pub dynamics_font_size: Option<u32>,
     /// Title text style.
     pub title_style: TextStyle,
     /// Subtitle text style.
@@ -361,6 +360,7 @@ pub struct ParsedMetadata {
     pub chords_style: TextStyle,
     /// Note-dash (sustain-beat `-` extension) text style.
     pub note_dash_style: TextStyle,
+    pub dynamics_style: TextStyle,
     /// When `false`, disables merging of identical measure rows that come from different
     /// parts (see `consolidator::consolidate`). Default: `true`.
     pub merge_duplicate_measures_across_parts: Option<bool>,

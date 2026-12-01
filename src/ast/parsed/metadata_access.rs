@@ -24,6 +24,7 @@ impl ParsedMetadata {
             TextStyleKind::Notes => &self.notes_style,
             TextStyleKind::Chords => &self.chords_style,
             TextStyleKind::NoteDash => &self.note_dash_style,
+            TextStyleKind::Dynamics => &self.dynamics_style,
         }
     }
 
@@ -43,6 +44,7 @@ impl ParsedMetadata {
             TextStyleKind::Notes => &mut self.notes_style,
             TextStyleKind::Chords => &mut self.chords_style,
             TextStyleKind::NoteDash => &mut self.note_dash_style,
+            TextStyleKind::Dynamics => &mut self.dynamics_style,
         }
     }
 
@@ -54,7 +56,6 @@ impl ParsedMetadata {
             MetadataNumberKey::PartsListColumns => &mut self.parts_list_columns,
             MetadataNumberKey::PartLabelWidthPt => &mut self.part_label_width_pt,
             MetadataNumberKey::PageMarginPt => &mut self.page_margin_pt,
-            MetadataNumberKey::DynamicsFontSize => &mut self.dynamics_font_size,
         }
     }
 
@@ -66,7 +67,6 @@ impl ParsedMetadata {
             MetadataNumberKey::PartsListColumns => self.parts_list_columns,
             MetadataNumberKey::PartLabelWidthPt => self.part_label_width_pt,
             MetadataNumberKey::PageMarginPt => self.page_margin_pt,
-            MetadataNumberKey::DynamicsFontSize => self.dynamics_font_size,
         }
     }
 

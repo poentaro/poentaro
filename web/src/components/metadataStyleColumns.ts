@@ -96,7 +96,7 @@ export const booleanColumns: BooleanColumn[] = [
   },
 ]
 
-/** Display label for each `font_family` option, shown in the `<select>`
+/** Display label for each `font_family` option, shown in the font menu
  * (see `StyleRowSpec.showFontFamily`). */
 export const fontFamilyOptionLabels: Record<FontFamilyChoice, string> = {
   serif: 'Serif',

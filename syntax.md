@@ -90,7 +90,8 @@ A single `#` outside a string starts a line string, which a document doesn't acc
 | `note number width` | no | `8` | Horizontal space per note column (pixels) |
 | `parts list columns` | no | `4` | Number of columns in the parts list header |
 | `part label width pt` | no | `40` | Fixed width (points) of the part-label column at the start of each system, shared by every system in the score regardless of how many measures/columns that system's music needs |
-| `dynamics font size` | no | 55% of `row height` | Positive whole number in points for dynamics such as `!mp` and `!mf` in numbered notation |
+| `dynamics style` | no | Bravura outlines, 55% of `row height`, zero padding | Text style for dynamics such as `!mp` and `!mf` in numbered notation |
+| `dynamics font size` | no | 55% of `row height` | Legacy spelling for `font size` inside `dynamics style`. If both specify a size, the last declaration wins. |
 | `page margin pt` | no | `25` | Blank space (points) on every side of the page, between the paper's edge and the header, music and page number. A wider margin also narrows each system, so measures may wrap differently |
 | `merge duplicate measures across parts` | no | `yes` | Score-wide default for whether identical measures from different parts are merged into a single row (`yes`/`no`); can be overridden from a given measure onward with the `merge_duplicate_measures_across_parts=` directive line; see [Directive lines](#directive-lines) |
 | `hide resting parts` | no | `yes` | Score-wide default for whether an all-rest part is omitted from a measure where other parts have content (`yes`/`no`); can be overridden from a given measure onward with the `hide_resting_parts=` directive line; see [Directive lines](#directive-lines) |
@@ -99,7 +100,7 @@ A single `#` outside a string starts a line string, which a document doesn't acc
 
 ### Text styles
 
-Every rendered text kind (`title`, `subtitle`, `author`, `sequence`, `part legend`, `measure number`, `section label`, `page number`, `running title`, `part label`, `lyrics`, `notes`, `chords`, `note dash`) is configured the same way, as the kind followed by `style`:
+Every rendered text kind (`title`, `subtitle`, `author`, `sequence`, `part legend`, `measure number`, `section label`, `page number`, `running title`, `part label`, `lyrics`, `notes`, `chords`, `note dash`, `dynamics`) is configured the same way, as the kind followed by `style`:
 
 ```text
 <kind> style { font size N, horizontal padding pt N, vertical padding pt N, bold: yes/no, italic: yes/no, underline: yes/no, font family: serif/sans serif/monospace }
@@ -137,8 +138,11 @@ Defaults by kind:
 | `notes` | `lyrics font size` | `4` | `0` | `no` | `no` | `no` | `monospace` |
 | `chords` | `lyrics font size` | `4` | `0` | `no` | `no` | `no` | `monospace` |
 | `note dash` | `notes font size` | `4` | `0` | `no` | `no` | `no` | `monospace` |
+| `dynamics` | `row height * 0.55` | `0` | `0` | `yes` | `yes` | `no` | `serif` |
 
 The `notes` horizontal padding is also used for the multi-measure-rest bar's end insets and the tie/slur/underline/tuplet-bracket markings. The `lyrics` vertical padding is extra padding around a lyric syllable's hover/click-target box, added on top of the lyric font's own measured ascender+descender span. The `title` vertical padding adds space above and below the title row (a header text row is one `font size` tall plus this padding on each side, so `0` is the tightest; `title`, `subtitle`, `author` and `part legend` default to `4`), the `subtitle` and `author` vertical padding above and below the row they share (the larger of the two wins), the `part legend` vertical padding above and below each row of the part legend, and the `sequence` vertical padding above and below the `sequence` summary line; the rows below move down to make room. A part label's reserved column width is the separate `part label width pt` field (see the main metadata table above), not part of a style, because it's a layout constant. The `sequence` style's `bold`/`italic`/`underline`/`font family` style the summary line's per-label spans (independent of `section label`, even though a directive line's own inline `label="..."` renders with `section label`'s style; see [Directive lines](#directive-lines)).
+
+Dynamics use Bravura outlines by default. Setting any of `bold`, `italic`, `underline`, or `font family` selects styled text and uses the typography defaults in the table for any omitted fields. Font size and padding work with either rendering. Horizontal padding adds space before the marking and vertical padding adds space above and below its row.
 
 Example:
 
@@ -784,7 +788,7 @@ durations and playback timing unchanged.
 ### Dynamics
 
 Write `!pp`, `!p`, `!mp`, `!mf`, `!f`, or `!ff` as a separate token in a
-part’s score line. The dynamic is printed in italics above that part at the current beat.
+part’s score line. The dynamic appears above that part at the current beat, using italic Bravura outlines by default.
 For example, `!p 1 2 !mf 3 4` marks the first note piano and the third note
 mezzo-forte.
 

@@ -12,9 +12,14 @@ pub const DEFAULT_PART_LABEL_WIDTH_PT: u32 = 40;
 /// Default `page_margin_pt`, used when unset in `metadata`.
 pub const DEFAULT_PAGE_MARGIN_PT: u32 = 25;
 
+const DYNAMICS_ROW_HEIGHT_PERCENT: u32 = 55;
+
 /// Dynamics have historically rendered at 55% of the row height.
 pub fn resolve_dynamics_font_size(size: Option<u32>, row_height: u32) -> f32 {
-    size.map_or_else(|| 0.55 * row_height as f32, |size| size as f32)
+    size.map_or_else(
+        || (DYNAMICS_ROW_HEIGHT_PERCENT as f32 / 100.0) * row_height as f32,
+        |size| size as f32,
+    )
 }
 /// Default `parts_list_columns`, used when unset in `metadata`.
 pub const DEFAULT_PARTS_LIST_COLUMNS: u32 = 4;
@@ -58,6 +63,9 @@ impl TextStyleKind {
             Self::MeasureNumber => Fixed { points: 10 },
             Self::Notes | Self::Chords => SameAs { kind: Self::Lyrics },
             Self::NoteDash => SameAs { kind: Self::Notes },
+            Self::Dynamics => RowHeightPercent {
+                percent: DYNAMICS_ROW_HEIGHT_PERCENT,
+            },
         }
     }
 }
@@ -179,6 +187,26 @@ pub(crate) fn resolve_text_style(
     }
 }
 
+/// Dynamics use Bravura outlines until a typographic component is overridden.
+#[derive(Debug, Clone, Copy, Default)]
+pub struct DynamicsStyle {
+    pub(crate) text: TextStyle,
+    pub font_size: Option<u32>,
+    pub(crate) use_styled_text: bool,
+}
+
+impl DynamicsStyle {
+    pub(crate) fn outline(
+        self,
+        level: &str,
+    ) -> Option<&'static crate::dynamic_glyphs::DynamicGlyph> {
+        if self.use_styled_text {
+            return None;
+        }
+        crate::dynamic_glyphs::glyph(level)
+    }
+}
+
 impl super::Metadata {
     pub fn style(&self, kind: TextStyleKind) -> &TextStyle {
         match kind {
@@ -196,6 +224,7 @@ impl super::Metadata {
             TextStyleKind::Notes => &self.notes,
             TextStyleKind::Chords => &self.chords,
             TextStyleKind::NoteDash => &self.note_dash,
+            TextStyleKind::Dynamics => &self.dynamics.text,
         }
     }
 
@@ -215,6 +244,7 @@ impl super::Metadata {
             TextStyleKind::Notes => &mut self.notes,
             TextStyleKind::Chords => &mut self.chords,
             TextStyleKind::NoteDash => &mut self.note_dash,
+            TextStyleKind::Dynamics => &mut self.dynamics.text,
         }
     }
 }

@@ -24,6 +24,7 @@ keyword_enum! {
         Notes => "notes",
         Chords => "chords",
         NoteDash => "note_dash",
+        Dynamics => "dynamics",
     }
 }
 
@@ -49,7 +50,6 @@ keyword_enum! {
         PartsListColumns => "parts_list_columns",
         PartLabelWidthPt => "part_label_width_pt",
         PageMarginPt => "page_margin_pt",
-        DynamicsFontSize => "dynamics_font_size",
     }
 }
 
@@ -117,7 +117,8 @@ impl MetadataTextKey {
             | TextStyleKind::Lyrics
             | TextStyleKind::Notes
             | TextStyleKind::Chords
-            | TextStyleKind::NoteDash => None,
+            | TextStyleKind::NoteDash
+            | TextStyleKind::Dynamics => None,
         }
     }
 

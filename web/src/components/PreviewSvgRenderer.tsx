@@ -40,6 +40,11 @@ function renderSvgElement(doc: SvgDocument, index: number): ReactNode {
                 : 'ideographic'
           }
           fontFamily={previewFontFamilyCss(kind.font)}
+          style={
+            el.variantTag === 'dynamic-level'
+              ? { fontSynthesis: 'weight style' }
+              : undefined
+          }
           fontWeight={kind.weight === 'normal' ? 'normal' : 'bold'}
           fontStyle={kind.italic ? 'italic' : undefined}
           textDecoration={kind.underline ? 'underline' : undefined}
