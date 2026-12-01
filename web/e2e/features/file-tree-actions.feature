@@ -156,3 +156,20 @@ Feature: Creating, nesting and moving files and folders from the file actions me
     And I open the file tree list
     And I type "Hymns//Scratch" in the active file's rename input in the list
     Then the list rename input says "empty segment"
+
+  Scenario: File row actions target a different file from the one open in the editor
+    When the file tree app loads
+    And I open the file tree list
+    And I expand the file tree folder "Hymns"
+    And I open and dismiss the row actions for "Amazing" with the keyboard
+    And I choose "Rename" from the row actions for "Amazing"
+    Then the rename dialog holds "Hymns/Amazing"
+    When I type "Hymns/Amazing Grace" in the rename dialog and confirm
+    Then the file tree shows the file "Amazing Grace"
+    When I choose "Move to…" from the row actions for "Amazing Grace"
+    And I pick the folder "Top level" in the move dialog
+    And I confirm the move dialog
+    When I choose "Delete" from the row actions for "Amazing Grace"
+    And I move "Amazing Grace.poentaro" to the bin from the delete dialog
+    Then the file tree shows no file "Amazing Grace"
+    And the file switcher toolbar button shows no folder prefix and the file name "Scratch"

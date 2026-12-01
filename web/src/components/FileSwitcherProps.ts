@@ -18,7 +18,7 @@ export interface FileSwitcherProps {
     parent: string | undefined,
     name: string,
   ) => Promise<FileStoreState | undefined>
-  onDuplicate: () => void
+  onDuplicate: (path: string) => void
   onRename: (from: string, to: string) => void
   onDelete: (name: string) => void
   /** Renames/moves a whole folder (Rust has already vetted the path). */

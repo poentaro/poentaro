@@ -6,7 +6,7 @@ import {
   DividerHorizontalIcon,
   Link2Icon,
 } from '@radix-ui/react-icons'
-import { type CSSProperties, useState } from 'react'
+import { type CSSProperties, type ReactNode, useState } from 'react'
 import { displayFileName } from '../fileStore'
 import type { CheckState, FileTreeViewRow } from '../poentaroWasm'
 import { FileTabName } from './FileTabName'
@@ -98,6 +98,7 @@ export interface FileTreeListProps {
   renameError?: (from: string, to: string) => string | undefined
   /** The folder rows' `···` menu; the read-only `Demo/` row has none. */
   folderActions?: FolderActions
+  renderFileActions?: (row: FileTreeViewRow) => ReactNode
   creating?: boolean
   creatingFolder?: boolean
   importing?: boolean
@@ -133,6 +134,7 @@ export function FileTreeList({
   onRename,
   renameError,
   folderActions,
+  renderFileActions,
   creating = false,
   creatingFolder = false,
   importing = false,
@@ -287,6 +289,9 @@ export function FileTreeList({
                   />
                 )}
                 {row.sharedVia ? <ViaTag name={row.sharedVia.name} /> : null}
+                {row.kind === 'file' && !readOnly && !onToggleSelect
+                  ? renderFileActions?.(row)
+                  : null}
               </li>
             )
           }
