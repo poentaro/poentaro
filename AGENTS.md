@@ -66,7 +66,6 @@ Reuse the shared components in `web/src/components/` before building a new contr
 - **`RadixSelectItem`** (`RadixTableSelect.tsx`): items for a Radix `Select` inside a table cell.
 - **`PoentaroDiffEditor`** / **`DiffLayoutToggle`**: a Monaco diff of two `.poentaro` texts (read-only, or with an editable right side) and its inline / side-by-side switch, whose choice `useDiffLayout` remembers. Used by the History modal.
 - **`EditorToolbarButton`**: an icon button with a tooltip for the editor toolbar.
-- **`FolderPicker`**: an inline list of folder destinations, shared by the New file and Move to dialogs.
 - **`SpinnerLabel`**: a button label with the shared pending spinner.
 - **`accountDialogParts.tsx`**: `AccountDialogFrame`, `Field`, `ErrorBanner` and friends for account modals.
 - **`TraceId`**: the worker's trace ID for a failed request, with a copy button. Show it beside every request error (`ErrorBanner` takes a `traceId`).

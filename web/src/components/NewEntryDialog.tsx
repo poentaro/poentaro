@@ -1,9 +1,13 @@
 import * as Dialog from '@radix-ui/react-dialog'
-import { useCallback, useEffect, useId, useRef, useState } from 'react'
+import { CheckIcon, ChevronDownIcon, PlusIcon } from '@radix-ui/react-icons'
+import { type CSSProperties, useEffect, useId, useRef, useState } from 'react'
 import { moveDestination } from '../fileStoreQueries'
 import { useWasmReady } from '../hooks/useWasmReady'
 import type { MoveTarget } from '../poentaroWasm'
-import { FolderPicker } from './FolderPicker'
+import {
+  ResponsiveMenu,
+  ResponsiveMenuContainerContext,
+} from './ResponsiveMenu'
 import './FileDialogs.css'
 
 export interface NewEntryDialogProps {
@@ -42,14 +46,17 @@ export function NewEntryDialog({
   const [draft, setDraft] = useState('')
   const [selected, setSelected] = useState<string>()
   const [newFolder, setNewFolder] = useState<string>()
-  const focusNewFolder = useCallback((input: HTMLInputElement | null) => {
-    input?.focus()
-  }, [])
+  const [menuOpen, setMenuOpen] = useState(false)
+  const menuTriggerRef = useRef<HTMLButtonElement>(null)
+  const [menuContainer, setMenuContainer] = useState<HTMLDivElement | null>(
+    null,
+  )
   const errorId = useId()
   const inputRef = useRef<HTMLInputElement>(null)
 
   useEffect(() => {
     if (!open) {
+      setMenuOpen(false)
       setDraft('')
       setSelected(undefined)
       setNewFolder(undefined)
@@ -60,6 +67,9 @@ export function NewEntryDialog({
   const trimmed = draft.trim()
   const folderName = newFolder?.trim()
   const wasmReady = useWasmReady()
+  const targets =
+    open && wasmReady && folderPicker ? folderPicker.targets() : []
+  const folderLabel = folder ?? targets.find(({ path }) => path === '')?.name
   const folderError =
     open && wasmReady && folderName
       ? folderPicker?.createFolderError(folder, folderName)
@@ -88,8 +98,15 @@ export function NewEntryDialog({
       <Dialog.Portal>
         <Dialog.Overlay className="file-dialog-overlay" />
         <Dialog.Content
-          className="file-dialog"
+          ref={setMenuContainer}
+          className="file-dialog file-dialog-new-entry"
           aria-describedby={undefined}
+          onEscapeKeyDown={(event) => {
+            if (!menuOpen) return
+            event.preventDefault()
+            setMenuOpen(false)
+            menuTriggerRef.current?.focus()
+          }}
           onOpenAutoFocus={(event) => {
             event.preventDefault()
             inputRef.current?.focus()
@@ -132,26 +149,71 @@ export function NewEntryDialog({
               </label>
               {folderPicker && wasmReady && (
                 <>
-                  <FolderPicker
-                    label="Destination folder"
-                    targets={folderPicker.targets()}
-                    selected={folder ?? ''}
-                    onSelect={setSelected}
-                  />
-                  {newFolder === undefined ? (
-                    <button
-                      type="button"
-                      className="file-dialog-button file-dialog-secondary-action"
-                      onClick={() => setNewFolder('')}
+                  <div className="file-dialog-field">
+                    <span>Destination folder</span>
+                    <ResponsiveMenuContainerContext.Provider
+                      value={menuContainer}
                     >
-                      New folder here
-                    </button>
-                  ) : (
+                      <ResponsiveMenu.Root
+                        open={menuOpen}
+                        onOpenChange={setMenuOpen}
+                      >
+                        <ResponsiveMenu.Trigger asChild>
+                          <button
+                            type="button"
+                            ref={menuTriggerRef}
+                            className="preview-export-btn file-destination-trigger"
+                            aria-label={`Destination folder: ${folderLabel ?? ''}`}
+                          >
+                            <span>{folderLabel}</span>
+                            <ChevronDownIcon
+                              className="export-menu-caret"
+                              aria-hidden="true"
+                            />
+                          </button>
+                        </ResponsiveMenu.Trigger>
+                        <ResponsiveMenu.Content
+                          className="export-menu-list file-destination-menu"
+                          align="start"
+                          sideOffset={4}
+                          title="Destination folder"
+                        >
+                          {targets.map((target) => (
+                            <ResponsiveMenu.Item
+                              key={target.path}
+                              className="export-menu-item file-destination-choice"
+                              onSelect={() => setSelected(target.path)}
+                            >
+                              <span
+                                style={
+                                  {
+                                    '--folder-depth': target.depth,
+                                  } as CSSProperties
+                                }
+                              >
+                                {target.name}
+                              </span>
+                              {target.path === (folder ?? '') && (
+                                <CheckIcon aria-label="selected" />
+                              )}
+                            </ResponsiveMenu.Item>
+                          ))}
+                          <ResponsiveMenu.Item
+                            className="export-menu-item file-destination-new"
+                            onSelect={() => setNewFolder('')}
+                          >
+                            <PlusIcon aria-hidden="true" />
+                            New folder here
+                          </ResponsiveMenu.Item>
+                        </ResponsiveMenu.Content>
+                      </ResponsiveMenu.Root>
+                    </ResponsiveMenuContainerContext.Provider>
+                  </div>
+                  {newFolder !== undefined && (
                     <div className="file-dialog-folder-draft">
                       <label className="file-dialog-field">
                         New folder name
                         <input
-                          ref={focusNewFolder}
                           type="text"
                           className="file-dialog-input"
                           aria-describedby={folderError ? errorId : undefined}

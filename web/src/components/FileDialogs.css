@@ -26,6 +26,14 @@
   font-size: 0.8rem;
 }
 
+/* Fixed mobile drawers need a viewport-relative containing block. */
+.file-dialog-new-entry {
+  inset: 0;
+  height: fit-content;
+  margin: auto;
+  transform: none;
+}
+
 .file-dialog-header {
   display: flex;
   align-items: center;
@@ -149,20 +157,43 @@
 
 /* Folder picker */
 
-.folder-picker {
+.file-destination-trigger {
+  justify-content: space-between;
+  height: auto;
+  min-height: 2.25rem;
+  text-align: left;
+}
+
+.file-destination-trigger span {
   min-width: 0;
-  margin: 0;
-  padding: 0;
-  border: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-.folder-picker legend {
-  margin-bottom: 0.25rem;
-  padding: 0;
+.file-destination-trigger svg {
+  flex: none;
 }
 
-.file-dialog-secondary-action {
-  align-self: flex-start;
+.file-destination-choice {
+  justify-content: space-between;
+  overflow-wrap: anywhere;
+}
+
+.file-destination-choice span {
+  padding-inline-start: min(calc(var(--folder-depth) * 0.75rem), 4rem);
+}
+
+.file-destination-choice[data-highlighted],
+.file-destination-new[data-highlighted] {
+  background: var(--hover, rgba(128, 128, 128, 0.15));
+  outline: none;
+}
+
+.file-destination-menu:not(.responsive-menu-drawer-body) {
+  width: var(--radix-dropdown-menu-trigger-width);
+  max-height: var(--radix-dropdown-menu-content-available-height);
+  overflow-y: auto;
 }
 
 .file-dialog-folder-draft {
@@ -187,10 +218,6 @@
   overflow-y: auto;
   border: 1px solid var(--border);
   border-radius: 4px;
-}
-
-.file-dialog-form .move-targets {
-  max-height: 12rem;
 }
 
 .move-target {

@@ -31,7 +31,8 @@ Feature: Folder rows have their own actions menu, folders can be deleted to the 
     When the file tree app loads
     And I open the file tree list
     And I choose "New file here" from the actions menu of the folder "Hymns"
-    And I pick "Empty" as the new file destination
+    Then Escape closes the destination picker and returns focus to it
+    When I pick "Empty" as the new file destination
     And I name the new file "Evening Song"
     Then the file switcher toolbar button shows the folder prefix "Empty /" and the file name "Evening Song"
 

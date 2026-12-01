@@ -45,20 +45,34 @@ When(
   },
 )
 
+Then(
+  'Escape closes the destination picker and returns focus to it',
+  async ({ page }) => {
+    const prompt = dialog(page, 'New file')
+    const picker = prompt.getByRole('button', { name: /^Destination folder:/ })
+    await picker.press('ArrowDown')
+    await expect(prompt.getByRole('menu')).toBeVisible()
+    await page.keyboard.press('Escape')
+    await expect(prompt.getByRole('menu')).toBeHidden()
+    await expect(picker).toBeFocused()
+  },
+)
+
 When(
   'I pick {string} as the new file destination',
   async ({ page }, folder: string) => {
-    await dialog(page, 'New file')
-      .getByRole('group', { name: 'Destination folder' })
-      .getByRole('button', { name: folder, exact: true })
-      .click()
+    const prompt = dialog(page, 'New file')
+    const picker = prompt.getByRole('button', { name: /^Destination folder:/ })
+    await picker.click()
+    await prompt.getByRole('menuitem', { name: folder, exact: true }).click()
+    await expect(picker).toHaveAccessibleName(`Destination folder: ${folder}`)
   },
 )
 
 When('I choose to create a new destination folder', async ({ page }) => {
-  await dialog(page, 'New file')
-    .getByRole('button', { name: 'New folder here' })
-    .click()
+  const prompt = dialog(page, 'New file')
+  await prompt.getByRole('button', { name: /^Destination folder:/ }).click()
+  await prompt.getByRole('menuitem', { name: 'New folder here' }).click()
 })
 
 When(
