@@ -108,7 +108,7 @@ struct RenderElementParams {
     chords_font_size: f32,
     note_dash_font_size: f32,
     dynamics_font_size: f32,
-    dynamics: crate::ast::grouped::TextStyle,
+    dynamics: crate::ast::grouped::DynamicsStyle,
     note_number_width: f32,
     directive_row_offset: Offset,
     notes_style: GlyphStyle,

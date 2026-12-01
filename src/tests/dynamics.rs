@@ -3,6 +3,13 @@ use crate::renderer::new_types::{SvgDocument, SvgKind};
 
 const DEMO: &str = include_str!("../../demo/18-dynamics.poentaro");
 
+fn outline_demo() -> String {
+    DEMO.replace(
+        ", bold: no, italic: no, underline: yes, font family: sans serif",
+        "",
+    )
+}
+
 fn render(source: &str) -> RenderDocumentOutput {
     render_documents_from_source_with_visibility(
         source,
@@ -15,6 +22,8 @@ fn render(source: &str) -> RenderDocumentOutput {
 }
 
 struct HairpinSide {
+    start_x: f32,
+    end_x: f32,
     start_y: f32,
     end_y: f32,
 }
@@ -26,6 +35,8 @@ fn hairpin_sides(documents: &[SvgDocument]) -> Vec<HairpinSide> {
         .filter_map(|element| match element.kind {
             SvgKind::Line { x2, y2, .. } if x2 > element.x && y2 != element.y => {
                 Some(HairpinSide {
+                    start_x: element.x,
+                    end_x: x2,
                     start_y: element.y,
                     end_y: y2,
                 })
@@ -37,7 +48,7 @@ fn hairpin_sides(documents: &[SvgDocument]) -> Vec<HairpinSide> {
 
 #[test]
 fn dynamics_font_size_applies_to_level_markings_and_can_follow_row_height() {
-    let source = DEMO
+    let source = outline_demo()
         .replace(
             "max measures per system 2",
             "max measures per system 2, row height 40",
@@ -46,33 +57,45 @@ fn dynamics_font_size_applies_to_level_markings_and_can_follow_row_height() {
     let level_size = |source: &str| {
         let output = render(source);
         assert!(output.diagnostics.is_empty(), "{:?}", output.diagnostics);
+        let glyph = dynamic_glyphs::glyph("mf").unwrap();
         output
             .documents
             .iter()
             .flat_map(|page| &page.elements)
             .find_map(|element| match &element.kind {
-                SvgKind::Text {
-                    content, font_size, ..
-                } if content == "mf" => Some(*font_size),
+                SvgKind::FilledOutline { path, scale } if *path == glyph.path => Some(*scale),
                 _ => None,
             })
             .expect("the mf level is rendered")
     };
     assert_eq!(level_size(&source), 22.0);
-    assert_eq!(level_size(DEMO), 18.0);
+    assert_eq!(level_size(&outline_demo()), 18.0);
     let legacy = source.replace("row height 40", "row height 40, dynamics font size 19");
     assert_eq!(level_size(&legacy), 19.0);
+}
+
+#[test]
+fn svg_exports_all_six_italic_dynamics_as_outlines() {
+    let source = outline_demo()
+        .replace("!p 1 2", "!p 1 !mp 2")
+        .replace("!f 5 !> 4", "!f 5 !> !ff 4");
+    let output = render(&source);
+    assert!(output.diagnostics.is_empty(), "{:?}", output.diagnostics);
+    let svg = serializer::serialize(&output.documents, None).concat();
+
+    for level in ["pp", "p", "mp", "mf", "f", "ff"] {
+        let glyph = dynamic_glyphs::glyph(level).unwrap();
+        assert!(
+            svg.contains(&format!(r#"<path d="{}""#, glyph.path)),
+            "missing outline for {level}"
+        );
+    }
 }
 
 #[test]
 fn a_hairpin_runs_across_barlines_and_continues_after_a_system_break() {
     let output = render(DEMO);
     assert!(output.diagnostics.is_empty(), "{:?}", output.diagnostics);
-    let svg = serializer::serialize(&output.documents, None).concat();
-    for level in ["p", "f", "pp"] {
-        assert!(svg.contains(&format!(">{level}</text>")));
-    }
-
     let sides = hairpin_sides(&output.documents);
     // One continuous crescendo on system one; the diminuendo is split over two systems.
     assert_eq!(sides.len(), 6);
@@ -84,8 +107,34 @@ fn a_hairpin_runs_across_barlines_and_continues_after_a_system_break() {
 }
 
 #[test]
+fn hairpins_sharing_a_note_anchor_have_a_visible_gap() {
+    let source = r#"
+metadata { row height 20 },
+parts ["Melody" [M]: notes],
+score """
+    [M] !< 3 4 5 6
+
+    [M] 5 4 !end !> 2 1 !end
+    """,
+"#;
+    let output = render(source);
+    assert!(output.diagnostics.is_empty(), "{:?}", output.diagnostics);
+    let sides = hairpin_sides(&output.documents);
+    assert_eq!(sides.len(), 4);
+    let crescendo_top = &sides[0];
+    let crescendo_bottom = &sides[1];
+    let diminuendo_top = &sides[2];
+    let diminuendo_bottom = &sides[3];
+    assert_eq!(crescendo_top.start_y, crescendo_bottom.start_y);
+    assert!(crescendo_top.end_y < crescendo_bottom.end_y);
+    assert!(diminuendo_top.start_y < diminuendo_bottom.start_y);
+    assert_eq!(diminuendo_top.end_y, diminuendo_bottom.end_y);
+    assert!(diminuendo_top.start_x - crescendo_top.end_x > 1.0);
+}
+
+#[test]
 fn a_trailing_hairpin_end_does_not_extend_or_break_a_slur() {
-    let source = DEMO
+    let source = outline_demo()
         .replace("[M] !p 1 2 !< 3 4", "[M] !< (1 2 3 4 !end)")
         .replace("5 6 !end", "5 6");
     let baseline = source.replace("!< ", "").replace(" !end)", ")");
@@ -135,21 +184,6 @@ fn dynamics_style_controls_rendered_text_and_spacing() {
             weight: FontWeight::Normal,
             italic: false,
             underline: true,
-            ..
-        }
-    ));
-
-    let default = first_mark(&DEMO.replace(
-        "dynamics style { font size 18, horizontal padding pt 3, vertical padding pt 2, bold: no, italic: no, underline: yes, font family: sans serif }",
-        "dynamics font size 18",
-    ));
-    assert!(matches!(
-        default.kind,
-        SvgKind::Text {
-            font: FontFamily::Serif,
-            weight: FontWeight::Bold,
-            italic: true,
-            underline: false,
             ..
         }
     ));

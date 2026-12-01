@@ -192,7 +192,7 @@ pub(super) fn metadata_fields_to_wit(fields: source_edit::MetadataFields) -> Met
                     defaults.style(kind),
                     if kind == parsed::TextStyleKind::Dynamics {
                         grouped::resolve_dynamics_font_size(
-                            defaults.dynamics_font_size,
+                            defaults.dynamics.font_size,
                             metadata.row_height.unwrap_or(defaults.row_height),
                         ) as f64
                     } else {

@@ -301,5 +301,8 @@ export default defineConfig({
     // extension Playwright's e2e suite (web/e2e/**) uses — restrict to the
     // unit tests under src/ so `vitest run` doesn't try to execute those.
     include: ['src/**/*.test.{ts,tsx}'],
+    // Storage tests initialize the wasm component in tests and setup hooks.
+    testTimeout: 15_000,
+    hookTimeout: 15_000,
   },
 })

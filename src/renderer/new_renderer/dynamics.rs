@@ -8,10 +8,23 @@ pub(super) fn level(
     level: &str,
     params: &RenderElementParams,
 ) -> Vec<SvgElement> {
-    let style = params.dynamics;
+    let style = params.dynamics.text;
+    let x = elem.x + style.horizontal_padding_pt as f32;
+    let y = elem.y - 0.24 * params.row_height;
+    if let Some(glyph) = params.dynamics.outline(level) {
+        return vec![SvgElement {
+            x,
+            y: y + 0.2 * params.dynamics_font_size,
+            variant: Some(SvgVariant::DynamicLevel),
+            kind: SvgKind::FilledOutline {
+                path: glyph.path,
+                scale: params.dynamics_font_size,
+            },
+        }];
+    }
     vec![SvgElement {
-        x: elem.x + style.horizontal_padding_pt as f32,
-        y: elem.y - 0.24 * params.row_height,
+        x,
+        y,
         variant: Some(SvgVariant::DynamicLevel),
         kind: SvgKind::Text {
             content: level.to_string(),

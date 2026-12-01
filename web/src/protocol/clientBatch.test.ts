@@ -1,10 +1,10 @@
 import { beforeAll, describe, expect, it } from 'vitest'
 import { Client } from '../generated/protocol/app'
 import { poentaroWasm } from '../poentaroWasm'
-import { installRealWasm } from '../storage/cloudBackendTestHelpers'
+import { loadWasmForTests } from '../testing/loadWasmForTests'
 import { codecFor } from './transport'
 
-beforeAll(installRealWasm)
+beforeAll(loadWasmForTests)
 
 /** A client whose worker answers each call with `outcomes`, in order, and
  * records every request it was sent. */

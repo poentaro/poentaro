@@ -187,6 +187,26 @@ pub(crate) fn resolve_text_style(
     }
 }
 
+/// Dynamics use Bravura outlines until a typographic component is overridden.
+#[derive(Debug, Clone, Copy, Default)]
+pub struct DynamicsStyle {
+    pub(crate) text: TextStyle,
+    pub font_size: Option<u32>,
+    pub(crate) use_styled_text: bool,
+}
+
+impl DynamicsStyle {
+    pub(crate) fn outline(
+        self,
+        level: &str,
+    ) -> Option<&'static crate::dynamic_glyphs::DynamicGlyph> {
+        if self.use_styled_text {
+            return None;
+        }
+        crate::dynamic_glyphs::glyph(level)
+    }
+}
+
 impl super::Metadata {
     pub fn style(&self, kind: TextStyleKind) -> &TextStyle {
         match kind {
@@ -204,7 +224,7 @@ impl super::Metadata {
             TextStyleKind::Notes => &self.notes,
             TextStyleKind::Chords => &self.chords,
             TextStyleKind::NoteDash => &self.note_dash,
-            TextStyleKind::Dynamics => &self.dynamics,
+            TextStyleKind::Dynamics => &self.dynamics.text,
         }
     }
 
@@ -224,7 +244,7 @@ impl super::Metadata {
             TextStyleKind::Notes => &mut self.notes,
             TextStyleKind::Chords => &mut self.chords,
             TextStyleKind::NoteDash => &mut self.note_dash,
-            TextStyleKind::Dynamics => &mut self.dynamics,
+            TextStyleKind::Dynamics => &mut self.dynamics.text,
         }
     }
 }

@@ -202,3 +202,27 @@ fn tempo_events_are_unaffected_by_the_metronome() {
         tempos(&write_midi_with_metronome(&score, true).unwrap())
     );
 }
+
+#[test]
+fn count_in_uses_opening_compound_meter_and_tempo_before_the_score() {
+    let score = compile(&score_source("time=6/8 key=C4 bpm=60\n[a] 1 2 3 4 5 6\n"));
+    let (midi, count_in_seconds) = super::write_playback_midi(&score, false, true).unwrap();
+
+    let beats: Vec<_> = clicks(&midi).into_iter().map(|c| (c.tick, c.key)).collect();
+    assert_eq!(beats, vec![(0, ACCENT_KEY), (720, BEAT_KEY)]);
+    assert!((count_in_seconds - 3.0).abs() < f64::EPSILON);
+
+    let smf = Smf::parse(&midi).unwrap();
+    let mut tick = 0;
+    let first_melody_tick = smf.tracks.iter().flatten().find_map(|event| {
+        tick += event.delta.as_int();
+        match event.kind {
+            TrackEventKind::Midi {
+                channel,
+                message: MidiMessage::NoteOn { vel, .. },
+            } if channel.as_int() != PERCUSSION_CHANNEL && vel.as_int() > 0 => Some(tick),
+            _ => None,
+        }
+    });
+    assert_eq!(first_melody_tick, Some(1440));
+}
