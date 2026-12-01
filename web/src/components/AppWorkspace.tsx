@@ -97,7 +97,7 @@ export function AppWorkspace({
   onPartFocusDraftChange,
 }: AppWorkspaceProps) {
   const staffView = staffClefFor(staffNotation.notation) !== undefined
-  const [previewFullscreen, setPreviewFullscreen] = useState(false)
+  const { fullscreen: previewFullscreen, setFullscreen } = previewLayout
   const [editorPaneEl, setEditorPaneEl] = useState<HTMLDivElement | null>(null)
   // The editor's current selection, in byte offsets — `null` for a plain
   // caret (nothing to shift), tracked purely to enable/disable the "Octave
@@ -160,7 +160,6 @@ export function AppWorkspace({
       ? 180
       : 0
 
-  // Default to the preview on mobile.
   useEffect(() => {
     if (window.matchMedia(MOBILE_BREAKPOINT_QUERY).matches) {
       setEditorCollapsed(() => true)
@@ -344,6 +343,7 @@ export function AppWorkspace({
                 <PageViewToggle
                   view={previewLayout.view}
                   onChange={previewLayout.setView}
+                  disabled={previewFullscreen}
                 />
                 <NotationToggle
                   notation={staffNotation.notation}
@@ -352,7 +352,7 @@ export function AppWorkspace({
                 <ScoreOrderToggle layout={previewLayout} />
                 <PreviewFullscreenButton
                   fullscreen={previewFullscreen}
-                  onToggle={() => setPreviewFullscreen(!previewFullscreen)}
+                  onToggle={() => setFullscreen(!previewFullscreen)}
                 />
               </>
             }

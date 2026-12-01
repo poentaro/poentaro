@@ -10,6 +10,7 @@ import { ResponsiveMenu } from './ResponsiveMenu'
 
 interface PageViewToggleProps {
   view: PreviewView
+  disabled?: boolean
   onChange: (view: PreviewView) => void
 }
 
@@ -31,13 +32,18 @@ function OptionLabel({ icon, label }: { icon: ReactNode; label: string }) {
 
 /** Switches the preview between A4 pages and max view, one continuous page
  * as wide as the preview. Sits beside `NotationToggle` and shares its look. */
-export function PageViewToggle({ view, onChange }: PageViewToggleProps) {
+export function PageViewToggle({
+  view,
+  onChange,
+  disabled,
+}: PageViewToggleProps) {
   const current = OPTIONS.find((option) => option.value === view)
   return (
     <ResponsiveMenu.Root>
       <ResponsiveMenu.Trigger asChild>
         <button
           type="button"
+          disabled={disabled}
           className="preview-export-btn notation-toggle-trigger"
           aria-label={`Page view: ${current?.label ?? view}`}
           data-testid="page-view-toggle"

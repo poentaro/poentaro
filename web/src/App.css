@@ -254,6 +254,7 @@
   }
 }
 
+.app:has(> .workspace[data-preview-fullscreen="true"]) > :not(.workspace),
 .workspace[data-preview-fullscreen="true"] > .pane--editor,
 .workspace[data-preview-fullscreen="true"] > .pane-divider {
   display: none;
