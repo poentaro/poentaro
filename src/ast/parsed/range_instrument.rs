@@ -25,8 +25,8 @@ keyword_enum! {
 }
 
 impl RangeInstrument {
-    /// The name the Edit Parts modal shows: the source keyword, plus the
-    /// Chinese name where there is one.
+    /// The name the Edit Parts modal shows, including the synth used for
+    /// the choral instruments and localized names where available.
     pub fn label(self) -> &'static str {
         match self {
             Self::Guitar => "guitar",
@@ -36,10 +36,10 @@ impl RangeInstrument {
             Self::Guzheng => "guzheng 古箏",
             Self::Harmonica => "harmonica (12-hole)",
             Self::Harmonica16 => "harmonica (16-hole)",
-            Self::Bass => "bass (voice)",
-            Self::Tenor => "tenor",
-            Self::Alto => "alto",
-            Self::Soprano => "soprano",
+            Self::Bass => "Chimera Vocal Synth (Bass)",
+            Self::Tenor => "Chimera Vocal Synth (Tenor)",
+            Self::Alto => "Chimera Vocal Synth (Alto)",
+            Self::Soprano => "Chimera Vocal Synth (Soprano)",
         }
     }
 
