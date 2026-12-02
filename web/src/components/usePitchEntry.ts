@@ -38,7 +38,7 @@ export function usePitchEntry({
   const [draft, setDraft] = useState(source)
   const [steps, setSteps] = useState<PitchStep[]>([])
   const [undoStack, setUndoStack] = useState<
-    { draft: string; steps: PitchStep[] }[]
+    { draft: string; steps: PitchStep[]; cursor: number }[]
   >([])
   const [cursor, setCursor] = useState(0)
   const current = steps[cursor]
@@ -78,7 +78,7 @@ export function usePitchEntry({
         current.tieFragments,
       )
       if (result.source !== draft) {
-        setUndoStack((history) => [...history, { draft, steps }])
+        setUndoStack((history) => [...history, { draft, steps, cursor }])
         setSteps(remapPitchSteps(steps, cursor, result.ranges))
         setDraft(result.source)
       }
@@ -92,7 +92,7 @@ export function usePitchEntry({
     setDraft(previous.draft)
     setSteps(previous.steps)
     setUndoStack(undoStack.slice(0, -1))
-    setCursor(Math.max(cursor - 1, 0))
+    setCursor(previous.cursor)
   }
 
   const handleKey = (key: string) => {

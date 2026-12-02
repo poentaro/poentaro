@@ -1,4 +1,4 @@
-use crate::ast::grouped::{NoteEvent, Score};
+use crate::ast::grouped::{GroupedNote, MultiPartMeasure, NoteEvent, Score};
 use crate::ast::parsed::Accidental;
 use crate::source_edit::{ByteRange, RecordedRhythmEvent, RecordedRhythmEventKind};
 use itertools::Itertools;
@@ -49,8 +49,62 @@ impl RecordedRhythmTake {
     }
 }
 
+/// Why a take can't re-time `part`'s measures `range` without losing
+/// what is written there, or `None` when it can. Chords, percussion hits,
+/// slur groups and tuplets have no place in a quantized rhythm, and a tie
+/// across the range's edge would be left pointing at a different note.
+pub fn recorded_rhythm_blocker(
+    score: &Score,
+    part: &str,
+    range: std::ops::RangeInclusive<usize>,
+) -> Option<&'static str> {
+    let before = part_events(score.measures.get(..*range.start())?, part);
+    let inside = part_events(score.measures.get(range)?, part);
+    let tied = |event: Option<&&NoteEvent>| matches!(event, Some(NoteEvent::Note(note)) if note.tie_to_next());
+    if inside
+        .iter()
+        .any(|event| matches!(event, NoteEvent::Chord(_) | NoteEvent::Percussion(_)))
+    {
+        Some("Record Rhythm can't keep the chords in these measures.")
+    } else if inside.iter().any(|event| {
+        matches!(event, NoteEvent::Note(note) if note.group_membership > 0 || note.tuplet.is_some())
+    }) {
+        Some("Record Rhythm can't keep the slurs or tuplets in these measures.")
+    } else if tied(before.last()) || tied(inside.last()) {
+        Some("A tie crosses the edge of these measures. Include the tied note in the selection.")
+    } else {
+        None
+    }
+}
+
+fn part_events<'a>(measures: &'a [MultiPartMeasure], part: &str) -> Vec<&'a NoteEvent> {
+    measures
+        .iter()
+        .flat_map(|measure| &measure.parts)
+        .filter(|row| row.name().is_some_and(|name| name == part))
+        .flat_map(|row| &row.slice().notes.events)
+        .collect()
+}
+
+/// The accent and fermata written on `note`, copied from `source` so a
+/// timed fermata keeps its `+N`.
+fn note_marks(source: &str, note: &GroupedNote) -> String {
+    let token = source
+        .get(note.event_span.start..note.event_span.end)
+        .unwrap_or_default();
+    let fermata = token.find('^').map_or("", |at| {
+        let rest = &token[at + 1..];
+        let timed = rest.strip_prefix('+').map_or(0, |digits| {
+            1 + digits.chars().take_while(char::is_ascii_digit).count()
+        });
+        &token[at..at + 1 + timed]
+    });
+    format!("{}{fermata}", if note.accent { ">" } else { "" })
+}
+
 /// Fit the original pitches, in attack order, to the recorded onsets.
 pub(super) fn recorded_chunks(
+    source: &str,
     score: &Score,
     part: &str,
     range: std::ops::RangeInclusive<usize>,
@@ -94,6 +148,10 @@ pub(super) fn recorded_chunks(
                             // there is no written pitch for a cross-bar attack.
                             guide_pitch = pitch.is_none() && tie;
                         }
+                        let marks = match (event.kind, pitch) {
+                            (Onset, Some(note)) => note_marks(source, note),
+                            _ => String::new(),
+                        };
                         let (head, tie) = match (event.kind, pitch) {
                             (Onset | Continuation, Some(note)) => {
                                 let accidental = match note.accidental {
@@ -116,7 +174,7 @@ pub(super) fn recorded_chunks(
                             }
                             (Silence, _) | (_, None) => ("0".to_owned(), ""),
                         };
-                        rhythm_token(&head, event.duration, tie)
+                        rhythm_token(&head, event.duration, &format!("{marks}{tie}"))
                     })
                     .collect()
             })
@@ -124,17 +182,25 @@ pub(super) fn recorded_chunks(
     )
 }
 
-fn rhythm_token(head: &str, duration: u32, tie: &str) -> String {
+/// `head` held for `duration` quarter-beats, with `suffix` (marks and tie)
+/// after its duration suffix.
+fn rhythm_token(head: &str, duration: u32, suffix_marks: &str) -> String {
     let (suffix, extensions) = match duration % 4 {
         0 => ("", duration / 4 - 1),
         1 => ("=", duration / 4),
         2 => ("_", duration / 4),
         _ => ("_.", duration / 4),
     };
-    format!("{head}{suffix}{tie}{}", " -".repeat(extensions as usize))
+    format!(
+        "{head}{suffix}{suffix_marks}{}",
+        " -".repeat(extensions as usize)
+    )
 }
 
-pub(super) struct RhythmClock(Vec<f64>);
+pub(super) struct RhythmClock {
+    /// The playback time, in seconds, of each quarter-beat boundary.
+    boundaries: Vec<f64>,
+}
 
 impl RhythmClock {
     pub(super) fn new(
@@ -161,16 +227,16 @@ impl RhythmClock {
             .chain(timeline.measure_start_ticks.last().copied())
             .map(|tick| timeline.seconds_at(tick))
             .collect_vec();
-        Some(Self(boundaries))
+        Some(Self { boundaries })
     }
 
     pub(super) fn score_onsets(&self, onsets: &[f64]) -> Vec<f64> {
         onsets
             .iter()
             .filter_map(|&onset| {
-                let upper = self.0.partition_point(|&seconds| seconds <= onset);
+                let upper = self.boundaries.partition_point(|&seconds| seconds <= onset);
                 let lower = upper.checked_sub(1)?;
-                let (start, end) = (*self.0.get(lower)?, *self.0.get(upper)?);
+                let (start, end) = (*self.boundaries.get(lower)?, *self.boundaries.get(upper)?);
                 Some(lower as f64 + (onset - start) / (end - start))
             })
             .collect()
@@ -181,13 +247,13 @@ impl RhythmClock {
         let mut position = 0;
         for event in rhythm.iter().flatten() {
             if event.kind == RecordedRhythmEventKind::Onset {
-                onsets_seconds.push(*self.0.get(position)?);
+                onsets_seconds.push(*self.boundaries.get(position)?);
             }
             position += event.duration as usize;
         }
         Some(RhythmPlayback {
             onsets_seconds,
-            duration_seconds: *self.0.last()?,
+            duration_seconds: *self.boundaries.last()?,
         })
     }
 }

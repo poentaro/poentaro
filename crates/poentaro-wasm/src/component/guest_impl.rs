@@ -332,6 +332,7 @@ impl Guest for Component {
         pitch_input_playback_source(source: String, part: String) -> Option<String>;
         pitch_input_tone(source: String, part: String, measure: u32, pitch: ReentryPitch) -> Option<u8>;
         reenter_pitch(source: String, part: String, ranges: Vec<ByteRange>, pitch: ReentryPitch, tie_fragments: bool) -> RangeEditResponse;
+        recorded_rhythm_blocker(source: String, part: String, first_measure: u32, last_measure: u32) -> Option<String>;
         apply_recorded_rhythm(source: String, recording: RhythmRecording) -> Option<RhythmTake>;
         apply_part_stream(source: String, abbreviation: String, edited_stream: String) -> PartStreamApplyResult;
         format_part_stream(source: String, abbreviation: String, edited_stream: String, cursors: Vec<u32>) -> FormattedPartStream;

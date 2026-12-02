@@ -1,5 +1,5 @@
 import * as Dialog from '@radix-ui/react-dialog'
-import { DotFilledIcon, ResetIcon } from '@radix-ui/react-icons'
+import { ResetIcon } from '@radix-ui/react-icons'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useRhythmTapSound } from '../hooks/useRhythmTapSound'
 import type { PartDeclaration, RhythmGrid } from '../poentaroWasm'
@@ -13,9 +13,7 @@ import type {
 } from '../types'
 import type { RhythmInputTake } from '../utils/scorePitchInput'
 import { ensureWasmInit } from '../wasmInit'
-import { MetronomeToggleButton } from './MetronomeToggleButton'
 import { PitchTakeCapture } from './PitchTakeCapture'
-import { PitchTakePreview } from './PitchTakePreview'
 import { ResponsiveMenuContainerContext } from './ResponsiveMenu'
 import { RhythmTakePreview } from './RhythmTakePreview'
 import { RhythmTakeReview } from './RhythmTakeReview'
@@ -23,7 +21,7 @@ import {
   ScoreInputCancelConfirm,
   useScoreInputCancel,
 } from './ScoreInputCancelConfirm'
-import { ScoreInputPartPicker } from './ScoreInputPartPicker'
+import { ScoreInputSetup } from './ScoreInputSetup'
 import { usePitchEntry } from './usePitchEntry'
 import './ScoreInputDialog.css'
 
@@ -55,7 +53,7 @@ interface ScoreInputDialogProps {
     selection: EditorSelection[],
     take?: RhythmInputTake,
     enterPitches?: boolean,
-  ) => void
+  ) => string | undefined
 }
 
 export function ScoreInputDialog({
@@ -95,6 +93,11 @@ export function ScoreInputDialog({
   const [grid, setGrid] = useState<RhythmGrid>('sixteenth')
   const [taps, setTaps] = useState<number[]>([])
   const [error, setError] = useState('')
+  const apply: typeof onApply = (...args) => {
+    const failure = onApply(...args)
+    if (failure) setError(failure)
+    return failure
+  }
   const cancel = useScoreInputCancel()
   const focusRef = useRef<HTMLButtonElement>(null)
   const heardAudio = useRef(false)
@@ -151,6 +154,16 @@ export function ScoreInputDialog({
 
   const start = () => {
     if (rhythm && range) {
+      const blocker = poentaroWasm().recordedRhythmBlocker(
+        source,
+        part,
+        range.start,
+        range.end,
+      )
+      if (blocker) {
+        setError(blocker)
+        return
+      }
       setTaps([])
       heardAudio.current = false
       tapSound.prepare()
@@ -233,47 +246,18 @@ export function ScoreInputDialog({
               )}
               {error && <p role="alert">{error}</p>}
               {phase === 'setup' && (
-                <>
-                  <div className="score-input-options">
-                    <ScoreInputPartPicker
-                      parts={parts}
-                      value={part}
-                      onChange={setPart}
-                    />
-                    {rhythm && (
-                      <MetronomeToggleButton
-                        enabled={metronome}
-                        disabled={false}
-                        onChange={onMetronomeChange}
-                      />
-                    )}
-                  </div>
-                  {!rhythm && pitchPreview && (
-                    <PitchTakePreview
-                      preview={pitchPreview}
-                      current={pitchEntry.setupTarget}
-                    />
-                  )}
-                  <div className="score-input-actions">
-                    <Dialog.Close className="preview-export-btn">
-                      Cancel
-                    </Dialog.Close>
-                    <button
-                      className="preview-export-btn"
-                      type="button"
-                      disabled={!part || !ready}
-                      onClick={start}
-                    >
-                      {rhythm && (
-                        <DotFilledIcon
-                          className="score-input-record-icon"
-                          aria-hidden="true"
-                        />
-                      )}
-                      {rhythm ? 'Record' : 'Start'}
-                    </button>
-                  </div>
-                </>
+                <ScoreInputSetup
+                  rhythm={rhythm}
+                  parts={parts}
+                  part={part}
+                  onPartChange={setPart}
+                  metronome={metronome}
+                  onMetronomeChange={onMetronomeChange}
+                  pitchPreview={rhythm ? undefined : pitchPreview}
+                  pitchTarget={pitchEntry.setupTarget}
+                  disabled={!part || !ready}
+                  onStart={start}
+                />
               )}
               {rhythm && phase === 'capture' && (
                 <>
@@ -343,7 +327,7 @@ export function ScoreInputDialog({
                     onPlay,
                     onStop,
                   }}
-                  onApply={onApply}
+                  onApply={apply}
                 />
               )}
               {phase === 'review' && range && (
@@ -359,7 +343,7 @@ export function ScoreInputDialog({
                   onApply={(currentTake, enterPitches) => {
                     const first = currentTake.onsets[0]?.fragments[0]
                     if (first) {
-                      onApply(
+                      apply(
                         currentTake.source,
                         [{ start: first.startByte, end: first.endByte }],
                         {

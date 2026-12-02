@@ -173,6 +173,32 @@ pub(super) fn reenter_pitch(
 }
 
 #[cfg(feature = "midi")]
+pub(super) fn recorded_rhythm_blocker(
+    source: String,
+    part: String,
+    first_measure: u32,
+    last_measure: u32,
+) -> Option<String> {
+    let score = poentaro::compile(&source, "input.poentaro", &[]).ok()?;
+    poentaro::part_stream::recorded_rhythm_blocker(
+        &score,
+        &part,
+        first_measure as usize..=last_measure as usize,
+    )
+    .map(str::to_owned)
+}
+
+#[cfg(not(feature = "midi"))]
+pub(super) fn recorded_rhythm_blocker(
+    _source: String,
+    _part: String,
+    _first_measure: u32,
+    _last_measure: u32,
+) -> Option<String> {
+    None
+}
+
+#[cfg(feature = "midi")]
 pub(super) fn apply_recorded_rhythm(
     source: String,
     recording: RhythmRecording,

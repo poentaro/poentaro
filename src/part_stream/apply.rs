@@ -8,7 +8,9 @@ use super::diagnostics::has_error;
 use super::document::{ScoreDocument, ScoreLine, ScoreMeasure};
 use super::editable::{editable_part, EditablePart};
 #[cfg(feature = "midi")]
-use super::recorded_rhythm::{recorded_chunks, RecordedRhythmTake, RhythmClock};
+use super::recorded_rhythm::{
+    recorded_chunks, recorded_rhythm_blocker, RecordedRhythmTake, RhythmClock,
+};
 use super::{
     find_part, PartStreamApplyResult, PartStreamError, StreamDiagnostic, StreamDiagnosticSeverity,
     FOLLOW_PLACEHOLDER,
@@ -104,9 +106,18 @@ pub fn apply_recorded_rhythm(
         .map(|measure| measure.capacity)
         .collect_vec();
     let score = crate::compile(source, "input.poentaro", &[]).ok()?;
+    if recorded_rhythm_blocker(&score, abbreviation, first_measure..=last_measure).is_some() {
+        return None;
+    }
     let clock = RhythmClock::new(&score, first_measure, last_measure, &durations)?;
     let rhythm = quantize_recorded_rhythm(&durations, &clock.score_onsets(onsets), grid)?;
-    let chunks = recorded_chunks(&score, abbreviation, first_measure..=last_measure, &rhythm)?;
+    let chunks = recorded_chunks(
+        source,
+        &score,
+        abbreviation,
+        first_measure..=last_measure,
+        &rhythm,
+    )?;
     let edits = measures
         .iter()
         .zip(&chunks)

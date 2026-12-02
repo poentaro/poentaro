@@ -102,7 +102,21 @@ export function useScoreInputControls(
             : undefined
         }
         onApply={(next, selection, take, enterPitches) => {
-          if (source !== scoreInput.source || readOnly) {
+          if (readOnly) return 'This file is now read-only.'
+          if (source !== scoreInput.source) {
+            const merged = poentaroWasm().mergeThreeWay(
+              scoreInput.source,
+              next,
+              source,
+            )
+            if (merged.tag !== 'clean') {
+              return 'The score changed in the same place while this was open. Cancel and try again.'
+            }
+            editorRef.current?.replaceContentWithSelections(
+              merged.val.text,
+              selection,
+            )
+            handleSourceChange(merged.val.text)
             setScoreInput(null)
             return
           }

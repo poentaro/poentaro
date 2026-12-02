@@ -123,3 +123,37 @@ fn rhythm_and_pitch_previews_keep_written_measure_numbers() {
         assert!(!documents.iter().any(|doc| has_number(&doc.elements, "1")));
     }
 }
+
+#[test]
+fn a_take_keeps_each_attacks_accent_and_fermata() {
+    let source = MELODY_AND_BASS.replace("1  2 3 4", "1> 2^ 3 4");
+    let take = super::apply_recorded_rhythm(&source, "M", 0, 0, &[0.0, 0.5, 1.0, 1.5], 2).unwrap();
+    assert!(
+        take.source.contains("[M]   1> 2^ 3 4   // intro"),
+        "{}",
+        take.source
+    );
+}
+
+fn blocker(source: &str, range: std::ops::RangeInclusive<usize>) -> Option<&'static str> {
+    let score = crate::compile(source, "take.poentaro", &[]).ok()?;
+    super::recorded_rhythm_blocker(&score, "M", range)
+}
+
+#[test]
+fn a_take_is_refused_where_it_would_lose_slurs() {
+    let source = MELODY_AND_BASS.replace("1  2 3 4", "(1 2) 3 4");
+    assert!(blocker(&source, 0..=0).is_some());
+    assert!(super::apply_recorded_rhythm(&source, "M", 0, 0, &[0.0], 2).is_none());
+    assert_eq!(blocker(&source, 1..=1), None);
+}
+
+#[test]
+fn a_take_is_refused_when_a_tie_crosses_the_edge_of_its_measures() {
+    let source = MELODY_AND_BASS
+        .replace("1  2 3 4", "1 2 3 4~")
+        .replace("5 6 7 1", "4 6 7 1");
+    assert!(blocker(&source, 0..=0).is_some());
+    assert!(blocker(&source, 1..=1).is_some());
+    assert_eq!(blocker(&source, 0..=1), None);
+}
