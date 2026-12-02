@@ -14,6 +14,7 @@ import type {
 import type { RhythmInputTake } from '../utils/scorePitchInput'
 import { ensureWasmInit } from '../wasmInit'
 import { PitchTakeCapture } from './PitchTakeCapture'
+import { PitchTakePreview } from './PitchTakePreview'
 import { ResponsiveMenuContainerContext } from './ResponsiveMenu'
 import { RhythmTakePreview } from './RhythmTakePreview'
 import { RhythmTakeReview } from './RhythmTakeReview'
@@ -105,13 +106,14 @@ export function ScoreInputDialog({
   const pitchEntry = usePitchEntry({
     source,
     part,
-    range: rhythm ? null : range,
+    range,
     note: rhythm ? undefined : note,
     rhythmTake,
     ready,
     started: phase !== 'setup',
   })
-  const pitchPreview = pitchEntry.preview
+  // The selected part's written measures, until a take replaces them.
+  const writtenPreview = pitchEntry.preview
 
   useEffect(() => {
     void ensureWasmInit().then(
@@ -253,7 +255,7 @@ export function ScoreInputDialog({
                   onPartChange={setPart}
                   metronome={metronome}
                   onMetronomeChange={onMetronomeChange}
-                  pitchPreview={rhythm ? undefined : pitchPreview}
+                  preview={writtenPreview}
                   pitchTarget={pitchEntry.setupTarget}
                   disabled={!part || !ready}
                   onStart={start}
@@ -290,7 +292,17 @@ export function ScoreInputDialog({
                       ? 'Preparing playback…'
                       : `Tap Space after the count-in · ${taps.length} taps`}
                   </p>
-                  {take && <RhythmTakePreview documents={take.preview} />}
+                  {take?.preview.length ? (
+                    <RhythmTakePreview documents={take.preview} />
+                  ) : (
+                    writtenPreview && (
+                      <PitchTakePreview
+                        preview={writtenPreview}
+                        current={undefined}
+                        label="Written rhythm"
+                      />
+                    )
+                  )}
                   <div className="score-input-options">
                     <button
                       type="button"
