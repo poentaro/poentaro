@@ -18,6 +18,14 @@ Feature: Part focus editor
       3 4 5 6
       """
 
+  Scenario: Opening the part editor preserves the focused measure
+    When I focus the main editor line containing "[M] 5 6 7 1"
+    Then the play-measure button identifies measure 2
+    When I choose part "M" from the Edit part as stream menu
+    Then the part focus caret is at the start of line 2
+    And the play-measure button identifies measure 2
+    And the measure highlight rect is visible
+
   Scenario: Other parts appear as read-only ghost lines and labels as header rows
     When I choose part "M" from the Edit part as stream menu
     Then measure 1 shows the header row "Verse"

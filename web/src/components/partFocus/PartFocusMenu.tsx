@@ -8,16 +8,26 @@ import './PartFocusEditor.css'
 
 const LABEL = 'Edit part as stream'
 
+export interface FocusedPart {
+  part: StreamablePart
+  stream: string
+  initialCursorOffset: number | undefined
+}
+
 interface PartFocusMenuProps {
   source: string
-  /** Called with the chosen part and its extracted stream. */
-  onChoose: (part: StreamablePart, stream: string) => void
+  measureIndex: number | undefined
+  onChoose: (part: FocusedPart) => void
 }
 
 /** The editor toolbar's part picker for the part focus editor: every
  * declared part, in declaration order; parts Rust marks ineligible are
  * listed but disabled, with Rust's reason. */
-export function PartFocusMenu({ source, onChoose }: PartFocusMenuProps) {
+export function PartFocusMenu({
+  source,
+  measureIndex,
+  onChoose,
+}: PartFocusMenuProps) {
   const [parts, setParts] = useState<StreamablePart[] | null>(null)
 
   const loadParts = (open: boolean) => {
@@ -29,7 +39,15 @@ export function PartFocusMenu({ source, onChoose }: PartFocusMenuProps) {
 
   const choose = (part: StreamablePart) => {
     const response = poentaroWasm().extractPartStream(source, part.abbreviation)
-    if (response.tag === 'ok') onChoose(part, response.val.text)
+    if (response.tag !== 'ok') return
+    onChoose({
+      part,
+      stream: response.val.text,
+      initialCursorOffset:
+        measureIndex === undefined
+          ? undefined
+          : response.val.measureStarts[measureIndex],
+    })
   }
 
   return (
