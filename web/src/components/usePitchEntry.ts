@@ -1,6 +1,10 @@
 import { useMemo, useState } from 'react'
 import { usePitchTone } from '../hooks/usePitchTone'
-import { poentaroWasm, type ReentryPitch } from '../poentaroWasm'
+import {
+  type NoteCellIn,
+  poentaroWasm,
+  type ReentryPitch,
+} from '../poentaroWasm'
 import type { MeasureSelection, NoteSpan } from '../types'
 import {
   type PitchStep,
@@ -116,6 +120,26 @@ export function usePitchEntry({
     return true
   }
 
+  const selectNote = ({ sourcePartIndex, noteId }: NoteCellIn) => {
+    const spans = pitchPreview?.spans.filter(
+      (span) =>
+        span.sourcePartIndex === sourcePartIndex && span.noteId === noteId,
+    )
+    const next = steps.findIndex(({ ranges }) =>
+      spans?.some(
+        ({ start, end }) =>
+          start !== undefined &&
+          end !== undefined &&
+          ranges.some(
+            ({ startByte, endByte }) => start < endByte && end > startByte,
+          ),
+      ),
+    )
+    if (next < 0) return false
+    setCursor(next)
+    return true
+  }
+
   return {
     keyboard,
     cursor,
@@ -130,5 +154,6 @@ export function usePitchEntry({
       return true
     },
     handleKey,
+    selectNote,
   }
 }

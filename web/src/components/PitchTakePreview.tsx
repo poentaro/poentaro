@@ -1,6 +1,10 @@
 import { useEffect, useRef } from 'react'
-import { rectVariantSelector, tagSelector } from '../dataAttributes'
-import type { PitchInputPreview } from '../poentaroWasm'
+import {
+  rectVariantSelector,
+  tagFromElement,
+  tagSelector,
+} from '../dataAttributes'
+import type { NoteCellIn, PitchInputPreview } from '../poentaroWasm'
 import type { PitchInputPlayback } from '../types'
 import type { PitchStep } from '../utils/scorePitchInput'
 import { renderSvgDocument } from './PreviewSvgRenderer'
@@ -10,10 +14,12 @@ export function PitchTakePreview({
   preview,
   current,
   playback,
+  onSelect,
 }: {
   preview: PitchInputPreview
   current: PitchStep | undefined
   playback?: PitchInputPlayback
+  onSelect?: (note: NoteCellIn) => void
 }) {
   const containerRef = useRef<HTMLElement>(null)
 
@@ -55,6 +61,20 @@ export function PitchTakePreview({
       for (const target of targets) target.setAttribute('fill', 'transparent')
     }
   }, [preview, current, playback])
+
+  useEffect(() => {
+    const container = containerRef.current
+    if (!container || !onSelect) return
+
+    const select = ({ target }: MouseEvent) => {
+      const group =
+        target instanceof Element ? target.closest(tagSelector('note')) : null
+      const note = group ? tagFromElement(group) : undefined
+      if (note?.tag === 'note') onSelect(note.val)
+    }
+    container.addEventListener('click', select)
+    return () => container.removeEventListener('click', select)
+  }, [onSelect])
 
   return (
     <figure

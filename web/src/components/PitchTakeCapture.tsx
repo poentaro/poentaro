@@ -37,6 +37,12 @@ export function PitchTakeCapture({
           preview={preview}
           current={current}
           playback={playback}
+          onSelect={(note) => {
+            if (entry.selectNote(note)) {
+              if (playback) player.onStop()
+              onResume()
+            }
+          }}
         />
       )}
       <PitchKeyboardLegend keyboard={entry.keyboard} onResume={onResume} />

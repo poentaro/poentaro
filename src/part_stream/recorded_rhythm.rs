@@ -45,7 +45,7 @@ impl RecordedRhythmTake {
         let mut range =
             crate::midi::build_measure_range_score(&score, first_measure, last_measure)?;
         crate::filters::apply_track_filter(&mut range, Some(&[part.to_owned()]));
-        crate::document_render::render_rhythm_preview(&mut range).ok()
+        crate::document_render::render_rhythm_preview(&mut range, first_measure).ok()
     }
 }
 

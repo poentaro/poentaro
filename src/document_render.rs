@@ -28,6 +28,36 @@ struct DocumentsResult {
     diagnostics: Vec<crate::error::Diagnostic>,
 }
 
+struct InputPreview {
+    first_measure: usize,
+    engrave_rests: bool,
+}
+
+impl InputPreview {
+    fn compile(self, score: &Score) -> crate::compiler::CompileResult {
+        let mut result = if self.engrave_rests {
+            crate::compiler::compile_for_pitch_input(score)
+        } else {
+            crate::compiler::compile(score)
+        };
+        // Keep layout and note identities local to the cropped score.
+        for decoration in result
+            .blocks
+            .iter_mut()
+            .flat_map(|block| &mut block.decorations)
+        {
+            if let crate::compiler::Decoration::DirectiveLine {
+                bar_number: Some(number),
+                ..
+            } = decoration
+            {
+                *number += self.first_measure as u32;
+            }
+        }
+        result
+    }
+}
+
 /// Lays `score` out on `page_layout` and renders each page, with
 /// `highlighted_measure_ranges` (disjoint, inclusive) highlighted.
 fn render_documents(
@@ -36,18 +66,15 @@ fn render_documents(
     highlighted_measure_ranges: Option<Vec<MeasureRange>>,
     view: RenderView,
     expanded: Option<&ExpandedScore>,
-    engrave_rests: bool,
+    input_preview: Option<InputPreview>,
 ) -> Result<DocumentsResult, IrrecoverableError> {
-    let compile_result = expanded.map_or_else(
-        || {
-            if engrave_rests {
-                crate::compiler::compile_for_pitch_input(score)
-            } else {
-                crate::compiler::compile(score)
-            }
-        },
-        |expanded| crate::compiler::compile_expanded(score, &expanded.score, &expanded.origins),
-    );
+    let compile_result = match (input_preview, expanded) {
+        (Some(preview), _) => preview.compile(score),
+        (None, Some(expanded)) => {
+            crate::compiler::compile_expanded(score, &expanded.score, &expanded.origins)
+        }
+        (None, None) => crate::compiler::compile(score),
+    };
     let RenderView {
         note_labels,
         page_layout,
@@ -130,13 +157,15 @@ fn render_documents(
 #[cfg(feature = "midi")]
 pub(crate) fn render_rhythm_preview(
     score: &mut Score,
+    first_measure: usize,
 ) -> Result<Vec<crate::renderer::new_types::SvgDocument>, IrrecoverableError> {
-    render_input_preview(score, false)
+    render_input_preview(score, first_measure, false)
 }
 
 #[cfg(feature = "midi")]
 fn render_input_preview(
     score: &mut Score,
+    first_measure: usize,
     engrave_rests: bool,
 ) -> Result<Vec<crate::renderer::new_types::SvgDocument>, IrrecoverableError> {
     score.metadata.title = None;
@@ -146,7 +175,18 @@ fn render_input_preview(
         page_layout: PageLayout::Continuous(crate::grid_layout::ContinuousPage { width_pt: 275.0 }),
         ..RenderView::default()
     };
-    render_documents(score, &[], None, view, None, engrave_rests).map(|result| result.documents)
+    render_documents(
+        score,
+        &[],
+        None,
+        view,
+        None,
+        Some(InputPreview {
+            first_measure,
+            engrave_rests,
+        }),
+    )
+    .map(|result| result.documents)
 }
 
 /// Engrave the selected part and measures, keeping individual rests available
@@ -163,9 +203,10 @@ pub fn render_pitch_input(
 )> {
     let score = crate::compile(source, "pitch-preview.poentaro", &[]).ok()?;
     let mut range = crate::midi::build_measure_range_score(&score, start, end)?;
+    let first_measure = start.min(end).min(score.measures.len().saturating_sub(1));
     crate::apply_track_filter(&mut range, Some(&[part.to_owned()]));
     Some((
-        render_input_preview(&mut range, true).ok()?,
+        render_input_preview(&mut range, first_measure, true).ok()?,
         crate::note_spans::collect_note_spans(&range, false),
     ))
 }
@@ -177,7 +218,7 @@ pub(crate) fn render_pdf_pages(
     view: RenderView,
 ) -> Result<Vec<String>, IrrecoverableError> {
     let expanded = view.score_order.expand(score)?;
-    let result = render_documents(score, parts, None, view, expanded.as_ref(), false)?;
+    let result = render_documents(score, parts, None, view, expanded.as_ref(), None)?;
     Ok(crate::serializer::serialize(&result.documents, None))
 }
 
@@ -276,7 +317,7 @@ fn render_documents_from_source(
         highlighted_measure_ranges,
         view,
         expanded.as_ref(),
-        false,
+        None,
     )?;
     if let Some(expanded) = expanded {
         for document in &mut result.documents {
