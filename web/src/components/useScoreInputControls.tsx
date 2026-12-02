@@ -26,7 +26,7 @@ export function useScoreInputControls(
     measureAudioElement,
     measureAudioCountIn,
     measureAudioGenerating,
-    playRhythmRange,
+    playScoreInputRange,
     stopMeasurePlayback,
   } = props
   const [metronomeEnabled, setMetronomeEnabled] = useState(true)
@@ -84,7 +84,8 @@ export function useScoreInputControls(
         audio={measureAudioElement}
         countIn={measureAudioCountIn}
         generating={measureAudioGenerating}
-        onPlay={playRhythmRange}
+        soundfontReady={soundfontReady}
+        onPlay={playScoreInputRange}
         onStop={stopMeasurePlayback}
         metronome={metronomeEnabled}
         onMetronomeChange={setMetronomeEnabled}

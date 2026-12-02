@@ -22,6 +22,7 @@ import type {
   PartInfo,
   PartSettings,
   PitchDescription,
+  PlayScoreInputRange,
   RangeEditOperation,
 } from '../types'
 import type { LyricCell, NoteCell } from './Preview'
@@ -157,12 +158,7 @@ export interface AppWorkspaceProps {
   measureAudioNoteTimings: NoteTiming[]
   measureAudioElement: HTMLAudioElement | null
   measureAudioCountIn: number
-  playRhythmRange: (
-    start: number,
-    end: number,
-    metronome: boolean,
-    countIn: boolean,
-  ) => void
+  playScoreInputRange: PlayScoreInputRange
   noPartsSelected: boolean
   staffNotation: StaffNotation
   previewLayout: PreviewLayout

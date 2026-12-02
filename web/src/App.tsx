@@ -111,7 +111,7 @@ export default function App() {
     measureAudioNoteTimings,
     measureAudioElement,
     measureAudioCountIn,
-    playRhythmRange,
+    playScoreInputRange,
     measureSpans,
     selectedSequenceRange,
     sequenceJumpToolbarProps,
@@ -385,7 +385,7 @@ export default function App() {
           measureAudioNoteTimings={measureAudioNoteTimings}
           measureAudioElement={measureAudioElement}
           measureAudioCountIn={measureAudioCountIn}
-          playRhythmRange={playRhythmRange}
+          playScoreInputRange={playScoreInputRange}
           noPartsSelected={noPartsSelected}
           staffNotation={staffNotation}
           previewLayout={previewLayout}

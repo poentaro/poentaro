@@ -1,3 +1,5 @@
+use crate::ast::grouped::{NoteEvent, Score};
+use crate::ast::parsed::Accidental;
 use crate::source_edit::{ByteRange, RecordedRhythmEvent, RecordedRhythmEventKind};
 use itertools::Itertools;
 
@@ -28,7 +30,9 @@ impl RecordedRhythmTake {
                 let end = range.end_byte as usize;
                 let rest = self.source.get(start..end)?;
                 let (head, extension) = rest.split_once(' ').unwrap_or((rest, ""));
-                let suffix = head.strip_prefix('0')?;
+                let Some(suffix) = head.strip_prefix('0') else {
+                    continue;
+                };
                 let tie = if index + 1 < fragments.len() { "~" } else { "" };
                 let continuation = if extension.is_empty() { "" } else { " " };
                 source.replace_range(
@@ -45,17 +49,94 @@ impl RecordedRhythmTake {
     }
 }
 
+/// Fit the original pitches, in attack order, to the recorded onsets.
+pub(super) fn recorded_chunks(
+    score: &Score,
+    part: &str,
+    range: std::ops::RangeInclusive<usize>,
+    rhythm: &[Vec<RecordedRhythmEvent>],
+) -> Option<Vec<Vec<String>>> {
+    use RecordedRhythmEventKind::{Continuation, Onset, Silence};
+
+    let mut ongoing_tie = false;
+    let mut pitches = score
+        .measures
+        .get(range)?
+        .iter()
+        .flat_map(|measure| &measure.parts)
+        .filter(|row| row.name().is_some_and(|name| name == part))
+        .flat_map(|row| &row.slice().notes.events)
+        .filter_map(|event| match event {
+            NoteEvent::Note(note) => {
+                let continuation = std::mem::replace(&mut ongoing_tie, note.tie_to_next());
+                (!continuation).then_some(note)
+            }
+            _ => {
+                ongoing_tie = false;
+                None
+            }
+        });
+
+    let mut pitch = None;
+    let mut next = rhythm.iter().flatten().skip(1);
+    Some(
+        rhythm
+            .iter()
+            .map(|measure| {
+                measure
+                    .iter()
+                    .map(|event| {
+                        if event.kind == Onset {
+                            pitch = pitches.next();
+                        }
+                        let tie = next.next().is_some_and(|event| event.kind == Continuation);
+                        let (head, tie) = match (event.kind, pitch) {
+                            (Onset | Continuation, Some(note)) => {
+                                let accidental = match note.accidental {
+                                    Accidental::Natural => "",
+                                    Accidental::Sharp => "#",
+                                    Accidental::Flat => "b",
+                                };
+                                let octave = if note.octave < 0 { "," } else { "'" };
+                                (
+                                    format!(
+                                        "{}{accidental}{}",
+                                        note.pitch.to_digit(),
+                                        octave.repeat(note.octave.unsigned_abs() as usize)
+                                    ),
+                                    if tie { "~" } else { "" },
+                                )
+                            }
+                            (Silence, _) | (_, None) => ("0".to_owned(), ""),
+                        };
+                        rhythm_token(&head, event.duration, tie)
+                    })
+                    .collect()
+            })
+            .collect(),
+    )
+}
+
+fn rhythm_token(head: &str, duration: u32, tie: &str) -> String {
+    let (suffix, extensions) = match duration % 4 {
+        0 => ("", duration / 4 - 1),
+        1 => ("=", duration / 4),
+        2 => ("_", duration / 4),
+        _ => ("_.", duration / 4),
+    };
+    format!("{head}{suffix}{tie}{}", " -".repeat(extensions as usize))
+}
+
 pub(super) struct RhythmClock(Vec<f64>);
 
 impl RhythmClock {
     pub(super) fn new(
-        source: &str,
+        score: &Score,
         first_measure: usize,
         last_measure: usize,
         durations: &[u32],
     ) -> Option<Self> {
-        let score = crate::compile(source, "input.poentaro", &[]).ok()?;
-        let range = crate::midi::build_measure_range_score(&score, first_measure, last_measure)?;
+        let range = crate::midi::build_measure_range_score(score, first_measure, last_measure)?;
         let timeline = crate::midi::PlaybackTimeline::new(&range.measures).ok()?;
         let boundaries = timeline
             .measure_start_ticks

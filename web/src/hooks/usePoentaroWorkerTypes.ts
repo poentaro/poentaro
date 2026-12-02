@@ -12,6 +12,7 @@ import type {
   PartInfo,
   PartSettings,
   PitchDescription,
+  PlayScoreInputRange,
   RangeEditOperation,
   ResolvedPartVisibility,
   SectionRange,
@@ -141,12 +142,7 @@ export interface PoentaroWorkerState {
   /** The `<audio>` element currently playing the selected measure range, if any; a new element each time playback starts. */
   measureAudioElement: HTMLAudioElement | null
   measureAudioCountIn: number
-  playRhythmRange: (
-    start: number,
-    end: number,
-    metronome: boolean,
-    countIn: boolean,
-  ) => void
+  playScoreInputRange: PlayScoreInputRange
   notifySelection: (
     startLine: number,
     endLine: number,

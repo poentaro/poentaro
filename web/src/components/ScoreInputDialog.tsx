@@ -4,11 +4,17 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { useRhythmTapSound } from '../hooks/useRhythmTapSound'
 import type { PartDeclaration, RhythmGrid } from '../poentaroWasm'
 import { poentaroWasm } from '../poentaroWasm'
-import type { EditorSelection, MeasureSelection, NoteSpan } from '../types'
+import type {
+  EditorSelection,
+  MeasureSelection,
+  NoteSpan,
+  PlayScoreInputRange,
+} from '../types'
 import type { RhythmInputTake } from '../utils/scorePitchInput'
 import { ensureWasmInit } from '../wasmInit'
 import { MetronomeToggleButton } from './MetronomeToggleButton'
 import { PitchKeyboardLegend } from './PitchKeyboardLegend'
+import { PitchTakePlayback } from './PitchTakePlayback'
 import { PitchTakePreview } from './PitchTakePreview'
 import { ResponsiveMenuContainerContext } from './ResponsiveMenu'
 import { RhythmTakePreview } from './RhythmTakePreview'
@@ -31,12 +37,8 @@ interface ScoreInputDialogProps {
   audio: HTMLAudioElement | null
   countIn: number
   generating: boolean
-  onPlay: (
-    start: number,
-    end: number,
-    metronome: boolean,
-    countIn: boolean,
-  ) => void
+  soundfontReady: boolean
+  onPlay: PlayScoreInputRange
   onStop: () => void
   metronome: boolean
   onMetronomeChange: (enabled: boolean) => void
@@ -57,6 +59,7 @@ export function ScoreInputDialog({
   audio,
   countIn,
   generating,
+  soundfontReady,
   onPlay,
   onStop,
   metronome,
@@ -186,7 +189,7 @@ export function ScoreInputDialog({
         <Dialog.Content
           className={
             pane
-              ? 'score-input-dialog score-input-dialog--pane'
+              ? `score-input-dialog score-input-dialog--pane${rhythm ? '' : ' score-input-dialog--full-pane'}`
               : 'score-input-dialog'
           }
           ref={setContainer}
@@ -326,6 +329,16 @@ export function ScoreInputDialog({
                       />
                       <p>←/→ Move · Space Skip · Backspace Undo pitch</p>
                       <div className="score-input-actions">
+                        <PitchTakePlayback
+                          available={soundfontReady}
+                          audio={audio}
+                          generating={generating}
+                          draft={pitchEntry.draft}
+                          part={part}
+                          range={range}
+                          onPlay={onPlay}
+                          onStop={onStop}
+                        />
                         <Dialog.Close className="preview-export-btn">
                           Cancel
                         </Dialog.Close>

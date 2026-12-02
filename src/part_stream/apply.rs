@@ -8,7 +8,7 @@ use super::diagnostics::has_error;
 use super::document::{ScoreDocument, ScoreLine, ScoreMeasure};
 use super::editable::{editable_part, EditablePart};
 #[cfg(feature = "midi")]
-use super::recorded_rhythm::{RecordedRhythmTake, RhythmClock};
+use super::recorded_rhythm::{recorded_chunks, RecordedRhythmTake, RhythmClock};
 use super::{
     find_part, PartStreamApplyResult, PartStreamError, StreamDiagnostic, StreamDiagnosticSeverity,
     FOLLOW_PLACEHOLDER,
@@ -103,17 +103,10 @@ pub fn apply_recorded_rhythm(
         .iter()
         .map(|measure| measure.capacity)
         .collect_vec();
-    let clock = RhythmClock::new(source, first_measure, last_measure, &durations)?;
+    let score = crate::compile(source, "input.poentaro", &[]).ok()?;
+    let clock = RhythmClock::new(&score, first_measure, last_measure, &durations)?;
     let rhythm = quantize_recorded_rhythm(&durations, &clock.score_onsets(onsets), grid)?;
-    let chunks = rhythm
-        .iter()
-        .map(|events| {
-            events
-                .iter()
-                .map(|event| recorded_rest(event.duration))
-                .collect_vec()
-        })
-        .collect_vec();
+    let chunks = recorded_chunks(&score, abbreviation, first_measure..=last_measure, &rhythm)?;
     let edits = measures
         .iter()
         .zip(&chunks)
@@ -173,19 +166,6 @@ fn recorded_onset_ranges(
         }
     }
     Some(onsets)
-}
-
-/// A single rest head and optional extensions, so a single pitch press can
-/// replace the entire event even when it lasts longer than a beat.
-#[cfg(feature = "midi")]
-fn recorded_rest(duration: u32) -> String {
-    let (head, extensions) = match duration % 4 {
-        0 => ("0", duration / 4 - 1),
-        1 => ("0=", duration / 4),
-        2 => ("0_", duration / 4),
-        _ => ("0_.", duration / 4),
-    };
-    format!("{head}{}", " -".repeat(extensions as usize))
 }
 
 /// New measures past the last one, indented like the score's lines. A score

@@ -14,11 +14,11 @@ fn recorded_rhythm_uses_playback_seconds_and_rewrites_only_the_target_measure() 
     let take = super::apply_recorded_rhythm(MELODY_AND_BASS, "M", 0, 0, &[0.25, 0.625], 1).unwrap();
     assert_eq!(
         take.source,
-        MELODY_AND_BASS.replace("1  2 3 4", "0_ 0_. 0_. - -")
+        MELODY_AND_BASS.replace("1  2 3 4", "0_ 1_. 2_. - -")
     );
     let start = take.onsets[0][0].start_byte as usize;
     let end = take.onsets[0][0].end_byte as usize;
-    assert_eq!(&take.source[start..end], "0_.");
+    assert_eq!(&take.source[start..end], "1_.");
 }
 
 #[test]
@@ -35,13 +35,14 @@ fn a_recorded_onset_crossing_a_barline_reenters_as_one_tied_pitch() {
         true,
     );
     assert!(pitched.source.contains("[M]   0 - - 3~"));
-    assert!(pitched.source.contains("[M] 3 0 - -"));
+    assert!(pitched.source.contains("[M] 3 2 - -"));
     crate::compile(&pitched.source, "take.poentaro", &[]).unwrap();
 }
 
 #[test]
 fn pitch_entry_finds_recorded_rests_hidden_by_engraving() {
-    let take = super::apply_recorded_rhythm(MELODY_AND_BASS, "M", 0, 0, &[0.25], 2).unwrap();
+    let rests = MELODY_AND_BASS.replace("1  2 3 4", "0 - - -");
+    let take = super::apply_recorded_rhythm(&rests, "M", 0, 0, &[0.25], 2).unwrap();
     let onset = take.onsets[0][0].start_byte as usize;
     let visible =
         crate::note_spans::list_note_spans_from_source(&take.source, "take.poentaro", None)
@@ -57,5 +58,14 @@ fn recorded_rhythm_preview_and_playback_follow_the_quantized_grid() {
     let take = super::apply_recorded_rhythm(MELODY_AND_BASS, "M", 0, 0, &[0.24, 0.76], 2).unwrap();
     assert_eq!(take.playback.onsets_seconds, vec![0.25, 0.75]);
     assert_eq!(take.playback.duration_seconds, 2.0);
+    assert!(!take.preview("M", 0, 0).unwrap().is_empty());
+}
+
+#[test]
+fn extra_taps_become_rests_after_the_written_pitches_are_used() {
+    let source = MELODY_AND_BASS.replace("1  2 3 4", "6b,~ 6b, 0 1'");
+    let take = super::apply_recorded_rhythm(&source, "M", 0, 0, &[0.0, 0.5, 1.0, 1.5], 2).unwrap();
+    assert!(take.source.contains("[M]   6b, 1' 0 0   // intro"));
+    assert_eq!(take.onsets.len(), 4);
     assert!(!take.preview("M", 0, 0).unwrap().is_empty());
 }

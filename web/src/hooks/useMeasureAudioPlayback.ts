@@ -1,6 +1,7 @@
 import type { RefObject } from 'react'
 import { useCallback, useRef, useState } from 'react'
 import type { NoteTiming } from '../poentaroWasm'
+import type { PlayScoreInputRange } from '../types'
 import type { NoteCell } from '../utils/noteSpanSelection'
 import type { WorkerRequest } from '../worker/poentaro.worker'
 import type { SelectedSequenceRange } from './useSequenceNavigation'
@@ -57,6 +58,7 @@ export function useMeasureAudioPlayback({
   const currentMeasureAudioRef = useRef<HTMLAudioElement | null>(null)
   const measureAudioRequestIdRef = useRef(0)
   const latestMeasureAudioIdRef = useRef(0)
+  const playingDraftRef = useRef(false)
   const measureWavUrlRef = useRef<string | null>(null)
   const [metronomeEnabled, setMetronomeEnabled] = useState(false)
   const metronomeEnabledRef = useRef(metronomeEnabled)
@@ -76,7 +78,7 @@ export function useMeasureAudioPlayback({
         URL.revokeObjectURL(measureWavUrlRef.current)
       }
       measureWavUrlRef.current = next
-      setMeasureAudioNoteTimings(nextNoteTimings)
+      setMeasureAudioNoteTimings(playingDraftRef.current ? [] : nextNoteTimings)
       setMeasureAudioCountIn(countInSeconds)
       if (next) {
         const audio = new Audio(next)
@@ -137,15 +139,17 @@ export function useMeasureAudioPlayback({
       trimToSelectedNoteCells?: NoteCell[],
       countIn = false,
       metronome = metronomeEnabledRef.current,
+      sourceOverride?: string,
     ) => {
       const worker = workerRef.current
       if (!worker) return
       const id = ++measureAudioRequestIdRef.current
       latestMeasureAudioIdRef.current = id
       setMeasureAudioGenerating(true)
+      playingDraftRef.current = sourceOverride !== undefined
       worker.postMessage({
         type: 'generateMeasureRangeAudio',
-        source: sourceRef.current,
+        source: sourceOverride ?? sourceRef.current,
         id,
         startMeasureIndex,
         endMeasureIndex,
@@ -303,9 +307,12 @@ export function useMeasureAudioPlayback({
     [playMeasureRange, playSelectedSequenceEntry],
   )
 
-  const playRhythmRange = useCallback(
-    (start: number, end: number, metronome: boolean, countIn: boolean) => {
+  const playScoreInputRange = useCallback<PlayScoreInputRange>(
+    (start, end, metronome, countIn, draft) => {
       stopMeasurePlayback()
+      const visible = renderedTracksRef.current
+      const tracks =
+        draft && visible ? [...new Set([...visible, draft.part])] : visible
       playMeasureRange(
         start,
         end,
@@ -313,17 +320,18 @@ export function useMeasureAudioPlayback({
         false,
         undefined,
         undefined,
-        renderedTracksRef.current ?? null,
+        tracks ?? null,
         undefined,
         countIn,
         metronome,
+        draft?.source,
       )
     },
     [playMeasureRange, renderedTracksRef, stopMeasurePlayback],
   )
 
   return {
-    playRhythmRange,
+    playScoreInputRange,
     measureAudioCountIn,
     measureAudioGenerating,
     setMeasureAudioGenerating,
