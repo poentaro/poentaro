@@ -1,15 +1,30 @@
 import { useEffect } from 'react'
-import { rectVariantSelector, tagSelector } from '../dataAttributes'
+import {
+  rectVariantSelector,
+  tagFieldAttribute,
+  tagSelector,
+} from '../dataAttributes'
 import type { NoteTiming } from '../poentaroWasm'
 import {
+  type ActiveNote,
   groupNoteTimingsByPart,
   resolveActiveNotes,
 } from './playbackCursorPosition'
 
 export const PLAYBACK_CURSOR_FILL = 'rgba(220,38,38,0.25)'
 
-function noteKey(sourcePartIndex: number, noteId: number): string {
-  return `${sourcePartIndex}:${noteId}`
+function noteKey(
+  sourcePartIndex: number | string,
+  noteId: number | string,
+  sequenceEntryIndex?: number | string,
+): string {
+  return sequenceEntryIndex === undefined
+    ? `${sourcePartIndex}:${noteId}`
+    : `${sourcePartIndex}:${noteId}:${sequenceEntryIndex}`
+}
+
+function cursorSelector(note: ActiveNote): string {
+  return `${tagSelector('note', note)} ${rectVariantSelector('playback-cursor-rect')}`
 }
 
 // Minimal DOM surface `clearStaleHighlights` needs — kept narrow (rather
@@ -29,7 +44,8 @@ interface CursorContainerLike {
 /**
  * Ground-truth sweep: finds every rect the DOM currently shows as
  * highlighted (fill === `PLAYBACK_CURSOR_FILL`) and turns off whichever
- * ones aren't in `keep` (a set of `"sourcePartIndex:noteId"` keys).
+ * ones aren't in `keep` (a set of note keys, scoped to the sequence
+ * entry when the clip follows a sequence in Expanded View).
  *
  * Deliberately doesn't trust a remembered set of "currently active" keys
  * instead — React keys the note `<g>` groups by array index
@@ -46,15 +62,25 @@ interface CursorContainerLike {
 export function clearStaleHighlights(
   container: CursorContainerLike,
   keep: Set<string>,
+  matchSequenceEntry = false,
 ): void {
   const highlighted = container.querySelectorAll(
     `${tagSelector('note')} ${rectVariantSelector('playback-cursor-rect')}[fill="${PLAYBACK_CURSOR_FILL}"]`,
   )
   for (const rect of highlighted) {
     const group = rect.closest(tagSelector('note'))
-    const partIndex = group?.getAttribute('data-part-index')
-    const noteId = group?.getAttribute('data-note-id')
-    const key = partIndex && noteId ? `${partIndex}:${noteId}` : null
+    const partIndex = group?.getAttribute(
+      tagFieldAttribute('note', 'sourcePartIndex'),
+    )
+    const noteId = group?.getAttribute(tagFieldAttribute('note', 'noteId'))
+    const sequenceEntryIndex = matchSequenceEntry
+      ? (group?.getAttribute(tagFieldAttribute('note', 'sequenceEntryIndex')) ??
+        undefined)
+      : undefined
+    const key =
+      partIndex && noteId
+        ? noteKey(partIndex, noteId, sequenceEntryIndex)
+        : null
     if (!key || !keep.has(key)) {
       rect.setAttribute('fill', 'transparent')
     }
@@ -73,6 +99,7 @@ export function usePlaybackCursor(
   containerRef: React.RefObject<HTMLDivElement | null>,
   audio: HTMLAudioElement | null | undefined,
   noteTimings: NoteTiming[] | undefined,
+  expanded: boolean,
 ) {
   useEffect(() => {
     const container = containerRef.current
@@ -80,30 +107,24 @@ export function usePlaybackCursor(
       return
     }
 
+    const matchSequenceEntry =
+      expanded &&
+      noteTimings.some((timing) => timing.sequenceEntryIndex !== undefined)
     const timingsByPart = groupNoteTimingsByPart(noteTimings)
     let activeKeys = new Set<string>()
     let rafId: number | null = null
 
-    const setHighlight = (
-      sourcePartIndex: number,
-      noteId: number,
-      on: boolean,
-    ) => {
+    const setHighlight = (note: ActiveNote) => {
       const rects = container.querySelectorAll<SVGRectElement>(
-        `${tagSelector('note', { sourcePartIndex, noteId })} ${rectVariantSelector('playback-cursor-rect')}`,
+        cursorSelector(note),
       )
       for (const rect of rects) {
-        rect.setAttribute('fill', on ? PLAYBACK_CURSOR_FILL : 'transparent')
+        rect.setAttribute('fill', PLAYBACK_CURSOR_FILL)
       }
     }
 
-    const scrollIntoViewIfNeeded = (
-      sourcePartIndex: number,
-      noteId: number,
-    ) => {
-      const rect = container.querySelector<SVGRectElement>(
-        `${tagSelector('note', { sourcePartIndex, noteId })} ${rectVariantSelector('playback-cursor-rect')}`,
-      )
+    const scrollIntoViewIfNeeded = (note: ActiveNote) => {
+      const rect = container.querySelector<SVGRectElement>(cursorSelector(note))
       if (!rect) return
       const noteBounds = rect.getBoundingClientRect()
       const viewBounds = container.getBoundingClientRect()
@@ -121,22 +142,29 @@ export function usePlaybackCursor(
     }
 
     const updatePosition = () => {
-      const active = resolveActiveNotes(audio.currentTime, timingsByPart)
-      const nextKeys = new Set(
-        active.map((a) => noteKey(a.sourcePartIndex, a.noteId)),
+      const active = resolveActiveNotes(audio.currentTime, timingsByPart).map(
+        (note) =>
+          matchSequenceEntry
+            ? note
+            : { ...note, sequenceEntryIndex: undefined },
       )
-      clearStaleHighlights(container, nextKeys)
-      let newlyActive: { sourcePartIndex: number; noteId: number } | null = null
+      const nextKeys = new Set(
+        active.map((a) =>
+          noteKey(a.sourcePartIndex, a.noteId, a.sequenceEntryIndex),
+        ),
+      )
+      clearStaleHighlights(container, nextKeys, matchSequenceEntry)
+      let newlyActive: ActiveNote | null = null
       for (const a of active) {
-        const key = noteKey(a.sourcePartIndex, a.noteId)
+        const key = noteKey(a.sourcePartIndex, a.noteId, a.sequenceEntryIndex)
         if (!activeKeys.has(key)) {
-          setHighlight(a.sourcePartIndex, a.noteId, true)
+          setHighlight(a)
           newlyActive ??= a
         }
       }
       activeKeys = nextKeys
       if (newlyActive) {
-        scrollIntoViewIfNeeded(newlyActive.sourcePartIndex, newlyActive.noteId)
+        scrollIntoViewIfNeeded(newlyActive)
       }
     }
 
@@ -166,5 +194,5 @@ export function usePlaybackCursor(
       audio.removeEventListener('ended', stop)
       stop()
     }
-  }, [containerRef, audio, noteTimings])
+  }, [containerRef, audio, noteTimings, expanded])
 }

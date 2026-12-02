@@ -72,11 +72,17 @@ export function Preview({
   const audioBusy = wavUrl ? audioGenerating : mp3Exporting
   const audioNoteTimings = audioUrl ? noteTimings : undefined
 
-  usePlaybackCursor(previewPagesRef, audioElement, audioNoteTimings)
+  usePlaybackCursor(
+    previewPagesRef,
+    audioElement,
+    audioNoteTimings,
+    scoreOrder === 'expanded',
+  )
   usePlaybackCursor(
     previewPagesRef,
     measureAudioElement,
     measureAudioNoteTimings,
+    scoreOrder === 'expanded',
   )
   const {
     anchorStateRef,

@@ -1,9 +1,9 @@
 import type { NoteTiming } from '../poentaroWasm'
 
-export interface ActiveNote {
-  sourcePartIndex: number
-  noteId: number
-}
+export type ActiveNote = Pick<
+  NoteTiming,
+  'sourcePartIndex' | 'noteId' | 'sequenceEntryIndex'
+>
 
 /**
  * Groups `noteTimings` by `sourcePartIndex`, sorting each part's list
@@ -73,7 +73,11 @@ export function resolveActiveNotes(
     if (index === -1) continue
     const timing = timings[index]
     if (timing === undefined || t >= timing.endS) continue
-    active.push({ sourcePartIndex, noteId: timing.noteId })
+    active.push({
+      sourcePartIndex,
+      noteId: timing.noteId,
+      sequenceEntryIndex: timing.sequenceEntryIndex,
+    })
   }
   return active
 }

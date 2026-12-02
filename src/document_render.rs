@@ -55,7 +55,7 @@ fn render_documents(
     );
     let compile_result = crate::consolidator::consolidate(compile_result);
     let crate::grid_layout::LayoutOutput {
-        pages: grid_pages,
+        pages: mut grid_pages,
         diagnostics,
     } = crate::grid_layout::layout(
         &compile_result,
@@ -64,6 +64,17 @@ fn render_documents(
         page_layout,
         highlighted_measure_ranges,
     );
+    if let Some(expanded) = expanded {
+        for target in grid_pages
+            .iter_mut()
+            .flat_map(|page| &mut page.playback_cursor_targets)
+        {
+            target.sequence_entry_index = expanded
+                .origins
+                .get(target.measure_index)
+                .and_then(|origin| origin.sequence_entry_index);
+        }
+    }
     let abs = crate::coordinate_resolver::resolve(
         &grid_pages,
         config.note_number_width as f32,

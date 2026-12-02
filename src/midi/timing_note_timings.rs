@@ -49,6 +49,8 @@ fn visible_score(score: &Score, visible_tracks: Option<&[String]>) -> Score {
 pub struct NoteTiming {
     pub source_part_index: usize,
     pub note_id: usize,
+    /// Playback sequence entry where this note/rest begins, if the clip follows a sequence.
+    pub sequence_entry_index: Option<usize>,
     pub start_s: f64,
     pub end_s: f64,
 }
@@ -98,7 +100,8 @@ fn new_part_timing_cursors(score: &Score) -> Vec<PartTimingCursor> {
 /// since that identity names *which written note*, not which time it sounds.
 /// `note_id`s themselves are computed once over the *written* score
 /// ([`build_written_note_id_lookup`]), so they agree with `ColumnElement`
-/// regardless of how many times playback repeats them.
+/// regardless of how many times playback repeats them. The sequence entry
+/// index distinguishes the repeated copies in an expanded preview.
 ///
 /// Ties across measures are merged into a single `NoteTiming` per occurrence
 /// (matching how the compiler reuses a note's id for its tie continuation,
@@ -146,6 +149,7 @@ pub fn note_timings_seconds(
     let timeline = PlaybackTimeline::new(&expanded.measures)?;
 
     let mut cursors = new_part_timing_cursors(score);
+    let mut sequence_entries = Vec::new();
     // (source_part_index, note_id, start_tick, end_tick)
     let mut results: Vec<(usize, usize, u32, u32)> = Vec::new();
 
@@ -164,19 +168,10 @@ pub fn note_timings_seconds(
             continue;
         };
         record_measure_note_timings(measure, ctx, &mut cursors, &mut results);
+        sequence_entries.resize(results.len(), origin.sequence_entry_index);
     }
 
-    Ok(results
-        .into_iter()
-        .map(
-            |(source_part_index, note_id, start_tick, end_tick)| NoteTiming {
-                source_part_index,
-                note_id,
-                start_s: timeline.seconds_at(start_tick),
-                end_s: timeline.seconds_at(end_tick),
-            },
-        )
-        .collect())
+    Ok(timings_in_seconds(results, sequence_entries, &timeline))
 }
 
 /// Same as [`note_timings_seconds`], but scoped to a measure range and
@@ -231,6 +226,7 @@ pub fn note_timings_seconds_for_range(
     let timeline = PlaybackTimeline::new(&range_score.measures)?;
 
     let mut cursors = new_part_timing_cursors(score);
+    let mut sequence_entries = Vec::new();
     let mut results: Vec<(usize, usize, u32, u32)> = Vec::new();
 
     for (measure, (tick_window, origin)) in range_score.measures.iter().zip(
@@ -249,19 +245,10 @@ pub fn note_timings_seconds_for_range(
             continue;
         };
         record_measure_note_timings(measure, ctx, &mut cursors, &mut results);
+        sequence_entries.resize(results.len(), origin.sequence_entry_index);
     }
 
-    Ok(results
-        .into_iter()
-        .map(
-            |(source_part_index, note_id, start_tick, end_tick)| NoteTiming {
-                source_part_index,
-                note_id,
-                start_s: timeline.seconds_at(start_tick),
-                end_s: timeline.seconds_at(end_tick),
-            },
-        )
-        .collect())
+    Ok(timings_in_seconds(results, sequence_entries, &timeline))
 }
 
 /// Same as [`note_timings_seconds_for_range`], but for a range that ignores
@@ -314,6 +301,7 @@ pub fn note_timings_seconds_for_literal_range(
     let timeline = PlaybackTimeline::new(&range_score.measures)?;
 
     let mut cursors = new_part_timing_cursors(score);
+    let mut sequence_entries = Vec::new();
     let mut results: Vec<(usize, usize, u32, u32)> = Vec::new();
 
     for (measure, (tick_window, origin)) in range_score
@@ -331,19 +319,32 @@ pub fn note_timings_seconds_for_literal_range(
             continue;
         };
         record_measure_note_timings(measure, ctx, &mut cursors, &mut results);
+        sequence_entries.resize(results.len(), origin.sequence_entry_index);
     }
 
-    Ok(results
+    Ok(timings_in_seconds(results, sequence_entries, &timeline))
+}
+
+fn timings_in_seconds(
+    spans: Vec<(usize, usize, u32, u32)>,
+    sequence_entries: Vec<Option<usize>>,
+    timeline: &PlaybackTimeline,
+) -> Vec<NoteTiming> {
+    spans
         .into_iter()
+        .zip(sequence_entries)
         .map(
-            |(source_part_index, note_id, start_tick, end_tick)| NoteTiming {
-                source_part_index,
-                note_id,
-                start_s: timeline.seconds_at(start_tick),
-                end_s: timeline.seconds_at(end_tick),
+            |((source_part_index, note_id, start_tick, end_tick), sequence_entry_index)| {
+                NoteTiming {
+                    sequence_entry_index,
+                    source_part_index,
+                    note_id,
+                    start_s: timeline.seconds_at(start_tick),
+                    end_s: timeline.seconds_at(end_tick),
+                }
             },
         )
-        .collect())
+        .collect()
 }
 
 /// Builds one measure's [`MeasureTimingContext`] from a length-2

@@ -170,6 +170,7 @@ pub enum AbsoluteContent {
         height: f32,
         source_part_index: usize,
         note_id: usize,
+        sequence_entry_index: Option<usize>,
     },
     /// Invisible click hit target layered above `PlaybackCursorTarget`
     /// for the same note/rest, since that rect is `pointer-events: none`

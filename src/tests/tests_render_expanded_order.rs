@@ -52,6 +52,7 @@ fn note_targets(elements: &[SvgElement]) -> Vec<(usize, usize)> {
                     Some(Tag::Note {
                         source_part_index,
                         note_id,
+                        ..
                     }),
                 children,
             } if children

@@ -157,6 +157,7 @@ world poentaro-wasm {
     record note-tag {
         source-part-index: u32,
         note-id: u32,
+        sequence-entry-index: option<u32>,
     }
 
     record part-label-tag {
@@ -1488,6 +1489,7 @@ world poentaro-wasm {
     record note-timing {
         source-part-index: u32,
         note-id: u32,
+        sequence-entry-index: option<u32>,
         start-s: f64,
         end-s: f64,
     }
