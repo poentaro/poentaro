@@ -3,7 +3,6 @@ import { AlignLeft, ChevronDown, ChevronUp } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { MOBILE_BREAKPOINT_QUERY, useMediaQuery } from '../hooks/useMediaQuery'
 import { useSelectionPitchDescription } from '../hooks/useSelectionPitchDescription'
-import type { StreamablePart } from '../poentaroWasm'
 import type { EditorSelection } from '../types'
 import { staffClefFor } from '../worker/staffClef'
 import type { AppWorkspaceProps } from './AppWorkspace.types'
@@ -18,7 +17,7 @@ import { PitchDrawer } from './PitchDrawer'
 import { Preview } from './Preview'
 import { PreviewFullscreenButton } from './PreviewFullscreenButton'
 import { PartFocusEditor } from './partFocus/PartFocusEditor'
-import { PartFocusMenu } from './partFocus/PartFocusMenu'
+import { type FocusedPart, PartFocusMenu } from './partFocus/PartFocusMenu'
 import { ScoreOrderToggle } from './ScoreOrderToggle'
 import { SlurIcon } from './SlurIcon'
 import { TieIcon } from './TieIcon'
@@ -111,10 +110,7 @@ export function AppWorkspace({
     EditorSelection[] | null
   >(null)
   const [previewSelectionPending, setPreviewSelectionPending] = useState(false)
-  const [focusedPart, setFocusedPart] = useState<{
-    part: StreamablePart
-    stream: string
-  } | null>(null)
+  const [focusedPart, setFocusedPart] = useState<FocusedPart | null>(null)
   const describedSelection = useSelectionPitchDescription(
     // Synced/shared views never mount the editor, so its selection never
     // reports in; fall back to the preview's own note selection there.
@@ -191,9 +187,8 @@ export function AppWorkspace({
                       />
                       <PartFocusMenu
                         source={source}
-                        onChoose={(part, stream) =>
-                          setFocusedPart({ part, stream })
-                        }
+                        measureIndex={selectedMeasureRange?.revealMeasureIndex}
+                        onChoose={setFocusedPart}
                       />
                       <EditorToolbarButton
                         label="Octave up"
@@ -284,6 +279,7 @@ export function AppWorkspace({
                 source={source}
                 part={focusedPart.part}
                 initialStream={focusedPart.stream}
+                initialCursorOffset={focusedPart.initialCursorOffset}
                 partToggles={partToggles}
                 onDraftChange={onPartFocusDraftChange}
                 onApply={(newSource) => {

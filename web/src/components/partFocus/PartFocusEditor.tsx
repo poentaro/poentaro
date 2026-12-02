@@ -31,6 +31,7 @@ interface PartFocusEditorProps {
   part: StreamablePart
   /** The stream as extracted when the part was chosen. */
   initialStream: string
+  initialCursorOffset: number | undefined
   partToggles: PartToggleState
   /** The last good draft source, so the preview can follow it; `null` once
    * the editor closes. */
@@ -65,6 +66,7 @@ export function PartFocusEditor({
   source,
   part,
   initialStream,
+  initialCursorOffset,
   partToggles,
   onDraftChange,
   onApply,
@@ -154,6 +156,14 @@ export function PartFocusEditor({
     )
   }, [mounted, result, focusMeasures, abbreviation])
 
+  useEffect(() => {
+    if (!mounted || initialCursorOffset === undefined) return
+    const { ed } = mounted
+    const position = ed.getPosition()
+    if (position) ed.revealPositionInCenterIfOutsideViewport(position)
+    reportSelection(ed)
+  }, [mounted, initialCursorOffset, reportSelection])
+
   const handleMount: OnMount = (ed, monacoApi) => {
     const model = ed.getModel()
     if (!model) return
@@ -226,8 +236,19 @@ export function PartFocusEditor({
     })
     // The extracted stream keeps the source's bars; re-bar it up front, and
     // drop that from the undo history (`setValue` clears it).
+    if (initialCursorOffset !== undefined) {
+      ed.setPosition(
+        model.getPositionAt(
+          byteOffsetToStringIndex(model.getValue(), initialCursorOffset),
+        ),
+      )
+    }
     format()
+    const initialPosition = ed.getPosition()
     model.setValue(model.getValue())
+    if (initialCursorOffset !== undefined && initialPosition) {
+      ed.setPosition(initialPosition)
+    }
     setMounted({ ed, monacoApi })
     ed.focus()
   }

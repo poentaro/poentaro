@@ -128,3 +128,19 @@ Then(
       .toEqual([{ line, column: 1, text: '' }])
   },
 )
+
+When(
+  'I focus the main editor line containing {string}',
+  async ({ page }, text: string) => {
+    await page.locator('.editor-surface .view-lines').getByText(text).click()
+  },
+)
+
+Then(
+  'the play-measure button identifies measure {int}',
+  async ({ page }, measure: number) => {
+    await expect(page.getByTestId('play-measure-button')).toContainText(
+      `Measure ${measure}`,
+    )
+  },
+)
