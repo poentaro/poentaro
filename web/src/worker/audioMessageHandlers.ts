@@ -153,11 +153,17 @@ export async function handleGenerateMeasureRangeAudio(
         fullRangeNoteTimings,
       )
     : undefined
+  const playbackSource = msg.pitchInputPart
+    ? (poentaroWasm().pitchInputPlaybackSource(
+        msg.source,
+        msg.pitchInputPart,
+      ) ?? msg.source)
+    : msg.source
   let vocals: Float32Array
   try {
     vocals = await sing(
       poentaroWasm().singingPlanForMeasureRange(
-        msg.source,
+        playbackSource,
         msg.startMeasureIndex,
         msg.endMeasureIndex,
         msg.extendToLastOccurrence,
@@ -176,7 +182,7 @@ export async function handleGenerateMeasureRangeAudio(
     return
   }
   const wavResult = poentaroWasm().generateWavForMeasureRange(
-    msg.source,
+    playbackSource,
     msg.startMeasureIndex,
     msg.endMeasureIndex,
     msg.extendToLastOccurrence,

@@ -1318,6 +1318,7 @@ world poentaro-wasm {
     }
 
     export render-pitch-key: func(pitch: reentry-pitch) -> pitch-key-glyph;
+    export pitch-input-playback-source: func(source: string, part: string) -> option<string>;
     export pitch-input-tone: func(source: string, part: string, measure: u32, pitch: reentry-pitch) -> option<u8>;
 
     export reenter-pitch: func(source: string, part: string, ranges: list<byte-range>, pitch: reentry-pitch, tie-fragments: bool) -> range-edit-response;

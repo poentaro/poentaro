@@ -329,6 +329,7 @@ impl Guest for Component {
         list_pitch_input_timings(source: String, part: String, range: MeasureRangeIn, enabled_tracks: Option<Vec<String>>) -> Vec<NoteTiming>;
         render_pitch_input(source: String, part: String, range: MeasureRangeIn) -> Option<PitchInputPreview>;
         render_pitch_key(pitch: ReentryPitch) -> PitchKeyGlyph;
+        pitch_input_playback_source(source: String, part: String) -> Option<String>;
         pitch_input_tone(source: String, part: String, measure: u32, pitch: ReentryPitch) -> Option<u8>;
         reenter_pitch(source: String, part: String, ranges: Vec<ByteRange>, pitch: ReentryPitch, tie_fragments: bool) -> RangeEditResponse;
         apply_recorded_rhythm(source: String, recording: RhythmRecording) -> Option<RhythmTake>;
@@ -392,9 +393,6 @@ impl Guest for Component {
         outbox_summarize(queue: Queue, now_ms: u64) -> QueueSummary;
         outbox_record_sent(queue_before: Queue, existing: Vec<StoredRecord>, file_id: String, message_id: String, revision: i64, now_ms: u64) -> HistoryWrite;
         outbox_history_rows(queue: Queue, sent_records: Vec<StoredRecord>, file_names: Vec<FileName>, filter: HistoryFilter, now_ms: u64) -> Vec<HistoryRow>;
-    }
-
-    fn merge_three_way(base: String, mine: String, theirs: String) -> MergeOutcome {
-        merge_three_way(base, mine, theirs)
+        merge_three_way(base: String, mine: String, theirs: String) -> MergeOutcome;
     }
 }

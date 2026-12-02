@@ -106,9 +106,62 @@ pub fn pitch_input_tone(
     ))
 }
 
+/// Make a temporary pitch playback source with the selected vocal part on piano.
+pub fn pitch_input_playback_source(source: &str, part: &str) -> Option<String> {
+    let document = crate::parser::parse(source, "input.poentaro", &[]).ok()?;
+    let selected = document.declarations.iter().find(|declaration| {
+        declaration.abbreviation == part && declaration.singing_voice.is_some()
+    })?;
+    super::update_part_declaration(
+        source,
+        part,
+        &super::PartSettings {
+            mode: super::PartMode::Notes,
+            range_instrument: selected.range_instrument,
+            range_lowest: selected.written_range.map(|range| range.lowest),
+            range_highest: selected.written_range.map(|range| range.highest),
+            program: Some(0),
+            volume: selected.volume,
+            octave_offset: selected.octave_offset,
+        },
+    )
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn pitch_playback_uses_piano_for_only_the_selected_vocal_part() {
+        let source = r#"parts [
+            "Melody" [M]: notes { instrument: soprano, sound: chimera soprano, octave: -1 },
+            "Other" [O]: notes { sound: chimera tenor },
+            "Bass" [B]: notes { sound: 32 },
+        ],
+        score """
+        [M] 1 2 3 4
+        [O] 1 2 3 4
+        [B] 1 2 3 4
+        """,
+        "#;
+        assert!(pitch_input_playback_source(source, "B").is_none());
+        let playback = pitch_input_playback_source(source, "M").unwrap();
+        let document = crate::parser::parse(&playback, "input.poentaro", &[]).unwrap();
+        let melody = document
+            .declarations
+            .iter()
+            .find(|part| part.abbreviation == "M")
+            .unwrap();
+        let other = document
+            .declarations
+            .iter()
+            .find(|part| part.abbreviation == "O")
+            .unwrap();
+        assert_eq!(melody.soundfont.0, 0);
+        assert_eq!(melody.octave_offset, -1);
+        assert!(melody.singing_voice.is_none());
+        assert!(other.singing_voice.is_some());
+    }
 
     #[test]
     fn changes_pitches_and_rests_without_changing_duration() {

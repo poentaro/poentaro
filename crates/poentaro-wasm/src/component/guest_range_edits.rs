@@ -133,6 +133,10 @@ pub(super) fn render_pitch_key(pitch: ReentryPitch) -> PitchKeyGlyph {
     }
 }
 
+pub(super) fn pitch_input_playback_source(source: String, part: String) -> Option<String> {
+    poentaro::source_edit::pitch_input_playback_source(&source, &part)
+}
+
 pub(super) fn pitch_input_tone(
     source: String,
     part: String,
