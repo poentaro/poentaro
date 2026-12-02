@@ -276,3 +276,11 @@ fn a_follow_placeholder_past_the_end_of_the_score_is_left_as_typed() {
 fn a_leading_extension_is_left_as_typed() {
     assert_eq!(formatted(THREE_MEASURES, "M", " - 1 2 3 4"), " - 1 2 3 4");
 }
+
+#[test]
+fn a_pinyin_override_before_deleted_placeholders_is_kept() {
+    assert_eq!(
+        formatted(THREE_MEASURES, "W", "a b c d e f g h i j k 你(ni) _"),
+        "a b c d\ne f g h\ni j k 你(ni)"
+    );
+}

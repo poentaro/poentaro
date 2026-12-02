@@ -9,7 +9,9 @@ use crate::error::Span;
 use crate::parser::score::interleaved_parser::padded_measure_events;
 use crate::parser::score::timed_parser::GroupStack;
 use crate::parser::score::token_parser::parse_notes_line;
-use crate::utils::{count_lyric_slots_in_events, tokenize_lyrics, LyricTieState};
+use crate::utils::{
+    count_lyric_slots_in_events, is_han_char, pinyin_override_at, tokenize_lyrics, LyricTieState,
+};
 
 use super::diagnostics::{forbidden_character_errors, has_error, warning_at, AllowedMarkers};
 use super::document::ScoreDocument;
@@ -166,7 +168,7 @@ pub(super) fn split_lyric_stream(stream: &str, slot_counts: &[usize]) -> SplitSt
             _ => slot_count.min(remaining.len()),
         };
         let taken = remaining.get(..taken_count).unwrap_or_default();
-        let span = covering_span(taken).unwrap_or(Span::new(previous_end, previous_end));
+        let span = covering_span(stream, taken).unwrap_or(Span::new(previous_end, previous_end));
         if !taken.is_empty() && first.text != NO_LYRICS_MEASURE && taken.len() < slot_count {
             diagnostics.push(warning_at(
                 span,
@@ -194,7 +196,8 @@ pub(super) fn split_lyric_stream(stream: &str, slot_counts: &[usize]) -> SplitSt
             .map(|last| Span::new(previous_end, last.span.end))
     } else {
         for measure in appended_measures(stream, leftovers) {
-            let span = covering_span(measure).unwrap_or(Span::new(previous_end, previous_end));
+            let span =
+                covering_span(stream, measure).unwrap_or(Span::new(previous_end, previous_end));
             chunks.push(normalize_whitespace(
                 stream.get(span.start..span.end).unwrap_or_default(),
             ));
@@ -237,11 +240,25 @@ fn appended_measures<'a>(stream: &str, leftovers: &'a [Syllable]) -> Vec<&'a [Sy
         .collect()
 }
 
-fn covering_span(syllables: &[Syllable]) -> Option<Span> {
+fn covering_span(stream: &str, syllables: &[Syllable]) -> Option<Span> {
     Some(Span::new(
         syllables.first()?.span.start,
-        syllables.last()?.span.end,
+        syllable_end(stream, syllables.last()?),
     ))
+}
+
+/// Where `syllable` ends in `stream`, past the `(pinyin)` override the
+/// tokenizer attaches to a Chinese character but leaves out of its span.
+fn syllable_end(stream: &str, syllable: &Syllable) -> usize {
+    let end = syllable.span.end;
+    syllable
+        .text
+        .chars()
+        .exactly_one()
+        .ok()
+        .filter(|&character| is_han_char(character))
+        .and_then(|_| pinyin_override_at(stream, end, 0))
+        .map_or(end, |attached| attached.end)
 }
 
 #[cfg(test)]

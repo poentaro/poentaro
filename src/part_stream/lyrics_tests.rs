@@ -81,6 +81,12 @@ fn cjk_syllables_without_spaces_are_split_by_slots() {
 }
 
 #[test]
+fn a_measure_keeps_the_pinyin_override_of_its_last_syllable() {
+    let source = applied(apply_part_stream(TWO_MEASURES, "W", "一二三四五六七八(ba)"));
+    assert!(source.contains("[W] 五六七八(ba)\n"), "{source}");
+}
+
+#[test]
 fn inserting_a_syllable_shifts_later_syllables_into_the_next_measure() {
     let result = apply_part_stream(TWO_MEASURES, "W", "a b c d e f g\nh");
     assert_eq!(result.changed_measure_count, 0);
