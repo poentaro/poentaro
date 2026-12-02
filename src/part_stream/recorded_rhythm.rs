@@ -78,6 +78,7 @@ pub(super) fn recorded_chunks(
         });
 
     let mut pitch = None;
+    let mut guide_pitch = false;
     let mut next = rhythm.iter().flatten().skip(1);
     Some(
         rhythm
@@ -86,10 +87,13 @@ pub(super) fn recorded_chunks(
                 measure
                     .iter()
                     .map(|event| {
+                        let tie = next.next().is_some_and(|event| event.kind == Continuation);
                         if event.kind == Onset {
                             pitch = pitches.next();
+                            // A rest cannot carry a tie, so sustain a guide note when
+                            // there is no written pitch for a cross-bar attack.
+                            guide_pitch = pitch.is_none() && tie;
                         }
-                        let tie = next.next().is_some_and(|event| event.kind == Continuation);
                         let (head, tie) = match (event.kind, pitch) {
                             (Onset | Continuation, Some(note)) => {
                                 let accidental = match note.accidental {
@@ -106,6 +110,9 @@ pub(super) fn recorded_chunks(
                                     ),
                                     if tie { "~" } else { "" },
                                 )
+                            }
+                            (Onset | Continuation, None) if guide_pitch => {
+                                ("1".to_owned(), if tie { "~" } else { "" })
                             }
                             (Silence, _) | (_, None) => ("0".to_owned(), ""),
                         };

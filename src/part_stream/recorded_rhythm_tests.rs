@@ -69,3 +69,32 @@ fn extra_taps_become_rests_after_the_written_pitches_are_used() {
     assert_eq!(take.onsets.len(), 4);
     assert!(!take.preview("M", 0, 0).unwrap().is_empty());
 }
+
+#[test]
+fn a_cross_bar_take_on_rests_keeps_its_tie_in_the_applied_score() {
+    let source = MELODY_AND_BASS
+        .replace("1  2 3 4", "0 - - -")
+        .replace("5 6 7 1", "0 - - -");
+    let take = super::apply_recorded_rhythm(&source, "M", 0, 1, &[1.5, 2.5], 2).unwrap();
+    assert!(take.source.contains("[M]   0 - - 1~   // intro"));
+    assert!(take.source.contains("[M] 1 0 - - // second"));
+    let spans = crate::note_spans::list_pitch_input_spans(&take.source, "take.poentaro").unwrap();
+    let tied_ids: Vec<_> = take
+        .onsets
+        .first()
+        .unwrap()
+        .iter()
+        .map(|fragment| {
+            spans
+                .spans
+                .iter()
+                .find(|span| {
+                    span.part_abbreviation.as_deref() == Some("M")
+                        && span.start == Some(fragment.start_byte as usize)
+                })
+                .unwrap()
+                .note_id
+        })
+        .collect();
+    assert!(matches!(tied_ids.as_slice(), [from, to] if from == to));
+}
