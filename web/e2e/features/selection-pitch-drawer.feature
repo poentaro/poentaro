@@ -107,6 +107,13 @@ Feature: Show the selected note/chord's letter names in a bottom drawer
     And I press Escape
     Then the pitch drawer slides down and is hidden
 
+  Scenario: The mobile chord preview closes with its Close button
+    Given the viewport is a mobile phone
+    And a score in key C4 with "[C] 1m7 - - -" on a chords part is loaded
+    When I click-and-click select the chord "1m7" on the C line
+    And I press the pitch drawer's Close button
+    Then the pitch drawer slides down and is hidden
+
   Scenario: Dragging the drawer's handle down far enough closes it on mobile
     Given the viewport is a mobile phone
     And a score in key C4 with "[M] 1 2 3 4" is loaded

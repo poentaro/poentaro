@@ -205,6 +205,10 @@ When(
   },
 )
 
+When("I press the pitch drawer's Close button", async ({ page }) => {
+  await drawer(page).getByRole('button', { name: 'Close', exact: true }).click()
+})
+
 async function handleDragPoints(page: Page, fractionOfHeight: number) {
   await expect(drawer(page)).toHaveAttribute('data-state', 'open')
   const drawerBox = await stableBoundingBox(drawer(page))

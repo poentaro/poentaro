@@ -142,3 +142,17 @@
   max-width: 100%;
   height: auto;
 }
+
+.pitch-drawer > .pitch-drawer-close {
+  display: none;
+}
+
+@media (max-width: 768px) {
+  .pitch-drawer > .pitch-drawer-close {
+    display: flex;
+    justify-content: center;
+    width: calc(100% - 32px);
+    min-height: 48px;
+    margin: 0 16px 12px;
+  }
+}
