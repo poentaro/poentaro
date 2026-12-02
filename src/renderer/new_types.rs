@@ -166,6 +166,7 @@ pub enum Tag {
     Note {
         source_part_index: usize,
         note_id: usize,
+        sequence_entry_index: Option<usize>,
     },
     /// Identifies a part's `RowLabel` click target — see
     /// `AbsoluteContent::PartLabelClickTarget`. `measure_index_start`/

@@ -5,3 +5,9 @@ Feature: Play All follows the sequence order
     And the Play All button becomes enabled once the soundfont loads
     When I click the Play All button
     Then the Play All audio request spans sequence entries 0 through 2
+
+  Scenario: Expanded View highlights only the occurrence playing in a repeated sequence
+    Given an "A, B, A" score is open in Expanded View
+    And the Play All button becomes enabled once the soundfont loads
+    When I click the Play All button
+    Then the playback cursor highlights only the first A, then only the repeated A

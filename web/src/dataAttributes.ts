@@ -88,7 +88,11 @@ const TAG_FIELD_ATTRIBUTES = {
     end: 'data-measure-index-end',
   },
   'section-label': { label: 'data-section-label' },
-  note: { sourcePartIndex: 'data-part-index', noteId: 'data-note-id' },
+  note: {
+    sourcePartIndex: 'data-part-index',
+    noteId: 'data-note-id',
+    sequenceEntryIndex: 'data-sequence-entry-index',
+  },
   'part-label': {
     sourcePartIndex: 'data-part-index',
     measureIndexStart: 'data-measure-index-start',
@@ -252,7 +256,11 @@ export function tagFromElement(el: Element): Tag | undefined {
       const noteId = readIntField(el, tagType, 'noteId')
       if (sourcePartIndex === undefined || noteId === undefined)
         return undefined
-      return { tag: 'note', val: { sourcePartIndex, noteId } }
+      const sequenceEntryIndex = readIntField(el, tagType, 'sequenceEntryIndex')
+      return {
+        tag: 'note',
+        val: { sourcePartIndex, noteId, sequenceEntryIndex },
+      }
     }
     case 'part-label': {
       const sourcePartIndex = readIntField(el, tagType, 'sourcePartIndex')

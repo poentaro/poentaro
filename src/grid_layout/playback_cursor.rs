@@ -133,6 +133,7 @@ pub(crate) fn compute_all_playback_cursor_targets(
 ) -> Vec<(usize, PlaybackCursorTarget)> {
     let mut results: Vec<(usize, PlaybackCursorTarget)> = Vec::new();
 
+    let mut measure_index = 0;
     for_each_system(
         page_systems,
         tuplet_bracket_map,
@@ -222,6 +223,8 @@ pub(crate) fn compute_all_playback_cursor_targets(
                         results.push((
                             page_idx,
                             PlaybackCursorTarget {
+                                measure_index,
+                                sequence_entry_index: None,
                                 row_start: span.row_start,
                                 row_end: span.playback_row_end,
                                 click_row_end: span.click_row_end,
@@ -234,6 +237,7 @@ pub(crate) fn compute_all_playback_cursor_targets(
                     }
                 }
                 col_offset += col_w;
+                measure_index += block.represents_measures;
             }
         },
     );

@@ -23,6 +23,7 @@ pub(super) fn serialize_group(out: &mut String, children: &[SvgElement], tag: &O
         Some(Tag::Note {
             source_part_index,
             note_id,
+            ..
         }) => {
             out.push_str(&format!(
                 r#"<g data-tag="note" data-part-index="{source_part_index}" data-note-id="{note_id}">"#

@@ -101,6 +101,7 @@ pub(super) fn render_playback_cursor_target(
     height: f32,
     source_part_index: usize,
     note_id: usize,
+    sequence_entry_index: Option<usize>,
 ) -> Vec<SvgElement> {
     wrap_click_target(
         elem,
@@ -108,6 +109,7 @@ pub(super) fn render_playback_cursor_target(
         Tag::Note {
             source_part_index,
             note_id,
+            sequence_entry_index,
         },
     )
 }
@@ -135,6 +137,7 @@ pub(super) fn render_note_click_target(
         Tag::Note {
             source_part_index,
             note_id,
+            sequence_entry_index: None,
         },
     )
 }

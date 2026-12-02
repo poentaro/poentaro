@@ -1,4 +1,6 @@
 import { expect, test } from '@playwright/test'
+import { PLAYBACK_CURSOR_FILL } from '../../../src/components/usePlaybackCursor'
+import { rectVariantSelector } from '../../../src/dataAttributes'
 import { Given, Then } from './fixtures'
 
 /**
@@ -98,5 +100,52 @@ Then(
         sequenceEntryStartIndex: start,
         sequenceEntryEndIndex: end,
       })
+  },
+)
+
+Given('an "A, B, A" score is open in Expanded View', async ({ page }) => {
+  const expandedSource = source
+    .replace('sequence ["B", "A", "B"]', 'sequence ["A", "B", "A"]')
+    .replace('["M": notes]', '["Melody" [M]: notes]')
+    .replace('1 2 3 4', '[M] 1 - - -')
+    .replace("5 6 7 1'", '[M] 5 - - -')
+  await page.addInitScript((src) => {
+    const name = 'repeated-sections.poentaro'
+    localStorage.setItem(
+      'poentaro:files:v1',
+      JSON.stringify({
+        active: name,
+        userFiles: { [name]: src },
+        bin: {},
+        fileIds: { [name]: crypto.randomUUID() },
+      }),
+    )
+  }, expandedSource)
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Score order: Written' }).click()
+  await page.getByRole('menuitem', { name: 'Expanded', exact: true }).click()
+  await expect(
+    page.locator(rectVariantSelector('playback-cursor-rect')),
+  ).toHaveCount(3)
+})
+
+Then(
+  'the playback cursor highlights only the first A, then only the repeated A',
+  async ({ page }) => {
+    const cursors = page.locator(rectVariantSelector('playback-cursor-rect'))
+    const highlighted = page.locator(
+      `${rectVariantSelector('playback-cursor-rect')}[fill="${PLAYBACK_CURSOR_FILL}"]`,
+    )
+    for (const entry of [0, 2]) {
+      await expect(highlighted).toHaveCount(1, { timeout: 15_000 })
+      await expect(cursors.nth(entry)).toHaveAttribute(
+        'fill',
+        PLAYBACK_CURSOR_FILL,
+        {
+          timeout: 15_000,
+        },
+      )
+      await expect(highlighted).toHaveCount(1)
+    }
   },
 )

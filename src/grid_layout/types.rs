@@ -375,13 +375,11 @@ pub struct MeasureRange {
     pub end: usize,
 }
 
-/// The screen extent of one sounding note/rest (or one contiguous piece of
-/// one, when a tie splits it across measures/systems), keyed by
-/// `(source_part_index, note_id)` — the same identity used by
-/// [`crate::midi::timing::NoteTiming`], so playback can look up which grid
-/// position(s) to highlight for a given part's currently-sounding note.
+/// Geometry and playback identity of one rendered note or rest.
 #[derive(Debug, Clone)]
 pub struct PlaybackCursorTarget {
+    pub measure_index: usize,
+    pub sequence_entry_index: Option<usize>,
     pub row_start: usize,
     /// Bottom row of the *playback-cursor* rect — may extend past
     /// `click_row_end` to cover this part's lyric verse row(s), so the "now

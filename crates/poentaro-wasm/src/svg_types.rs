@@ -155,6 +155,7 @@ pub enum TagOut {
     Note {
         source_part_index: usize,
         note_id: usize,
+        sequence_entry_index: Option<usize>,
     },
     PartLabel {
         source_part_index: usize,

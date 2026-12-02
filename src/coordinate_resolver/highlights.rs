@@ -150,6 +150,7 @@ pub(super) fn resolve_playback_cursor_target(
             height: geometry.height,
             source_part_index: target.source_part_index,
             note_id: target.note_id,
+            sequence_entry_index: target.sequence_entry_index,
         },
     })
 }

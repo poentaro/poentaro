@@ -104,6 +104,7 @@ pub(crate) fn list_note_timings_response(
                 .map(|t| NoteTimingOut {
                     source_part_index: t.source_part_index,
                     note_id: t.note_id,
+                    sequence_entry_index: t.sequence_entry_index,
                     start_s: t.start_s,
                     end_s: t.end_s,
                 })
@@ -149,6 +150,7 @@ pub(crate) fn list_note_timings_for_range_response(
                 .map(|t| NoteTimingOut {
                     source_part_index: t.source_part_index,
                     note_id: t.note_id,
+                    sequence_entry_index: t.sequence_entry_index,
                     start_s: t.start_s,
                     end_s: t.end_s,
                 })

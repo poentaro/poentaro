@@ -54,7 +54,15 @@ pub(super) fn render_overlay_element(
             height,
             source_part_index,
             note_id,
-        } => render_playback_cursor_target(elem, *width, *height, *source_part_index, *note_id),
+            sequence_entry_index,
+        } => render_playback_cursor_target(
+            elem,
+            *width,
+            *height,
+            *source_part_index,
+            *note_id,
+            *sequence_entry_index,
+        ),
         AbsoluteContent::NoteClickTarget {
             width,
             height,

@@ -125,9 +125,11 @@ pub(super) fn tag_to_wit(tag: &crate::svg_types::TagOut) -> Tag {
         crate::svg_types::TagOut::Note {
             source_part_index,
             note_id,
+            sequence_entry_index,
         } => Tag::Note(NoteTag {
             source_part_index: *source_part_index as u32,
             note_id: *note_id as u32,
+            sequence_entry_index: sequence_entry_index.map(|index| index as u32),
         }),
         crate::svg_types::TagOut::PartLabel {
             source_part_index,

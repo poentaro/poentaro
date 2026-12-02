@@ -119,9 +119,11 @@ fn tag_to_out(tag: &Tag) -> TagOut {
         Tag::Note {
             source_part_index,
             note_id,
+            sequence_entry_index,
         } => TagOut::Note {
             source_part_index: *source_part_index,
             note_id: *note_id,
+            sequence_entry_index: *sequence_entry_index,
         },
         Tag::PartLabel {
             source_part_index,

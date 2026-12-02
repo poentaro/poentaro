@@ -10,7 +10,11 @@ const SINGLE_BAR_LINE: GridContent = GridContent::BarLine {
     kind: BarLineKind::Single,
 };
 
-/// Shared default padding used across this file's `ResolveFontSizes` literals, factored out to keep each test under clippy's line-count cap.
+const DEFAULT_LYRIC_FONTS: LyricFontSizes = LyricFontSizes {
+    base: 14.4,
+    cjk: 17.28,
+};
+
 const DEFAULT_PADDINGS: ElementPaddings = ElementPaddings {
     notes: 4.0,
     chords: 4.0,
@@ -87,10 +91,7 @@ fn measure_highlight_produces_prepended_rect_element() {
         12.0,
         super::tests::TEST_PAGE_FRAME,
         ResolveFontSizes {
-            lyric: LyricFontSizes {
-                base: 14.4,
-                cjk: 17.28,
-            },
+            lyric: DEFAULT_LYRIC_FONTS,
             notes: 12.0,
             chords: 12.0,
             labels: DEFAULT_LABELS,
@@ -149,10 +150,7 @@ fn error_highlight_resolves_to_absolute_error_highlight() {
         8.0,
         super::tests::TEST_PAGE_FRAME,
         ResolveFontSizes {
-            lyric: LyricFontSizes {
-                base: 14.4,
-                cjk: 17.28,
-            },
+            lyric: DEFAULT_LYRIC_FONTS,
             notes: 12.0,
             chords: 12.0,
             labels: DEFAULT_LABELS,
@@ -201,10 +199,7 @@ fn page_with_no_highlight_produces_no_extra_element() {
         12.0,
         super::tests::TEST_PAGE_FRAME,
         ResolveFontSizes {
-            lyric: LyricFontSizes {
-                base: 14.4,
-                cjk: 17.28,
-            },
+            lyric: DEFAULT_LYRIC_FONTS,
             notes: 12.0,
             chords: 12.0,
             labels: DEFAULT_LABELS,
@@ -259,6 +254,8 @@ fn playback_cursor_reaches_final_bar_line_of_its_measure() {
         // note's own column boundary (`2.0`), so the resolved rect's right
         // edge lands exactly on the bar line's rendered x below.
         playback_cursor_targets: vec![PlaybackCursorTarget {
+            measure_index: 0,
+            sequence_entry_index: None,
             row_start: 0,
             row_end: 0,
             click_row_end: 0,
@@ -276,10 +273,7 @@ fn playback_cursor_reaches_final_bar_line_of_its_measure() {
         8.0,
         super::tests::TEST_PAGE_FRAME,
         ResolveFontSizes {
-            lyric: LyricFontSizes {
-                base: 14.4,
-                cjk: 17.28,
-            },
+            lyric: DEFAULT_LYRIC_FONTS,
             notes: 12.0,
             chords: 12.0,
             labels: DEFAULT_LABELS,
