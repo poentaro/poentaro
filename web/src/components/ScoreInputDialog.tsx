@@ -1,5 +1,5 @@
 import * as Dialog from '@radix-ui/react-dialog'
-import { DotFilledIcon } from '@radix-ui/react-icons'
+import { DotFilledIcon, ResetIcon } from '@radix-ui/react-icons'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useRhythmTapSound } from '../hooks/useRhythmTapSound'
 import type { PartDeclaration, ReentryPitch, RhythmGrid } from '../poentaroWasm'
@@ -131,6 +131,7 @@ export function ScoreInputDialog({
       heardAudio.current = false
       tapSound.prepare()
       onPlay(range.start, range.end, metronome, true)
+      focusRef.current?.focus()
     } else if (note) {
       const allSteps = pitchInputSteps(source, part, note, rhythmTake)
       if (allSteps.length === 0) {
@@ -298,16 +299,26 @@ export function ScoreInputDialog({
                           : `Tap Space after the count-in · ${taps.length} taps`}
                       </p>
                       {take && <RhythmTakePreview documents={take.preview} />}
-                      <button
-                        type="button"
-                        className="preview-export-btn"
-                        onClick={() => {
-                          onStop()
-                          setPhase('review')
-                        }}
-                      >
-                        Stop
-                      </button>
+                      <div className="score-input-options">
+                        <button
+                          type="button"
+                          className="preview-export-btn"
+                          onClick={start}
+                        >
+                          <ResetIcon aria-hidden="true" />
+                          Restart recording
+                        </button>
+                        <button
+                          type="button"
+                          className="preview-export-btn"
+                          onClick={() => {
+                            onStop()
+                            setPhase('review')
+                          }}
+                        >
+                          Stop
+                        </button>
+                      </div>
                     </>
                   ) : (
                     <>
@@ -352,6 +363,7 @@ export function ScoreInputDialog({
                   generating={generating}
                   onPlay={() => onPlay(range.start, range.end, false, false)}
                   onStop={onStop}
+                  onRestart={start}
                   onGridChange={setGrid}
                   onApply={(currentTake) => {
                     const first = currentTake.onsets[0]?.fragments[0]
