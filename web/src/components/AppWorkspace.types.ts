@@ -22,6 +22,7 @@ import type {
   PartInfo,
   PartSettings,
   PitchDescription,
+  PitchInputPlayback,
   PlayScoreInputRange,
   RangeEditOperation,
 } from '../types'
@@ -156,6 +157,7 @@ export interface AppWorkspaceProps {
   onRequestAudioDownload: (url: string, filename: string) => void
   noteTimings: NoteTiming[]
   measureAudioNoteTimings: NoteTiming[]
+  pitchInputPlayback: PitchInputPlayback | undefined
   measureAudioElement: HTMLAudioElement | null
   measureAudioCountIn: number
   playScoreInputRange: PlayScoreInputRange

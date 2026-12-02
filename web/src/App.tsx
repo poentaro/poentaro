@@ -109,6 +109,7 @@ export default function App() {
     measureAudioGenerating,
     measureAudioPlaying,
     measureAudioNoteTimings,
+    pitchInputPlayback,
     measureAudioElement,
     measureAudioCountIn,
     playScoreInputRange,
@@ -383,6 +384,7 @@ export default function App() {
           }
           noteTimings={noteTimings}
           measureAudioNoteTimings={measureAudioNoteTimings}
+          pitchInputPlayback={pitchInputPlayback}
           measureAudioElement={measureAudioElement}
           measureAudioCountIn={measureAudioCountIn}
           playScoreInputRange={playScoreInputRange}

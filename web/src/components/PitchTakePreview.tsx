@@ -1,22 +1,27 @@
-import { useLayoutEffect, useRef } from 'react'
+import { useEffect, useRef } from 'react'
 import { rectVariantSelector, tagSelector } from '../dataAttributes'
 import type { PitchInputPreview } from '../poentaroWasm'
+import type { PitchInputPlayback } from '../types'
 import type { PitchStep } from '../utils/scorePitchInput'
 import { renderSvgDocument } from './PreviewSvgRenderer'
-import { PLAYBACK_CURSOR_FILL } from './usePlaybackCursor'
+import { PLAYBACK_CURSOR_FILL, usePlaybackCursor } from './usePlaybackCursor'
 
 export function PitchTakePreview({
   preview,
   current,
+  playback,
 }: {
   preview: PitchInputPreview
   current: PitchStep | undefined
+  playback?: PitchInputPlayback
 }) {
   const containerRef = useRef<HTMLElement>(null)
 
-  useLayoutEffect(() => {
+  usePlaybackCursor(containerRef, playback?.audio, playback?.timings)
+
+  useEffect(() => {
     const container = containerRef.current
-    if (!container || !current) return
+    if (!container || !current || playback) return
     const notes = preview.spans.filter(
       ({ start, end }) =>
         start !== undefined &&
@@ -49,7 +54,7 @@ export function PitchTakePreview({
     return () => {
       for (const target of targets) target.setAttribute('fill', 'transparent')
     }
-  }, [preview, current])
+  }, [preview, current, playback])
 
   return (
     <figure

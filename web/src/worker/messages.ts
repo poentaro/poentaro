@@ -141,6 +141,7 @@ export type WorkerRequest =
     }
   | {
       type: 'generateMeasureRangeAudio'
+      pitchInputPart?: string
       source: string
       id: number
       startMeasureIndex: number

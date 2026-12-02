@@ -12,6 +12,7 @@ import type {
   PartInfo,
   PartSettings,
   PitchDescription,
+  PitchInputPlayback,
   PlayScoreInputRange,
   RangeEditOperation,
   ResolvedPartVisibility,
@@ -139,6 +140,7 @@ export interface PoentaroWorkerState {
   measureAudioPlaying: boolean
   /** Elapsed-seconds start/end of every sounding note/rest for the selected range's audio, keyed by `(source_part_index, note_id)`. */
   measureAudioNoteTimings: NoteTiming[]
+  pitchInputPlayback: PitchInputPlayback | undefined
   /** The `<audio>` element currently playing the selected measure range, if any; a new element each time playback starts. */
   measureAudioElement: HTMLAudioElement | null
   measureAudioCountIn: number

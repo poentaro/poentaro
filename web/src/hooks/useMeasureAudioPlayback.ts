@@ -1,7 +1,7 @@
 import type { RefObject } from 'react'
 import { useCallback, useRef, useState } from 'react'
 import type { NoteTiming } from '../poentaroWasm'
-import type { PlayScoreInputRange } from '../types'
+import type { PitchInputPlayback, PlayScoreInputRange } from '../types'
 import type { NoteCell } from '../utils/noteSpanSelection'
 import type { WorkerRequest } from '../worker/poentaro.worker'
 import type { SelectedSequenceRange } from './useSequenceNavigation'
@@ -54,6 +54,8 @@ export function useMeasureAudioPlayback({
   >([])
   const [measureAudioElement, setMeasureAudioElement] =
     useState<HTMLAudioElement | null>(null)
+  const [pitchInputPlayback, setPitchInputPlayback] =
+    useState<PitchInputPlayback>()
   const [measureAudioCountIn, setMeasureAudioCountIn] = useState(0)
   const currentMeasureAudioRef = useRef<HTMLAudioElement | null>(null)
   const measureAudioRequestIdRef = useRef(0)
@@ -80,14 +82,18 @@ export function useMeasureAudioPlayback({
       measureWavUrlRef.current = next
       setMeasureAudioNoteTimings(playingDraftRef.current ? [] : nextNoteTimings)
       setMeasureAudioCountIn(countInSeconds)
+      setPitchInputPlayback(undefined)
       if (next) {
         const audio = new Audio(next)
         currentMeasureAudioRef.current = audio
         setMeasureAudioElement(audio)
+        if (playingDraftRef.current)
+          setPitchInputPlayback({ audio, timings: nextNoteTimings })
         const finish = () => {
           if (currentMeasureAudioRef.current !== audio) return
           currentMeasureAudioRef.current = null
           setMeasureAudioElement(null)
+          setPitchInputPlayback(undefined)
           setMeasureAudioPlaying(false)
         }
         audio.addEventListener('play', () => {
@@ -110,6 +116,7 @@ export function useMeasureAudioPlayback({
   const stopMeasurePlayback = useCallback(() => {
     latestMeasureAudioIdRef.current = ++measureAudioRequestIdRef.current
     setMeasureAudioGenerating(false)
+    setPitchInputPlayback(undefined)
     if (currentMeasureAudioRef.current) {
       currentMeasureAudioRef.current.pause()
       currentMeasureAudioRef.current = null
@@ -139,17 +146,18 @@ export function useMeasureAudioPlayback({
       trimToSelectedNoteCells?: NoteCell[],
       countIn = false,
       metronome = metronomeEnabledRef.current,
-      sourceOverride?: string,
+      draft?: Parameters<PlayScoreInputRange>[4],
     ) => {
       const worker = workerRef.current
       if (!worker) return
       const id = ++measureAudioRequestIdRef.current
       latestMeasureAudioIdRef.current = id
       setMeasureAudioGenerating(true)
-      playingDraftRef.current = sourceOverride !== undefined
+      playingDraftRef.current = draft !== undefined
       worker.postMessage({
         type: 'generateMeasureRangeAudio',
-        source: sourceOverride ?? sourceRef.current,
+        source: draft?.source ?? sourceRef.current,
+        pitchInputPart: draft?.part,
         id,
         startMeasureIndex,
         endMeasureIndex,
@@ -324,7 +332,7 @@ export function useMeasureAudioPlayback({
         undefined,
         countIn,
         metronome,
-        draft?.source,
+        draft,
       )
     },
     [playMeasureRange, renderedTracksRef, stopMeasurePlayback],
@@ -337,6 +345,7 @@ export function useMeasureAudioPlayback({
     setMeasureAudioGenerating,
     measureAudioPlaying,
     measureAudioNoteTimings,
+    pitchInputPlayback,
     measureAudioElement,
     setNextMeasureWavUrl,
     stopMeasurePlayback,

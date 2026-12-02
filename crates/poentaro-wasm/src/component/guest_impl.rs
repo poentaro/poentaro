@@ -326,6 +326,7 @@ impl Guest for Component {
 
     forward_to_free_functions! {
         list_pitch_input_spans(source: String) -> ListNoteSpansResponse;
+        list_pitch_input_timings(source: String, part: String, range: MeasureRangeIn, enabled_tracks: Option<Vec<String>>) -> Vec<NoteTiming>;
         render_pitch_input(source: String, part: String, range: MeasureRangeIn) -> Option<PitchInputPreview>;
         render_pitch_key(pitch: ReentryPitch) -> PitchKeyGlyph;
         pitch_input_tone(source: String, part: String, measure: u32, pitch: ReentryPitch) -> Option<u8>;

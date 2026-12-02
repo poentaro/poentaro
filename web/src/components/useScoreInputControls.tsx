@@ -82,6 +82,7 @@ export function useScoreInputControls(
         source={scoreInput.source}
         partDeclarations={partDeclarations}
         audio={measureAudioElement}
+        pitchInputPlayback={props.pitchInputPlayback}
         countIn={measureAudioCountIn}
         generating={measureAudioGenerating}
         soundfontReady={soundfontReady}

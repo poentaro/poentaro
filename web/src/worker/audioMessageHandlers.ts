@@ -124,17 +124,24 @@ export async function handleGenerateMeasureRangeAudio(
   // SVG's `data-part-index`/`data-note-id` — no client-side remap needed.
   // `msg.enabledTracks` is this clip's own, possibly narrower, playback mute
   // (e.g. "play selection"), applied on top without affecting either.
-  const fullRangeNoteTimings = noteTimingsForRangeFromSource(
-    msg.source,
-    msg.startMeasureIndex,
-    msg.endMeasureIndex,
-    msg.extendToLastOccurrence,
-    msg.respectSequence,
-    msg.sequenceEntryStartIndex,
-    msg.sequenceEntryEndIndex,
-    msg.visibleTracks,
-    msg.enabledTracks,
-  )
+  const fullRangeNoteTimings = msg.pitchInputPart
+    ? poentaroWasm().listPitchInputTimings(
+        msg.source,
+        msg.pitchInputPart,
+        { start: msg.startMeasureIndex, end: msg.endMeasureIndex },
+        msg.enabledTracks,
+      )
+    : noteTimingsForRangeFromSource(
+        msg.source,
+        msg.startMeasureIndex,
+        msg.endMeasureIndex,
+        msg.extendToLastOccurrence,
+        msg.respectSequence,
+        msg.sequenceEntryStartIndex,
+        msg.sequenceEntryEndIndex,
+        msg.visibleTracks,
+        msg.enabledTracks,
+      )
   // "Play selection": narrow the clip Rust synthesizes down to exactly the
   // range-selected notes' elapsed-seconds span (sample-accurate trim/fade —
   // see `crate::wav::TrimWindow`), derived from the full range's note

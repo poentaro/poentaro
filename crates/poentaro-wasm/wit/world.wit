@@ -1552,6 +1552,8 @@ world poentaro-wasm {
         end-s: f64,
     }
 
+    export list-pitch-input-timings: func(source: string, part: string, range: measure-range-in, enabled-tracks: option<list<string>>) -> list<note-timing>;
+
     record note-timings-success {
         timings: list<note-timing>,
     }

@@ -32,6 +32,45 @@ pub(super) fn list_pitch_input_spans(source: String) -> ListNoteSpansResponse {
 }
 
 #[cfg(feature = "midi")]
+pub(super) fn list_pitch_input_timings(
+    source: String,
+    part: String,
+    range: MeasureRangeIn,
+    enabled_tracks: Option<Vec<String>>,
+) -> Vec<NoteTiming> {
+    let Ok(score) = poentaro::compile(&source, "pitch-preview.poentaro", &[]) else {
+        return Vec::new();
+    };
+    poentaro::midi::note_timings_for_pitch_input(
+        &score,
+        range.start as usize,
+        range.end as usize,
+        &part,
+        enabled_tracks.as_deref(),
+    )
+    .unwrap_or_default()
+    .into_iter()
+    .map(|timing| NoteTiming {
+        sequence_entry_index: timing.sequence_entry_index.map(|index| index as u32),
+        source_part_index: timing.source_part_index as u32,
+        note_id: timing.note_id as u32,
+        start_s: timing.start_s,
+        end_s: timing.end_s,
+    })
+    .collect()
+}
+
+#[cfg(not(feature = "midi"))]
+pub(super) fn list_pitch_input_timings(
+    _source: String,
+    _part: String,
+    _range: MeasureRangeIn,
+    _enabled_tracks: Option<Vec<String>>,
+) -> Vec<NoteTiming> {
+    Vec::new()
+}
+
+#[cfg(feature = "midi")]
 pub(super) fn render_pitch_input(
     source: String,
     part: String,

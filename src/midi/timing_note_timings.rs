@@ -138,40 +138,16 @@ pub fn note_timings_seconds(
 ) -> Result<Vec<NoteTiming>, IrrecoverableError> {
     let score = visible_score(score, visible_tracks);
     let score = &score;
-    let note_id_lookup = build_written_note_id_lookup(score);
-    let written_blocks = compile(score).blocks;
-    let block_lookup = written_measure_to_block(&written_blocks);
-
     let (mut expanded, mut origins) = expand_navigation_with_note_positions(score)?;
     filter_expanded_tracks(&mut expanded, &mut origins, enabled_tracks);
-    // Tick boundaries/tempo are built over the expanded (playback-order)
-    // measures, matching `write_midi`.
     let timeline = PlaybackTimeline::new(&expanded.measures)?;
-
-    let mut cursors = new_part_timing_cursors(score);
-    let mut sequence_entries = Vec::new();
-    // (source_part_index, note_id, start_tick, end_tick)
-    let mut results: Vec<(usize, usize, u32, u32)> = Vec::new();
-
-    for (measure, (tick_window, origin)) in expanded
-        .measures
-        .iter()
-        .zip(timeline.measure_start_ticks.windows(2).zip(origins.iter()))
-    {
-        let Some(ctx) = measure_timing_context(
-            tick_window,
-            origin,
-            &block_lookup,
-            &written_blocks,
-            &note_id_lookup,
-        ) else {
-            continue;
-        };
-        record_measure_note_timings(measure, ctx, &mut cursors, &mut results);
-        sequence_entries.resize(results.len(), origin.sequence_entry_index);
-    }
-
-    Ok(timings_in_seconds(results, sequence_entries, &timeline))
+    Ok(collect_note_timings(
+        score,
+        &expanded,
+        &origins,
+        &timeline,
+        &compile(score).blocks,
+    ))
 }
 
 /// Same as [`note_timings_seconds`], but scoped to a measure range and
@@ -210,10 +186,6 @@ pub fn note_timings_seconds_for_range(
 
     let score = visible_score(score, visible_tracks);
     let score = &score;
-    let note_id_lookup = build_written_note_id_lookup(score);
-    let written_blocks = compile(score).blocks;
-    let block_lookup = written_measure_to_block(&written_blocks);
-
     let (mut expanded, mut origins) = expand_navigation_with_note_positions(score)?;
     filter_expanded_tracks(&mut expanded, &mut origins, enabled_tracks);
     if end_pos >= expanded.measures.len() {
@@ -225,30 +197,13 @@ pub fn note_timings_seconds_for_range(
 
     let timeline = PlaybackTimeline::new(&range_score.measures)?;
 
-    let mut cursors = new_part_timing_cursors(score);
-    let mut sequence_entries = Vec::new();
-    let mut results: Vec<(usize, usize, u32, u32)> = Vec::new();
-
-    for (measure, (tick_window, origin)) in range_score.measures.iter().zip(
-        timeline
-            .measure_start_ticks
-            .windows(2)
-            .zip(origins.iter().skip(start_pos)),
-    ) {
-        let Some(ctx) = measure_timing_context(
-            tick_window,
-            origin,
-            &block_lookup,
-            &written_blocks,
-            &note_id_lookup,
-        ) else {
-            continue;
-        };
-        record_measure_note_timings(measure, ctx, &mut cursors, &mut results);
-        sequence_entries.resize(results.len(), origin.sequence_entry_index);
-    }
-
-    Ok(timings_in_seconds(results, sequence_entries, &timeline))
+    Ok(collect_note_timings(
+        score,
+        &range_score,
+        origins.get(start_pos..).unwrap_or_default(),
+        &timeline,
+        &compile(score).blocks,
+    ))
 }
 
 /// Same as [`note_timings_seconds_for_range`], but for a range that ignores
@@ -279,28 +234,70 @@ pub fn note_timings_seconds_for_literal_range(
 
     let score = visible_score(score, visible_tracks);
     let score = &score;
-    let note_id_lookup = build_written_note_id_lookup(score);
-    let written_blocks = compile(score).blocks;
-    let block_lookup = written_measure_to_block(&written_blocks);
-
     let Some(mut range_score) = build_measure_range_score(score, start_index, end_index) else {
         return Ok(Vec::new());
     };
-    let mut origins: Vec<ExpandedMeasureOrigin> = range_score
-        .measures
-        .iter()
-        .enumerate()
-        .map(|(measure_offset, measure)| ExpandedMeasureOrigin {
-            written_measure_index: start_index + measure_offset,
-            sequence_entry_index: None,
-            part_written_indices: (0..measure.parts.len()).collect(),
-        })
-        .collect();
+    let mut origins = written_origins(&range_score, start_index);
     filter_expanded_tracks(&mut range_score, &mut origins, enabled_tracks);
 
     let timeline = PlaybackTimeline::new(&range_score.measures)?;
 
-    let mut cursors = new_part_timing_cursors(score);
+    Ok(collect_note_timings(
+        score,
+        &range_score,
+        &origins,
+        &timeline,
+        &compile(score).blocks,
+    ))
+}
+
+fn written_origins(score: &Score, start: usize) -> Vec<ExpandedMeasureOrigin> {
+    score
+        .measures
+        .iter()
+        .enumerate()
+        .map(|(measure_offset, measure)| ExpandedMeasureOrigin {
+            written_measure_index: start + measure_offset,
+            sequence_entry_index: None,
+            part_written_indices: (0..measure.parts.len()).collect(),
+        })
+        .collect()
+}
+
+/// Playback timings keyed to the pitch editor's cropped, single-part SVG.
+pub fn note_timings_for_pitch_input(
+    score: &Score,
+    start: usize,
+    end: usize,
+    part: &str,
+    enabled_tracks: Option<&[String]>,
+) -> Result<Vec<NoteTiming>, IrrecoverableError> {
+    let Some(mut playback) = build_measure_range_score(score, start, end) else {
+        return Ok(Vec::new());
+    };
+    let mut preview = playback.clone();
+    apply_track_filter(&mut playback, enabled_tracks);
+    apply_track_filter(&mut preview, Some(&[part.to_owned()]));
+    let timeline = PlaybackTimeline::new(&playback.measures)?;
+    Ok(collect_note_timings(
+        &preview,
+        &preview,
+        &written_origins(&preview, 0),
+        &timeline,
+        &crate::compiler::compile_for_pitch_input(&preview).blocks,
+    ))
+}
+
+fn collect_note_timings(
+    written: &Score,
+    range_score: &Score,
+    origins: &[ExpandedMeasureOrigin],
+    timeline: &PlaybackTimeline,
+    written_blocks: &[crate::compiler::MeasureBlock],
+) -> Vec<NoteTiming> {
+    let note_id_lookup = build_written_note_id_lookup(written);
+    let block_lookup = written_measure_to_block(written_blocks);
+    let mut cursors = new_part_timing_cursors(written);
     let mut sequence_entries = Vec::new();
     let mut results: Vec<(usize, usize, u32, u32)> = Vec::new();
 
@@ -313,7 +310,7 @@ pub fn note_timings_seconds_for_literal_range(
             tick_window,
             origin,
             &block_lookup,
-            &written_blocks,
+            written_blocks,
             &note_id_lookup,
         ) else {
             continue;
@@ -322,7 +319,7 @@ pub fn note_timings_seconds_for_literal_range(
         sequence_entries.resize(results.len(), origin.sequence_entry_index);
     }
 
-    Ok(timings_in_seconds(results, sequence_entries, &timeline))
+    timings_in_seconds(results, sequence_entries, timeline)
 }
 
 fn timings_in_seconds(

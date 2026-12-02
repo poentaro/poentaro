@@ -33,6 +33,11 @@ export interface SequenceSelection {
   revealEntryIndex: number
 }
 
+export interface PitchInputPlayback {
+  audio: HTMLAudioElement
+  timings: import('./poentaroWasm').NoteTiming[]
+}
+
 export type PlayScoreInputRange = (
   start: number,
   end: number,
