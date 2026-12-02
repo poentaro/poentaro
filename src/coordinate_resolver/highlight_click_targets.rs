@@ -226,11 +226,7 @@ pub(super) fn resolve_lyric_label_click_target(
     })
 }
 
-/// A lyric syllable's click target is simpler than the targets above: it
-/// always sits on exactly one row (`target.row`) and one grid column
-/// (`target.column_start..target.column_end`), with no bar-line-snapping —
-/// a syllable never touches a bar line — and no bounds check against
-/// `rows.len()`, so it doesn't go through [`resolve_row_range_geometry`].
+/// Resolves a lyric syllable's horizontal span on its single lyric row.
 pub(super) fn resolve_lyric_click_target(
     target: &crate::grid_layout::types::LyricClickTarget,
     rows: &[GridRow],
