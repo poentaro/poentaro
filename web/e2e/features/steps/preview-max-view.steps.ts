@@ -92,3 +92,28 @@ Then('the preview shows more systems than it counted', async ({ page }) => {
 Then('the page view toggle reads {string}', async ({ page }, label: string) => {
   await expect(page.getByTestId('page-view-toggle')).toHaveText(label)
 })
+
+Then('only the score area can scroll', async ({ page }) => {
+  const score = page.locator('.preview-pages--max')
+  await expect(score.locator('.preview-page')).toHaveCount(1)
+
+  // Browser-driven reveals can scroll overflow:hidden ancestors. Try that
+  // same programmatic scroll on the pane containing the floating controls.
+  const scroll = await score.evaluate((pages) => {
+    const pane = pages.closest<HTMLElement>('.pane--preview')
+    if (!pane) throw new Error('Preview pane is missing')
+    pages.scrollTop = pages.scrollHeight
+    const scoreOffset = pages.scrollTop
+    pane.scrollTop = pane.scrollHeight
+    pages.scrollTop = 0
+    return {
+      scoreOffset,
+      paneOffset: pane.scrollTop,
+      scoreTop: pages.scrollTop,
+    }
+  })
+
+  expect(scroll.scoreOffset).toBeGreaterThan(0)
+  expect(scroll.paneOffset).toBe(0)
+  expect(scroll.scoreTop).toBe(0)
+})
