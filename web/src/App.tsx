@@ -13,12 +13,6 @@ import {
   showsSharedViewerNotice,
 } from './components/SharedViewerNotice'
 import { useAppController } from './hooks/useAppController'
-import './App.css'
-import './file-switcher.css'
-import './preview.css'
-import './shared-viewer.css'
-import './preview-toolbar.css'
-import './preview-play-controls.css'
 export default function App() {
   const {
     store,
@@ -116,6 +110,8 @@ export default function App() {
     measureAudioPlaying,
     measureAudioNoteTimings,
     measureAudioElement,
+    measureAudioCountIn,
+    playRhythmRange,
     measureSpans,
     selectedSequenceRange,
     sequenceJumpToolbarProps,
@@ -388,6 +384,10 @@ export default function App() {
           noteTimings={noteTimings}
           measureAudioNoteTimings={measureAudioNoteTimings}
           measureAudioElement={measureAudioElement}
+          measureAudioCountIn={measureAudioCountIn}
+          metronomeEnabled={metronomeEnabled}
+          setMetronomeEnabled={setMetronomeEnabled}
+          playRhythmRange={playRhythmRange}
           noPartsSelected={noPartsSelected}
           staffNotation={staffNotation}
           previewLayout={previewLayout}

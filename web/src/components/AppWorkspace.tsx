@@ -21,80 +21,81 @@ import { type FocusedPart, PartFocusMenu } from './partFocus/PartFocusMenu'
 import { ScoreOrderToggle } from './ScoreOrderToggle'
 import { SlurIcon } from './SlurIcon'
 import { TieIcon } from './TieIcon'
-
-export function AppWorkspace({
-  editorCollapsed,
-  setEditorCollapsed,
-  hideEditor,
-  fileSwitchLoading,
-  editorRef,
-  partFocusHandleRef,
-  fileId,
-  source,
-  handleSourceChange,
-  handleFormatScore,
-  handleEditSelection,
-  describeSelection,
-  readOnly,
-  diagnostics,
-  diagnosticViewZones,
-  measureSpans,
-  setSelectedLineRange,
-  notifySelection,
-  setEditPartsOpen,
-  setEditMetadataOpen,
-  forceSave,
-  measureAudioPlaying,
-  stopMeasurePlayback,
-  selectedMeasureRange,
-  measureAudioGenerating,
-  soundfontReady,
-  playSelectedMeasures,
-  notePlaybackSelectionActive,
-  playNoteSelection,
-  editPartsOpen,
-  partDeclarations,
-  parts,
-  handlePartDeclarationChange,
-  handleShiftPartOctave,
-  previewInstrument,
-  previewPercussion,
-  stopPreviewInstrument,
-  previewAudioPlaying,
-  editMetadataOpen,
-  parsedMetadata,
-  metadataPresetName,
-  handleMetadataFieldChange,
-  documents,
-  highlightedDocuments,
-  rendering,
-  handleSectionJump,
-  handleNoteRangeSelect,
-  handleEditorSelectionChange,
-  selectedNoteCells,
-  selectedNoteByteRanges,
-  noteSpans,
-  handleLyricRangeSelect,
-  handleLyricEditorSelectionChange,
-  selectedLyricCells,
-  lyricSpans,
-  handleMeasureRangeSelect,
-  audioGenerating,
-  wavUrl,
-  wavFilename,
-  mp3Exporting,
-  mp3Url,
-  mp3Filename,
-  onRequestAudioDownload,
-  noteTimings,
-  measureAudioNoteTimings,
-  measureAudioElement,
-  noPartsSelected,
-  staffNotation,
-  previewLayout,
-  partToggles,
-  onPartFocusDraftChange,
-}: AppWorkspaceProps) {
+import { useScoreInputControls } from './useScoreInputControls'
+export function AppWorkspace(props: AppWorkspaceProps) {
+  const {
+    editorCollapsed,
+    setEditorCollapsed,
+    hideEditor,
+    fileSwitchLoading,
+    editorRef,
+    partFocusHandleRef,
+    fileId,
+    source,
+    handleSourceChange,
+    handleFormatScore,
+    handleEditSelection,
+    describeSelection,
+    readOnly,
+    diagnostics,
+    diagnosticViewZones,
+    measureSpans,
+    setSelectedLineRange,
+    notifySelection,
+    setEditPartsOpen,
+    setEditMetadataOpen,
+    forceSave,
+    measureAudioPlaying,
+    stopMeasurePlayback,
+    selectedMeasureRange,
+    measureAudioGenerating,
+    soundfontReady,
+    playSelectedMeasures,
+    notePlaybackSelectionActive,
+    playNoteSelection,
+    editPartsOpen,
+    partDeclarations,
+    parts,
+    handlePartDeclarationChange,
+    handleShiftPartOctave,
+    previewInstrument,
+    previewPercussion,
+    stopPreviewInstrument,
+    previewAudioPlaying,
+    editMetadataOpen,
+    parsedMetadata,
+    metadataPresetName,
+    handleMetadataFieldChange,
+    documents,
+    highlightedDocuments,
+    rendering,
+    handleSectionJump,
+    handleNoteRangeSelect,
+    handleEditorSelectionChange,
+    selectedNoteCells,
+    selectedNoteByteRanges,
+    noteSpans,
+    handleLyricRangeSelect,
+    handleLyricEditorSelectionChange,
+    selectedLyricCells,
+    lyricSpans,
+    handleMeasureRangeSelect,
+    audioGenerating,
+    wavUrl,
+    wavFilename,
+    mp3Exporting,
+    mp3Url,
+    mp3Filename,
+    onRequestAudioDownload,
+    noteTimings,
+    measureAudioNoteTimings,
+    measureAudioElement,
+    noPartsSelected,
+    staffNotation,
+    previewLayout,
+    partToggles,
+    onPartFocusDraftChange,
+  } = props
   const staffView = staffClefFor(staffNotation.notation) !== undefined
   const { fullscreen: previewFullscreen, setFullscreen } = previewLayout
   const [editorPaneEl, setEditorPaneEl] = useState<HTMLDivElement | null>(null)
@@ -111,6 +112,7 @@ export function AppWorkspace({
   >(null)
   const [previewSelectionPending, setPreviewSelectionPending] = useState(false)
   const [focusedPart, setFocusedPart] = useState<FocusedPart | null>(null)
+  const scoreInput = useScoreInputControls(props, selectionByteRanges)
   const describedSelection = useSelectionPitchDescription(
     // Synced/shared views never mount the editor, so its selection never
     // reports in; fall back to the preview's own note selection there.
@@ -161,9 +163,9 @@ export function AppWorkspace({
       setEditorCollapsed(() => true)
     }
   }, [setEditorCollapsed])
-
   return (
     <main className="workspace" data-preview-fullscreen={previewFullscreen}>
+      {scoreInput.dialog}
       <section
         className={`pane pane--editor pane--collapsible${editorCollapsed ? ' pane--editor-collapsed' : ''}`}
       >
@@ -190,6 +192,7 @@ export function AppWorkspace({
                         measureIndex={selectedMeasureRange?.revealMeasureIndex}
                         onChoose={setFocusedPart}
                       />
+                      {scoreInput.buttons}
                       <EditorToolbarButton
                         label="Octave up"
                         icon={<ChevronUp size={14} aria-hidden="true" />}

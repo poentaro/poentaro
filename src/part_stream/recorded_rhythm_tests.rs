@@ -1,0 +1,53 @@
+const MELODY_AND_BASS: &str = r#"parts ["Melody" [M]: notes, "Bass" [B]: notes],
+
+score """
+    [M]   1  2 3 4   // intro
+    [B] 1 1 1 1
+
+    [M] 5 6 7 1 // second
+    [B] 1 1 1 1
+    """,
+"#;
+
+#[test]
+fn recorded_rhythm_uses_playback_seconds_and_rewrites_only_the_target_measure() {
+    let take = super::apply_recorded_rhythm(MELODY_AND_BASS, "M", 0, 0, &[0.25, 0.625], 1).unwrap();
+    assert_eq!(
+        take.source,
+        MELODY_AND_BASS.replace("1  2 3 4", "0_ 0_. 0_. - -")
+    );
+    let start = take.onsets[0][0].start_byte as usize;
+    let end = take.onsets[0][0].end_byte as usize;
+    assert_eq!(&take.source[start..end], "0_.");
+}
+
+#[test]
+fn a_recorded_onset_crossing_a_barline_reenters_as_one_tied_pitch() {
+    let take = super::apply_recorded_rhythm(MELODY_AND_BASS, "M", 0, 1, &[1.5, 2.5], 2).unwrap();
+    assert_eq!(take.onsets.len(), 2);
+    assert_eq!(take.onsets[0].len(), 2);
+    let pitched = crate::source_edit::reenter_pitch(
+        &take.source,
+        "M",
+        &take.onsets[0],
+        &crate::ast::parsed::NumberedPitch::Three,
+        0,
+        true,
+    );
+    assert!(pitched.source.contains("[M]   0 - - 3~"));
+    assert!(pitched.source.contains("[M] 3 0 - -"));
+    crate::compile(&pitched.source, "take.poentaro", &[]).unwrap();
+}
+
+#[test]
+fn pitch_entry_finds_recorded_rests_hidden_by_engraving() {
+    let take = super::apply_recorded_rhythm(MELODY_AND_BASS, "M", 0, 0, &[0.25], 2).unwrap();
+    let onset = take.onsets[0][0].start_byte as usize;
+    let visible =
+        crate::note_spans::list_note_spans_from_source(&take.source, "take.poentaro", None)
+            .unwrap();
+    assert!(!visible.spans.iter().any(|span| span.start == Some(onset)));
+    let pitchable =
+        crate::note_spans::list_pitch_input_spans(&take.source, "take.poentaro").unwrap();
+    assert!(pitchable.spans.iter().any(|span| span.start == Some(onset)));
+}

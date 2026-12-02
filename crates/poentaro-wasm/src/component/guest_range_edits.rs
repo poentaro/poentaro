@@ -25,6 +25,85 @@ pub(super) fn toggle_range_tie(source: String, ranges: Vec<ByteRange>) -> RangeE
     edit_ranges(&source, ranges, poentaro::source_edit::toggle_range_tie)
 }
 
+pub(super) fn list_pitch_input_spans(source: String) -> ListNoteSpansResponse {
+    super::selection_span_conversion::list_note_spans_response_to_wit(
+        crate::responses::list_pitch_input_spans_response(&source),
+    )
+}
+
+pub(super) fn reenter_pitch(
+    source: String,
+    part: String,
+    ranges: Vec<ByteRange>,
+    pitch: ReentryPitch,
+    tie_fragments: bool,
+) -> RangeEditResponse {
+    use poentaro::ast::parsed::NumberedPitch;
+    let degree = match pitch.degree {
+        PitchDegree::One => NumberedPitch::One,
+        PitchDegree::Two => NumberedPitch::Two,
+        PitchDegree::Three => NumberedPitch::Three,
+        PitchDegree::Four => NumberedPitch::Four,
+        PitchDegree::Five => NumberedPitch::Five,
+        PitchDegree::Six => NumberedPitch::Six,
+        PitchDegree::Seven => NumberedPitch::Seven,
+    };
+    edit_ranges(&source, ranges, |source, ranges| {
+        poentaro::source_edit::reenter_pitch(
+            source,
+            &part,
+            ranges,
+            &degree,
+            pitch.octave,
+            tie_fragments,
+        )
+    })
+}
+
+#[cfg(feature = "midi")]
+pub(super) fn apply_recorded_rhythm(
+    source: String,
+    recording: RhythmRecording,
+) -> Option<RhythmTake> {
+    let grid = match recording.grid {
+        RhythmGrid::Quarter => 4,
+        RhythmGrid::Eighth => 2,
+        RhythmGrid::Sixteenth => 1,
+    };
+    let take = poentaro::part_stream::apply_recorded_rhythm(
+        &source,
+        &recording.part,
+        recording.first_measure as usize,
+        recording.last_measure as usize,
+        &recording.onsets_seconds,
+        grid,
+    )?;
+    Some(RhythmTake {
+        source: take.source,
+        onsets: take
+            .onsets
+            .into_iter()
+            .map(|onset| RhythmOnset {
+                fragments: onset
+                    .into_iter()
+                    .map(|range| ByteRange {
+                        start_byte: range.start_byte,
+                        end_byte: range.end_byte,
+                    })
+                    .collect(),
+            })
+            .collect(),
+    })
+}
+
+#[cfg(not(feature = "midi"))]
+pub(super) fn apply_recorded_rhythm(
+    _source: String,
+    _recording: RhythmRecording,
+) -> Option<RhythmTake> {
+    None
+}
+
 /// Runs a range edit with the guest's ranges and result.
 fn edit_ranges(
     source: &str,

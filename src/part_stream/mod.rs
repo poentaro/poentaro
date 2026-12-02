@@ -24,6 +24,8 @@ mod extract;
 mod focus;
 mod format;
 mod lyrics;
+#[cfg(all(test, feature = "midi"))]
+mod recorded_rhythm_tests;
 mod selection;
 mod split;
 #[cfg(test)]
@@ -32,6 +34,8 @@ mod timing;
 
 use crate::ast::parsed::{PartDecl, PartKind};
 use crate::error::Span;
+#[cfg(feature = "midi")]
+pub use apply::{apply_recorded_rhythm, RecordedRhythmTake};
 use document::ScoreDocument;
 use editable::editable_part;
 pub use focus::{part_focus_measures, FocusMeasure};

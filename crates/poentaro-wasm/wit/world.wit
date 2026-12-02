@@ -1294,6 +1294,42 @@ world poentaro-wasm {
     // notes, or — if there are none — ties the selected same-pitch neighbours.
     export toggle-range-tie: func(source: string, ranges: list<byte-range>) -> range-edit-response;
 
+    enum pitch-degree {
+        one, two, three, four, five, six, seven,
+    }
+
+    record reentry-pitch {
+        degree: pitch-degree,
+        octave: s8,
+    }
+
+    export list-pitch-input-spans: func(source: string) -> list-note-spans-response;
+
+    export reenter-pitch: func(source: string, part: string, ranges: list<byte-range>, pitch: reentry-pitch, tie-fragments: bool) -> range-edit-response;
+
+    enum rhythm-grid {
+        quarter, eighth, sixteenth,
+    }
+
+    record rhythm-onset {
+        fragments: list<byte-range>,
+    }
+
+    record rhythm-take {
+        source: string,
+        onsets: list<rhythm-onset>,
+    }
+
+    record rhythm-recording {
+        part: string,
+        first-measure: u32,
+        last-measure: u32,
+        onsets-seconds: list<f64>,
+        grid: rhythm-grid,
+    }
+
+    export apply-recorded-rhythm: func(source: string, recording: rhythm-recording) -> option<rhythm-take>;
+
     export format-score: func(source: string) -> string;
 
     // ==================== part stream editing ====================

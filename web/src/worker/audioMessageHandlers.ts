@@ -192,6 +192,7 @@ export async function handleGenerateMeasureRangeAudio(
         type: 'measureRangeAudio',
         id: msg.id,
         wav: wavBuffer,
+        countInSeconds: wavResult.val.countInSeconds,
         noteTimings: offsetS
           ? shiftNoteTimings(fullRangeNoteTimings, offsetS)
           : fullRangeNoteTimings,

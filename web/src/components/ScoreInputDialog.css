@@ -1,0 +1,58 @@
+.score-input-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: rgb(0 0 0 / 38%);
+}
+
+.score-input-dialog {
+  position: fixed;
+  inset: 50% auto auto 50%;
+  translate: -50% -50%;
+  z-index: 101;
+  width: min(26rem, calc(100vw - 2rem));
+  max-height: calc(100dvh - 2rem);
+  overflow: auto;
+  padding: 1.25rem;
+  border-radius: 0.75rem;
+  background: Canvas;
+  color: CanvasText;
+  box-shadow: 0 0.75rem 2.5rem rgb(0 0 0 / 24%);
+}
+
+.score-input-dialog h2 {
+  margin: 0;
+  font-size: 1.25rem;
+}
+
+.score-input-dialog pre {
+  white-space: pre-wrap;
+}
+
+.score-input-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+
+.score-input-keyboard {
+  display: grid;
+  grid-template-columns: repeat(11, minmax(0, 1fr));
+  gap: 0.2rem;
+  margin: 1rem 0;
+  padding: 0;
+  list-style: none;
+  text-align: center;
+}
+
+.score-input-keyboard li {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.score-input-keyboard kbd {
+  padding: 0.25rem 0;
+  border: 1px solid GrayText;
+  border-radius: 0.25rem;
+}

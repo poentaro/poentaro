@@ -75,6 +75,159 @@ pub(super) fn apply(source: &str, abbreviation: &str, stream: &str) -> PartStrea
     }
 }
 
+/// Splices a rhythm take into the selected part's existing measure range.
+#[cfg(feature = "midi")]
+pub fn apply_recorded_rhythm(
+    source: &str,
+    abbreviation: &str,
+    first_measure: usize,
+    last_measure: usize,
+    onsets: &[f64],
+    grid: u32,
+) -> Option<RecordedRhythmTake> {
+    use crate::source_edit::quantize_recorded_rhythm;
+
+    let document = ScoreDocument::load(source).ok()?;
+    let index = find_part(&document, abbreviation).ok()?;
+    let declaration = document.declarations.get(index)?;
+    if declaration.kind != crate::ast::parsed::PartKind::Notes
+        || declaration.follow_target.is_some()
+    {
+        return None;
+    }
+    let part = editable_part(&document, index).ok()?;
+    let measures = document.measures.get(first_measure..=last_measure)?;
+    let durations = measures
+        .iter()
+        .map(|measure| measure.capacity)
+        .collect_vec();
+    let score_onsets =
+        recorded_score_onsets(source, first_measure, last_measure, &durations, onsets)?;
+    let rhythm = quantize_recorded_rhythm(&durations, &score_onsets, grid)?;
+    let chunks = rhythm
+        .iter()
+        .map(|events| {
+            events
+                .iter()
+                .map(|event| recorded_rest(event.duration))
+                .collect_vec()
+        })
+        .collect_vec();
+    let edits = measures
+        .iter()
+        .zip(&chunks)
+        .enumerate()
+        .filter_map(|(offset, (measure, events))| {
+            measure_edit(
+                source,
+                measure,
+                &part,
+                abbreviation,
+                measure
+                    .written_line(index)
+                    .and_then(|_| part.chunks.get(first_measure + offset)),
+                Some(&events.join(" ")),
+            )
+        })
+        .collect();
+    let source = splice(source, edits);
+    let updated = ScoreDocument::load(&source).ok()?;
+    let onsets = recorded_onset_ranges(&updated, index, first_measure, &rhythm, &chunks)?;
+    Some(RecordedRhythmTake { source, onsets })
+}
+
+#[cfg(feature = "midi")]
+fn recorded_onset_ranges(
+    document: &ScoreDocument,
+    part: usize,
+    first_measure: usize,
+    rhythm: &[Vec<crate::source_edit::RecordedRhythmEvent>],
+    chunks: &[Vec<String>],
+) -> Option<Vec<Vec<crate::source_edit::ByteRange>>> {
+    use crate::source_edit::{ByteRange, RecordedRhythmEventKind};
+
+    let mut onsets: Vec<Vec<ByteRange>> = Vec::new();
+    for (offset, (events, tokens)) in rhythm.iter().zip(chunks).enumerate() {
+        let line = document
+            .measures
+            .get(first_measure + offset)?
+            .written_line(part)?;
+        let mut start = line.content_start;
+        for (event, token) in events.iter().zip(tokens) {
+            let end = start + token.len();
+            let range = ByteRange {
+                start_byte: u32::try_from(start).ok()?,
+                end_byte: u32::try_from(end).ok()?,
+            };
+            match event.kind {
+                RecordedRhythmEventKind::Silence => {}
+                RecordedRhythmEventKind::Onset => onsets.push(vec![range]),
+                RecordedRhythmEventKind::Continuation => onsets.last_mut()?.push(range),
+            }
+            start = end + 1;
+        }
+    }
+    Some(onsets)
+}
+
+/// Convert audio timestamps to the same subdivision grid used by score edits.
+#[cfg(feature = "midi")]
+fn recorded_score_onsets(
+    source: &str,
+    first_measure: usize,
+    last_measure: usize,
+    durations: &[u32],
+    onsets: &[f64],
+) -> Option<Vec<f64>> {
+    let score = crate::compile(source, "input.poentaro", &[]).ok()?;
+    let range = crate::midi::build_measure_range_score(&score, first_measure, last_measure)?;
+    let timeline = crate::midi::PlaybackTimeline::new(&range.measures).ok()?;
+    let boundaries = timeline
+        .measure_start_ticks
+        .iter()
+        .copied()
+        .tuple_windows()
+        .zip(durations)
+        .flat_map(|((start, end), &duration)| {
+            (0..duration).map(move |offset| {
+                start + ((u64::from(end - start) * u64::from(offset)) / u64::from(duration)) as u32
+            })
+        })
+        .chain(timeline.measure_start_ticks.last().copied())
+        .map(|tick| timeline.seconds_at(tick))
+        .collect_vec();
+    Some(
+        onsets
+            .iter()
+            .filter_map(|&onset| {
+                let upper = boundaries.partition_point(|&seconds| seconds <= onset);
+                let lower = upper.checked_sub(1)?;
+                let (start, end) = (*boundaries.get(lower)?, *boundaries.get(upper)?);
+                Some(lower as f64 + (onset - start) / (end - start))
+            })
+            .collect(),
+    )
+}
+
+#[cfg(feature = "midi")]
+pub struct RecordedRhythmTake {
+    pub source: String,
+    pub onsets: Vec<Vec<crate::source_edit::ByteRange>>,
+}
+
+/// A single rest head and optional extensions, so a single pitch press can
+/// replace the entire event even when it lasts longer than a beat.
+#[cfg(feature = "midi")]
+fn recorded_rest(duration: u32) -> String {
+    let (head, extensions) = match duration % 4 {
+        0 => ("0", duration / 4 - 1),
+        1 => ("0=", duration / 4),
+        2 => ("0_", duration / 4),
+        _ => ("0_.", duration / 4),
+    };
+    format!("{head}{}", " -".repeat(extensions as usize))
+}
+
 /// New measures past the last one, indented like the score's lines. A score
 /// with no measures may be an empty raw string, whose closing quotes keep their
 /// own line, or `""`, which becomes a raw string since measures span lines.

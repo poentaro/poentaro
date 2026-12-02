@@ -53,6 +53,7 @@ export function useMeasureAudioPlayback({
   >([])
   const [measureAudioElement, setMeasureAudioElement] =
     useState<HTMLAudioElement | null>(null)
+  const [measureAudioCountIn, setMeasureAudioCountIn] = useState(0)
   const currentMeasureAudioRef = useRef<HTMLAudioElement | null>(null)
   const measureAudioRequestIdRef = useRef(0)
   const latestMeasureAudioIdRef = useRef(0)
@@ -62,7 +63,11 @@ export function useMeasureAudioPlayback({
   metronomeEnabledRef.current = metronomeEnabled
 
   const setNextMeasureWavUrl = useCallback(
-    (next: string | null, nextNoteTimings: NoteTiming[] = []) => {
+    (
+      next: string | null,
+      nextNoteTimings: NoteTiming[] = [],
+      countInSeconds = 0,
+    ) => {
       if (currentMeasureAudioRef.current) {
         currentMeasureAudioRef.current.pause()
         currentMeasureAudioRef.current = null
@@ -72,18 +77,27 @@ export function useMeasureAudioPlayback({
       }
       measureWavUrlRef.current = next
       setMeasureAudioNoteTimings(nextNoteTimings)
+      setMeasureAudioCountIn(countInSeconds)
       if (next) {
         const audio = new Audio(next)
         currentMeasureAudioRef.current = audio
         setMeasureAudioElement(audio)
-        audio.addEventListener('play', () => setMeasureAudioPlaying(true))
-        audio.addEventListener('ended', () => {
-          setMeasureAudioPlaying(false)
+        const finish = () => {
+          if (currentMeasureAudioRef.current !== audio) return
           currentMeasureAudioRef.current = null
           setMeasureAudioElement(null)
+          setMeasureAudioPlaying(false)
+        }
+        audio.addEventListener('play', () => {
+          if (currentMeasureAudioRef.current === audio)
+            setMeasureAudioPlaying(true)
         })
-        audio.addEventListener('pause', () => setMeasureAudioPlaying(false))
-        audio.play().catch(() => {})
+        audio.addEventListener('ended', finish)
+        audio.addEventListener('pause', () => {
+          if (currentMeasureAudioRef.current === audio)
+            setMeasureAudioPlaying(false)
+        })
+        audio.play().catch(finish)
       } else {
         setMeasureAudioElement(null)
       }
@@ -92,10 +106,13 @@ export function useMeasureAudioPlayback({
   )
 
   const stopMeasurePlayback = useCallback(() => {
+    latestMeasureAudioIdRef.current = ++measureAudioRequestIdRef.current
+    setMeasureAudioGenerating(false)
     if (currentMeasureAudioRef.current) {
       currentMeasureAudioRef.current.pause()
       currentMeasureAudioRef.current = null
     }
+    setMeasureAudioElement(null)
     setMeasureAudioPlaying(false)
   }, [])
 
@@ -282,7 +299,27 @@ export function useMeasureAudioPlayback({
     [playMeasureRange, playSelectedSequenceEntry],
   )
 
+  const playRhythmRange = useCallback(
+    (start: number, end: number) => {
+      stopMeasurePlayback()
+      playMeasureRange(
+        start,
+        end,
+        false,
+        false,
+        undefined,
+        undefined,
+        undefined,
+        undefined,
+        true,
+      )
+    },
+    [playMeasureRange, stopMeasurePlayback],
+  )
+
   return {
+    playRhythmRange,
+    measureAudioCountIn,
     measureAudioGenerating,
     setMeasureAudioGenerating,
     measureAudioPlaying,

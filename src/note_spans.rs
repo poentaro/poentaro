@@ -81,6 +81,23 @@ pub fn list_note_spans_from_source(
     filename: &str,
     enabled_tracks: Option<&[String]>,
 ) -> Result<NoteSpansResult, IrrecoverableError> {
+    list_source_spans(source, filename, enabled_tracks, false)
+}
+
+/// Source spans for pitch entry, including resting rows hidden by engraving.
+pub fn list_pitch_input_spans(
+    source: &str,
+    filename: &str,
+) -> Result<NoteSpansResult, IrrecoverableError> {
+    list_source_spans(source, filename, None, true)
+}
+
+fn list_source_spans(
+    source: &str,
+    filename: &str,
+    enabled_tracks: Option<&[String]>,
+    include_resting_rows: bool,
+) -> Result<NoteSpansResult, IrrecoverableError> {
     let mut score = crate::compile(source, filename, &[])?;
     crate::filters::apply_track_filter(&mut score, enabled_tracks);
 
@@ -96,7 +113,7 @@ pub fn list_note_spans_from_source(
     for (measure_index, measure) in score.measures.iter().enumerate() {
         let visible = visible_part_indices(measure);
         for (part_idx, part_row) in measure.parts.iter().enumerate() {
-            if !visible.contains(&part_idx) {
+            if !include_resting_rows && !visible.contains(&part_idx) {
                 continue;
             }
             let Some(state) = states.get_mut(part_idx) else {
