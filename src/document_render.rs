@@ -58,6 +58,20 @@ impl InputPreview {
     }
 }
 
+fn compile_document(
+    score: &Score,
+    expanded: Option<&ExpandedScore>,
+    input_preview: Option<InputPreview>,
+) -> crate::compiler::CompileResult {
+    match (input_preview, expanded) {
+        (Some(preview), _) => preview.compile(score),
+        (None, Some(expanded)) => {
+            crate::compiler::compile_expanded(score, &expanded.score, &expanded.origins)
+        }
+        (None, None) => crate::compiler::compile(score),
+    }
+}
+
 /// Lays `score` out on `page_layout` and renders each page, with
 /// `highlighted_measure_ranges` (disjoint, inclusive) highlighted.
 fn render_documents(
@@ -68,13 +82,7 @@ fn render_documents(
     expanded: Option<&ExpandedScore>,
     input_preview: Option<InputPreview>,
 ) -> Result<DocumentsResult, IrrecoverableError> {
-    let compile_result = match (input_preview, expanded) {
-        (Some(preview), _) => preview.compile(score),
-        (None, Some(expanded)) => {
-            crate::compiler::compile_expanded(score, &expanded.score, &expanded.origins)
-        }
-        (None, None) => crate::compiler::compile(score),
-    };
+    let compile_result = compile_document(score, expanded, input_preview);
     let RenderView {
         note_labels,
         page_layout,
