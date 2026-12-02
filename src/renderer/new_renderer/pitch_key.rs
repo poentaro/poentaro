@@ -3,8 +3,14 @@ use crate::ast::parsed::{Accidental, NumberedPitch};
 use crate::compositor::types::{AbsoluteContent, AbsoluteElement, FontFamily};
 use crate::renderer::new_types::SvgDocument;
 
+/// A pitch-entry key's engraved degree and its spoken label.
+pub struct PitchKeyRender {
+    pub document: SvgDocument,
+    pub label: String,
+}
+
 /// Engrave an isolated scale degree using the score's note-head and octave-dot glyphs.
-pub fn render_pitch_key(pitch: &NumberedPitch, octave: i8) -> (SvgDocument, String) {
+pub fn render_pitch_key(pitch: &NumberedPitch, octave: i8) -> PitchKeyRender {
     let font_size = 14.0;
     let font_family = FontFamily::Monospace;
     let digit = pitch.to_digit();
@@ -56,5 +62,5 @@ pub fn render_pitch_key(pitch: &NumberedPitch, octave: i8) -> (SvgDocument, Stri
         ..=-2 => format!("{digit}, {} octaves down", octave.unsigned_abs()),
         2.. => format!("{digit}, {octave} octaves up"),
     };
-    (document, label)
+    PitchKeyRender { document, label }
 }

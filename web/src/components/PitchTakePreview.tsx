@@ -4,9 +4,8 @@ import {
   tagFromElement,
   tagSelector,
 } from '../dataAttributes'
-import type { NoteCellIn, PitchInputPreview } from '../poentaroWasm'
+import type { NoteCellIn, PitchInputPreview, PitchStep } from '../poentaroWasm'
 import type { PitchInputPlayback } from '../types'
-import type { PitchStep } from '../utils/scorePitchInput'
 import { renderSvgDocument } from './PreviewSvgRenderer'
 import { PLAYBACK_CURSOR_FILL, usePlaybackCursor } from './usePlaybackCursor'
 

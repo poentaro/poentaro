@@ -76,7 +76,7 @@ pub(super) fn render_pitch_input(
     part: String,
     range: MeasureRangeIn,
 ) -> Option<PitchInputPreview> {
-    let (documents, spans) =
+    let poentaro::PitchInputRender { documents, spans } =
         poentaro::render_pitch_input(&source, &part, range.start as usize, range.end as usize)?;
     let ListNoteSpansResponse::Ok(spans) =
         super::selection_span_conversion::list_note_spans_response_to_wit(
@@ -121,10 +121,11 @@ fn numbered_pitch(degree: PitchDegree) -> poentaro::ast::parsed::NumberedPitch {
 }
 
 pub(super) fn render_pitch_key(pitch: ReentryPitch) -> PitchKeyGlyph {
-    let (document, label) = poentaro::renderer::new_renderer::render_pitch_key(
-        &numbered_pitch(pitch.degree),
-        pitch.octave,
-    );
+    let poentaro::renderer::new_renderer::PitchKeyRender { document, label } =
+        poentaro::renderer::new_renderer::render_pitch_key(
+            &numbered_pitch(pitch.degree),
+            pitch.octave,
+        );
     PitchKeyGlyph {
         document: super::svg_flatten::svg_document_to_wit(
             &crate::svg_types_convert::svg_document_to_out(&document),

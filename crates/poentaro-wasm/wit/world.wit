@@ -1305,6 +1305,48 @@ world poentaro-wasm {
 
     export list-pitch-input-spans: func(source: string) -> list-note-spans-response;
 
+    // One note pitch entry stops at: every byte range it rewrites at once
+    // (a tied run's fragments, or a recorded onset's).
+    record pitch-step {
+        measure-index: u32,
+        ranges: list<byte-range>,
+        // Entering a pitch also ties the fragments (a recorded onset
+        // crossing a barline is written as untied rests).
+        tie-fragments: bool,
+    }
+
+    record pitch-steps {
+        steps: list<pitch-step>,
+        // The step to start at; none when no step lies at or after the start.
+        cursor: option<u32>,
+    }
+
+    // The rhythm take a pitch entry follows.
+    record recorded-onsets {
+        part: string,
+        onsets: list<rhythm-onset>,
+    }
+
+    // The pitch entry steps of `part` within `range`, starting at `start`.
+    export pitch-input-steps: func(source: string, part: string, start: note-span, recorded: option<recorded-onsets>, range: measure-range-in) -> pitch-steps;
+    // `steps` after the step at `cursor` was rewritten into `replacements`.
+    export remap-pitch-steps: func(steps: list<pitch-step>, cursor: u32, replacements: list<byte-range>) -> list<pitch-step>;
+
+    record pitch-key {
+        key: string,
+        pitch: reentry-pitch,
+    }
+
+    // The pitch keys moved `shift` scale steps, clamped to an octave either way.
+    record pitch-keyboard {
+        shift: s8,
+        keys: list<pitch-key>,
+        can-shift-down: bool,
+        can-shift-up: bool,
+    }
+
+    export pitch-keys: func(shift: s8) -> pitch-keyboard;
+
     record pitch-input-preview {
         documents: list<svg-document>,
         spans: list<note-span>,

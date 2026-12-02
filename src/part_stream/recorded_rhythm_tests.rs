@@ -117,7 +117,9 @@ fn rhythm_and_pitch_previews_keep_written_measure_numbers() {
 
     let take = super::apply_recorded_rhythm(MELODY_AND_BASS, "M", 1, 1, &[0.25], 2).unwrap();
     let rhythm = take.preview("M", 1, 1).unwrap();
-    let (pitch, _) = crate::render_pitch_input(&take.source, "M", 1, 1).unwrap();
+    let pitch = crate::render_pitch_input(&take.source, "M", 1, 1)
+        .unwrap()
+        .documents;
     for documents in [rhythm, pitch] {
         assert!(documents.iter().any(|doc| has_number(&doc.elements, "2")));
         assert!(!documents.iter().any(|doc| has_number(&doc.elements, "1")));

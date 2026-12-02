@@ -12,7 +12,7 @@ use crate::error::Span;
 /// them to a single min/max span would sweep in unrelated notes/parts sitting
 /// between the disjoint pieces (e.g. another part's line in between two
 /// selected measures of this one).
-#[derive(Debug, Clone, Copy)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct ByteRange {
     pub start_byte: u32,
     pub end_byte: u32,

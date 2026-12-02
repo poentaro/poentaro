@@ -197,26 +197,29 @@ fn render_input_preview(
     .map(|result| result.documents)
 }
 
+/// The pitch-entry engraving, and its notes' spans keyed to its note IDs.
+pub struct PitchInputRender {
+    pub documents: Vec<crate::renderer::new_types::SvgDocument>,
+    pub spans: crate::NoteSpansResult,
+}
+
 /// Engrave the selected part and measures, keeping individual rests available
-/// as pitch targets. The spans are keyed to this engraving's note IDs.
+/// as pitch targets.
 #[cfg(feature = "midi")]
 pub fn render_pitch_input(
     source: &str,
     part: &str,
     start: usize,
     end: usize,
-) -> Option<(
-    Vec<crate::renderer::new_types::SvgDocument>,
-    crate::NoteSpansResult,
-)> {
+) -> Option<PitchInputRender> {
     let score = crate::compile(source, "pitch-preview.poentaro", &[]).ok()?;
     let mut range = crate::midi::build_measure_range_score(&score, start, end)?;
     let first_measure = start.min(end).min(score.measures.len().saturating_sub(1));
     crate::apply_track_filter(&mut range, Some(&[part.to_owned()]));
-    Some((
-        render_input_preview(&mut range, first_measure, true).ok()?,
-        crate::note_spans::collect_note_spans(&range, false),
-    ))
+    Some(PitchInputRender {
+        documents: render_input_preview(&mut range, first_measure, true).ok()?,
+        spans: crate::note_spans::collect_note_spans(&range, false),
+    })
 }
 
 #[cfg(feature = "pdf")]

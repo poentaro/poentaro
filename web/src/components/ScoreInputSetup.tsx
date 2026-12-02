@@ -1,7 +1,10 @@
 import * as Dialog from '@radix-ui/react-dialog'
 import { DotFilledIcon } from '@radix-ui/react-icons'
-import type { PartDeclaration, PitchInputPreview } from '../poentaroWasm'
-import type { PitchStep } from '../utils/scorePitchInput'
+import type {
+  PartDeclaration,
+  PitchInputPreview,
+  PitchStep,
+} from '../poentaroWasm'
 import { MetronomeToggleButton } from './MetronomeToggleButton'
 import { PitchTakePreview } from './PitchTakePreview'
 import { ScoreInputPartPicker } from './ScoreInputPartPicker'

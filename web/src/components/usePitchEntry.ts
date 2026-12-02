@@ -2,16 +2,12 @@ import { useMemo, useState } from 'react'
 import { usePitchTone } from '../hooks/usePitchTone'
 import {
   type NoteCellIn,
+  type PitchStep,
   poentaroWasm,
   type ReentryPitch,
 } from '../poentaroWasm'
 import type { MeasureSelection, NoteSpan } from '../types'
-import {
-  type PitchStep,
-  pitchInputSteps,
-  type RhythmInputTake,
-  remapPitchSteps,
-} from '../utils/scorePitchInput'
+import type { RhythmInputTake } from '../utils/scorePitchInput'
 import { usePitchKeyboard } from './usePitchKeyboard'
 
 interface PitchEntryOptions {
@@ -51,10 +47,16 @@ export function usePitchEntry({
       note &&
       pitchStart !== undefined &&
       pitchEnd !== undefined
-        ? pitchInputSteps(source, part, note, rhythmTake, {
-            start: pitchStart,
-            end: pitchEnd,
-          })
+        ? poentaroWasm().pitchInputSteps(
+            source,
+            part,
+            note,
+            rhythmTake && {
+              part: rhythmTake.part,
+              onsets: rhythmTake.onsets,
+            },
+            { start: pitchStart, end: pitchEnd },
+          )
         : undefined,
     [ready, note, started, source, part, rhythmTake, pitchStart, pitchEnd],
   )
@@ -79,7 +81,7 @@ export function usePitchEntry({
       )
       if (result.source !== draft) {
         setUndoStack((history) => [...history, { draft, steps, cursor }])
-        setSteps(remapPitchSteps(steps, cursor, result.ranges))
+        setSteps(poentaroWasm().remapPitchSteps(steps, cursor, result.ranges))
         setDraft(result.source)
       }
     }
@@ -146,9 +148,10 @@ export function usePitchEntry({
     current,
     draft,
     preview: pitchPreview,
-    setupTarget: setup?.steps[setup.cursor],
+    setupTarget:
+      setup?.cursor === undefined ? undefined : setup.steps[setup.cursor],
     start: () => {
-      if (!setup || setup.cursor < 0) return false
+      if (setup?.cursor === undefined) return false
       setSteps(setup.steps)
       setCursor(setup.cursor)
       return true

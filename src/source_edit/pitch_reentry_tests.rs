@@ -56,3 +56,21 @@ time=4/4 key=C4 bpm=120
     );
     assert_eq!(result.source, source.replacen("2b,_ 0_", "6'_ 6'_", 1));
 }
+
+#[test]
+fn a_key_tone_keeps_the_parts_octave_in_a_measure_without_the_part() {
+    let source = r#"parts ["Melody" [M]: notes { octave: -1 }, "Bass" [B]: notes],
+        score """
+        [M] 1 2 3 4
+        [B] 1 2 3 4
+
+        [B] 1 2 3 4
+        """,
+        "#;
+    let tone = |measure| pitch_input_tone(source, "M", measure, &NumberedPitch::One, 0);
+    assert_eq!(tone(1), tone(0));
+    assert_eq!(
+        tone(0).map(|midi| midi + 12),
+        pitch_input_tone(source, "B", 0, &NumberedPitch::One, 0)
+    );
+}
