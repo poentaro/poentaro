@@ -220,7 +220,7 @@ pub(crate) fn list_pitch_input_spans_response(source: &str) -> ListNoteSpansResp
     ))
 }
 
-fn note_spans_response(
+pub(crate) fn note_spans_response(
     result: Result<poentaro::note_spans::NoteSpansResult, poentaro::error::IrrecoverableError>,
 ) -> ListNoteSpansResponse {
     match result {

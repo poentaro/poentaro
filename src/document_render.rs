@@ -34,14 +34,25 @@ fn render_documents(
     score: &Score,
     parts: &[PartInfo],
     highlighted_measure_ranges: Option<Vec<MeasureRange>>,
-    note_labels: NoteLabels,
-    page_layout: PageLayout,
+    view: RenderView,
     expanded: Option<&ExpandedScore>,
+    engrave_rests: bool,
 ) -> Result<DocumentsResult, IrrecoverableError> {
     let compile_result = expanded.map_or_else(
-        || crate::compiler::compile(score),
+        || {
+            if engrave_rests {
+                crate::compiler::compile_for_pitch_input(score)
+            } else {
+                crate::compiler::compile(score)
+            }
+        },
         |expanded| crate::compiler::compile_expanded(score, &expanded.score, &expanded.origins),
     );
+    let RenderView {
+        note_labels,
+        page_layout,
+        ..
+    } = view;
     let written_score = score;
     let score = expanded.map_or(score, |expanded| &expanded.score);
     let mut config = crate::render_config::RenderConfig::from_metadata(&score.metadata);
@@ -120,12 +131,43 @@ fn render_documents(
 pub(crate) fn render_rhythm_preview(
     score: &mut Score,
 ) -> Result<Vec<crate::renderer::new_types::SvgDocument>, IrrecoverableError> {
+    render_input_preview(score, false)
+}
+
+#[cfg(feature = "midi")]
+fn render_input_preview(
+    score: &mut Score,
+    engrave_rests: bool,
+) -> Result<Vec<crate::renderer::new_types::SvgDocument>, IrrecoverableError> {
     score.metadata.title = None;
     score.metadata.subtitle = None;
     score.metadata.author = None;
-    let layout = PageLayout::Continuous(crate::grid_layout::ContinuousPage { width_pt: 275.0 });
-    render_documents(score, &[], None, NoteLabels::Degrees, layout, None)
-        .map(|result| result.documents)
+    let view = RenderView {
+        page_layout: PageLayout::Continuous(crate::grid_layout::ContinuousPage { width_pt: 275.0 }),
+        ..RenderView::default()
+    };
+    render_documents(score, &[], None, view, None, engrave_rests).map(|result| result.documents)
+}
+
+/// Engrave the selected part and measures, keeping individual rests available
+/// as pitch targets. The spans are keyed to this engraving's note IDs.
+#[cfg(feature = "midi")]
+pub fn render_pitch_input(
+    source: &str,
+    part: &str,
+    start: usize,
+    end: usize,
+) -> Option<(
+    Vec<crate::renderer::new_types::SvgDocument>,
+    crate::NoteSpansResult,
+)> {
+    let score = crate::compile(source, "pitch-preview.poentaro", &[]).ok()?;
+    let mut range = crate::midi::build_measure_range_score(&score, start, end)?;
+    crate::apply_track_filter(&mut range, Some(&[part.to_owned()]));
+    Some((
+        render_input_preview(&mut range, true).ok()?,
+        crate::note_spans::collect_note_spans(&range, false),
+    ))
 }
 
 #[cfg(feature = "pdf")]
@@ -135,14 +177,7 @@ pub(crate) fn render_pdf_pages(
     view: RenderView,
 ) -> Result<Vec<String>, IrrecoverableError> {
     let expanded = view.score_order.expand(score)?;
-    let result = render_documents(
-        score,
-        parts,
-        None,
-        view.note_labels,
-        view.page_layout,
-        expanded.as_ref(),
-    )?;
+    let result = render_documents(score, parts, None, view, expanded.as_ref(), false)?;
     Ok(crate::serializer::serialize(&result.documents, None))
 }
 
@@ -239,9 +274,9 @@ fn render_documents_from_source(
         &score,
         &parts,
         highlighted_measure_ranges,
-        view.note_labels,
-        view.page_layout,
+        view,
         expanded.as_ref(),
+        false,
     )?;
     if let Some(expanded) = expanded {
         for document in &mut result.documents {

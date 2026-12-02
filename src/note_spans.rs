@@ -101,6 +101,13 @@ fn list_source_spans(
     let mut score = crate::compile(source, filename, &[])?;
     crate::filters::apply_track_filter(&mut score, enabled_tracks);
 
+    Ok(collect_note_spans(&score, include_resting_rows))
+}
+
+pub(crate) fn collect_note_spans(
+    score: &crate::ast::grouped::Score,
+    include_resting_rows: bool,
+) -> NoteSpansResult {
     let max_parts = score
         .measures
         .iter()
@@ -161,7 +168,7 @@ fn list_source_spans(
         }
     }
 
-    Ok(NoteSpansResult { spans })
+    NoteSpansResult { spans }
 }
 
 /// One selected `(source_part_index, note_id)` cell — see `NoteSourceSpan`.

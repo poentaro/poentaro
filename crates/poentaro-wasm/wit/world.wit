@@ -1305,6 +1305,13 @@ world poentaro-wasm {
 
     export list-pitch-input-spans: func(source: string) -> list-note-spans-response;
 
+    record pitch-input-preview {
+        documents: list<svg-document>,
+        spans: list<note-span>,
+    }
+
+    export render-pitch-input: func(source: string, part: string, range: measure-range-in) -> option<pitch-input-preview>;
+
     export reenter-pitch: func(source: string, part: string, ranges: list<byte-range>, pitch: reentry-pitch, tie-fragments: bool) -> range-edit-response;
 
     enum rhythm-grid {

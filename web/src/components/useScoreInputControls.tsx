@@ -1,7 +1,7 @@
 import { DotFilledIcon, KeyboardIcon } from '@radix-ui/react-icons'
 import { useState } from 'react'
 import { poentaroWasm } from '../poentaroWasm'
-import type { EditorSelection } from '../types'
+import type { EditorSelection, NoteSpan } from '../types'
 import type { RhythmInputTake } from '../utils/scorePitchInput'
 import { ensureWasmInit } from '../wasmInit'
 import type { AppWorkspaceProps } from './AppWorkspace.types'
@@ -40,38 +40,38 @@ export function useScoreInputControls(
     rhythmTake?.fileId === fileId && rhythmTake.source === source
       ? rhythmTake
       : undefined
-  const findSelectedNote = (spans: typeof noteSpans) =>
-    spans.find(
-      ({ start: noteStart, end: noteEnd }) =>
-        noteStart !== undefined &&
-        noteEnd !== undefined &&
-        selectionByteRanges?.some(
-          ({ start, end }) => start < noteEnd && end > noteStart,
-        ),
+  const isSelectedNote = ({ start: noteStart, end: noteEnd }: NoteSpan) =>
+    noteStart !== undefined &&
+    noteEnd !== undefined &&
+    selectionByteRanges?.some(
+      ({ start, end }) => start < noteEnd && end > noteStart,
     )
-  const startingNote = findSelectedNote(noteSpans)
+  const startingNote = noteSpans.find(isSelectedNote)
 
   const openPitch = async () => {
     await ensureWasmInit()
     const result = poentaroWasm().listPitchInputSpans(source)
     if (result.tag !== 'ok') return
     const firstTap = activeTake?.onsets[0]?.fragments[0]
+    const selectedNotes = result.val.spans.filter(isSelectedNote)
     const note =
-      findSelectedNote(result.val.spans) ??
+      selectedNotes[0] ??
       result.val.spans.find(
         (span) =>
           firstTap !== undefined &&
           span.partAbbreviation === activeTake?.part &&
           span.start === firstTap.startByte,
       )
-    if (note)
-      setScoreInput({
-        mode: 'pitch',
-        range: selectedMeasureRange,
-        note,
-        fileId,
-        source,
-      })
+    if (!note) return
+    const start = note.measureIndex
+    const end = selectedNotes.at(-1)?.measureIndex ?? start
+    const range =
+      selectedMeasureRange &&
+      selectedMeasureRange.start <= start &&
+      selectedMeasureRange.end >= end
+        ? selectedMeasureRange
+        : { start, end, revealMeasureIndex: start }
+    setScoreInput({ mode: 'pitch', range, note, fileId, source })
   }
 
   return {

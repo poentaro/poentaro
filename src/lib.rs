@@ -79,6 +79,8 @@ pub mod wav;
 #[cfg(feature = "midi")]
 pub use audio_source::*;
 pub use compiler::NoteLabels;
+#[cfg(feature = "midi")]
+pub use document_render::render_pitch_input;
 pub use document_render::{
     render_documents_from_source_with_visibility,
     render_documents_with_highlight_range_and_visibility, render_mei_in_order, MeasureHighlight,

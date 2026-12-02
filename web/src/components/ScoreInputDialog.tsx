@@ -2,23 +2,19 @@ import * as Dialog from '@radix-ui/react-dialog'
 import { DotFilledIcon, ResetIcon } from '@radix-ui/react-icons'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useRhythmTapSound } from '../hooks/useRhythmTapSound'
-import type { PartDeclaration, ReentryPitch, RhythmGrid } from '../poentaroWasm'
+import type { PartDeclaration, RhythmGrid } from '../poentaroWasm'
 import { poentaroWasm } from '../poentaroWasm'
 import type { EditorSelection, MeasureSelection, NoteSpan } from '../types'
-import {
-  type PitchStep,
-  pitchInputSteps,
-  pitchKeys,
-  type RhythmInputTake,
-  shiftPitchSteps,
-} from '../utils/scorePitchInput'
+import type { RhythmInputTake } from '../utils/scorePitchInput'
 import { ensureWasmInit } from '../wasmInit'
 import { MetronomeToggleButton } from './MetronomeToggleButton'
 import { PitchKeyboardLegend } from './PitchKeyboardLegend'
+import { PitchTakePreview } from './PitchTakePreview'
 import { ResponsiveMenuContainerContext } from './ResponsiveMenu'
 import { RhythmTakePreview } from './RhythmTakePreview'
 import { RhythmTakeReview } from './RhythmTakeReview'
 import { ScoreInputPartPicker } from './ScoreInputPartPicker'
+import { usePitchEntry } from './usePitchEntry'
 import './ScoreInputDialog.css'
 
 export interface ScoreInputSelection {
@@ -87,14 +83,20 @@ export function ScoreInputDialog({
   const [container, setContainer] = useState<HTMLDivElement | null>(null)
   const [grid, setGrid] = useState<RhythmGrid>('sixteenth')
   const [taps, setTaps] = useState<number[]>([])
-  const [draft, setDraft] = useState(source)
-  const [steps, setSteps] = useState<PitchStep[]>([])
-  const [cursor, setCursor] = useState(0)
   const [error, setError] = useState('')
   const focusRef = useRef<HTMLButtonElement>(null)
   const heardAudio = useRef(false)
   const tapSound = useRhythmTapSound()
-  const current = steps[cursor]
+  const pitchEntry = usePitchEntry({
+    source,
+    part,
+    range: rhythm ? null : range,
+    note: rhythm ? undefined : note,
+    rhythmTake,
+    ready,
+    started: phase !== 'setup',
+  })
+  const { cursor, current, preview: pitchPreview } = pitchEntry
 
   useEffect(() => {
     void ensureWasmInit().then(
@@ -133,12 +135,12 @@ export function ScoreInputDialog({
       onPlay(range.start, range.end, metronome, true)
       focusRef.current?.focus()
     } else if (note) {
-      const allSteps = pitchInputSteps(source, part, note, rhythmTake)
-      if (allSteps.length === 0) {
-        setError('The chosen part has no events from this position onward.')
+      if (!pitchEntry.start()) {
+        setError(
+          'The chosen part has no events from this position in the selection.',
+        )
         return
       }
-      setSteps(allSteps)
     }
     setError('')
     setPhase('capture')
@@ -163,25 +165,6 @@ export function ScoreInputDialog({
       grid,
     })
   }, [rhythm, phase, firstMeasure, lastMeasure, taps, source, part, grid])
-
-  const pitch = (value?: ReentryPitch) => {
-    if (!current) return
-    if (value) {
-      const result = poentaroWasm().reenterPitch(
-        draft,
-        part,
-        current.ranges,
-        value,
-        current.tieFragments,
-      )
-      const encoder = new TextEncoder()
-      const shift =
-        encoder.encode(result.source).length - encoder.encode(draft).length
-      if (shift !== 0) setSteps(shiftPitchSteps(steps, cursor, shift))
-      setDraft(result.source)
-    }
-    setCursor(cursor + 1)
-  }
 
   return (
     <Dialog.Root
@@ -238,6 +221,12 @@ export function ScoreInputDialog({
                       />
                     )}
                   </div>
+                  {!rhythm && pitchPreview && (
+                    <PitchTakePreview
+                      preview={pitchPreview}
+                      current={pitchEntry.setupTarget}
+                    />
+                  )}
                   <div className="score-input-actions">
                     <Dialog.Close className="preview-export-btn">
                       Cancel
@@ -281,10 +270,8 @@ export function ScoreInputDialog({
                           tapSound.play()
                         }
                       } else if (!rhythm) {
-                        const key = event.key.toLowerCase()
-                        if (key === ' ' || Object.hasOwn(pitchKeys, key)) {
+                        if (pitchEntry.handleKey(event.key.toLowerCase())) {
                           event.preventDefault()
-                          pitch(key === ' ' ? undefined : pitchKeys[key])
                         }
                       }
                     }}
@@ -325,10 +312,16 @@ export function ScoreInputDialog({
                       <p>
                         {current
                           ? `Measure ${current.measureIndex + 1} · Event ${cursor + 1}`
-                          : 'End of part'}
+                          : 'End of selection'}
                       </p>
+                      {pitchPreview && (
+                        <PitchTakePreview
+                          preview={pitchPreview}
+                          current={current}
+                        />
+                      )}
                       <PitchKeyboardLegend />
-                      <p>Press Space to skip an event.</p>
+                      <p>←/→ Move · Space Skip · Backspace Undo pitch</p>
                       <div className="score-input-actions">
                         <Dialog.Close className="preview-export-btn">
                           Cancel
@@ -338,7 +331,7 @@ export function ScoreInputDialog({
                           className="preview-export-btn"
                           onClick={() =>
                             onApply(
-                              draft,
+                              pitchEntry.draft,
                               (current?.ranges ?? []).map(
                                 ({ startByte, endByte }) => ({
                                   start: startByte,

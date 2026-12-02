@@ -100,3 +100,8 @@
 .score-input-dialog--pane .score-input-dialog-scroll {
   width: 100%;
 }
+
+.score-input-preview--pitch {
+  max-height: 35dvh;
+  overflow: auto;
+}

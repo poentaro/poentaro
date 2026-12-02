@@ -18,9 +18,10 @@ export function pitchInputSteps(
   part: string,
   selected: NoteSpan,
   take: RhythmInputTake | undefined,
-): PitchStep[] {
+  measureRange: { start: number; end: number },
+): { steps: PitchStep[]; cursor: number } {
   const result = poentaroWasm().listPitchInputSpans(source)
-  if (result.tag !== 'ok') return []
+  if (result.tag !== 'ok') return { steps: [], cursor: -1 }
   const events = result.val.spans.flatMap((event) =>
     event.partAbbreviation === part &&
     event.start !== undefined &&
@@ -36,7 +37,7 @@ export function pitchInputSteps(
     ),
   )
   const groups = R.groupBy(events, (event) => event.noteId)
-  const steps = events.flatMap((event) => {
+  const grouped = events.flatMap((event) => {
     const group = recordedStarts.get(event.range.startByte)
     if (group?.[0]?.startByte === event.range.startByte) {
       return [{ event, ranges: group, tieFragments: group.length > 1 }]
@@ -47,7 +48,19 @@ export function pitchInputSteps(
       { event, ranges: tied.map(({ range }) => range), tieFragments: false },
     ]
   })
-  const start = steps.findIndex(({ event, ranges }) => {
+  const rangesInSelection = new Set(
+    events
+      .filter(
+        ({ measureIndex }) =>
+          measureIndex >= measureRange.start &&
+          measureIndex <= measureRange.end,
+      )
+      .map(({ range }) => range.startByte),
+  )
+  const steps = grouped.filter(({ ranges }) =>
+    ranges.some(({ startByte }) => rangesInSelection.has(startByte)),
+  )
+  const cursor = steps.findIndex(({ event, ranges }) => {
     if (selected.partAbbreviation === part && selected.start !== undefined) {
       return (
         ranges.some(
@@ -64,31 +77,48 @@ export function pitchInputSteps(
         event.timing.offset + event.timing.duration > selected.timing.offset)
     )
   })
-  return start === -1
-    ? []
-    : steps.slice(start).map(({ event, ranges, tieFragments }) => ({
-        measureIndex: event.measureIndex,
-        ranges,
-        tieFragments,
-      }))
+  return {
+    cursor,
+    steps: steps.map(({ event, ranges, tieFragments }) => ({
+      measureIndex: Math.max(event.measureIndex, measureRange.start),
+      ranges,
+      tieFragments,
+    })),
+  }
 }
 
-export function shiftPitchSteps(
+export function remapPitchSteps(
   steps: PitchStep[],
-  after: number,
-  shift: number,
+  cursor: number,
+  replacements: ByteRange[],
 ) {
-  return steps.map((step, index) =>
-    index <= after
-      ? step
-      : {
-          ...step,
-          ranges: step.ranges.map(({ startByte, endByte }) => ({
-            startByte: startByte + shift,
-            endByte: endByte + shift,
-          })),
-        },
+  const changes = R.zip(steps[cursor]?.ranges ?? [], replacements).sort(
+    ([left], [right]) => left.endByte - right.endByte,
   )
+  return steps.map((step, index) => ({
+    ...step,
+    ranges:
+      index === cursor
+        ? replacements
+        : step.ranges.map((range) => {
+            const shared = changes.find(
+              ([before]) =>
+                before.startByte === range.startByte &&
+                before.endByte === range.endByte,
+            )
+            if (shared) return shared[1]
+            const preceding = changes.findLast(
+              ([before]) => before.endByte <= range.startByte,
+            )
+            const shift = preceding
+              ? preceding[1].endByte - preceding[0].endByte
+              : 0
+            return {
+              startByte: range.startByte + shift,
+              endByte: range.endByte + shift,
+            }
+          }),
+  }))
 }
 
 export const pitchKeys: Record<string, ReentryPitch> = {

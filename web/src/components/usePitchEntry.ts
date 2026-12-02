@@ -1,0 +1,121 @@
+import { useMemo, useState } from 'react'
+import { poentaroWasm, type ReentryPitch } from '../poentaroWasm'
+import type { MeasureSelection, NoteSpan } from '../types'
+import {
+  type PitchStep,
+  pitchInputSteps,
+  pitchKeys,
+  type RhythmInputTake,
+  remapPitchSteps,
+} from '../utils/scorePitchInput'
+
+interface PitchEntryOptions {
+  source: string
+  part: string
+  range: MeasureSelection | null
+  note: NoteSpan | undefined
+  rhythmTake: RhythmInputTake | undefined
+  ready: boolean
+  started: boolean
+}
+
+export function usePitchEntry({
+  source,
+  part,
+  range,
+  note,
+  rhythmTake,
+  ready,
+  started,
+}: PitchEntryOptions) {
+  const [draft, setDraft] = useState(source)
+  const [steps, setSteps] = useState<PitchStep[]>([])
+  const [undoStack, setUndoStack] = useState<
+    { draft: string; steps: PitchStep[] }[]
+  >([])
+  const [cursor, setCursor] = useState(0)
+  const current = steps[cursor]
+  const pitchStart = range?.start ?? note?.measureIndex
+  const pitchEnd = range?.end ?? note?.measureIndex
+  const setup = useMemo(
+    () =>
+      ready &&
+      !started &&
+      note &&
+      pitchStart !== undefined &&
+      pitchEnd !== undefined
+        ? pitchInputSteps(source, part, note, rhythmTake, {
+            start: pitchStart,
+            end: pitchEnd,
+          })
+        : undefined,
+    [ready, note, started, source, part, rhythmTake, pitchStart, pitchEnd],
+  )
+  const pitchPreview = useMemo(() => {
+    if (!ready || !part || pitchStart === undefined || pitchEnd === undefined)
+      return
+    return poentaroWasm().renderPitchInput(draft, part, {
+      start: pitchStart,
+      end: pitchEnd,
+    })
+  }, [ready, part, pitchStart, pitchEnd, draft])
+
+  const pitch = (value?: ReentryPitch) => {
+    if (!current) return
+    if (value) {
+      const result = poentaroWasm().reenterPitch(
+        draft,
+        part,
+        current.ranges,
+        value,
+        current.tieFragments,
+      )
+      if (result.source !== draft) {
+        setUndoStack((history) => [...history, { draft, steps }])
+        setSteps(remapPitchSteps(steps, cursor, result.ranges))
+        setDraft(result.source)
+      }
+    }
+    setCursor(cursor + 1)
+  }
+
+  const undoPitch = () => {
+    const previous = undoStack.at(-1)
+    if (!previous) return
+    setDraft(previous.draft)
+    setSteps(previous.steps)
+    setUndoStack(undoStack.slice(0, -1))
+    setCursor(Math.max(cursor - 1, 0))
+  }
+
+  const handleKey = (key: string) => {
+    if (key === 'arrowleft' || key === 'arrowright') {
+      setCursor((position) =>
+        Math.max(
+          0,
+          Math.min(steps.length, position + (key === 'arrowleft' ? -1 : 1)),
+        ),
+      )
+    } else if (key === 'backspace') {
+      undoPitch()
+    } else if (key === ' ' || Object.hasOwn(pitchKeys, key)) {
+      pitch(key === ' ' ? undefined : pitchKeys[key])
+    } else return false
+    return true
+  }
+
+  return {
+    cursor,
+    current,
+    draft,
+    preview: pitchPreview,
+    setupTarget: setup?.steps[setup.cursor],
+    start: () => {
+      if (!setup || setup.cursor < 0) return false
+      setSteps(setup.steps)
+      setCursor(setup.cursor)
+      return true
+    },
+    handleKey,
+  }
+}

@@ -326,6 +326,7 @@ impl Guest for Component {
 
     forward_to_free_functions! {
         list_pitch_input_spans(source: String) -> ListNoteSpansResponse;
+        render_pitch_input(source: String, part: String, range: MeasureRangeIn) -> Option<PitchInputPreview>;
         reenter_pitch(source: String, part: String, ranges: Vec<ByteRange>, pitch: ReentryPitch, tie_fragments: bool) -> RangeEditResponse;
         apply_recorded_rhythm(source: String, recording: RhythmRecording) -> Option<RhythmTake>;
         apply_part_stream(source: String, abbreviation: String, edited_stream: String) -> PartStreamApplyResult;

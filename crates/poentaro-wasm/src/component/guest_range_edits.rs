@@ -31,6 +31,43 @@ pub(super) fn list_pitch_input_spans(source: String) -> ListNoteSpansResponse {
     )
 }
 
+#[cfg(feature = "midi")]
+pub(super) fn render_pitch_input(
+    source: String,
+    part: String,
+    range: MeasureRangeIn,
+) -> Option<PitchInputPreview> {
+    let (documents, spans) =
+        poentaro::render_pitch_input(&source, &part, range.start as usize, range.end as usize)?;
+    let ListNoteSpansResponse::Ok(spans) =
+        super::selection_span_conversion::list_note_spans_response_to_wit(
+            crate::responses::note_spans_response(Ok(spans)),
+        )
+    else {
+        return None;
+    };
+    Some(PitchInputPreview {
+        documents: documents
+            .iter()
+            .map(|document| {
+                super::svg_flatten::svg_document_to_wit(
+                    &crate::svg_types_convert::svg_document_to_out(document),
+                )
+            })
+            .collect(),
+        spans: spans.spans,
+    })
+}
+
+#[cfg(not(feature = "midi"))]
+pub(super) fn render_pitch_input(
+    _source: String,
+    _part: String,
+    _range: MeasureRangeIn,
+) -> Option<PitchInputPreview> {
+    None
+}
+
 pub(super) fn reenter_pitch(
     source: String,
     part: String,

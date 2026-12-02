@@ -1,4 +1,4 @@
-use super::{compile_in_order, compile_measure, CompileResult, PartCrossState};
+use super::{compile_measure, compile_order::compile_in_order, CompileResult, PartCrossState};
 use crate::ast::grouped::{MultiPartMeasure, Score};
 use crate::midi::ExpandedMeasureOrigin;
 
@@ -49,6 +49,7 @@ pub(crate) fn compile_expanded(
             origins,
             note_states,
         }),
+        true,
     )
 }
 
