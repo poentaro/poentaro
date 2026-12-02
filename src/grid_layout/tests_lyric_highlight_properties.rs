@@ -74,9 +74,7 @@ fn chord_lyric_highlights_cover_every_syllable_without_gaps_or_overlaps() {
         .quickcheck(property as fn(Vec<u8>) -> bool);
 }
 
-#[test]
-fn dotted_note_lyric_highlight_reaches_the_next_note() {
-    let source = "parts [\"M\": notes, \"L\": lyrics [M]],\nscore \"\"\"\n time=4/4\n[M] 1. 2_ 3 4\n[L] one two three four\n\"\"\",";
+fn assert_contiguous_note_lyric_highlights(source: &str, syllable_count: usize) {
     let score = crate::compile(source, "test.poentaro", &[]).unwrap();
     let compiled = crate::compiler::compile(&score);
     let pages = crate::grid_layout::layout(
@@ -88,9 +86,25 @@ fn dotted_note_lyric_highlight_reaches_the_next_note() {
     )
     .pages;
     let targets = &pages[0].lyric_click_targets;
-    assert_eq!(targets.len(), 4);
+    assert_eq!(targets.len(), syllable_count);
     assert!(targets
         .iter()
         .tuple_windows()
         .all(|(left, right)| left.column_end == right.column_start));
+}
+
+#[test]
+fn dotted_note_lyric_highlight_reaches_the_next_syllable() {
+    assert_contiguous_note_lyric_highlights(
+        "parts [\"M\": notes, \"L\": lyrics [M]],\nscore \"\"\"\n time=4/4\n[M] 1. 2_ 3 4\n[L] one two three four\n\"\"\",",
+        4,
+    );
+}
+
+#[test]
+fn lyric_highlights_cover_slur_continuations_and_rests() {
+    assert_contiguous_note_lyric_highlights(
+        "parts [\"M\": notes, \"L\": lyrics [M]],\nscore \"\"\"\n time=4/4\n[M] (1 2) 3 0\n[L] one two\n\n[M] 4---\n[L] three\n\"\"\",",
+        3,
+    );
 }

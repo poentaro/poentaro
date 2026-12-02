@@ -45,9 +45,14 @@ pub(super) fn serialize_rect_element(el: &SvgElement, out: &mut String, kind: &S
                 | TransparentRectRole::LyricLabelClickTarget
                 | TransparentRectRole::BarLineClickTarget => "",
             };
+            // Adjacent lyric highlights share an edge across the full row.
+            let corner_radius = match role {
+                TransparentRectRole::LyricClickTarget => "",
+                _ => r#" rx="2""#,
+            };
             out.push_str(&format!(
-                r#"<rect x="{:.1}" y="{:.1}" width="{:.1}" height="{:.1}" data-variant="{}" fill="transparent" rx="2"{} style="cursor:pointer"/>"#,
-                el.x, el.y, width, height, role.as_str(), stroke
+                r#"<rect x="{:.1}" y="{:.1}" width="{:.1}" height="{:.1}" data-variant="{}" fill="transparent"{}{} style="cursor:pointer"/>"#,
+                el.x, el.y, width, height, role.as_str(), corner_radius, stroke
             ));
         }
         _ => {}
