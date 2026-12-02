@@ -21,12 +21,13 @@ keyword_enum! {
         Tenor => "tenor",
         Alto => "alto",
         Soprano => "soprano",
+        Chimera => "chimera",
     }
 }
 
 impl RangeInstrument {
-    /// The name the Edit Parts modal shows: the source keyword, plus the
-    /// Chinese name where there is one.
+    /// The name the Edit Parts modal shows, including the synth used for
+    /// the choral instruments and localized names where available.
     pub fn label(self) -> &'static str {
         match self {
             Self::Guitar => "guitar",
@@ -36,15 +37,16 @@ impl RangeInstrument {
             Self::Guzheng => "guzheng 古箏",
             Self::Harmonica => "harmonica (12-hole)",
             Self::Harmonica16 => "harmonica (16-hole)",
-            Self::Bass => "bass (voice)",
-            Self::Tenor => "tenor",
-            Self::Alto => "alto",
-            Self::Soprano => "soprano",
+            Self::Bass => "Chimera Vocal Synth (Bass)",
+            Self::Tenor => "Chimera Vocal Synth (Tenor)",
+            Self::Alto => "Chimera Vocal Synth (Alto)",
+            Self::Soprano => "Chimera Vocal Synth (Soprano)",
+            Self::Chimera => "Chimera Vocal Synth (Rangeless)",
         }
     }
 
-    /// The sounding pitches this instrument can reach.
-    pub fn range(self) -> PitchRange {
+    /// The instrument's default pitch bounds, if it defines any.
+    pub fn range(self) -> Option<PitchRange> {
         let (lowest, highest) = match self {
             // Standard tuning E2 A2 D3 G3 B3 E4, up to the 19th fret.
             Self::Guitar => (40, 83),
@@ -65,8 +67,9 @@ impl RangeInstrument {
             Self::Tenor => (48, 67),
             Self::Alto => (55, 74),
             Self::Soprano => (60, 79),
+            Self::Chimera => return None,
         };
-        PitchRange { lowest, highest }
+        Some(PitchRange { lowest, highest })
     }
 
     /// The sound a part naming this instrument plays when its line quotes
@@ -79,7 +82,7 @@ impl RangeInstrument {
             Self::Liuqin => 106, // Shamisen: GM has no liuqin, this is the closest plucked lute
             Self::Guzheng => 107, // Koto: the Japanese zither descended from the guzheng
             Self::Harmonica | Self::Harmonica16 => 22, // Harmonica
-            Self::Bass | Self::Tenor | Self::Alto | Self::Soprano => 52, // Choir Aahs
+            Self::Bass | Self::Tenor | Self::Alto | Self::Soprano | Self::Chimera => 52, // Choir Aahs
         })
     }
 }

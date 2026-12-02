@@ -22,7 +22,7 @@ impl SingingVoice {
     /// The voice a part naming `instrument` sings in when it names no sound.
     pub fn default_for(instrument: RangeInstrument) -> Option<Self> {
         match instrument {
-            RangeInstrument::Soprano => Some(Self::Soprano),
+            RangeInstrument::Soprano | RangeInstrument::Chimera => Some(Self::Soprano),
             RangeInstrument::Alto => Some(Self::Alto),
             RangeInstrument::Tenor => Some(Self::Tenor),
             RangeInstrument::Bass => Some(Self::Bass),

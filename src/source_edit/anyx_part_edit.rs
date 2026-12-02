@@ -71,7 +71,7 @@ fn kind_text(settings: &PartSettings) -> String {
                 PitchRange::from_bounds(
                     settings.range_lowest,
                     settings.range_highest,
-                    settings.range_instrument.map(RangeInstrument::range),
+                    settings.range_instrument.and_then(RangeInstrument::range),
                 )
             })
             .flatten(),

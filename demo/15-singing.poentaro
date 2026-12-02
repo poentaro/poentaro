@@ -5,7 +5,8 @@ parts [
     "Alto" [A]: notes { instrument: alto, volume: 80 % },
     "Tenor" [T]: notes { instrument: tenor, volume: 80 % },
     "Bass" [B]: notes { instrument: bass },
-    "Words" [w]: lyrics [S, A, T, B],
+    "Rangeless voice" [R]: notes { instrument: chimera, volume: 65 % },
+    "Words" [w]: lyrics [S, A, T, B, R],
 ],
 
 sequence ["两只老虎", "两只老虎" WITH [w] 2],
@@ -16,6 +17,7 @@ score """
     [A] 5, 7, 1 5,
     [T] 3, 5, 5, 3,
     [B] 1, 5,, 1, 1,
+    [R] 1, 2, 3, 1,
     [w] 两 只 老 虎
     [w] 两 只 小 鸟
 
