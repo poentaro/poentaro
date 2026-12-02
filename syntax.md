@@ -194,7 +194,7 @@ parts [
 
 Every kind but `lyrics` takes options in braces: `notes { instrument: violin, range: G3 to E6, sound 41, volume: 80 %, octave -1 }`.
 
-`sound` selects the MIDI timbre, as a General MIDI program number (0–127). For example: `notes { sound 52 }` for Choir Aahs, or `follow [A] { sound 1 }`. It may instead be a sung voice, `sound: chimera soprano` (or `alto`, `tenor`, `bass`), which sings the part's lyrics (see [Singing](#singing)). If omitted on a `chords` or `notes` part, the default is the sound of the part's [instrument](#instrument-range), or program 0 (Acoustic Grand Piano) when it names none; the `soprano`, `alto`, `tenor` and `bass` instruments default to their Chimera voice. On a `follow [X]` part, the sound is inherited from the target when omitted, unless the follow part names its own instrument.
+`sound` selects the MIDI timbre, as a General MIDI program number (0–127). For example: `notes { sound 52 }` for Choir Aahs, or `follow [A] { sound 1 }`. It may instead be a sung voice, `sound: chimera soprano` (or `alto`, `tenor`, `bass`), which sings the part's lyrics (see [Singing](#singing)). If omitted on a `chords` or `notes` part, the default is the sound of the part's [instrument](#instrument-range), or program 0 (Acoustic Grand Piano) when it names none; the `soprano`, `alto`, `tenor`, `bass` and `chimera` instruments default to a Chimera voice. On a `follow [X]` part, the sound is inherited from the target when omitted, unless the follow part names its own instrument.
 
 For `percussion` parts, the number is instead a **GM percussion key** (e.g. `38` = Acoustic Snare, `36` = Bass Drum 1), not a GM program number: all percussion parts share MIDI channel 9 (the GM drum channel) and a single fixed GM Standard Kit program change; the number selects which drum sample within that kit each hit plays. If omitted, the default is key 38 (Acoustic Snare). The number is not checked against the melodic instrument catalog.
 
@@ -219,10 +219,11 @@ For `percussion` parts, the number is instead a **GM percussion key** (e.g. `38`
 | `tenor` | Tenor voice | C3–G4 | `chimera tenor` (`52: Choir Aahs` in a MIDI file) |
 | `alto` | Alto voice | G3–D5 | `chimera alto` (`52: Choir Aahs` in a MIDI file) |
 | `soprano` | Soprano voice | C4–G5 | `chimera soprano` (`52: Choir Aahs` in a MIDI file) |
+| `chimera` | Chimera Vocal Synth (Rangeless) | No default range | `chimera soprano` (`52: Choir Aahs` in a MIDI file) |
 
 General MIDI has no liuqin or guzheng, so they default to the closest plucked lute and zither. A set `sound` always wins over the default sound.
 
-Each note whose sounding pitch (the key plus the part's `octave`) falls outside the range gets its own warning, pointing at the note, e.g. `V: note sounds as F3, below the violin's lowest note G3`. The warning doesn't stop rendering or playback. A part with no instrument is not checked. A `follow [X]` part inherits its target's instrument and sound, and may name its own instrument to override both (`"Violin 2" [V2]: follow [V] { octave -1 }`, `"Cello" [C]: follow [V] { instrument: cello, octave -1 }`).
+Each note whose sounding pitch (the key plus the part's `octave`) falls outside the range gets its own warning, pointing at the note, e.g. `V: note sounds as F3, below the violin's lowest note G3`. The warning doesn't stop rendering or playback. Pitch checks apply only when the part has a written or instrument range. The `chimera` instrument can take a written `range` or a different Chimera `sound`. A `follow [X]` part inherits its target's instrument and sound, and may name its own instrument to override both (`"Violin 2" [V2]: follow [V] { octave -1 }`, `"Cello" [C]: follow [V] { instrument: cello, octave -1 }`).
 
 An unknown name emits a recoverable error listing the valid names and is ignored. A name on a `chords` or `percussion` part emits a recoverable error and is ignored.
 
@@ -1016,7 +1017,7 @@ score """
     """,
 ```
 
-- The voices are `chimera soprano`, `chimera alto`, `chimera tenor` and `chimera bass`. Soprano and alto sing with a female voice, tenor and bass with a male one. The `soprano`, `alto`, `tenor` and `bass` instruments sing by default; any part can take any voice.
+- The voices are `chimera soprano`, `chimera alto`, `chimera tenor` and `chimera bass`. Soprano and alto sing with a female voice, tenor and bass with a male one. The `soprano`, `alto`, `tenor`, `bass` and `chimera` instruments sing by default. Use `instrument: chimera` for a singing part without default pitch bounds.
 - The part's `volume` sets the voice's peak relative to the instruments' peak.
 - A singing part with no lyric part naming it, or with more than one, is an error.
 - Each syllable is sung on its note's pitch and for its note's length. A tie lengthens the note, and a held `-`, or a slur onto a note no syllable starts on, carries the vowel on into the next note. A `_` measure sings nothing.

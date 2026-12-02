@@ -111,14 +111,17 @@ impl AlternativeLine {
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum CheckedRange {
     Written(PitchRange),
-    Instrument(RangeInstrument),
+    Instrument {
+        instrument: RangeInstrument,
+        range: PitchRange,
+    },
 }
 
 impl CheckedRange {
     pub fn pitches(self) -> PitchRange {
         match self {
             Self::Written(range) => range,
-            Self::Instrument(instrument) => instrument.range(),
+            Self::Instrument { range, .. } => range,
         }
     }
 
@@ -127,7 +130,7 @@ impl CheckedRange {
     pub fn owner(self) -> String {
         match self {
             Self::Written(_) => "the part's".to_string(),
-            Self::Instrument(instrument) => format!("the {}'s", instrument.keyword()),
+            Self::Instrument { instrument, .. } => format!("the {}'s", instrument.keyword()),
         }
     }
 }
@@ -180,9 +183,11 @@ pub struct ScoreLineSlot {
 impl PartDecl {
     /// The range this part's notes are checked against, if any.
     pub fn checked_range(&self) -> Option<CheckedRange> {
-        self.written_range
-            .map(CheckedRange::Written)
-            .or(self.range_instrument.map(CheckedRange::Instrument))
+        self.written_range.map(CheckedRange::Written).or_else(|| {
+            let instrument = self.range_instrument?;
+            let range = instrument.range()?;
+            Some(CheckedRange::Instrument { instrument, range })
+        })
     }
 
     /// The one score line a part owns in each measure group.

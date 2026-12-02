@@ -42,20 +42,22 @@ pub struct RangeBoundLabels {
 }
 
 fn default_range_labels(raw: &SourceRawPartDecl) -> RangeBoundLabels {
-    match (raw.range_instrument, &raw.mode) {
-        (Some(instrument), _) => {
-            let range = instrument.range();
+    let instrument_range = raw
+        .range_instrument
+        .and_then(|instrument| Some((instrument, instrument.range()?)));
+    match (instrument_range, raw.range_instrument, &raw.mode) {
+        (Some((instrument, range)), _, _) => {
             let label = |midi| format!("{} ({})", midi_note_name(midi), instrument.keyword());
             RangeBoundLabels {
                 lowest: label(range.lowest),
                 highest: label(range.highest),
             }
         }
-        (None, SourcePartMode::Follow) => RangeBoundLabels {
+        (None, None, SourcePartMode::Follow) => RangeBoundLabels {
             lowest: "as target".to_string(),
             highest: "as target".to_string(),
         },
-        (None, _) => RangeBoundLabels {
+        (None, _, _) => RangeBoundLabels {
             lowest: "none".to_string(),
             highest: "none".to_string(),
         },

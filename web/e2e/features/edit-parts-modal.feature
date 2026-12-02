@@ -67,9 +67,16 @@ Feature: Edit Parts modal
     And I close the edit parts modal with Escape
     Then the editor selection is unchanged from before the modal was opened
 
-  Scenario: Select a Chimera Vocal Synth instrument
+  Scenario Outline: Select a Chimera Vocal Synth instrument
     Given the edit-parts-modal test fixture is loaded
     When I open the Edit Parts modal, as seen in edit parts modal
-    And I change the instrument select for part "M" to "Chimera Vocal Synth (Soprano)"
+    And I change the instrument select for part "M" to "Chimera Vocal Synth (<voice>)"
+    Then the range lowest select for part "M" shows "<lowest>"
+    And the range highest select for part "M" shows "<highest>"
     When I close the edit parts modal with Escape
-    Then the editor source and stored source both contain "\"Melody\" [M]: notes { instrument: soprano }"
+    Then the editor source and stored source both contain "\"Melody\" [M]: notes { instrument: <instrument> }"
+
+    Examples:
+      | voice     | instrument | lowest       | highest      |
+      | Soprano   | soprano    | C4 (soprano) | G5 (soprano) |
+      | Rangeless | chimera    | none         | none         |

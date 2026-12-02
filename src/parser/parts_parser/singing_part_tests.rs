@@ -83,3 +83,20 @@ fn a_singing_part_with_two_lyric_parts_is_an_error() {
         RecoverableErrorKind::PartsSingingPartWithSeveralLyrics { .. }
     ));
 }
+
+#[test]
+fn rangeless_chimera_sings_without_adding_default_pitch_bounds() {
+    let (decls, errors) = parse_parts(
+        "parts [\"V\": notes { instrument: violin }, \"S\": follow [V] { instrument: chimera }, \"R\": notes { instrument: chimera, range: C3 to C5, sound: chimera tenor }, \"l\": lyrics [S], \"r\": lyrics [R]],\n",
+    );
+    assert!(errors.is_empty(), "unexpected errors: {errors:?}");
+
+    let follower = part(&decls, "S");
+    assert_eq!(follower.singing_voice, Some(SingingVoice::Soprano));
+    assert_eq!(follower.checked_range(), None);
+
+    let written = part(&decls, "R");
+    assert_eq!(written.singing_voice, Some(SingingVoice::Tenor));
+    assert_eq!(written.checked_range().unwrap().pitches().lowest, 48);
+    assert_eq!(written.checked_range().unwrap().pitches().highest, 72);
+}
