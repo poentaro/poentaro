@@ -1,13 +1,14 @@
 import { useMemo, useState } from 'react'
+import { usePitchTone } from '../hooks/usePitchTone'
 import { poentaroWasm, type ReentryPitch } from '../poentaroWasm'
 import type { MeasureSelection, NoteSpan } from '../types'
 import {
   type PitchStep,
   pitchInputSteps,
-  pitchKeys,
   type RhythmInputTake,
   remapPitchSteps,
 } from '../utils/scorePitchInput'
+import { usePitchKeyboard } from './usePitchKeyboard'
 
 interface PitchEntryOptions {
   source: string
@@ -28,6 +29,8 @@ export function usePitchEntry({
   ready,
   started,
 }: PitchEntryOptions) {
+  const keyboard = usePitchKeyboard()
+  const playTone = usePitchTone()
   const [draft, setDraft] = useState(source)
   const [steps, setSteps] = useState<PitchStep[]>([])
   const [undoStack, setUndoStack] = useState<
@@ -98,13 +101,23 @@ export function usePitchEntry({
       )
     } else if (key === 'backspace') {
       undoPitch()
-    } else if (key === ' ' || Object.hasOwn(pitchKeys, key)) {
-      pitch(key === ' ' ? undefined : pitchKeys[key])
+    } else if (key === ' ') {
+      pitch()
+    } else if (Object.hasOwn(keyboard.keys, key)) {
+      const value = keyboard.keys[key]
+      if (!value) return false
+      const measure = current?.measureIndex ?? pitchEnd
+      if (measure !== undefined) {
+        const midi = poentaroWasm().pitchInputTone(source, part, measure, value)
+        if (midi !== undefined) playTone(midi)
+      }
+      pitch(value)
     } else return false
     return true
   }
 
   return {
+    keyboard,
     cursor,
     current,
     draft,

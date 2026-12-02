@@ -45,7 +45,7 @@
   display: grid;
   grid-template-columns: repeat(11, minmax(0, 1fr));
   gap: 0.2rem;
-  margin: 1rem 0;
+  margin: 0;
   padding: 0;
   list-style: none;
   text-align: center;
@@ -104,4 +104,31 @@
 .score-input-preview--pitch {
   max-height: 35dvh;
   overflow: auto;
+}
+
+.score-input-keyboard-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 0.25rem;
+  margin: 1rem 0;
+}
+
+.score-input-keyboard-row > button {
+  justify-content: center;
+  padding-inline: 0.2rem;
+}
+
+.score-input-key-glyph {
+  display: grid;
+  justify-items: center;
+}
+
+.score-input-key-glyph svg {
+  max-width: 100%;
+  height: 3rem;
+}
+
+.score-input-key-glyph svg :is(text, circle) {
+  fill: currentColor;
 }

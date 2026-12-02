@@ -12,7 +12,7 @@ pub use metadata_edit::{
     parse_metadata_fields, update_metadata_field, MetadataEdit, MetadataFields,
 };
 pub use octave_shift::{shift_part_octave, shift_range_octave};
-pub use pitch_reentry::reenter_pitch;
+pub use pitch_reentry::{pitch_input_tone, reenter_pitch};
 pub use preset_edit::{
     add_preset_section, follow_preset_rename, list_presets, new_preset_name_error,
     set_preset_part_shown, set_preset_part_soloed, update_preset_field, NewPreset, PartShown,

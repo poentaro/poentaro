@@ -67,7 +67,7 @@ export function ScoreInputDialog({
 }: ScoreInputDialogProps) {
   const { mode, note, range } = selection
   const rhythm = mode === 'rhythm'
-  const pane = rhythm ? editorPane : null
+  const pane = editorPane
   const title = rhythm ? 'Record Rhythm' : 'Re-enter Pitches'
   const parts = partDeclarations.filter(
     ({ settings }) => settings.mode.tag === 'notes',
@@ -320,7 +320,10 @@ export function ScoreInputDialog({
                           current={current}
                         />
                       )}
-                      <PitchKeyboardLegend />
+                      <PitchKeyboardLegend
+                        keyboard={pitchEntry.keyboard}
+                        onResume={() => focusRef.current?.focus()}
+                      />
                       <p>←/→ Move · Space Skip · Backspace Undo pitch</p>
                       <div className="score-input-actions">
                         <Dialog.Close className="preview-export-btn">

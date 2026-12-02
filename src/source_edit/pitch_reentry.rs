@@ -76,6 +76,36 @@ pub fn reenter_pitch(
     RangeEditResult::from_edits(source, ranges, edits)
 }
 
+/// MIDI pitch of a pitch-entry key in the written measure and target part.
+pub fn pitch_input_tone(
+    source: &str,
+    part: &str,
+    measure_index: usize,
+    degree: &NumberedPitch,
+    octave: i8,
+) -> Option<u8> {
+    use crate::ast::parsed::{Accidental, KeyChange};
+    let score = crate::compile(source, "input.poentaro", &[]).ok()?;
+    let measure = score.measures.get(measure_index)?;
+    let octave_offset = measure
+        .parts
+        .iter()
+        .find(|row| row.name().is_some_and(|name| name == part))
+        .map_or(0, |row| row.slice().octave_offset);
+    let key = score
+        .measures
+        .get(..=measure_index)?
+        .iter()
+        .rev()
+        .find_map(|measure| measure.key.as_ref());
+    Some(crate::sounding_pitch::resolve_midi_note_with_accidental(
+        degree,
+        &Accidental::Natural,
+        octave.saturating_add(octave_offset),
+        key.unwrap_or(&KeyChange::default()),
+    ))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

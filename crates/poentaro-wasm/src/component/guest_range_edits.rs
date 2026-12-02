@@ -68,15 +68,9 @@ pub(super) fn render_pitch_input(
     None
 }
 
-pub(super) fn reenter_pitch(
-    source: String,
-    part: String,
-    ranges: Vec<ByteRange>,
-    pitch: ReentryPitch,
-    tie_fragments: bool,
-) -> RangeEditResponse {
+fn numbered_pitch(degree: PitchDegree) -> poentaro::ast::parsed::NumberedPitch {
     use poentaro::ast::parsed::NumberedPitch;
-    let degree = match pitch.degree {
+    match degree {
         PitchDegree::One => NumberedPitch::One,
         PitchDegree::Two => NumberedPitch::Two,
         PitchDegree::Three => NumberedPitch::Three,
@@ -84,7 +78,45 @@ pub(super) fn reenter_pitch(
         PitchDegree::Five => NumberedPitch::Five,
         PitchDegree::Six => NumberedPitch::Six,
         PitchDegree::Seven => NumberedPitch::Seven,
-    };
+    }
+}
+
+pub(super) fn render_pitch_key(pitch: ReentryPitch) -> PitchKeyGlyph {
+    let (document, label) = poentaro::renderer::new_renderer::render_pitch_key(
+        &numbered_pitch(pitch.degree),
+        pitch.octave,
+    );
+    PitchKeyGlyph {
+        document: super::svg_flatten::svg_document_to_wit(
+            &crate::svg_types_convert::svg_document_to_out(&document),
+        ),
+        label,
+    }
+}
+
+pub(super) fn pitch_input_tone(
+    source: String,
+    part: String,
+    measure: u32,
+    pitch: ReentryPitch,
+) -> Option<u8> {
+    poentaro::source_edit::pitch_input_tone(
+        &source,
+        &part,
+        measure as usize,
+        &numbered_pitch(pitch.degree),
+        pitch.octave,
+    )
+}
+
+pub(super) fn reenter_pitch(
+    source: String,
+    part: String,
+    ranges: Vec<ByteRange>,
+    pitch: ReentryPitch,
+    tie_fragments: bool,
+) -> RangeEditResponse {
+    let degree = numbered_pitch(pitch.degree);
     edit_ranges(&source, ranges, |source, ranges| {
         poentaro::source_edit::reenter_pitch(
             source,

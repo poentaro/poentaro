@@ -1312,6 +1312,14 @@ world poentaro-wasm {
 
     export render-pitch-input: func(source: string, part: string, range: measure-range-in) -> option<pitch-input-preview>;
 
+    record pitch-key-glyph {
+        document: svg-document,
+        label: string,
+    }
+
+    export render-pitch-key: func(pitch: reentry-pitch) -> pitch-key-glyph;
+    export pitch-input-tone: func(source: string, part: string, measure: u32, pitch: reentry-pitch) -> option<u8>;
+
     export reenter-pitch: func(source: string, part: string, ranges: list<byte-range>, pitch: reentry-pitch, tie-fragments: bool) -> range-edit-response;
 
     enum rhythm-grid {
