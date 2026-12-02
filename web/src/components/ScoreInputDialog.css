@@ -34,10 +34,6 @@
   font-size: 1.25rem;
 }
 
-.score-input-dialog pre {
-  white-space: pre-wrap;
-}
-
 .score-input-actions {
   display: flex;
   justify-content: flex-end;
@@ -64,4 +60,28 @@
   padding: 0.25rem 0;
   border: 1px solid GrayText;
   border-radius: 0.25rem;
+}
+
+.score-input-options {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+}
+
+.score-input-record-icon {
+  color: #d22d36;
+}
+
+.score-input-preview {
+  margin: 0.75rem 0;
+  border: 1px solid var(--border);
+  border-radius: 0.35rem;
+  background: var(--surface);
+}
+
+.score-input-preview svg {
+  display: block;
+  width: 100%;
+  height: auto;
 }

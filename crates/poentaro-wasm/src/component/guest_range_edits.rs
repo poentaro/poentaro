@@ -78,7 +78,26 @@ pub(super) fn apply_recorded_rhythm(
         &recording.onsets_seconds,
         grid,
     )?;
+    let preview = take
+        .preview(
+            &recording.part,
+            recording.first_measure as usize,
+            recording.last_measure as usize,
+        )
+        .unwrap_or_default();
     Some(RhythmTake {
+        preview: preview
+            .iter()
+            .map(|document| {
+                super::svg_flatten::svg_document_to_wit(
+                    &crate::svg_types_convert::svg_document_to_out(document),
+                )
+            })
+            .collect(),
+        playback: RhythmPlayback {
+            onsets_seconds: take.playback.onsets_seconds,
+            duration_seconds: take.playback.duration_seconds,
+        },
         source: take.source,
         onsets: take
             .onsets

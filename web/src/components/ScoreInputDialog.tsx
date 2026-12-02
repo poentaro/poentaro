@@ -1,5 +1,6 @@
 import * as Dialog from '@radix-ui/react-dialog'
-import { useEffect, useRef, useState } from 'react'
+import { DotFilledIcon } from '@radix-ui/react-icons'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useRhythmTapSound } from '../hooks/useRhythmTapSound'
 import type { PartDeclaration, ReentryPitch, RhythmGrid } from '../poentaroWasm'
 import { poentaroWasm } from '../poentaroWasm'
@@ -14,17 +15,11 @@ import {
 import { ensureWasmInit } from '../wasmInit'
 import { MetronomeToggleButton } from './MetronomeToggleButton'
 import { PitchKeyboardLegend } from './PitchKeyboardLegend'
-import {
-  ResponsiveMenu,
-  ResponsiveMenuContainerContext,
-} from './ResponsiveMenu'
+import { ResponsiveMenuContainerContext } from './ResponsiveMenu'
+import { RhythmTakePreview } from './RhythmTakePreview'
+import { RhythmTakeReview } from './RhythmTakeReview'
+import { ScoreInputPartPicker } from './ScoreInputPartPicker'
 import './ScoreInputDialog.css'
-
-const grids: { value: RhythmGrid; label: string }[] = [
-  { value: 'quarter', label: 'Quarter notes (1/4)' },
-  { value: 'eighth', label: 'Eighth notes (1/8)' },
-  { value: 'sixteenth', label: 'Sixteenth notes (1/16)' },
-]
 
 export interface ScoreInputSelection {
   mode: 'rhythm' | 'pitch'
@@ -39,7 +34,7 @@ interface ScoreInputDialogProps {
   audio: HTMLAudioElement | null
   countIn: number
   generating: boolean
-  onPlay: (start: number, end: number) => void
+  onPlay: (start: number, end: number, metronome: boolean) => void
   onStop: () => void
   metronome: boolean
   onMetronomeChange: (enabled: boolean) => void
@@ -127,7 +122,7 @@ export function ScoreInputDialog({
       setTaps([])
       heardAudio.current = false
       tapSound.prepare()
-      onPlay(range.start, range.end)
+      onPlay(range.start, range.end, metronome)
     } else if (note) {
       const allSteps = pitchInputSteps(source, part, note, rhythmTake)
       if (allSteps.length === 0) {
@@ -140,30 +135,25 @@ export function ScoreInputDialog({
     setPhase('capture')
   }
 
-  const take =
-    rhythm && phase === 'review' && range
-      ? poentaroWasm().applyRecordedRhythm(source, {
-          part,
-          firstMeasure: range.start,
-          lastMeasure: range.end,
-          onsetsSeconds: Float64Array.from(taps),
-          grid,
-        })
-      : undefined
-  const stream = take && poentaroWasm().extractPartStream(take.source, part)
-  const preview =
-    stream && stream.tag === 'ok' && range
-      ? new TextDecoder()
-          .decode(
-            new TextEncoder()
-              .encode(stream.val.text)
-              .slice(
-                stream.val.measureStarts[range.start],
-                stream.val.measureStarts[range.end + 1],
-              ),
-          )
-          .trim()
-      : ''
+  const firstMeasure = range?.start
+  const lastMeasure = range?.end
+  const take = useMemo(() => {
+    if (
+      !rhythm ||
+      phase === 'setup' ||
+      firstMeasure === undefined ||
+      lastMeasure === undefined ||
+      taps.length === 0
+    )
+      return
+    return poentaroWasm().applyRecordedRhythm(source, {
+      part,
+      firstMeasure,
+      lastMeasure,
+      onsetsSeconds: Float64Array.from(taps),
+      grid,
+    })
+  }, [rhythm, phase, firstMeasure, lastMeasure, taps, source, part, grid])
 
   const pitch = (value?: ReentryPitch) => {
     if (!current) return
@@ -207,36 +197,20 @@ export function ScoreInputDialog({
               {error && <p role="alert">{error}</p>}
               {phase === 'setup' && (
                 <>
-                  <ResponsiveMenu.Root>
-                    <ResponsiveMenu.Trigger asChild>
-                      <button type="button" className="preview-export-btn">
-                        Part ·{' '}
-                        {parts.find(({ abbreviation }) => abbreviation === part)
-                          ?.displayName ?? 'No melodic parts'}
-                      </button>
-                    </ResponsiveMenu.Trigger>
-                    <ResponsiveMenu.Content
-                      title="Target part"
-                      className="export-menu-list"
-                    >
-                      {parts.map(({ abbreviation, displayName }) => (
-                        <ResponsiveMenu.Item
-                          key={abbreviation}
-                          className="export-menu-item"
-                          onSelect={() => setPart(abbreviation)}
-                        >
-                          {displayName} [{abbreviation}]
-                        </ResponsiveMenu.Item>
-                      ))}
-                    </ResponsiveMenu.Content>
-                  </ResponsiveMenu.Root>
-                  {rhythm && (
-                    <MetronomeToggleButton
-                      enabled={metronome}
-                      disabled={false}
-                      onChange={onMetronomeChange}
+                  <div className="score-input-options">
+                    <ScoreInputPartPicker
+                      parts={parts}
+                      value={part}
+                      onChange={setPart}
                     />
-                  )}
+                    {rhythm && (
+                      <MetronomeToggleButton
+                        enabled={metronome}
+                        disabled={false}
+                        onChange={onMetronomeChange}
+                      />
+                    )}
+                  </div>
                   <div className="score-input-actions">
                     <Dialog.Close className="preview-export-btn">
                       Cancel
@@ -247,6 +221,12 @@ export function ScoreInputDialog({
                       disabled={!part || !ready}
                       onClick={start}
                     >
+                      {rhythm && (
+                        <DotFilledIcon
+                          className="score-input-record-icon"
+                          aria-hidden="true"
+                        />
+                      )}
                       {rhythm ? 'Record' : 'Start'}
                     </button>
                   </div>
@@ -291,6 +271,7 @@ export function ScoreInputDialog({
                           ? 'Preparing playback…'
                           : `Tap Space after the count-in · ${taps.length} taps`}
                       </p>
+                      {take && <RhythmTakePreview documents={take.preview} />}
                       <button
                         type="button"
                         className="preview-export-btn"
@@ -338,57 +319,25 @@ export function ScoreInputDialog({
                 </>
               )}
               {phase === 'review' && (
-                <>
-                  <ResponsiveMenu.Root>
-                    <ResponsiveMenu.Trigger asChild>
-                      <button type="button" className="preview-export-btn">
-                        Quantize ·{' '}
-                        {grids.find(({ value }) => value === grid)?.label}
-                      </button>
-                    </ResponsiveMenu.Trigger>
-                    <ResponsiveMenu.Content
-                      title="Quantization grid"
-                      className="export-menu-list"
-                    >
-                      {grids.map(({ value, label }) => (
-                        <ResponsiveMenu.Item
-                          key={value}
-                          className="export-menu-item"
-                          onSelect={() => setGrid(value)}
-                        >
-                          {label}
-                        </ResponsiveMenu.Item>
-                      ))}
-                    </ResponsiveMenu.Content>
-                  </ResponsiveMenu.Root>
-                  {take ? (
-                    <pre>{preview}</pre>
-                  ) : (
-                    <p>No rhythm to apply at this grid.</p>
-                  )}
-                  <div className="score-input-actions">
-                    <Dialog.Close className="preview-export-btn">
-                      Cancel
-                    </Dialog.Close>
-                    <button
-                      type="button"
-                      className="preview-export-btn"
-                      disabled={!take}
-                      onClick={() => {
-                        const first = take?.onsets[0]?.fragments[0]
-                        if (take && first) {
-                          onApply(
-                            take.source,
-                            [{ start: first.startByte, end: first.endByte }],
-                            { ...take, part },
-                          )
-                        }
-                      }}
-                    >
-                      Apply Rhythm
-                    </button>
-                  </div>
-                </>
+                <RhythmTakeReview
+                  grid={grid}
+                  take={take}
+                  onGridChange={setGrid}
+                  onApply={(currentTake) => {
+                    const first = currentTake.onsets[0]?.fragments[0]
+                    if (first) {
+                      onApply(
+                        currentTake.source,
+                        [{ start: first.startByte, end: first.endByte }],
+                        {
+                          source: currentTake.source,
+                          onsets: currentTake.onsets,
+                          part,
+                        },
+                      )
+                    }
+                  }}
+                />
               )}
             </ResponsiveMenuContainerContext.Provider>
           </div>

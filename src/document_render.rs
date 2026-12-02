@@ -116,6 +116,18 @@ fn render_documents(
     })
 }
 
+#[cfg(feature = "midi")]
+pub(crate) fn render_rhythm_preview(
+    score: &mut Score,
+) -> Result<Vec<crate::renderer::new_types::SvgDocument>, IrrecoverableError> {
+    score.metadata.title = None;
+    score.metadata.subtitle = None;
+    score.metadata.author = None;
+    let layout = PageLayout::Continuous(crate::grid_layout::ContinuousPage { width_pt: 275.0 });
+    render_documents(score, &[], None, NoteLabels::Degrees, layout, None)
+        .map(|result| result.documents)
+}
+
 #[cfg(feature = "pdf")]
 pub(crate) fn render_pdf_pages(
     score: &Score,

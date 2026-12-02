@@ -385,8 +385,6 @@ export default function App() {
           measureAudioNoteTimings={measureAudioNoteTimings}
           measureAudioElement={measureAudioElement}
           measureAudioCountIn={measureAudioCountIn}
-          metronomeEnabled={metronomeEnabled}
-          setMetronomeEnabled={setMetronomeEnabled}
           playRhythmRange={playRhythmRange}
           noPartsSelected={noPartsSelected}
           staffNotation={staffNotation}

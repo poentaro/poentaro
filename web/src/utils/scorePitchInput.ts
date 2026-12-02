@@ -3,7 +3,7 @@ import type { ReentryPitch } from '../poentaroWasm'
 import { type ByteRange, poentaroWasm, type RhythmTake } from '../poentaroWasm'
 import type { NoteSpan } from '../types'
 
-export interface RhythmInputTake extends RhythmTake {
+export interface RhythmInputTake extends Pick<RhythmTake, 'source' | 'onsets'> {
   part: string
 }
 

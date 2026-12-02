@@ -7,6 +7,8 @@ use crate::error::Span;
 use super::diagnostics::has_error;
 use super::document::{ScoreDocument, ScoreLine, ScoreMeasure};
 use super::editable::{editable_part, EditablePart};
+#[cfg(feature = "midi")]
+use super::recorded_rhythm::{RecordedRhythmTake, RhythmClock};
 use super::{
     find_part, PartStreamApplyResult, PartStreamError, StreamDiagnostic, StreamDiagnosticSeverity,
     FOLLOW_PLACEHOLDER,
@@ -101,9 +103,8 @@ pub fn apply_recorded_rhythm(
         .iter()
         .map(|measure| measure.capacity)
         .collect_vec();
-    let score_onsets =
-        recorded_score_onsets(source, first_measure, last_measure, &durations, onsets)?;
-    let rhythm = quantize_recorded_rhythm(&durations, &score_onsets, grid)?;
+    let clock = RhythmClock::new(source, first_measure, last_measure, &durations)?;
+    let rhythm = quantize_recorded_rhythm(&durations, &clock.score_onsets(onsets), grid)?;
     let chunks = rhythm
         .iter()
         .map(|events| {
@@ -133,7 +134,11 @@ pub fn apply_recorded_rhythm(
     let source = splice(source, edits);
     let updated = ScoreDocument::load(&source).ok()?;
     let onsets = recorded_onset_ranges(&updated, index, first_measure, &rhythm, &chunks)?;
-    Some(RecordedRhythmTake { source, onsets })
+    Some(RecordedRhythmTake {
+        source,
+        onsets,
+        playback: clock.playback(&rhythm)?,
+    })
 }
 
 #[cfg(feature = "midi")]
@@ -168,51 +173,6 @@ fn recorded_onset_ranges(
         }
     }
     Some(onsets)
-}
-
-/// Convert audio timestamps to the same subdivision grid used by score edits.
-#[cfg(feature = "midi")]
-fn recorded_score_onsets(
-    source: &str,
-    first_measure: usize,
-    last_measure: usize,
-    durations: &[u32],
-    onsets: &[f64],
-) -> Option<Vec<f64>> {
-    let score = crate::compile(source, "input.poentaro", &[]).ok()?;
-    let range = crate::midi::build_measure_range_score(&score, first_measure, last_measure)?;
-    let timeline = crate::midi::PlaybackTimeline::new(&range.measures).ok()?;
-    let boundaries = timeline
-        .measure_start_ticks
-        .iter()
-        .copied()
-        .tuple_windows()
-        .zip(durations)
-        .flat_map(|((start, end), &duration)| {
-            (0..duration).map(move |offset| {
-                start + ((u64::from(end - start) * u64::from(offset)) / u64::from(duration)) as u32
-            })
-        })
-        .chain(timeline.measure_start_ticks.last().copied())
-        .map(|tick| timeline.seconds_at(tick))
-        .collect_vec();
-    Some(
-        onsets
-            .iter()
-            .filter_map(|&onset| {
-                let upper = boundaries.partition_point(|&seconds| seconds <= onset);
-                let lower = upper.checked_sub(1)?;
-                let (start, end) = (*boundaries.get(lower)?, *boundaries.get(upper)?);
-                Some(lower as f64 + (onset - start) / (end - start))
-            })
-            .collect(),
-    )
-}
-
-#[cfg(feature = "midi")]
-pub struct RecordedRhythmTake {
-    pub source: String,
-    pub onsets: Vec<Vec<crate::source_edit::ByteRange>>,
 }
 
 /// A single rest head and optional extensions, so a single pitch press can

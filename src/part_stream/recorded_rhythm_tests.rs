@@ -51,3 +51,11 @@ fn pitch_entry_finds_recorded_rests_hidden_by_engraving() {
         crate::note_spans::list_pitch_input_spans(&take.source, "take.poentaro").unwrap();
     assert!(pitchable.spans.iter().any(|span| span.start == Some(onset)));
 }
+
+#[test]
+fn recorded_rhythm_preview_and_playback_follow_the_quantized_grid() {
+    let take = super::apply_recorded_rhythm(MELODY_AND_BASS, "M", 0, 0, &[0.24, 0.76], 2).unwrap();
+    assert_eq!(take.playback.onsets_seconds, vec![0.25, 0.75]);
+    assert_eq!(take.playback.duration_seconds, 2.0);
+    assert!(!take.preview("M", 0, 0).unwrap().is_empty());
+}

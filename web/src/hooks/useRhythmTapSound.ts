@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react'
+import type { RhythmPlayback } from '../poentaroWasm'
 
 function createStickClick(context: AudioContext) {
   const buffer = context.createBuffer(
@@ -20,13 +21,39 @@ function createStickClick(context: AudioContext) {
   return buffer
 }
 
+interface ClickInstrument {
+  context: AudioContext
+  buffer: AudioBuffer
+}
+
+function scheduleClick({ context, buffer }: ClickInstrument, at: number) {
+  const source = context.createBufferSource()
+  source.buffer = buffer
+  source.connect(context.destination)
+  source.onended = () => source.disconnect()
+  source.start(at)
+  return source
+}
+
+interface ScheduledTake {
+  sources: AudioBufferSourceNode[]
+  timer: ReturnType<typeof setTimeout>
+}
+
+function cancelTake(take: ScheduledTake | null) {
+  if (!take) return
+  clearTimeout(take.timer)
+  for (const source of take.sources) source.stop()
+}
+
 export function useRhythmTapSound() {
-  const sound = useRef<{ context: AudioContext; buffer: AudioBuffer } | null>(
-    null,
-  )
+  const sound = useRef<ClickInstrument | null>(null)
+  const scheduled = useRef<ScheduledTake | null>(null)
 
   useEffect(
     () => () => {
+      cancelTake(scheduled.current)
+      scheduled.current = null
       const current = sound.current
       sound.current = null
       if (current) void current.context.close().catch(() => {})
@@ -34,22 +61,46 @@ export function useRhythmTapSound() {
     [],
   )
 
+  const prepare = () => {
+    if (!sound.current && typeof AudioContext !== 'undefined') {
+      const context = new AudioContext()
+      sound.current = { context, buffer: createStickClick(context) }
+    }
+    void sound.current?.context.resume().catch(() => {})
+    return sound.current
+  }
+
+  const stopTake = () => {
+    cancelTake(scheduled.current)
+    scheduled.current = null
+  }
+
   return {
-    prepare() {
-      if (!sound.current && typeof AudioContext !== 'undefined') {
-        const context = new AudioContext()
-        sound.current = { context, buffer: createStickClick(context) }
-      }
-      void sound.current?.context.resume().catch(() => {})
-    },
+    prepare,
+    stopTake,
     play() {
       const current = sound.current
       if (current?.context.state !== 'running') return
-      const source = current.context.createBufferSource()
-      source.buffer = current.buffer
-      source.connect(current.context.destination)
-      source.onended = () => source.disconnect()
-      source.start()
+      scheduleClick(current, current.context.currentTime)
+    },
+    playTake(playback: RhythmPlayback, onEnd: () => void) {
+      stopTake()
+      const current = prepare()
+      if (!current) return false
+      const start = current.context.currentTime + 0.025
+      scheduled.current = {
+        sources: Array.from(playback.onsetsSeconds, (onset) =>
+          scheduleClick(current, start + onset),
+        ),
+        timer: setTimeout(
+          () => {
+            scheduled.current = null
+            onEnd()
+          },
+          (playback.durationSeconds + 0.025) * 1000,
+        ),
+      }
+      return true
     },
   }
 }

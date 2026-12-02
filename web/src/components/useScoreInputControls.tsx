@@ -27,9 +27,8 @@ export function useScoreInputControls(
     measureAudioGenerating,
     playRhythmRange,
     stopMeasurePlayback,
-    metronomeEnabled,
-    setMetronomeEnabled,
   } = props
+  const [metronomeEnabled, setMetronomeEnabled] = useState(true)
   const [scoreInput, setScoreInput] = useState<
     (ScoreInputSelection & { fileId: string; source: string }) | null
   >(null)

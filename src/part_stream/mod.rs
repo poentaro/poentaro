@@ -24,6 +24,8 @@ mod extract;
 mod focus;
 mod format;
 mod lyrics;
+#[cfg(feature = "midi")]
+mod recorded_rhythm;
 #[cfg(all(test, feature = "midi"))]
 mod recorded_rhythm_tests;
 mod selection;
@@ -35,11 +37,13 @@ mod timing;
 use crate::ast::parsed::{PartDecl, PartKind};
 use crate::error::Span;
 #[cfg(feature = "midi")]
-pub use apply::{apply_recorded_rhythm, RecordedRhythmTake};
+pub use apply::apply_recorded_rhythm;
 use document::ScoreDocument;
 use editable::editable_part;
 pub use focus::{part_focus_measures, FocusMeasure};
 pub use format::{format_part_stream, FormattedPartStream, StreamCursor, StreamTextEdit};
+#[cfg(feature = "midi")]
+pub use recorded_rhythm::RecordedRhythmTake;
 pub use selection::{part_stream_ranges_to_source, source_ranges_to_part_stream};
 
 /// A follow part's measure that it doesn't write, so it copies its target.

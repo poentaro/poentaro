@@ -1315,9 +1315,16 @@ world poentaro-wasm {
         fragments: list<byte-range>,
     }
 
+    record rhythm-playback {
+        onsets-seconds: list<f64>,
+        duration-seconds: f64,
+    }
+
     record rhythm-take {
         source: string,
         onsets: list<rhythm-onset>,
+        preview: list<svg-document>,
+        playback: rhythm-playback,
     }
 
     record rhythm-recording {

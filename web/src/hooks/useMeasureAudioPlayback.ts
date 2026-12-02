@@ -59,7 +59,7 @@ export function useMeasureAudioPlayback({
   const latestMeasureAudioIdRef = useRef(0)
   const measureWavUrlRef = useRef<string | null>(null)
   const [metronomeEnabled, setMetronomeEnabled] = useState(false)
-  const metronomeEnabledRef = useRef(false)
+  const metronomeEnabledRef = useRef(metronomeEnabled)
   metronomeEnabledRef.current = metronomeEnabled
 
   const setNextMeasureWavUrl = useCallback(
@@ -136,6 +136,7 @@ export function useMeasureAudioPlayback({
        * range. Only "play selection" (`playNoteSelection`) passes this. */
       trimToSelectedNoteCells?: NoteCell[],
       countIn = false,
+      metronome = metronomeEnabledRef.current,
     ) => {
       const worker = workerRef.current
       if (!worker) return
@@ -153,7 +154,7 @@ export function useMeasureAudioPlayback({
         sequenceEntryStartIndex,
         sequenceEntryEndIndex,
         enabledTracks: enabledTracksOverride ?? enabledTracksRef.current,
-        clicks: { metronome: metronomeEnabledRef.current, countIn },
+        clicks: { metronome, countIn },
         // Always the part-visibility toggle's own state (never the
         // selection override above) — see `visibleTracks`'s doc comment in
         // `worker/messages.ts`.
@@ -300,7 +301,7 @@ export function useMeasureAudioPlayback({
   )
 
   const playRhythmRange = useCallback(
-    (start: number, end: number) => {
+    (start: number, end: number, metronome: boolean) => {
       stopMeasurePlayback()
       playMeasureRange(
         start,
@@ -312,6 +313,7 @@ export function useMeasureAudioPlayback({
         undefined,
         undefined,
         true,
+        metronome,
       )
     },
     [playMeasureRange, stopMeasurePlayback],
