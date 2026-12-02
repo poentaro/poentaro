@@ -7,17 +7,26 @@
 
 .score-input-dialog {
   position: fixed;
-  inset: 50% auto auto 50%;
-  translate: -50% -50%;
+  inset: 0;
+  margin: auto;
+  height: fit-content;
   z-index: 101;
   width: min(26rem, calc(100vw - 2rem));
-  max-height: calc(100dvh - 2rem);
-  overflow: auto;
-  padding: 1.25rem;
   border-radius: 0.75rem;
   background: Canvas;
   color: CanvasText;
   box-shadow: 0 0.75rem 2.5rem rgb(0 0 0 / 24%);
+}
+
+.score-input-dialog-scroll {
+  max-height: calc(100dvh - 2rem);
+  overflow: auto;
+  padding: 1.25rem;
+}
+
+.score-input-dialog [data-radix-menu-content] {
+  max-height: var(--radix-dropdown-menu-content-available-height);
+  overflow-y: auto;
 }
 
 .score-input-dialog h2 {
