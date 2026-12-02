@@ -6,8 +6,8 @@ import './PitchDrawer.css'
 
 /** Bottom drawer showing the selected note/chord in letter names (and a
  * guitar chord chart for chords). Everything shown comes from
- * `pitch_description::describe_selection`; this only presents it. Dragging
- * it closed hides it until the next selection, without clearing the
+ * `pitch_description::describe_selection`; this only presents it. Dismissing
+ * the drawer hides it until the next selection, without clearing the
  * current one. */
 export function PitchDrawer({
   described,
@@ -23,9 +23,8 @@ export function PitchDrawer({
   if (described !== null) shownRef.current = described.description
   const shown = shownRef.current
 
-  const { dragOffset, handleProps } = usePitchDrawerDrag(drawerRef, () =>
-    setDismissedId(described?.id ?? null),
-  )
+  const dismiss = () => setDismissedId(described?.id ?? null)
+  const { dragOffset, handleProps } = usePitchDrawerDrag(drawerRef, dismiss)
 
   return (
     <div
@@ -35,6 +34,7 @@ export function PitchDrawer({
       data-state={open ? 'open' : 'closed'}
       data-dragging={dragOffset === null ? undefined : ''}
       aria-hidden={!open}
+      inert={!open}
       style={
         open && dragOffset !== null
           ? { transform: `translateY(${dragOffset}px)` }
@@ -49,6 +49,13 @@ export function PitchDrawer({
         <span className="pitch-drawer-handle-bar" />
       </div>
       {shown === null ? null : <PitchDrawerContent description={shown} />}
+      <button
+        type="button"
+        className="preview-export-btn pitch-drawer-close"
+        onClick={dismiss}
+      >
+        Close
+      </button>
     </div>
   )
 }
