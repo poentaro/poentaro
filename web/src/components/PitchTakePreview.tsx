@@ -23,7 +23,7 @@ export function PitchTakePreview({
 }) {
   const containerRef = useRef<HTMLElement>(null)
 
-  usePlaybackCursor(containerRef, playback?.audio, playback?.timings)
+  usePlaybackCursor(containerRef, playback?.audio, playback?.timings, false)
 
   useEffect(() => {
     const container = containerRef.current
