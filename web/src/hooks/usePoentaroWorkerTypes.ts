@@ -141,7 +141,12 @@ export interface PoentaroWorkerState {
   /** The `<audio>` element currently playing the selected measure range, if any; a new element each time playback starts. */
   measureAudioElement: HTMLAudioElement | null
   measureAudioCountIn: number
-  playRhythmRange: (start: number, end: number, metronome: boolean) => void
+  playRhythmRange: (
+    start: number,
+    end: number,
+    metronome: boolean,
+    countIn: boolean,
+  ) => void
   notifySelection: (
     startLine: number,
     endLine: number,

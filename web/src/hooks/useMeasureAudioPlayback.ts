@@ -128,7 +128,7 @@ export function useMeasureAudioPlayback({
       /** When given, overrides the normally-enabled tracks (mute/solo state)
        * for just this playback — e.g. "play selection" muting every part
        * outside the range-selected notes. */
-      enabledTracksOverride?: string[],
+      enabledTracksOverride?: string[] | null,
       /** When given, narrows the generated clip down to exactly these
        * range-selected notes' elapsed-seconds span — sample-accurately
        * trimmed and fade-cut in Rust (see `crate::wav::TrimWindow`) rather
@@ -153,7 +153,10 @@ export function useMeasureAudioPlayback({
         respectSequence,
         sequenceEntryStartIndex,
         sequenceEntryEndIndex,
-        enabledTracks: enabledTracksOverride ?? enabledTracksRef.current,
+        enabledTracks:
+          enabledTracksOverride === null
+            ? undefined
+            : (enabledTracksOverride ?? enabledTracksRef.current),
         clicks: { metronome, countIn },
         // Always the part-visibility toggle's own state (never the
         // selection override above) — see `visibleTracks`'s doc comment in
@@ -301,7 +304,7 @@ export function useMeasureAudioPlayback({
   )
 
   const playRhythmRange = useCallback(
-    (start: number, end: number, metronome: boolean) => {
+    (start: number, end: number, metronome: boolean, countIn: boolean) => {
       stopMeasurePlayback()
       playMeasureRange(
         start,
@@ -310,13 +313,13 @@ export function useMeasureAudioPlayback({
         false,
         undefined,
         undefined,
+        renderedTracksRef.current ?? null,
         undefined,
-        undefined,
-        true,
+        countIn,
         metronome,
       )
     },
-    [playMeasureRange, stopMeasurePlayback],
+    [playMeasureRange, renderedTracksRef, stopMeasurePlayback],
   )
 
   return {

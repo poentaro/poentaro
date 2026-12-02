@@ -11,6 +11,7 @@ import { ScoreInputDialog, type ScoreInputSelection } from './ScoreInputDialog'
 export function useScoreInputControls(
   props: AppWorkspaceProps,
   selectionByteRanges: EditorSelection[] | null,
+  editorPane: HTMLElement | null,
 ) {
   const {
     fileId,
@@ -77,6 +78,7 @@ export function useScoreInputControls(
     dialog: scoreInput && scoreInput.fileId === fileId && (
       <ScoreInputDialog
         selection={scoreInput}
+        editorPane={editorPane}
         source={scoreInput.source}
         partDeclarations={partDeclarations}
         audio={measureAudioElement}

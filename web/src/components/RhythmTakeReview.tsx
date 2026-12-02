@@ -1,6 +1,6 @@
 import * as Dialog from '@radix-ui/react-dialog'
 import { PlayIcon, StopIcon } from '@radix-ui/react-icons'
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useRhythmTapSound } from '../hooks/useRhythmTapSound'
 import type { RhythmGrid, RhythmTake } from '../poentaroWasm'
 import { ResponsiveMenu } from './ResponsiveMenu'
@@ -15,6 +15,10 @@ const grids: { value: RhythmGrid; label: string }[] = [
 interface RhythmTakeReviewProps {
   grid: RhythmGrid
   take: RhythmTake | undefined
+  audio: HTMLAudioElement | null
+  generating: boolean
+  onPlay: () => void
+  onStop: () => void
   onGridChange: (value: RhythmGrid) => void
   onApply: (take: RhythmTake) => void
 }
@@ -22,14 +26,65 @@ interface RhythmTakeReviewProps {
 export function RhythmTakeReview({
   grid,
   take,
+  audio,
+  generating,
+  onPlay,
+  onStop,
   onGridChange,
   onApply,
 }: RhythmTakeReviewProps) {
   const [playing, setPlaying] = useState(false)
-  const sound = useRhythmTapSound()
+  const pending = useRef(false)
+  const { prepare, playTake, stopTake } = useRhythmTapSound()
+  const playback = take?.playback
+
+  useEffect(() => {
+    if (!playing || !playback) return
+    if (!audio) {
+      if (!generating) {
+        pending.current = false
+        setPlaying(false)
+      }
+      return
+    }
+
+    const sync = () => playTake(playback, audio.currentTime)
+    if (!audio.paused && audio.readyState >= HTMLMediaElement.HAVE_FUTURE_DATA)
+      sync()
+    audio.addEventListener('playing', sync)
+    audio.addEventListener('waiting', stopTake)
+    audio.addEventListener('pause', stopTake)
+    return () => {
+      audio.removeEventListener('playing', sync)
+      audio.removeEventListener('waiting', stopTake)
+      audio.removeEventListener('pause', stopTake)
+      stopTake()
+    }
+  }, [audio, generating, playback, playing, playTake, stopTake])
+
+  useEffect(
+    () => () => {
+      if (pending.current) onStop()
+    },
+    [onStop],
+  )
+
   const stop = () => {
-    sound.stopTake()
+    stopTake()
+    if (pending.current) onStop()
+    pending.current = false
     setPlaying(false)
+  }
+
+  const togglePlayback = () => {
+    if (playing) {
+      stop()
+    } else if (take) {
+      prepare()
+      pending.current = true
+      setPlaying(true)
+      onPlay()
+    }
   }
   return (
     <>
@@ -64,15 +119,7 @@ export function RhythmTakeReview({
           type="button"
           className="preview-export-btn"
           disabled={!take}
-          onClick={() => {
-            if (playing) stop()
-            else if (
-              take &&
-              sound.playTake(take.playback, () => setPlaying(false))
-            ) {
-              setPlaying(true)
-            }
-          }}
+          onClick={togglePlayback}
         >
           {playing ? (
             <StopIcon aria-hidden="true" />

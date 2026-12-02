@@ -85,3 +85,18 @@
   width: 100%;
   height: auto;
 }
+
+.score-input-overlay--pane,
+.score-input-dialog--pane {
+  position: absolute;
+}
+
+.score-input-dialog--pane {
+  display: flex;
+  width: min(26rem, calc(100% - 2rem));
+  max-height: calc(100% - 2rem);
+}
+
+.score-input-dialog--pane .score-input-dialog-scroll {
+  width: 100%;
+}

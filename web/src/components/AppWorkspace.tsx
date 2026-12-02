@@ -21,7 +21,7 @@ import { type FocusedPart, PartFocusMenu } from './partFocus/PartFocusMenu'
 import { ScoreOrderToggle } from './ScoreOrderToggle'
 import { SlurIcon } from './SlurIcon'
 import { TieIcon } from './TieIcon'
-import { useScoreInputControls } from './useScoreInputControls'
+import { useScoreInputControls as useScoreInput } from './useScoreInputControls'
 export function AppWorkspace(props: AppWorkspaceProps) {
   const {
     editorCollapsed,
@@ -112,7 +112,7 @@ export function AppWorkspace(props: AppWorkspaceProps) {
   >(null)
   const [previewSelectionPending, setPreviewSelectionPending] = useState(false)
   const [focusedPart, setFocusedPart] = useState<FocusedPart | null>(null)
-  const scoreInput = useScoreInputControls(props, selectionByteRanges)
+  const scoreInput = useScoreInput(props, selectionByteRanges, editorPaneEl)
   const describedSelection = useSelectionPitchDescription(
     // Synced/shared views never mount the editor, so its selection never
     // reports in; fall back to the preview's own note selection there.

@@ -157,7 +157,12 @@ export interface AppWorkspaceProps {
   measureAudioNoteTimings: NoteTiming[]
   measureAudioElement: HTMLAudioElement | null
   measureAudioCountIn: number
-  playRhythmRange: (start: number, end: number, metronome: boolean) => void
+  playRhythmRange: (
+    start: number,
+    end: number,
+    metronome: boolean,
+    countIn: boolean,
+  ) => void
   noPartsSelected: boolean
   staffNotation: StaffNotation
   previewLayout: PreviewLayout

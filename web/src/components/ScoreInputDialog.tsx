@@ -29,12 +29,18 @@ export interface ScoreInputSelection {
 
 interface ScoreInputDialogProps {
   selection: ScoreInputSelection
+  editorPane: HTMLElement | null
   source: string
   partDeclarations: PartDeclaration[]
   audio: HTMLAudioElement | null
   countIn: number
   generating: boolean
-  onPlay: (start: number, end: number, metronome: boolean) => void
+  onPlay: (
+    start: number,
+    end: number,
+    metronome: boolean,
+    countIn: boolean,
+  ) => void
   onStop: () => void
   metronome: boolean
   onMetronomeChange: (enabled: boolean) => void
@@ -49,6 +55,7 @@ interface ScoreInputDialogProps {
 
 export function ScoreInputDialog({
   selection,
+  editorPane,
   source,
   partDeclarations,
   audio,
@@ -64,6 +71,7 @@ export function ScoreInputDialog({
 }: ScoreInputDialogProps) {
   const { mode, note, range } = selection
   const rhythm = mode === 'rhythm'
+  const pane = rhythm ? editorPane : null
   const title = rhythm ? 'Record Rhythm' : 'Re-enter Pitches'
   const parts = partDeclarations.filter(
     ({ settings }) => settings.mode.tag === 'notes',
@@ -122,7 +130,7 @@ export function ScoreInputDialog({
       setTaps([])
       heardAudio.current = false
       tapSound.prepare()
-      onPlay(range.start, range.end, metronome)
+      onPlay(range.start, range.end, metronome, true)
     } else if (note) {
       const allSteps = pitchInputSteps(source, part, note, rhythmTake)
       if (allSteps.length === 0) {
@@ -177,13 +185,31 @@ export function ScoreInputDialog({
   return (
     <Dialog.Root
       open
+      modal={!pane}
       onOpenChange={(open) => {
         if (!open) close()
       }}
     >
-      <Dialog.Portal>
-        <Dialog.Overlay className="score-input-overlay" />
-        <Dialog.Content className="score-input-dialog" ref={setContainer}>
+      <Dialog.Portal container={pane ?? undefined}>
+        {pane ? (
+          <div
+            className="score-input-overlay score-input-overlay--pane"
+            aria-hidden="true"
+          />
+        ) : (
+          <Dialog.Overlay className="score-input-overlay" />
+        )}
+        <Dialog.Content
+          className={
+            pane
+              ? 'score-input-dialog score-input-dialog--pane'
+              : 'score-input-dialog'
+          }
+          ref={setContainer}
+          onInteractOutside={
+            pane ? (event) => event.preventDefault() : undefined
+          }
+        >
           <div className="score-input-dialog-scroll">
             <ResponsiveMenuContainerContext.Provider value={container}>
               <Dialog.Title>{title}</Dialog.Title>
@@ -318,10 +344,14 @@ export function ScoreInputDialog({
                   )}
                 </>
               )}
-              {phase === 'review' && (
+              {phase === 'review' && range && (
                 <RhythmTakeReview
                   grid={grid}
                   take={take}
+                  audio={audio}
+                  generating={generating}
+                  onPlay={() => onPlay(range.start, range.end, false, false)}
+                  onStop={onStop}
                   onGridChange={setGrid}
                   onApply={(currentTake) => {
                     const first = currentTake.onsets[0]?.fragments[0]

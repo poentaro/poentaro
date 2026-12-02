@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useCallback, useEffect, useRef } from 'react'
 import type { RhythmPlayback } from '../poentaroWasm'
 
 function createStickClick(context: AudioContext) {
@@ -61,46 +61,54 @@ export function useRhythmTapSound() {
     [],
   )
 
-  const prepare = () => {
+  const prepare = useCallback(() => {
     if (!sound.current && typeof AudioContext !== 'undefined') {
       const context = new AudioContext()
       sound.current = { context, buffer: createStickClick(context) }
     }
     void sound.current?.context.resume().catch(() => {})
     return sound.current
-  }
+  }, [])
 
-  const stopTake = () => {
+  const stopTake = useCallback(() => {
     cancelTake(scheduled.current)
     scheduled.current = null
-  }
+  }, [])
+
+  const playTake = useCallback(
+    (playback: RhythmPlayback, elapsed: number) => {
+      stopTake()
+      const current = sound.current
+      if (!current) return
+      const start = current.context.currentTime
+      const sources = Array.from(playback.onsetsSeconds).flatMap((onset) => {
+        const delay = onset - elapsed
+        return delay >= -0.05
+          ? [scheduleClick(current, start + Math.max(0, delay))]
+          : []
+      })
+      scheduled.current = {
+        sources,
+        timer: setTimeout(
+          () => {
+            scheduled.current = null
+          },
+          Math.max(0, playback.durationSeconds - elapsed) * 1000 +
+            current.buffer.duration * 1000,
+        ),
+      }
+    },
+    [stopTake],
+  )
 
   return {
     prepare,
     stopTake,
+    playTake,
     play() {
       const current = sound.current
       if (current?.context.state !== 'running') return
       scheduleClick(current, current.context.currentTime)
-    },
-    playTake(playback: RhythmPlayback, onEnd: () => void) {
-      stopTake()
-      const current = prepare()
-      if (!current) return false
-      const start = current.context.currentTime + 0.025
-      scheduled.current = {
-        sources: Array.from(playback.onsetsSeconds, (onset) =>
-          scheduleClick(current, start + onset),
-        ),
-        timer: setTimeout(
-          () => {
-            scheduled.current = null
-            onEnd()
-          },
-          (playback.durationSeconds + 0.025) * 1000,
-        ),
-      }
-      return true
     },
   }
 }
