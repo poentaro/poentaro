@@ -1,5 +1,6 @@
 import * as Dialog from '@radix-ui/react-dialog'
 import { useEffect, useRef, useState } from 'react'
+import { useRhythmTapSound } from '../hooks/useRhythmTapSound'
 import type { PartDeclaration, ReentryPitch, RhythmGrid } from '../poentaroWasm'
 import { poentaroWasm } from '../poentaroWasm'
 import type { EditorSelection, MeasureSelection, NoteSpan } from '../types'
@@ -89,6 +90,7 @@ export function ScoreInputDialog({
   const [error, setError] = useState('')
   const focusRef = useRef<HTMLButtonElement>(null)
   const heardAudio = useRef(false)
+  const tapSound = useRhythmTapSound()
   const current = steps[cursor]
 
   useEffect(() => {
@@ -124,6 +126,7 @@ export function ScoreInputDialog({
     if (rhythm && range) {
       setTaps([])
       heardAudio.current = false
+      tapSound.prepare()
       onPlay(range.start, range.end)
     } else if (note) {
       const allSteps = pitchInputSteps(source, part, note, rhythmTake)
@@ -266,8 +269,10 @@ export function ScoreInputDialog({
                       if (rhythm && event.code === 'Space') {
                         event.preventDefault()
                         const onset = audio ? audio.currentTime - countIn : -1
-                        if (audio && !audio.paused && onset >= 0)
+                        if (audio && !audio.paused && onset >= 0) {
                           setTaps((previous) => [...previous, onset])
+                          tapSound.play()
+                        }
                       } else if (!rhythm) {
                         const key = event.key.toLowerCase()
                         if (key === ' ' || Object.hasOwn(pitchKeys, key)) {
