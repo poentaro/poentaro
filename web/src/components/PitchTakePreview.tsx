@@ -59,7 +59,7 @@ export function PitchTakePreview({
   return (
     <figure
       ref={containerRef}
-      className="score-input-preview score-input-preview--pitch"
+      className="score-input-preview"
       aria-label="Pitch preview"
     >
       {preview.documents.map(renderSvgDocument)}

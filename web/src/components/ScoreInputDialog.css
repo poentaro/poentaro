@@ -69,6 +69,8 @@
 }
 
 .score-input-preview {
+  max-height: 35dvh;
+  overflow: auto;
   margin: 0.75rem 0;
   border: 1px solid var(--border);
   border-radius: 0.35rem;
@@ -94,11 +96,6 @@
 
 .score-input-dialog--pane .score-input-dialog-scroll {
   width: 100%;
-}
-
-.score-input-preview--pitch {
-  max-height: 35dvh;
-  overflow: auto;
 }
 
 .score-input-keyboard-row {
@@ -143,6 +140,12 @@
   flex-direction: column;
   max-height: 100%;
   padding: 0.65rem;
+}
+
+.score-input-dialog--full-pane
+  .score-input-dialog-scroll
+  > :not(.score-input-preview) {
+  flex-shrink: 0;
 }
 
 .score-input-dialog--full-pane .score-input-dialog-scroll > button {
