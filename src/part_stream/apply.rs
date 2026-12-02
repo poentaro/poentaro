@@ -7,6 +7,10 @@ use crate::error::Span;
 use super::diagnostics::has_error;
 use super::document::{ScoreDocument, ScoreLine, ScoreMeasure};
 use super::editable::{editable_part, EditablePart};
+#[cfg(feature = "midi")]
+use super::recorded_rhythm::{
+    recorded_chunks, recorded_rhythm_blocker, RecordedRhythmTake, RhythmClock,
+};
 use super::{
     find_part, PartStreamApplyResult, PartStreamError, StreamDiagnostic, StreamDiagnosticSeverity,
     FOLLOW_PLACEHOLDER,
@@ -73,6 +77,106 @@ pub(super) fn apply(source: &str, abbreviation: &str, stream: &str) -> PartStrea
         measure_starts: split.measure_starts,
         changed_measure_count,
     }
+}
+
+/// Splices a rhythm take into the selected part's existing measure range.
+#[cfg(feature = "midi")]
+pub fn apply_recorded_rhythm(
+    source: &str,
+    abbreviation: &str,
+    first_measure: usize,
+    last_measure: usize,
+    onsets: &[f64],
+    grid: u32,
+) -> Option<RecordedRhythmTake> {
+    use crate::source_edit::quantize_recorded_rhythm;
+
+    let document = ScoreDocument::load(source).ok()?;
+    let index = find_part(&document, abbreviation).ok()?;
+    let declaration = document.declarations.get(index)?;
+    if declaration.kind != crate::ast::parsed::PartKind::Notes
+        || declaration.follow_target.is_some()
+    {
+        return None;
+    }
+    let part = editable_part(&document, index).ok()?;
+    let measures = document.measures.get(first_measure..=last_measure)?;
+    let durations = measures
+        .iter()
+        .map(|measure| measure.capacity)
+        .collect_vec();
+    let score = crate::compile(source, "input.poentaro", &[]).ok()?;
+    if recorded_rhythm_blocker(&score, abbreviation, first_measure..=last_measure).is_some() {
+        return None;
+    }
+    let clock = RhythmClock::new(&score, first_measure, last_measure, &durations)?;
+    let rhythm = quantize_recorded_rhythm(&durations, &clock.score_onsets(onsets), grid)?;
+    let chunks = recorded_chunks(
+        source,
+        &score,
+        abbreviation,
+        first_measure..=last_measure,
+        &rhythm,
+    )?;
+    let edits = measures
+        .iter()
+        .zip(&chunks)
+        .enumerate()
+        .filter_map(|(offset, (measure, events))| {
+            measure_edit(
+                source,
+                measure,
+                &part,
+                abbreviation,
+                measure
+                    .written_line(index)
+                    .and_then(|_| part.chunks.get(first_measure + offset)),
+                Some(&events.join(" ")),
+            )
+        })
+        .collect();
+    let source = splice(source, edits);
+    let updated = ScoreDocument::load(&source).ok()?;
+    let onsets = recorded_onset_ranges(&updated, index, first_measure, &rhythm, &chunks)?;
+    Some(RecordedRhythmTake {
+        source,
+        onsets,
+        playback: clock.playback(&rhythm)?,
+    })
+}
+
+#[cfg(feature = "midi")]
+fn recorded_onset_ranges(
+    document: &ScoreDocument,
+    part: usize,
+    first_measure: usize,
+    rhythm: &[Vec<crate::source_edit::RecordedRhythmEvent>],
+    chunks: &[Vec<String>],
+) -> Option<Vec<Vec<crate::source_edit::ByteRange>>> {
+    use crate::source_edit::{ByteRange, RecordedRhythmEventKind};
+
+    let mut onsets: Vec<Vec<ByteRange>> = Vec::new();
+    for (offset, (events, tokens)) in rhythm.iter().zip(chunks).enumerate() {
+        let line = document
+            .measures
+            .get(first_measure + offset)?
+            .written_line(part)?;
+        let mut start = line.content_start;
+        for (event, token) in events.iter().zip(tokens) {
+            let end = start + token.len();
+            let range = ByteRange {
+                start_byte: u32::try_from(start).ok()?,
+                end_byte: u32::try_from(end).ok()?,
+            };
+            match event.kind {
+                RecordedRhythmEventKind::Silence => {}
+                RecordedRhythmEventKind::Onset => onsets.push(vec![range]),
+                RecordedRhythmEventKind::Continuation => onsets.last_mut()?.push(range),
+            }
+            start = end + 1;
+        }
+    }
+    Some(onsets)
 }
 
 /// New measures past the last one, indented like the score's lines. A score

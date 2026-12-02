@@ -75,6 +75,7 @@ export interface WorkerMessageHandlerDeps {
   setNextMeasureWavUrl: (
     value: string | null,
     noteTimings: NoteTiming[],
+    countInSeconds?: number,
   ) => void
   latestHighlightRenderIdRef: RefObject<number>
   setHighlightedDocuments: (value: SvgDocument[]) => void
@@ -231,6 +232,7 @@ export function createWorkerMessageHandler(deps: WorkerMessageHandlerDeps) {
       deps.setNextMeasureWavUrl(
         URL.createObjectURL(new Blob([msg.wav], { type: 'audio/wav' })),
         msg.noteTimings,
+        msg.countInSeconds,
       )
       return
     }

@@ -33,6 +33,19 @@ export interface SequenceSelection {
   revealEntryIndex: number
 }
 
+export interface PitchInputPlayback {
+  audio: HTMLAudioElement
+  timings: import('./poentaroWasm').NoteTiming[]
+}
+
+export type PlayScoreInputRange = (
+  start: number,
+  end: number,
+  metronome: boolean,
+  countIn: boolean,
+  draft?: { source: string; part: string },
+) => void
+
 export interface MeasureSelection extends MeasureRangeIn {
   /** Written measure to reveal, even if the selection starts elsewhere. */
   revealMeasureIndex: number

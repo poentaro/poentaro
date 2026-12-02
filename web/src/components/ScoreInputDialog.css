@@ -1,0 +1,218 @@
+.score-input-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: rgb(0 0 0 / 38%);
+}
+
+.score-input-dialog {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  height: fit-content;
+  z-index: 101;
+  width: min(26rem, calc(100vw - 2rem));
+  border-radius: 0.75rem;
+  background: Canvas;
+  color: CanvasText;
+  box-shadow: 0 0.75rem 2.5rem rgb(0 0 0 / 24%);
+}
+
+.score-input-dialog-scroll {
+  max-height: calc(100dvh - 2rem);
+  overflow: auto;
+  padding: 1.25rem;
+}
+
+.score-input-dialog [data-radix-menu-content] {
+  max-height: var(--radix-dropdown-menu-content-available-height);
+  overflow-y: auto;
+}
+
+.score-input-dialog h2 {
+  margin: 0;
+  font-size: 1.25rem;
+}
+
+.score-input-actions {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+
+.score-input-keyboard {
+  display: grid;
+  grid-template-columns: repeat(11, minmax(0, 1fr));
+  gap: 0.2rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  text-align: center;
+}
+
+.score-input-keyboard li {
+  display: grid;
+  gap: 0.12rem;
+}
+
+.score-input-options {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+}
+
+.score-input-record-icon {
+  color: #d22d36;
+}
+
+.score-input-preview {
+  max-height: 35dvh;
+  overflow: auto;
+  margin: 0.75rem 0;
+  border: 1px solid var(--border);
+  border-radius: 0.35rem;
+  background: var(--surface);
+}
+
+.score-input-preview svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.score-input-overlay--pane,
+.score-input-dialog--pane {
+  position: absolute;
+}
+
+.score-input-dialog--pane {
+  display: flex;
+  width: min(26rem, calc(100% - 2rem));
+  max-height: calc(100% - 2rem);
+}
+
+.score-input-dialog--pane .score-input-dialog-scroll {
+  width: 100%;
+}
+
+.score-input-keyboard-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 0.25rem;
+  margin: 0 0 0.4rem;
+}
+
+.score-input-keyboard-row > button {
+  align-self: end;
+  justify-content: center;
+  block-size: 2.25rem;
+  padding-inline: 0.2rem;
+}
+
+.score-input-key-glyph {
+  display: grid;
+  justify-items: center;
+}
+
+.score-input-key-glyph svg {
+  max-width: 100%;
+  height: 2.25rem;
+}
+
+.score-input-key-glyph svg :is(text, circle) {
+  fill: currentColor;
+}
+
+.score-input-dialog--full-pane {
+  width: 100%;
+  height: 100%;
+  max-height: 100%;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.score-input-dialog--full-pane .score-input-dialog-scroll {
+  display: flex;
+  flex-direction: column;
+  max-height: 100%;
+  padding: 0.65rem;
+}
+
+.score-input-dialog--full-pane
+  .score-input-dialog-scroll
+  > :not(.score-input-preview) {
+  flex-shrink: 0;
+}
+
+.score-input-dialog--full-pane .score-input-dialog-scroll > button {
+  align-self: flex-start;
+}
+
+.score-input-dialog--full-pane .score-input-preview {
+  min-height: 4rem;
+  flex: 1;
+  margin: 0.4rem 0;
+  max-height: none;
+}
+
+.score-input-pitch-header,
+.score-input-pitch-footer,
+.score-input-shortcuts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 0.65rem;
+}
+
+.score-input-pitch-position {
+  margin: 0;
+  color: var(--text-secondary, GrayText);
+  font-size: 0.85rem;
+}
+
+.score-input-pitch-footer {
+  justify-content: space-between;
+}
+
+.score-input-pitch-footer .score-input-actions {
+  margin: 0 0 0 auto;
+}
+
+.score-input-shortcuts {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  font-size: 0.8rem;
+}
+
+.score-input-shortcuts li {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  white-space: nowrap;
+}
+
+.score-input-shortcuts kbd,
+.score-input-keyboard kbd {
+  padding: 0.05rem 0.3rem;
+  border: 1px solid var(--border);
+  border-radius: 0.3rem;
+  background: color-mix(in srgb, CanvasText 7%, Canvas);
+  box-shadow: 0 1px 0 var(--border);
+  color: CanvasText;
+  font-size: 0.8rem;
+  line-height: 1.35;
+}
+
+.score-input-keyboard kbd {
+  padding-inline: 0;
+}
+
+.score-input-cancel-confirm {
+  display: block;
+  padding: 1rem;
+}

@@ -25,6 +25,243 @@ pub(super) fn toggle_range_tie(source: String, ranges: Vec<ByteRange>) -> RangeE
     edit_ranges(&source, ranges, poentaro::source_edit::toggle_range_tie)
 }
 
+pub(super) fn list_pitch_input_spans(source: String) -> ListNoteSpansResponse {
+    super::selection_span_conversion::list_note_spans_response_to_wit(
+        crate::responses::list_pitch_input_spans_response(&source),
+    )
+}
+
+#[cfg(feature = "midi")]
+pub(super) fn list_pitch_input_timings(
+    source: String,
+    part: String,
+    range: MeasureRangeIn,
+    enabled_tracks: Option<Vec<String>>,
+) -> Vec<NoteTiming> {
+    let Ok(score) = poentaro::compile(&source, "pitch-preview.poentaro", &[]) else {
+        return Vec::new();
+    };
+    poentaro::midi::note_timings_for_pitch_input(
+        &score,
+        range.start as usize,
+        range.end as usize,
+        &part,
+        enabled_tracks.as_deref(),
+    )
+    .unwrap_or_default()
+    .into_iter()
+    .map(|timing| NoteTiming {
+        sequence_entry_index: timing.sequence_entry_index.map(|index| index as u32),
+        source_part_index: timing.source_part_index as u32,
+        note_id: timing.note_id as u32,
+        start_s: timing.start_s,
+        end_s: timing.end_s,
+    })
+    .collect()
+}
+
+#[cfg(not(feature = "midi"))]
+pub(super) fn list_pitch_input_timings(
+    _source: String,
+    _part: String,
+    _range: MeasureRangeIn,
+    _enabled_tracks: Option<Vec<String>>,
+) -> Vec<NoteTiming> {
+    Vec::new()
+}
+
+#[cfg(feature = "midi")]
+pub(super) fn render_pitch_input(
+    source: String,
+    part: String,
+    range: MeasureRangeIn,
+) -> Option<PitchInputPreview> {
+    let poentaro::PitchInputRender { documents, spans } =
+        poentaro::render_pitch_input(&source, &part, range.start as usize, range.end as usize)?;
+    let ListNoteSpansResponse::Ok(spans) =
+        super::selection_span_conversion::list_note_spans_response_to_wit(
+            crate::responses::note_spans_response(Ok(spans)),
+        )
+    else {
+        return None;
+    };
+    Some(PitchInputPreview {
+        documents: documents
+            .iter()
+            .map(|document| {
+                super::svg_flatten::svg_document_to_wit(
+                    &crate::svg_types_convert::svg_document_to_out(document),
+                )
+            })
+            .collect(),
+        spans: spans.spans,
+    })
+}
+
+#[cfg(not(feature = "midi"))]
+pub(super) fn render_pitch_input(
+    _source: String,
+    _part: String,
+    _range: MeasureRangeIn,
+) -> Option<PitchInputPreview> {
+    None
+}
+
+fn numbered_pitch(degree: PitchDegree) -> poentaro::ast::parsed::NumberedPitch {
+    use poentaro::ast::parsed::NumberedPitch;
+    match degree {
+        PitchDegree::One => NumberedPitch::One,
+        PitchDegree::Two => NumberedPitch::Two,
+        PitchDegree::Three => NumberedPitch::Three,
+        PitchDegree::Four => NumberedPitch::Four,
+        PitchDegree::Five => NumberedPitch::Five,
+        PitchDegree::Six => NumberedPitch::Six,
+        PitchDegree::Seven => NumberedPitch::Seven,
+    }
+}
+
+pub(super) fn render_pitch_key(pitch: ReentryPitch) -> PitchKeyGlyph {
+    let poentaro::renderer::new_renderer::PitchKeyRender { document, label } =
+        poentaro::renderer::new_renderer::render_pitch_key(
+            &numbered_pitch(pitch.degree),
+            pitch.octave,
+        );
+    PitchKeyGlyph {
+        document: super::svg_flatten::svg_document_to_wit(
+            &crate::svg_types_convert::svg_document_to_out(&document),
+        ),
+        label,
+    }
+}
+
+pub(super) fn pitch_input_playback_source(source: String, part: String) -> Option<String> {
+    poentaro::source_edit::pitch_input_playback_source(&source, &part)
+}
+
+pub(super) fn pitch_input_tone(
+    source: String,
+    part: String,
+    measure: u32,
+    pitch: ReentryPitch,
+) -> Option<u8> {
+    poentaro::source_edit::pitch_input_tone(
+        &source,
+        &part,
+        measure as usize,
+        &numbered_pitch(pitch.degree),
+        pitch.octave,
+    )
+}
+
+pub(super) fn reenter_pitch(
+    source: String,
+    part: String,
+    ranges: Vec<ByteRange>,
+    pitch: ReentryPitch,
+    tie_fragments: bool,
+) -> RangeEditResponse {
+    let degree = numbered_pitch(pitch.degree);
+    edit_ranges(&source, ranges, |source, ranges| {
+        poentaro::source_edit::reenter_pitch(
+            source,
+            &part,
+            ranges,
+            &degree,
+            pitch.octave,
+            tie_fragments,
+        )
+    })
+}
+
+#[cfg(feature = "midi")]
+pub(super) fn recorded_rhythm_blocker(
+    source: String,
+    part: String,
+    first_measure: u32,
+    last_measure: u32,
+) -> Option<String> {
+    let score = poentaro::compile(&source, "input.poentaro", &[]).ok()?;
+    poentaro::part_stream::recorded_rhythm_blocker(
+        &score,
+        &part,
+        first_measure as usize..=last_measure as usize,
+    )
+    .map(str::to_owned)
+}
+
+#[cfg(not(feature = "midi"))]
+pub(super) fn recorded_rhythm_blocker(
+    _source: String,
+    _part: String,
+    _first_measure: u32,
+    _last_measure: u32,
+) -> Option<String> {
+    None
+}
+
+#[cfg(feature = "midi")]
+pub(super) fn apply_recorded_rhythm(
+    source: String,
+    recording: RhythmRecording,
+) -> Option<RhythmTake> {
+    let grid = match recording.grid {
+        RhythmGrid::Quarter => 4,
+        RhythmGrid::Eighth => 2,
+        RhythmGrid::Sixteenth => 1,
+    };
+    let take = poentaro::part_stream::apply_recorded_rhythm(
+        &source,
+        &recording.part,
+        recording.first_measure as usize,
+        recording.last_measure as usize,
+        &recording.onsets_seconds,
+        grid,
+    )?;
+    let preview = take
+        .preview(
+            &recording.part,
+            recording.first_measure as usize,
+            recording.last_measure as usize,
+        )
+        .unwrap_or_default();
+    Some(RhythmTake {
+        preview: preview
+            .iter()
+            .map(|document| {
+                super::svg_flatten::svg_document_to_wit(
+                    &crate::svg_types_convert::svg_document_to_out(document),
+                )
+            })
+            .collect(),
+        playback: RhythmPlayback {
+            onsets_seconds: take.playback.onsets_seconds,
+            duration_seconds: take.playback.duration_seconds,
+        },
+        source: take.source,
+        onsets: take
+            .onsets
+            .into_iter()
+            .map(|onset| RhythmOnset {
+                fragments: onset
+                    .into_iter()
+                    .map(|range| ByteRange {
+                        start_byte: range.start_byte,
+                        end_byte: range.end_byte,
+                    })
+                    .collect(),
+            })
+            .collect(),
+    })
+}
+
+#[cfg(not(feature = "midi"))]
+pub(super) fn apply_recorded_rhythm(
+    _source: String,
+    _recording: RhythmRecording,
+) -> Option<RhythmTake> {
+    None
+}
+
 /// Runs a range edit with the guest's ranges and result.
 fn edit_ranges(
     source: &str,

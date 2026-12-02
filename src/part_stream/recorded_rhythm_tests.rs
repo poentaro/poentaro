@@ -1,0 +1,161 @@
+const MELODY_AND_BASS: &str = r#"parts ["Melody" [M]: notes, "Bass" [B]: notes],
+
+score """
+    [M]   1  2 3 4   // intro
+    [B] 1 1 1 1
+
+    [M] 5 6 7 1 // second
+    [B] 1 1 1 1
+    """,
+"#;
+
+#[test]
+fn recorded_rhythm_uses_playback_seconds_and_rewrites_only_the_target_measure() {
+    let take = super::apply_recorded_rhythm(MELODY_AND_BASS, "M", 0, 0, &[0.25, 0.625], 1).unwrap();
+    assert_eq!(
+        take.source,
+        MELODY_AND_BASS.replace("1  2 3 4", "0_ 1_. 2_. - -")
+    );
+    let start = take.onsets[0][0].start_byte as usize;
+    let end = take.onsets[0][0].end_byte as usize;
+    assert_eq!(&take.source[start..end], "1_.");
+}
+
+#[test]
+fn a_recorded_onset_crossing_a_barline_reenters_as_one_tied_pitch() {
+    let take = super::apply_recorded_rhythm(MELODY_AND_BASS, "M", 0, 1, &[1.5, 2.5], 2).unwrap();
+    assert_eq!(take.onsets.len(), 2);
+    assert_eq!(take.onsets[0].len(), 2);
+    let pitched = crate::source_edit::reenter_pitch(
+        &take.source,
+        "M",
+        &take.onsets[0],
+        &crate::ast::parsed::NumberedPitch::Three,
+        0,
+        true,
+    );
+    assert!(pitched.source.contains("[M]   0 - - 3~"));
+    assert!(pitched.source.contains("[M] 3 2 - -"));
+    crate::compile(&pitched.source, "take.poentaro", &[]).unwrap();
+}
+
+#[test]
+fn pitch_entry_finds_recorded_rests_hidden_by_engraving() {
+    let rests = MELODY_AND_BASS.replace("1  2 3 4", "0 - - -");
+    let take = super::apply_recorded_rhythm(&rests, "M", 0, 0, &[0.25], 2).unwrap();
+    let onset = take.onsets[0][0].start_byte as usize;
+    let visible =
+        crate::note_spans::list_note_spans_from_source(&take.source, "take.poentaro", None)
+            .unwrap();
+    assert!(!visible.spans.iter().any(|span| span.start == Some(onset)));
+    let pitchable =
+        crate::note_spans::list_pitch_input_spans(&take.source, "take.poentaro").unwrap();
+    assert!(pitchable.spans.iter().any(|span| span.start == Some(onset)));
+}
+
+#[test]
+fn recorded_rhythm_preview_and_playback_follow_the_quantized_grid() {
+    let take = super::apply_recorded_rhythm(MELODY_AND_BASS, "M", 0, 0, &[0.24, 0.76], 2).unwrap();
+    assert_eq!(take.playback.onsets_seconds, vec![0.25, 0.75]);
+    assert_eq!(take.playback.duration_seconds, 2.0);
+    assert!(!take.preview("M", 0, 0).unwrap().is_empty());
+}
+
+#[test]
+fn extra_taps_become_rests_after_the_written_pitches_are_used() {
+    let source = MELODY_AND_BASS.replace("1  2 3 4", "6b,~ 6b, 0 1'");
+    let take = super::apply_recorded_rhythm(&source, "M", 0, 0, &[0.0, 0.5, 1.0, 1.5], 2).unwrap();
+    assert!(take.source.contains("[M]   6b, 1' 0 0   // intro"));
+    assert_eq!(take.onsets.len(), 4);
+    assert!(!take.preview("M", 0, 0).unwrap().is_empty());
+}
+
+#[test]
+fn a_cross_bar_take_on_rests_keeps_its_tie_in_the_applied_score() {
+    let source = MELODY_AND_BASS
+        .replace("1  2 3 4", "0 - - -")
+        .replace("5 6 7 1", "0 - - -");
+    let take = super::apply_recorded_rhythm(&source, "M", 0, 1, &[1.5, 2.5], 2).unwrap();
+    assert!(take.source.contains("[M]   0 - - 1~   // intro"));
+    assert!(take.source.contains("[M] 1 0 - - // second"));
+    let spans = crate::note_spans::list_pitch_input_spans(&take.source, "take.poentaro").unwrap();
+    let tied_ids: Vec<_> = take
+        .onsets
+        .first()
+        .unwrap()
+        .iter()
+        .map(|fragment| {
+            spans
+                .spans
+                .iter()
+                .find(|span| {
+                    span.part_abbreviation.as_deref() == Some("M")
+                        && span.start == Some(fragment.start_byte as usize)
+                })
+                .unwrap()
+                .note_id
+        })
+        .collect();
+    assert!(matches!(tied_ids.as_slice(), [from, to] if from == to));
+}
+
+#[test]
+fn rhythm_and_pitch_previews_keep_written_measure_numbers() {
+    use crate::renderer::new_types::{SvgElement, SvgKind, SvgVariant};
+
+    fn has_number(elements: &[SvgElement], number: &str) -> bool {
+        elements.iter().any(|element| match &element.kind {
+            SvgKind::Group { children, .. } => has_number(children, number),
+            SvgKind::TextWithTspans { spans, .. }
+                if element.variant == Some(SvgVariant::DirectiveLine) =>
+            {
+                matches!(spans.as_slice(), [span] if span.content == number)
+            }
+            _ => false,
+        })
+    }
+
+    let take = super::apply_recorded_rhythm(MELODY_AND_BASS, "M", 1, 1, &[0.25], 2).unwrap();
+    let rhythm = take.preview("M", 1, 1).unwrap();
+    let pitch = crate::render_pitch_input(&take.source, "M", 1, 1)
+        .unwrap()
+        .documents;
+    for documents in [rhythm, pitch] {
+        assert!(documents.iter().any(|doc| has_number(&doc.elements, "2")));
+        assert!(!documents.iter().any(|doc| has_number(&doc.elements, "1")));
+    }
+}
+
+#[test]
+fn a_take_keeps_each_attacks_accent_and_fermata() {
+    let source = MELODY_AND_BASS.replace("1  2 3 4", "1> 2^ 3 4");
+    let take = super::apply_recorded_rhythm(&source, "M", 0, 0, &[0.0, 0.5, 1.0, 1.5], 2).unwrap();
+    assert!(
+        take.source.contains("[M]   1> 2^ 3 4   // intro"),
+        "{}",
+        take.source
+    );
+}
+
+fn blocker(source: &str, range: std::ops::RangeInclusive<usize>) -> Option<&'static str> {
+    let score = crate::compile(source, "take.poentaro", &[]).ok()?;
+    super::recorded_rhythm_blocker(&score, "M", range)
+}
+
+#[test]
+fn a_take_is_refused_where_it_would_lose_slurs() {
+    let source = MELODY_AND_BASS.replace("1  2 3 4", "(1 2) 3 4");
+    assert!(blocker(&source, 0..=0).is_some());
+    assert!(super::apply_recorded_rhythm(&source, "M", 0, 0, &[0.0], 2).is_none());
+    assert_eq!(blocker(&source, 1..=1), None);
+}
+
+#[test]
+fn a_take_is_refused_when_a_tie_crosses_the_edge_of_its_measures() {
+    let source = MELODY_AND_BASS
+        .replace("1  2 3 4", "1 2 3 4~")
+        .replace("5 6 7 1", "4 6 7 1");
+    assert!(blocker(&source, 0..=0).is_some());
+    assert!(blocker(&source, 1..=1).is_some());
+    assert_eq!(blocker(&source, 0..=1), None);
+}

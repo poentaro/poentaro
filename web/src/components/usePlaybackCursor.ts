@@ -96,7 +96,7 @@ export function clearStaleHighlights(
  * every animation frame.
  */
 export function usePlaybackCursor(
-  containerRef: React.RefObject<HTMLDivElement | null>,
+  containerRef: React.RefObject<HTMLElement | null>,
   audio: HTMLAudioElement | null | undefined,
   noteTimings: NoteTiming[] | undefined,
   expanded: boolean,

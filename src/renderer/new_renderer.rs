@@ -17,6 +17,8 @@ mod click_targets;
 mod directive_line;
 mod glyph_renderers;
 mod overlay;
+mod pitch_key;
+pub use pitch_key::{render_pitch_key, PitchKeyRender};
 
 pub fn render_new(pages: &[AbsolutePage], config: &RenderConfig) -> Vec<SvgDocument> {
     pages.iter().map(|page| render_page(page, config)).collect()

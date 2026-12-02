@@ -1,6 +1,7 @@
 import type {
   FontBytesByFamily,
   MeasureRangeIn,
+  MeasureRangeWav,
   NoteTiming,
   PageLayout,
   PlaybackClicks,
@@ -140,6 +141,7 @@ export type WorkerRequest =
     }
   | {
       type: 'generateMeasureRangeAudio'
+      pitchInputPart?: string
       source: string
       id: number
       startMeasureIndex: number
@@ -316,12 +318,12 @@ export type WorkerResponse =
   | { type: 'mp3Err'; id: number; diagnostics: Diagnostic[] }
   | { type: 'splitMp3'; id: number; zip: ArrayBuffer }
   | { type: 'splitMp3Err'; id: number; diagnostics: Diagnostic[] }
-  | {
+  | ({
       type: 'measureRangeAudio'
       id: number
       wav: ArrayBuffer
       noteTimings: NoteTiming[]
-    }
+    } & Pick<MeasureRangeWav, 'countInSeconds'>)
   | { type: 'measureRangeAudioErr'; id: number }
   | { type: 'instrumentPreview'; id: number; wav: ArrayBuffer }
   | { type: 'instrumentPreviewErr'; id: number }

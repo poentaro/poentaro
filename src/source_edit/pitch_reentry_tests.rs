@@ -1,0 +1,76 @@
+use super::*;
+
+#[test]
+fn pitch_playback_uses_piano_for_only_the_selected_vocal_part() {
+    let source = r#"parts [
+            "Melody" [M]: notes { instrument: soprano, sound: chimera soprano, octave: -1 },
+            "Other" [O]: notes { sound: chimera tenor },
+            "Bass" [B]: notes { sound: 32 },
+        ],
+        score """
+        [M] 1 2 3 4
+        [O] 1 2 3 4
+        [B] 1 2 3 4
+        """,
+        "#;
+    assert!(pitch_input_playback_source(source, "B").is_none());
+    let playback = pitch_input_playback_source(source, "M").unwrap();
+    let document = crate::parser::parse(&playback, "input.poentaro", &[]).unwrap();
+    let melody = document
+        .declarations
+        .iter()
+        .find(|part| part.abbreviation == "M")
+        .unwrap();
+    let other = document
+        .declarations
+        .iter()
+        .find(|part| part.abbreviation == "O")
+        .unwrap();
+    assert_eq!(melody.soundfont.0, 0);
+    assert_eq!(melody.octave_offset, -1);
+    assert!(melody.singing_voice.is_none());
+    assert!(other.singing_voice.is_some());
+}
+
+#[test]
+fn changes_pitches_and_rests_without_changing_duration() {
+    let source = r#"metadata { title "t", author "a" },
+parts ["Melody" [M] : notes, "Other" [O] : notes],
+score """
+time=4/4 key=C4 bpm=120
+[M] 2b,_ 0_ 3 4 5
+[O] 2b,_ 0_ 3 4 5
+""",
+"#;
+    let start = source.find("2b,_").unwrap() as u32;
+    let result = reenter_pitch(
+        source,
+        "M",
+        &[ByteRange {
+            start_byte: start,
+            end_byte: start + 7,
+        }],
+        &NumberedPitch::Six,
+        1,
+        false,
+    );
+    assert_eq!(result.source, source.replacen("2b,_ 0_", "6'_ 6'_", 1));
+}
+
+#[test]
+fn a_key_tone_keeps_the_parts_octave_in_a_measure_without_the_part() {
+    let source = r#"parts ["Melody" [M]: notes { octave: -1 }, "Bass" [B]: notes],
+        score """
+        [M] 1 2 3 4
+        [B] 1 2 3 4
+
+        [B] 1 2 3 4
+        """,
+        "#;
+    let tone = |measure| pitch_input_tone(source, "M", measure, &NumberedPitch::One, 0);
+    assert_eq!(tone(1), tone(0));
+    assert_eq!(
+        tone(0).map(|midi| midi + 12),
+        pitch_input_tone(source, "B", 0, &NumberedPitch::One, 0)
+    );
+}

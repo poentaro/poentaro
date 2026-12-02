@@ -84,6 +84,8 @@ pub use document_render::{
     render_documents_with_highlight_range_and_visibility, render_mei_in_order, MeasureHighlight,
     RenderDocumentOutput, RenderView, ScoreOrder,
 };
+#[cfg(feature = "midi")]
+pub use document_render::{render_pitch_input, PitchInputRender};
 pub use filters::*;
 pub use lyric_spans::*;
 pub use measure_spans::*;

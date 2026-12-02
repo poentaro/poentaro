@@ -1294,6 +1294,112 @@ world poentaro-wasm {
     // notes, or — if there are none — ties the selected same-pitch neighbours.
     export toggle-range-tie: func(source: string, ranges: list<byte-range>) -> range-edit-response;
 
+    enum pitch-degree {
+        one, two, three, four, five, six, seven,
+    }
+
+    record reentry-pitch {
+        degree: pitch-degree,
+        octave: s8,
+    }
+
+    export list-pitch-input-spans: func(source: string) -> list-note-spans-response;
+
+    // One note pitch entry stops at: every byte range it rewrites at once
+    // (a tied run's fragments, or a recorded onset's).
+    record pitch-step {
+        measure-index: u32,
+        ranges: list<byte-range>,
+        // Entering a pitch also ties the fragments (a recorded onset
+        // crossing a barline is written as untied rests).
+        tie-fragments: bool,
+    }
+
+    record pitch-steps {
+        steps: list<pitch-step>,
+        // The step to start at; none when no step lies at or after the start.
+        cursor: option<u32>,
+    }
+
+    // The rhythm take a pitch entry follows.
+    record recorded-onsets {
+        part: string,
+        onsets: list<rhythm-onset>,
+    }
+
+    // The pitch entry steps of `part` within `range`, starting at `start`.
+    export pitch-input-steps: func(source: string, part: string, start: note-span, recorded: option<recorded-onsets>, range: measure-range-in) -> pitch-steps;
+    // `steps` after the step at `cursor` was rewritten into `replacements`.
+    export remap-pitch-steps: func(steps: list<pitch-step>, cursor: u32, replacements: list<byte-range>) -> list<pitch-step>;
+
+    record pitch-key {
+        key: string,
+        pitch: reentry-pitch,
+    }
+
+    // The pitch keys moved `shift` scale steps, clamped to an octave either way.
+    record pitch-keyboard {
+        shift: s8,
+        keys: list<pitch-key>,
+        can-shift-down: bool,
+        can-shift-up: bool,
+    }
+
+    export pitch-keys: func(shift: s8) -> pitch-keyboard;
+
+    record pitch-input-preview {
+        documents: list<svg-document>,
+        spans: list<note-span>,
+    }
+
+    export render-pitch-input: func(source: string, part: string, range: measure-range-in) -> option<pitch-input-preview>;
+
+    record pitch-key-glyph {
+        document: svg-document,
+        label: string,
+    }
+
+    export render-pitch-key: func(pitch: reentry-pitch) -> pitch-key-glyph;
+    export pitch-input-playback-source: func(source: string, part: string) -> option<string>;
+    export pitch-input-tone: func(source: string, part: string, measure: u32, pitch: reentry-pitch) -> option<u8>;
+
+    export reenter-pitch: func(source: string, part: string, ranges: list<byte-range>, pitch: reentry-pitch, tie-fragments: bool) -> range-edit-response;
+
+    enum rhythm-grid {
+        quarter, eighth, sixteenth,
+    }
+
+    record rhythm-onset {
+        fragments: list<byte-range>,
+    }
+
+    record rhythm-playback {
+        onsets-seconds: list<f64>,
+        duration-seconds: f64,
+    }
+
+    record rhythm-take {
+        source: string,
+        onsets: list<rhythm-onset>,
+        preview: list<svg-document>,
+        playback: rhythm-playback,
+    }
+
+    record rhythm-recording {
+        part: string,
+        first-measure: u32,
+        last-measure: u32,
+        onsets-seconds: list<f64>,
+        grid: rhythm-grid,
+    }
+
+    /// Why Record Rhythm can't re-time `part`'s measures without losing
+    /// what is written there (chords, slurs, tuplets, or a tie across the
+    /// range's edge), or none when it can.
+    export recorded-rhythm-blocker: func(source: string, part: string, first-measure: u32, last-measure: u32) -> option<string>;
+
+    export apply-recorded-rhythm: func(source: string, recording: rhythm-recording) -> option<rhythm-take>;
+
     export format-score: func(source: string) -> string;
 
     // ==================== part stream editing ====================
@@ -1493,6 +1599,8 @@ world poentaro-wasm {
         start-s: f64,
         end-s: f64,
     }
+
+    export list-pitch-input-timings: func(source: string, part: string, range: measure-range-in, enabled-tracks: option<list<string>>) -> list<note-timing>;
 
     record note-timings-success {
         timings: list<note-timing>,

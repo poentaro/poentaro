@@ -2,20 +2,29 @@ mod anyx_edit;
 mod anyx_part_edit;
 mod metadata_edit;
 mod octave_shift;
+mod pitch_reentry;
+mod pitch_steps;
 mod preset_edit;
 mod range_edit;
+mod recorded_rhythm;
 mod slur_toggle;
 mod tie_toggle;
 pub use metadata_edit::{
     parse_metadata_fields, update_metadata_field, MetadataEdit, MetadataFields,
 };
 pub use octave_shift::{shift_part_octave, shift_range_octave};
+pub use pitch_reentry::{pitch_input_playback_source, pitch_input_tone, reenter_pitch};
+pub use pitch_steps::{
+    pitch_input_steps, pitch_keyboard, remap_pitch_steps, PitchKey, PitchKeyboard, PitchStep,
+    PitchSteps, RecordedOnsets,
+};
 pub use preset_edit::{
     add_preset_section, follow_preset_rename, list_presets, new_preset_name_error,
     set_preset_part_shown, set_preset_part_soloed, update_preset_field, NewPreset, PartShown,
     PartSoloed, PresetEdit, PresetSummary,
 };
 pub use range_edit::{ByteRange, RangeEditResult};
+pub use recorded_rhythm::{quantize_recorded_rhythm, RecordedRhythmEvent, RecordedRhythmEventKind};
 pub use slur_toggle::toggle_range_slur;
 pub use tie_toggle::toggle_range_tie;
 

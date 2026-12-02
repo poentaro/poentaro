@@ -206,7 +206,24 @@ pub(crate) fn list_note_spans_response(
     source: &str,
     enabled_tracks: Option<&[String]>,
 ) -> ListNoteSpansResponse {
-    match list_note_spans_from_source(source, "input.poentaro", enabled_tracks) {
+    note_spans_response(list_note_spans_from_source(
+        source,
+        "input.poentaro",
+        enabled_tracks,
+    ))
+}
+
+pub(crate) fn list_pitch_input_spans_response(source: &str) -> ListNoteSpansResponse {
+    note_spans_response(poentaro::note_spans::list_pitch_input_spans(
+        source,
+        "input.poentaro",
+    ))
+}
+
+pub(crate) fn note_spans_response(
+    result: Result<poentaro::note_spans::NoteSpansResult, poentaro::error::IrrecoverableError>,
+) -> ListNoteSpansResponse {
+    match result {
         Ok(result) => {
             let spans: Vec<NoteSpanOut> = result
                 .spans

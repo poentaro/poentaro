@@ -1,6 +1,7 @@
 import type { RefObject } from 'react'
 import { useCallback, useRef, useState } from 'react'
 import type { NoteTiming } from '../poentaroWasm'
+import type { PitchInputPlayback, PlayScoreInputRange } from '../types'
 import type { NoteCell } from '../utils/noteSpanSelection'
 import type { WorkerRequest } from '../worker/poentaro.worker'
 import type { SelectedSequenceRange } from './useSequenceNavigation'
@@ -53,16 +54,24 @@ export function useMeasureAudioPlayback({
   >([])
   const [measureAudioElement, setMeasureAudioElement] =
     useState<HTMLAudioElement | null>(null)
+  const [pitchInputPlayback, setPitchInputPlayback] =
+    useState<PitchInputPlayback>()
+  const [measureAudioCountIn, setMeasureAudioCountIn] = useState(0)
   const currentMeasureAudioRef = useRef<HTMLAudioElement | null>(null)
   const measureAudioRequestIdRef = useRef(0)
   const latestMeasureAudioIdRef = useRef(0)
+  const playingDraftRef = useRef(false)
   const measureWavUrlRef = useRef<string | null>(null)
   const [metronomeEnabled, setMetronomeEnabled] = useState(false)
-  const metronomeEnabledRef = useRef(false)
+  const metronomeEnabledRef = useRef(metronomeEnabled)
   metronomeEnabledRef.current = metronomeEnabled
 
   const setNextMeasureWavUrl = useCallback(
-    (next: string | null, nextNoteTimings: NoteTiming[] = []) => {
+    (
+      next: string | null,
+      nextNoteTimings: NoteTiming[] = [],
+      countInSeconds = 0,
+    ) => {
       if (currentMeasureAudioRef.current) {
         currentMeasureAudioRef.current.pause()
         currentMeasureAudioRef.current = null
@@ -71,19 +80,32 @@ export function useMeasureAudioPlayback({
         URL.revokeObjectURL(measureWavUrlRef.current)
       }
       measureWavUrlRef.current = next
-      setMeasureAudioNoteTimings(nextNoteTimings)
+      setMeasureAudioNoteTimings(playingDraftRef.current ? [] : nextNoteTimings)
+      setMeasureAudioCountIn(countInSeconds)
+      setPitchInputPlayback(undefined)
       if (next) {
         const audio = new Audio(next)
         currentMeasureAudioRef.current = audio
         setMeasureAudioElement(audio)
-        audio.addEventListener('play', () => setMeasureAudioPlaying(true))
-        audio.addEventListener('ended', () => {
-          setMeasureAudioPlaying(false)
+        if (playingDraftRef.current)
+          setPitchInputPlayback({ audio, timings: nextNoteTimings })
+        const finish = () => {
+          if (currentMeasureAudioRef.current !== audio) return
           currentMeasureAudioRef.current = null
           setMeasureAudioElement(null)
+          setPitchInputPlayback(undefined)
+          setMeasureAudioPlaying(false)
+        }
+        audio.addEventListener('play', () => {
+          if (currentMeasureAudioRef.current === audio)
+            setMeasureAudioPlaying(true)
         })
-        audio.addEventListener('pause', () => setMeasureAudioPlaying(false))
-        audio.play().catch(() => {})
+        audio.addEventListener('ended', finish)
+        audio.addEventListener('pause', () => {
+          if (currentMeasureAudioRef.current === audio)
+            setMeasureAudioPlaying(false)
+        })
+        audio.play().catch(finish)
       } else {
         setMeasureAudioElement(null)
       }
@@ -92,10 +114,14 @@ export function useMeasureAudioPlayback({
   )
 
   const stopMeasurePlayback = useCallback(() => {
+    latestMeasureAudioIdRef.current = ++measureAudioRequestIdRef.current
+    setMeasureAudioGenerating(false)
+    setPitchInputPlayback(undefined)
     if (currentMeasureAudioRef.current) {
       currentMeasureAudioRef.current.pause()
       currentMeasureAudioRef.current = null
     }
+    setMeasureAudioElement(null)
     setMeasureAudioPlaying(false)
   }, [])
 
@@ -111,7 +137,7 @@ export function useMeasureAudioPlayback({
       /** When given, overrides the normally-enabled tracks (mute/solo state)
        * for just this playback — e.g. "play selection" muting every part
        * outside the range-selected notes. */
-      enabledTracksOverride?: string[],
+      enabledTracksOverride?: string[] | null,
       /** When given, narrows the generated clip down to exactly these
        * range-selected notes' elapsed-seconds span — sample-accurately
        * trimmed and fade-cut in Rust (see `crate::wav::TrimWindow`) rather
@@ -119,15 +145,19 @@ export function useMeasureAudioPlayback({
        * range. Only "play selection" (`playNoteSelection`) passes this. */
       trimToSelectedNoteCells?: NoteCell[],
       countIn = false,
+      metronome = metronomeEnabledRef.current,
+      draft?: Parameters<PlayScoreInputRange>[4],
     ) => {
       const worker = workerRef.current
       if (!worker) return
       const id = ++measureAudioRequestIdRef.current
       latestMeasureAudioIdRef.current = id
       setMeasureAudioGenerating(true)
+      playingDraftRef.current = draft !== undefined
       worker.postMessage({
         type: 'generateMeasureRangeAudio',
-        source: sourceRef.current,
+        source: draft?.source ?? sourceRef.current,
+        pitchInputPart: draft?.part,
         id,
         startMeasureIndex,
         endMeasureIndex,
@@ -135,8 +165,11 @@ export function useMeasureAudioPlayback({
         respectSequence,
         sequenceEntryStartIndex,
         sequenceEntryEndIndex,
-        enabledTracks: enabledTracksOverride ?? enabledTracksRef.current,
-        clicks: { metronome: metronomeEnabledRef.current, countIn },
+        enabledTracks:
+          enabledTracksOverride === null
+            ? undefined
+            : (enabledTracksOverride ?? enabledTracksRef.current),
+        clicks: { metronome, countIn },
         // Always the part-visibility toggle's own state (never the
         // selection override above) — see `visibleTracks`'s doc comment in
         // `worker/messages.ts`.
@@ -282,11 +315,37 @@ export function useMeasureAudioPlayback({
     [playMeasureRange, playSelectedSequenceEntry],
   )
 
+  const playScoreInputRange = useCallback<PlayScoreInputRange>(
+    (start, end, metronome, countIn, draft) => {
+      stopMeasurePlayback()
+      const visible = renderedTracksRef.current
+      const tracks =
+        draft && visible ? [...new Set([...visible, draft.part])] : visible
+      playMeasureRange(
+        start,
+        end,
+        false,
+        false,
+        undefined,
+        undefined,
+        tracks ?? null,
+        undefined,
+        countIn,
+        metronome,
+        draft,
+      )
+    },
+    [playMeasureRange, renderedTracksRef, stopMeasurePlayback],
+  )
+
   return {
+    playScoreInputRange,
+    measureAudioCountIn,
     measureAudioGenerating,
     setMeasureAudioGenerating,
     measureAudioPlaying,
     measureAudioNoteTimings,
+    pitchInputPlayback,
     measureAudioElement,
     setNextMeasureWavUrl,
     stopMeasurePlayback,

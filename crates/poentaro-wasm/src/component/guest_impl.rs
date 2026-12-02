@@ -16,10 +16,6 @@ macro_rules! forward_to_free_functions {
 }
 
 impl Guest for Component {
-    fn greet(name: String) -> String {
-        greet(name)
-    }
-
     fn group_note_selection(
         note_spans: Vec<NoteSpan>,
         selected_cells: Vec<NoteCellIn>,
@@ -32,10 +28,6 @@ impl Guest for Component {
         selected_cells: Vec<LyricCellIn>,
     ) -> GroupLyricSelectionResponse {
         group_lyric_selection(lyric_spans, selected_cells)
-    }
-
-    fn list_measure_spans(source: String) -> ListMeasureSpansResponse {
-        list_measure_spans(source)
     }
 
     fn list_note_spans(
@@ -325,6 +317,20 @@ impl Guest for Component {
     }
 
     forward_to_free_functions! {
+        list_pitch_input_spans(source: String) -> ListNoteSpansResponse;
+        list_pitch_input_timings(source: String, part: String, range: MeasureRangeIn, enabled_tracks: Option<Vec<String>>) -> Vec<NoteTiming>;
+        render_pitch_input(source: String, part: String, range: MeasureRangeIn) -> Option<PitchInputPreview>;
+        render_pitch_key(pitch: ReentryPitch) -> PitchKeyGlyph;
+        pitch_input_playback_source(source: String, part: String) -> Option<String>;
+        pitch_input_tone(source: String, part: String, measure: u32, pitch: ReentryPitch) -> Option<u8>;
+        reenter_pitch(source: String, part: String, ranges: Vec<ByteRange>, pitch: ReentryPitch, tie_fragments: bool) -> RangeEditResponse;
+        recorded_rhythm_blocker(source: String, part: String, first_measure: u32, last_measure: u32) -> Option<String>;
+        pitch_input_steps(source: String, part: String, start: NoteSpan, recorded: Option<RecordedOnsets>, range: MeasureRangeIn) -> PitchSteps;
+        remap_pitch_steps(steps: Vec<PitchStep>, cursor: u32, replacements: Vec<ByteRange>) -> Vec<PitchStep>;
+        pitch_keys(shift: i8) -> PitchKeyboard;
+        greet(name: String) -> String;
+        list_measure_spans(source: String) -> ListMeasureSpansResponse;
+        apply_recorded_rhythm(source: String, recording: RhythmRecording) -> Option<RhythmTake>;
         apply_part_stream(source: String, abbreviation: String, edited_stream: String) -> PartStreamApplyResult;
         format_part_stream(source: String, abbreviation: String, edited_stream: String, cursors: Vec<u32>) -> FormattedPartStream;
         part_focus_measures(source: String, abbreviation: String, toggles: PartToggleState) -> PartFocusMeasuresResponse;
@@ -385,9 +391,6 @@ impl Guest for Component {
         outbox_summarize(queue: Queue, now_ms: u64) -> QueueSummary;
         outbox_record_sent(queue_before: Queue, existing: Vec<StoredRecord>, file_id: String, message_id: String, revision: i64, now_ms: u64) -> HistoryWrite;
         outbox_history_rows(queue: Queue, sent_records: Vec<StoredRecord>, file_names: Vec<FileName>, filter: HistoryFilter, now_ms: u64) -> Vec<HistoryRow>;
-    }
-
-    fn merge_three_way(base: String, mine: String, theirs: String) -> MergeOutcome {
-        merge_three_way(base, mine, theirs)
+        merge_three_way(base: String, mine: String, theirs: String) -> MergeOutcome;
     }
 }
