@@ -154,6 +154,9 @@
 }
 
 .pane--preview {
+  /* The sliding pitch drawer extends past this pane. Keep measure reveals
+     from scrolling the pane itself and moving the floating controls. */
+  overflow: clip;
   background: var(--preview-bg);
 }
 

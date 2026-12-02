@@ -21,3 +21,7 @@ Feature: Preview max view
     Then the page view toggle reads "Max"
     When I switch the preview to "pages" view
     Then the preview shows more than 1 page
+
+  Scenario: Max view keeps the toolbar in place when the outer pane is scrolled
+    When I switch the preview to "max" view
+    Then only the score area can scroll
