@@ -16,7 +16,7 @@ interface ScoreInputSetupProps {
   onPartChange: (part: string) => void
   metronome: boolean
   onMetronomeChange: (enabled: boolean) => void
-  pitchPreview: PitchInputPreview | undefined
+  preview: PitchInputPreview | undefined
   pitchTarget: PitchStep | undefined
   disabled: boolean
   onStart: () => void
@@ -30,7 +30,7 @@ export function ScoreInputSetup({
   onPartChange,
   metronome,
   onMetronomeChange,
-  pitchPreview,
+  preview,
   pitchTarget,
   disabled,
   onStart,
@@ -51,8 +51,12 @@ export function ScoreInputSetup({
           />
         )}
       </div>
-      {pitchPreview && (
-        <PitchTakePreview preview={pitchPreview} current={pitchTarget} />
+      {preview && (
+        <PitchTakePreview
+          preview={preview}
+          current={pitchTarget}
+          label={rhythm ? 'Written rhythm' : 'Pitch preview'}
+        />
       )}
       <div className="score-input-actions">
         <Dialog.Close className="preview-export-btn">Cancel</Dialog.Close>

@@ -14,11 +14,13 @@ export function PitchTakePreview({
   current,
   playback,
   onSelect,
+  label = 'Pitch preview',
 }: {
   preview: PitchInputPreview
   current: PitchStep | undefined
   playback?: PitchInputPlayback
   onSelect?: (note: NoteCellIn) => void
+  label?: string
 }) {
   const containerRef = useRef<HTMLElement>(null)
 
@@ -79,7 +81,7 @@ export function PitchTakePreview({
     <figure
       ref={containerRef}
       className="score-input-preview"
-      aria-label="Pitch preview"
+      aria-label={label}
     >
       {preview.documents.map(renderSvgDocument)}
     </figure>
