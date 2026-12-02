@@ -208,3 +208,8 @@
 .score-input-keyboard kbd {
   padding-inline: 0;
 }
+
+.score-input-cancel-confirm {
+  display: block;
+  padding: 1rem;
+}

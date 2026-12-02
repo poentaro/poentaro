@@ -19,6 +19,10 @@ import { PitchTakePreview } from './PitchTakePreview'
 import { ResponsiveMenuContainerContext } from './ResponsiveMenu'
 import { RhythmTakePreview } from './RhythmTakePreview'
 import { RhythmTakeReview } from './RhythmTakeReview'
+import {
+  ScoreInputCancelConfirm,
+  useScoreInputCancel,
+} from './ScoreInputCancelConfirm'
 import { ScoreInputPartPicker } from './ScoreInputPartPicker'
 import { usePitchEntry } from './usePitchEntry'
 import './ScoreInputDialog.css'
@@ -91,6 +95,7 @@ export function ScoreInputDialog({
   const [grid, setGrid] = useState<RhythmGrid>('sixteenth')
   const [taps, setTaps] = useState<number[]>([])
   const [error, setError] = useState('')
+  const cancel = useScoreInputCancel()
   const focusRef = useRef<HTMLButtonElement>(null)
   const heardAudio = useRef(false)
   const tapSound = useRhythmTapSound()
@@ -175,13 +180,7 @@ export function ScoreInputDialog({
   }, [rhythm, phase, range, taps, source, part, grid])
 
   return (
-    <Dialog.Root
-      open
-      modal={!pane}
-      onOpenChange={(open) => {
-        if (!open) close()
-      }}
-    >
+    <Dialog.Root open modal={!pane} onOpenChange={cancel.request}>
       <Dialog.Portal container={pane ?? undefined}>
         {pane ? (
           <div
@@ -202,6 +201,7 @@ export function ScoreInputDialog({
           onKeyDown={(event) => {
             if (
               rhythm ||
+              cancel.open ||
               phase !== 'capture' ||
               event.repeat ||
               event.altKey ||
@@ -375,6 +375,20 @@ export function ScoreInputDialog({
               )}
             </ResponsiveMenuContainerContext.Provider>
           </div>
+          <ScoreInputCancelConfirm
+            open={cancel.open}
+            container={container}
+            rhythm={rhythm}
+            onKeep={cancel.keep}
+            onDiscard={close}
+            restoreFocus={
+              phase !== 'capture'
+                ? cancel.invoker.current
+                : rhythm
+                  ? focusRef.current
+                  : container
+            }
+          />
         </Dialog.Content>
       </Dialog.Portal>
     </Dialog.Root>
