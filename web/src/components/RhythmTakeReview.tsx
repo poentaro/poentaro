@@ -1,5 +1,10 @@
 import * as Dialog from '@radix-ui/react-dialog'
-import { PlayIcon, ResetIcon, StopIcon } from '@radix-ui/react-icons'
+import {
+  KeyboardIcon,
+  PlayIcon,
+  ResetIcon,
+  StopIcon,
+} from '@radix-ui/react-icons'
 import { useEffect, useRef, useState } from 'react'
 import { useRhythmTapSound } from '../hooks/useRhythmTapSound'
 import type { RhythmGrid, RhythmTake } from '../poentaroWasm'
@@ -21,7 +26,7 @@ interface RhythmTakeReviewProps {
   onStop: () => void
   onRestart: () => void
   onGridChange: (value: RhythmGrid) => void
-  onApply: (take: RhythmTake) => void
+  onApply: (take: RhythmTake, enterPitches?: boolean) => void
 }
 
 export function RhythmTakeReview({
@@ -158,6 +163,20 @@ export function RhythmTakeReview({
           }}
         >
           Apply Rhythm
+        </button>
+        <button
+          type="button"
+          className="preview-export-btn"
+          disabled={!take}
+          onClick={() => {
+            if (take) {
+              stop()
+              onApply(take, true)
+            }
+          }}
+        >
+          <KeyboardIcon aria-hidden="true" />
+          Apply &amp; Re-enter Pitches
         </button>
       </div>
     </>

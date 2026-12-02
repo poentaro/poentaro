@@ -48,20 +48,23 @@ export function useScoreInputControls(
     )
   const startingNote = noteSpans.find(isSelectedNote)
 
+  const firstRecordedNote = (spans: NoteSpan[], take?: RhythmInputTake) => {
+    const first = take?.onsets[0]?.fragments[0]
+    return spans.find(
+      (span) =>
+        first !== undefined &&
+        span.partAbbreviation === take?.part &&
+        span.start === first.startByte,
+    )
+  }
+
   const openPitch = async () => {
     await ensureWasmInit()
     const result = poentaroWasm().listPitchInputSpans(source)
     if (result.tag !== 'ok') return
-    const firstTap = activeTake?.onsets[0]?.fragments[0]
     const selectedNotes = result.val.spans.filter(isSelectedNote)
     const note =
-      selectedNotes[0] ??
-      result.val.spans.find(
-        (span) =>
-          firstTap !== undefined &&
-          span.partAbbreviation === activeTake?.part &&
-          span.start === firstTap.startByte,
-      )
+      selectedNotes[0] ?? firstRecordedNote(result.val.spans, activeTake)
     if (!note) return
     const start = note.measureIndex
     const end = selectedNotes.at(-1)?.measureIndex ?? start
@@ -77,6 +80,7 @@ export function useScoreInputControls(
   return {
     dialog: scoreInput && scoreInput.fileId === fileId && (
       <ScoreInputDialog
+        key={scoreInput.mode}
         selection={scoreInput}
         editorPane={editorPane}
         source={scoreInput.source}
@@ -91,14 +95,37 @@ export function useScoreInputControls(
         metronome={metronomeEnabled}
         onMetronomeChange={setMetronomeEnabled}
         onClose={() => setScoreInput(null)}
-        rhythmTake={activeTake}
-        onApply={(next, selection, take) => {
-          if (source === scoreInput.source && !readOnly && next !== source) {
+        rhythmTake={
+          rhythmTake?.fileId === fileId &&
+          rhythmTake.source === scoreInput.source
+            ? rhythmTake
+            : undefined
+        }
+        onApply={(next, selection, take, enterPitches) => {
+          if (source !== scoreInput.source || readOnly) {
+            setScoreInput(null)
+            return
+          }
+          if (next !== source) {
             editorRef.current?.replaceContentWithSelections(next, selection)
             handleSourceChange(next)
           }
-          if (take && source === scoreInput.source && !readOnly) {
-            setRhythmTake({ ...take, fileId })
+          if (take) setRhythmTake({ ...take, fileId })
+          if (take && enterPitches) {
+            const result = poentaroWasm().listPitchInputSpans(next)
+            const note =
+              result.tag === 'ok' && firstRecordedNote(result.val.spans, take)
+            if (note) {
+              setScoreInput({
+                mode: 'pitch',
+                range: scoreInput.range,
+                note,
+                fileId,
+                source: next,
+                enterPitches,
+              })
+              return
+            }
           }
           setScoreInput(null)
         }}

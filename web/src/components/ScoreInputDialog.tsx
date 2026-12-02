@@ -27,6 +27,7 @@ export interface ScoreInputSelection {
   mode: 'rhythm' | 'pitch'
   range: MeasureSelection | null
   note: NoteSpan | undefined
+  enterPitches?: boolean
 }
 
 interface ScoreInputDialogProps {
@@ -49,6 +50,7 @@ interface ScoreInputDialogProps {
     source: string,
     selection: EditorSelection[],
     take?: RhythmInputTake,
+    enterPitches?: boolean,
   ) => void
 }
 
@@ -109,6 +111,13 @@ export function ScoreInputDialog({
       () => setError('Unable to load score editing.'),
     )
   }, [])
+
+  const startPitch = pitchEntry.start
+  useEffect(() => {
+    if (selection.enterPitches && ready && phase === 'setup' && startPitch()) {
+      setPhase('capture')
+    }
+  }, [selection.enterPitches, ready, phase, startPitch])
 
   useEffect(() => {
     if (phase === 'capture') {
@@ -185,7 +194,7 @@ export function ScoreInputDialog({
         <Dialog.Content
           className={
             pane
-              ? `score-input-dialog score-input-dialog--pane${rhythm ? '' : ' score-input-dialog--full-pane'}`
+              ? 'score-input-dialog score-input-dialog--pane score-input-dialog--full-pane'
               : 'score-input-dialog'
           }
           ref={setContainer}
@@ -347,7 +356,7 @@ export function ScoreInputDialog({
                   onStop={onStop}
                   onRestart={start}
                   onGridChange={setGrid}
-                  onApply={(currentTake) => {
+                  onApply={(currentTake, enterPitches) => {
                     const first = currentTake.onsets[0]?.fragments[0]
                     if (first) {
                       onApply(
@@ -358,6 +367,7 @@ export function ScoreInputDialog({
                           onsets: currentTake.onsets,
                           part,
                         },
+                        enterPitches,
                       )
                     }
                   }}

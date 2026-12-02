@@ -37,6 +37,7 @@
 .score-input-actions {
   display: flex;
   justify-content: flex-end;
+  flex-wrap: wrap;
   gap: 0.5rem;
   margin-top: 1rem;
 }
@@ -144,7 +145,11 @@
   padding: 0.65rem;
 }
 
-.score-input-dialog--full-pane .score-input-preview--pitch {
+.score-input-dialog--full-pane .score-input-dialog-scroll > button {
+  align-self: flex-start;
+}
+
+.score-input-dialog--full-pane .score-input-preview {
   min-height: 4rem;
   flex: 1;
   margin: 0.4rem 0;
