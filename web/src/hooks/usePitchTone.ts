@@ -23,7 +23,7 @@ export function usePitchTone() {
     oscillator.type = 'triangle'
     oscillator.frequency.value = 440 * 2 ** ((midi - 69) / 12)
     gain.gain.setValueAtTime(0.001, start)
-    gain.gain.exponentialRampToValueAtTime(0.16, start + 0.012)
+    gain.gain.exponentialRampToValueAtTime(0.4, start + 0.012)
     gain.gain.exponentialRampToValueAtTime(0.001, start + 0.22)
     oscillator.connect(gain).connect(context.destination)
     oscillator.onended = () => {
