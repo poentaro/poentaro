@@ -94,6 +94,16 @@ export function ScoreInputDialog({
   const [grid, setGrid] = useState<RhythmGrid>('sixteenth')
   const [taps, setTaps] = useState<number[]>([])
   const [error, setError] = useState('')
+  const rhythmBlocker = useMemo(() => {
+    if (!ready || !rhythm || !part || !range) return
+    return poentaroWasm().recordedRhythmBlocker(
+      source,
+      part,
+      range.start,
+      range.end,
+    )
+  }, [ready, rhythm, source, part, range])
+  const replaceGroups = rhythmBlocker?.canReplaceGroups ?? false
   const apply: typeof onApply = (...args) => {
     const failure = onApply(...args)
     if (failure) setError(failure)
@@ -152,16 +162,7 @@ export function ScoreInputDialog({
 
   const start = () => {
     if (rhythm && range) {
-      const blocker = poentaroWasm().recordedRhythmBlocker(
-        source,
-        part,
-        range.start,
-        range.end,
-      )
-      if (blocker) {
-        setError(blocker)
-        return
-      }
+      if (rhythmBlocker && !replaceGroups) return
       setTaps([])
       heardAudio.current = false
       tapSound.prepare()
@@ -195,8 +196,9 @@ export function ScoreInputDialog({
       lastMeasure: range.end,
       onsetsSeconds: Float64Array.from(taps),
       grid,
+      replaceGroups,
     })
-  }, [rhythm, phase, range, taps, source, part, grid])
+  }, [rhythm, phase, range, taps, source, part, grid, replaceGroups])
 
   return (
     <Dialog.Root open modal={!pane} onOpenChange={cancel.request}>
@@ -279,7 +281,10 @@ export function ScoreInputDialog({
                   onMetronomeChange={onMetronomeChange}
                   preview={writtenPreview}
                   pitchTarget={pitchEntry.setupTarget}
-                  disabled={!part || !ready}
+                  rhythmBlocker={rhythmBlocker}
+                  disabled={
+                    !part || !ready || (!!rhythmBlocker && !replaceGroups)
+                  }
                   onStart={start}
                 />
               )}

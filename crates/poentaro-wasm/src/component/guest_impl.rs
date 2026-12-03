@@ -325,7 +325,7 @@ impl Guest for Component {
         pitch_input_tone(source: String, part: String, measure: u32, pitch: ReentryPitch) -> Option<u8>;
         reenter_pitch(source: String, part: String, ranges: Vec<ByteRange>, pitch: ReentryPitch, tie_fragments: bool) -> RangeEditResponse;
         reenter_rest(source: String, part: String, ranges: Vec<ByteRange>) -> RangeEditResponse;
-        recorded_rhythm_blocker(source: String, part: String, first_measure: u32, last_measure: u32) -> Option<String>;
+        recorded_rhythm_blocker(source: String, part: String, first_measure: u32, last_measure: u32) -> Option<RhythmBlocker>;
         pitch_input_steps(source: String, part: String, start: NoteSpan, recorded: Option<RecordedOnsets>, range: MeasureRangeIn) -> PitchSteps;
         remap_pitch_steps(steps: Vec<PitchStep>, cursor: u32, replacements: Vec<ByteRange>) -> Vec<PitchStep>;
         pitch_keys(shift: i8) -> PitchKeyboard;

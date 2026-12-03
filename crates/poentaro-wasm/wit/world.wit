@@ -1393,12 +1393,16 @@ world poentaro-wasm {
         last-measure: u32,
         onsets-seconds: list<f64>,
         grid: rhythm-grid,
+        replace-groups: bool,
     }
 
-    /// Why Record Rhythm can't re-time `part`'s measures without losing
-    /// what is written there (chords, slurs, tuplets, or a tie across the
-    /// range's edge), or none when it can.
-    export recorded-rhythm-blocker: func(source: string, part: string, first-measure: u32, last-measure: u32) -> option<string>;
+    record rhythm-blocker {
+        message: string,
+        can-replace-groups: bool,
+    }
+
+    /// An obstacle to recording the selected part, if any.
+    export recorded-rhythm-blocker: func(source: string, part: string, first-measure: u32, last-measure: u32) -> option<rhythm-blocker>;
 
     export apply-recorded-rhythm: func(source: string, recording: rhythm-recording) -> option<rhythm-take>;
 

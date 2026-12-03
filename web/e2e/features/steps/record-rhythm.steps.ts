@@ -39,6 +39,10 @@ const ALTERNATIVE_LYRIC_LINE = [
 
 const SCORES: Record<string, string> = {
   'the two-part rhythm practice score': RHYTHM_PRACTICE,
+  'a score with a slurred melody': RHYTHM_PRACTICE.replace(
+    '1 2 3 4',
+    '(1 2) 3 4',
+  ),
   'a score with an alternative lyric line': ALTERNATIVE_LYRIC_LINE,
 }
 

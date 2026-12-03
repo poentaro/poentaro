@@ -189,14 +189,17 @@ pub(super) fn recorded_rhythm_blocker(
     part: String,
     first_measure: u32,
     last_measure: u32,
-) -> Option<String> {
+) -> Option<RhythmBlocker> {
     let score = poentaro::compile(&source, "input.poentaro", &[]).ok()?;
     poentaro::part_stream::recorded_rhythm_blocker(
         &score,
         &part,
         first_measure as usize..=last_measure as usize,
     )
-    .map(str::to_owned)
+    .map(|blocker| RhythmBlocker {
+        message: blocker.message.to_owned(),
+        can_replace_groups: blocker.can_replace_groups,
+    })
 }
 
 #[cfg(not(feature = "midi"))]
@@ -205,7 +208,7 @@ pub(super) fn recorded_rhythm_blocker(
     _part: String,
     _first_measure: u32,
     _last_measure: u32,
-) -> Option<String> {
+) -> Option<RhythmBlocker> {
     None
 }
 
@@ -222,10 +225,10 @@ pub(super) fn apply_recorded_rhythm(
     let take = poentaro::part_stream::apply_recorded_rhythm(
         &source,
         &recording.part,
-        recording.first_measure as usize,
-        recording.last_measure as usize,
+        recording.first_measure as usize..=recording.last_measure as usize,
         &recording.onsets_seconds,
         grid,
+        recording.replace_groups,
     )?;
     let (preview, latest_onset) = take
         .preview_with_latest_onset(

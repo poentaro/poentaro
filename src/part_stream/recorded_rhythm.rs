@@ -77,32 +77,64 @@ impl RecordedRhythmTake {
     }
 }
 
-/// Why a take can't re-time `part`'s measures `range` without losing
-/// what is written there, or `None` when it can. Chords, percussion hits,
-/// slur groups and tuplets have no place in a quantized rhythm, and a tie
-/// across the range's edge would be left pointing at a different note.
+pub struct RecordedRhythmBlocker {
+    pub message: &'static str,
+    pub can_replace_groups: bool,
+}
+
+/// Chords and connections that cross the selection edge always block a take.
+/// Slurs and tuplets contained in the selection can be replaced with consent.
 pub fn recorded_rhythm_blocker(
     score: &Score,
     part: &str,
     range: std::ops::RangeInclusive<usize>,
-) -> Option<&'static str> {
+) -> Option<RecordedRhythmBlocker> {
     let before = part_events(score.measures.get(..*range.start())?, part);
     let inside = part_events(score.measures.get(range)?, part);
-    let tied = |event: Option<&&NoteEvent>| matches!(event, Some(NoteEvent::Note(note)) if note.tie_to_next());
-    if inside
+    let crosses = |test: fn(&NoteEvent) -> bool| {
+        [before.last(), inside.last()]
+            .into_iter()
+            .flatten()
+            .any(|event| test(event))
+    };
+    let (message, can_replace_groups) = if inside
         .iter()
         .any(|event| matches!(event, NoteEvent::Chord(_) | NoteEvent::Percussion(_)))
     {
-        Some("Record Rhythm can't keep the chords in these measures.")
-    } else if inside.iter().any(|event| {
-        matches!(event, NoteEvent::Note(note) if note.group_membership > 0 || note.tuplet.is_some())
+        (
+            "Record Rhythm can't keep the chords in these measures.",
+            false,
+        )
+    } else if crosses(|event| matches!(event, NoteEvent::Note(note) if note.tie_to_next())) {
+        (
+            "A tie crosses the edge of these measures. Include the tied note in the selection.",
+            false,
+        )
+    } else if crosses(|event| match event {
+        NoteEvent::Note(note) => note.group_continuation > 0,
+        NoteEvent::Rest(rest) => rest.group_continuation > 0,
+        _ => false,
     }) {
-        Some("Record Rhythm can't keep the slurs or tuplets in these measures.")
-    } else if tied(before.last()) || tied(inside.last()) {
-        Some("A tie crosses the edge of these measures. Include the tied note in the selection.")
+        (
+            "A slur crosses the edge of these measures. Include the whole slur in the selection.",
+            false,
+        )
+    } else if inside.iter().any(|event| match event {
+        NoteEvent::Note(note) => note.group_membership > 0 || note.tuplet.is_some(),
+        NoteEvent::Rest(rest) => rest.group_membership > 0 || rest.tuplet.is_some(),
+        _ => false,
+    }) {
+        (
+            "Applying a take will replace the existing slurs or tuplets in these measures.",
+            true,
+        )
     } else {
-        None
-    }
+        return None;
+    };
+    Some(RecordedRhythmBlocker {
+        message,
+        can_replace_groups,
+    })
 }
 
 fn part_events<'a>(measures: &'a [MultiPartMeasure], part: &str) -> Vec<&'a NoteEvent> {

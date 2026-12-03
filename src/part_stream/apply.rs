@@ -85,13 +85,14 @@ pub(super) fn apply(source: &str, abbreviation: &str, stream: &str) -> PartStrea
 pub fn apply_recorded_rhythm(
     source: &str,
     abbreviation: &str,
-    first_measure: usize,
-    last_measure: usize,
+    range: std::ops::RangeInclusive<usize>,
     onsets: &[f64],
     grid: u32,
+    replace_groups: bool,
 ) -> Option<RecordedRhythmTake> {
     use crate::source_edit::quantize_recorded_rhythm;
 
+    let (first_measure, last_measure) = (*range.start(), *range.end());
     let document = ScoreDocument::load(source).ok()?;
     let index = find_part(&document, abbreviation).ok()?;
     let declaration = document.declarations.get(index)?;
@@ -101,25 +102,21 @@ pub fn apply_recorded_rhythm(
         return None;
     }
     let part = editable_part(&document, index).ok()?;
-    let measures = document.measures.get(first_measure..=last_measure)?;
+    let measures = document.measures.get(range.clone())?;
     let durations = measures
         .iter()
         .map(|measure| measure.capacity)
         .collect_vec();
     let score = crate::compile(source, "input.poentaro", &[]).ok()?;
-    if recorded_rhythm_blocker(&score, abbreviation, first_measure..=last_measure).is_some() {
+    if recorded_rhythm_blocker(&score, abbreviation, range.clone())
+        .is_some_and(|blocker| !blocker.can_replace_groups || !replace_groups)
+    {
         return None;
     }
     let clock = RhythmClock::new(&score, first_measure, last_measure, &durations)?;
     let mut rhythm = quantize_recorded_rhythm(&durations, &clock.score_onsets(onsets), grid)?;
     normalize_recorded_rhythm(&mut rhythm, &score, first_measure);
-    let chunks = recorded_chunks(
-        source,
-        &score,
-        abbreviation,
-        first_measure..=last_measure,
-        &rhythm,
-    )?;
+    let chunks = recorded_chunks(source, &score, abbreviation, range, &rhythm)?;
     let edits = measures
         .iter()
         .zip(&chunks)
