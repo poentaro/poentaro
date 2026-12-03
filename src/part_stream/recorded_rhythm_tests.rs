@@ -159,3 +159,22 @@ fn a_take_is_refused_when_a_tie_crosses_the_edge_of_its_measures() {
     assert!(blocker(&source, 1..=1).is_some());
     assert_eq!(blocker(&source, 0..=1), None);
 }
+
+#[test]
+fn a_take_works_in_a_score_whose_lyrics_have_an_alternative_line() {
+    let source = r#"parts ["Chords" [c]: chords, "Lyrics" [l]: lyrics [c], "Sing" [s]: notes],
+
+score """
+[c] 1 - - -
+[l] la la
+
+[c] 4 - - -
+[l] la la
+[l] lo lo
+""",
+"#;
+    assert!(super::extract_part_stream(source, "s").is_ok());
+    let take = super::apply_recorded_rhythm(source, "s", 0, 1, &[0.0, 0.5], 2).unwrap();
+    assert_eq!(take.onsets.len(), 2);
+    assert!(!take.preview("s", 0, 1).unwrap().is_empty());
+}

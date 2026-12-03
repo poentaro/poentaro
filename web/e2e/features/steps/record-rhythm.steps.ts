@@ -1,5 +1,72 @@
+import type { Page } from '@playwright/test'
 import { expect } from '@playwright/test'
-import { Then, When } from './fixtures'
+import { Given, Then, When } from './fixtures'
+
+/** The user's "Rhythm practice" score, one measure per system so each
+ * measure draws its own bar number, and line 6 inside measure 1 (where the
+ * bar-number step parks the cursor). */
+const RHYTHM_PRACTICE = [
+  'metadata { title "Rhythm and pitch", max measures per system 1 },',
+  'parts ["Melody" [M]: notes, "Bass" [B]: notes],',
+  '',
+  'score """',
+  'time=4/4 key=C4 bpm=100',
+  '[M] 1 2 3 4',
+  '[B] 1 - 5 -',
+  '',
+  "[M] 5 6 7 1'",
+  '[B] 5 - 1 -',
+  '""",',
+].join('\n')
+
+/** A sung part with nothing written in measure 1, in a score whose lyrics
+ * have an alternative line (a second `[l]` line in measure 2). */
+const ALTERNATIVE_LYRIC_LINE = [
+  'metadata { title "Alternative lyric line", max measures per system 1 },',
+  'parts ["Chords" [c]: chords, "Lyrics" [l]: lyrics [c], "Sing" [s]: notes],',
+  '',
+  'score """',
+  'time=4/4 key=C4 bpm=100',
+  '[c] 1 - - -',
+  '[l] la la',
+  '',
+  '[s] 5 6 7 1',
+  '[c] 4 - - -',
+  '[l] la la',
+  '[l] lo lo',
+  '""",',
+].join('\n')
+
+const SCORES: Record<string, string> = {
+  'the two-part rhythm practice score': RHYTHM_PRACTICE,
+  'a score with an alternative lyric line': ALTERNATIVE_LYRIC_LINE,
+}
+
+Given('{string} is loaded', async ({ page }, name: string) => {
+  const source = SCORES[name]
+  if (!source) throw new Error(`No score named ${name}`)
+  await page.addInitScript((source) => {
+    localStorage.setItem(
+      'poentaro:files:v1',
+      JSON.stringify({
+        active: 'rhythm-practice.poentaro',
+        userFiles: { 'rhythm-practice.poentaro': source },
+        bin: {},
+        fileIds: { 'rhythm-practice.poentaro': 'rhythm-practice-id-001' },
+      }),
+    )
+  }, source)
+  await page.goto('/')
+  await page.waitForSelector('[data-testid="play-measure-button"]', {
+    timeout: 15_000,
+  })
+})
+
+const writtenText = new WeakMap<Page, string>()
+
+function dialogPreview(page: Page) {
+  return page.getByRole('dialog').locator('figure.score-input-preview')
+}
 
 When('I open the {string} dialog', async ({ page }, label: string) => {
   const button = page.getByRole('button', { name: label, exact: true })
@@ -29,10 +96,21 @@ When(
 
 Then('the {word} rhythm preview is shown', async ({ page }, kind: string) => {
   const name = kind === 'written' ? 'Written rhythm' : 'Captured rhythm'
-  await expect(
-    page.getByRole('figure', { name }).locator('svg'),
-  ).not.toHaveCount(0, { timeout: 10_000 })
+  const figure = page.getByRole('figure', { name })
+  await expect(figure.locator('svg')).not.toHaveCount(0, { timeout: 10_000 })
+  if (kind === 'written')
+    writtenText.set(page, (await figure.textContent()) ?? '')
 })
+
+Then(
+  "the dialog's preview no longer reads as the written rhythm",
+  async ({ page }) => {
+    const written = writtenText.get(page)
+    await expect(dialogPreview(page)).not.toHaveText(written ?? '', {
+      timeout: 10_000,
+    })
+  },
+)
 
 When('I stop recording', async ({ page }) => {
   await page.getByRole('dialog').getByRole('button', { name: 'Stop' }).click()

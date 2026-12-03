@@ -12,3 +12,22 @@ Feature: Record Rhythm
     Then the captured rhythm preview is shown
     When I stop recording
     Then the captured rhythm preview is shown
+
+  Scenario: The preview follows the taps instead of the written rhythm
+    Given "the two-part rhythm practice score" is loaded
+    When I plain-click the bar number for measure 0
+    Then the play-measure button becomes enabled once the soundfont loads
+    When I open the "Record Rhythm" dialog
+    And I start recording
+    Then the written rhythm preview is shown
+    When I tap Space 2 times after the count-in
+    Then the dialog's preview no longer reads as the written rhythm
+
+  Scenario: Recording a part with nothing written, in a score with an alternative lyric line
+    Given "a score with an alternative lyric line" is loaded
+    When I plain-click the bar number for measure 0
+    Then the play-measure button becomes enabled once the soundfont loads
+    When I open the "Record Rhythm" dialog
+    And I start recording
+    And I tap Space 2 times after the count-in
+    Then the captured rhythm preview is shown

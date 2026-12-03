@@ -1,7 +1,7 @@
 use crate::ast::parsed::{ParsedDocument, ParsedMetadata, PartDecl};
 use crate::error::{IrrecoverableError, RecoverableError};
 
-mod alternative_lines;
+pub(crate) mod alternative_lines;
 pub mod anyx;
 pub mod lyrics;
 pub mod parts_parser;
