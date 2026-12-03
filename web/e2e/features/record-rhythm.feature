@@ -41,3 +41,13 @@ Feature: Record Rhythm
     And I tap Space 1 times after the count-in
     And I stop recording
     Then playing the rhythm scrolls to the active cursor
+
+  Scenario: A slightly early Space tap lands on the first beat
+    Given the bar-number-click test fixture is loaded
+    When I plain-click the bar number for measure 0
+    Then the play-measure button becomes enabled once the soundfont loads
+    When I open the "Record Rhythm" dialog
+    And I start recording
+    And I tap Space 200 milliseconds before the first beat
+    And I tap Space 20 milliseconds before the first beat
+    Then the captured rhythm preview is shown
