@@ -148,7 +148,11 @@ export function RhythmTakeReview({
         </button>
       </div>
       {take ? (
-        <RhythmTakePreview documents={take.preview} />
+        <RhythmTakePreview
+          documents={take.preview}
+          audio={playing ? audio : null}
+          timings={take.previewTimings}
+        />
       ) : (
         <p>No rhythm to apply at this grid.</p>
       )}

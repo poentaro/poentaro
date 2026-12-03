@@ -144,6 +144,7 @@ pub fn apply_recorded_rhythm(
         source,
         onsets,
         playback: clock.playback(&rhythm)?,
+        timeline: clock.timeline,
     })
 }
 

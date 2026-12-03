@@ -1,5 +1,8 @@
 import type { Page } from '@playwright/test'
 import { expect } from '@playwright/test'
+import { PLAYBACK_CURSOR_FILL } from '../../../src/components/usePlaybackCursor'
+import { rectVariantSelector, tagSelector } from '../../../src/dataAttributes'
+import { clickThenStableClick } from '../../rangeSelectHelpers'
 import { Given, Then, When } from './fixtures'
 
 /** The user's "Rhythm practice" score, one measure per system so each
@@ -125,4 +128,47 @@ Then(
 
 When('I stop recording', async ({ page }) => {
   await page.getByRole('dialog').getByRole('button', { name: 'Stop' }).click()
+})
+
+When('I select both measures for rhythm recording', async ({ page }) => {
+  const barNumber = (index: number) =>
+    page.locator(
+      `${tagSelector('bar-number', { index })} > ${rectVariantSelector('bar-number-click-target')}`,
+    )
+  await clickThenStableClick(page, barNumber(0), barNumber(1))
+})
+
+Then('playing the rhythm scrolls to the active cursor', async ({ page }) => {
+  const dialog = page.getByRole('dialog', { name: 'Record Rhythm' })
+  const preview = dialog.getByRole('figure', { name: 'Captured rhythm' })
+  const rectSelector = rectVariantSelector('playback-cursor-rect')
+  const cursor = preview.locator(
+    `${rectSelector}[fill="${PLAYBACK_CURSOR_FILL}"]`,
+  )
+  const rectHeight = await preview
+    .locator(rectSelector)
+    .first()
+    .evaluate((element) => element.getBoundingClientRect().height)
+  const initialScroll = await preview.evaluate((element, height) => {
+    // Leave room for a single cursor even when the score scales with the pane.
+    element.style.maxHeight = `${height + 16}px`
+    element.scrollTop = element.scrollHeight
+    return element.scrollTop
+  }, rectHeight)
+  expect(initialScroll).toBeGreaterThan(0)
+
+  await dialog.getByRole('button', { name: 'Play rhythm' }).click()
+  await expect(cursor).toHaveCount(1)
+  await expect(cursor).toBeInViewport({ ratio: 0.95 })
+  await expect
+    .poll(() => preview.evaluate((element) => element.scrollTop))
+    .toBeLessThan(initialScroll)
+  const firstScroll = await preview.evaluate((element) => element.scrollTop)
+  await expect
+    .poll(() => preview.evaluate((element) => element.scrollTop))
+    .toBeGreaterThan(firstScroll)
+  await expect(cursor).toBeInViewport({ ratio: 0.95 })
+
+  await dialog.getByRole('button', { name: 'Stop rhythm' }).click()
+  await expect(cursor).toHaveCount(0)
 })

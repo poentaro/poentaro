@@ -1,3 +1,7 @@
+#[path = "rhythm_preview_cursors.rs"]
+mod rhythm_preview_cursors;
+pub(crate) use rhythm_preview_cursors::rhythm_preview_cursors;
+
 use crate::ast::grouped::Score;
 use crate::error::IrrecoverableError;
 use crate::filters::apply_track_filter;

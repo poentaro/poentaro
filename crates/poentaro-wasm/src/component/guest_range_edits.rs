@@ -50,14 +50,19 @@ pub(super) fn list_pitch_input_timings(
     )
     .unwrap_or_default()
     .into_iter()
-    .map(|timing| NoteTiming {
+    .map(input_note_timing_to_wit)
+    .collect()
+}
+
+#[cfg(feature = "midi")]
+fn input_note_timing_to_wit(timing: poentaro::midi::NoteTiming) -> NoteTiming {
+    NoteTiming {
         sequence_entry_index: timing.sequence_entry_index.map(|index| index as u32),
         source_part_index: timing.source_part_index as u32,
         note_id: timing.note_id as u32,
         start_s: timing.start_s,
         end_s: timing.end_s,
-    })
-    .collect()
+    }
 }
 
 #[cfg(not(feature = "midi"))]
@@ -227,8 +232,8 @@ pub(super) fn apply_recorded_rhythm(
         &recording.onsets_seconds,
         grid,
     )?;
-    let (preview, latest_onset) = take
-        .preview_with_latest_onset(
+    let preview = take
+        .preview_with_playback(
             &recording.part,
             recording.first_measure as usize,
             recording.last_measure as usize,
@@ -236,6 +241,7 @@ pub(super) fn apply_recorded_rhythm(
         .unwrap_or_default();
     Some(RhythmTake {
         preview: preview
+            .documents
             .iter()
             .map(|document| {
                 super::svg_flatten::svg_document_to_wit(
@@ -243,7 +249,12 @@ pub(super) fn apply_recorded_rhythm(
                 )
             })
             .collect(),
-        latest_onset: latest_onset.map(|span| NoteCellIn {
+        preview_timings: preview
+            .timings
+            .into_iter()
+            .map(input_note_timing_to_wit)
+            .collect(),
+        latest_onset: preview.latest_onset.map(|span| NoteCellIn {
             source_part_index: span.source_part_index as u32,
             note_id: span.note_id as u32,
         }),
