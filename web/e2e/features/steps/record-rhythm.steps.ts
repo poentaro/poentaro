@@ -79,18 +79,29 @@ When('I start recording', async ({ page }) => {
   await page.getByRole('dialog').getByRole('button', { name: 'Record' }).click()
 })
 
+async function recordTaps(page: Page, taps: number, tap: () => Promise<void>) {
+  const status = page.getByRole('dialog').getByRole('status')
+  // Keep tapping until playback passes the count-in and the dialog counts the take.
+  await expect(async () => {
+    await tap()
+    await expect(status).toContainText(`· ${taps} taps`, { timeout: 300 })
+  }).toPass({ timeout: 20_000, intervals: [250] })
+}
+
 When(
   'I tap Space {int} times after the count-in',
   async ({ page }, taps: number) => {
-    const capture = page.getByRole('button', { name: 'Rhythm capture' })
-    await expect(capture).toBeFocused()
-    const status = page.getByRole('dialog').getByRole('status')
-    // A tap only counts once the count-in has played, so keep tapping until
-    // the dialog has counted enough of them.
-    await expect(async () => {
-      await capture.press('Space')
-      await expect(status).toContainText(`· ${taps} taps`, { timeout: 300 })
-    }).toPass({ timeout: 20_000, intervals: [250] })
+    await expect(
+      page.getByRole('dialog', { name: 'Record Rhythm' }),
+    ).toBeFocused()
+    await recordTaps(page, taps, () => page.keyboard.press('Space'))
+  },
+)
+
+When(
+  'I click the score preview {int} times after the count-in',
+  async ({ page }, taps: number) => {
+    await recordTaps(page, taps, () => dialogPreview(page).click())
   },
 )
 

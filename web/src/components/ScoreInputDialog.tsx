@@ -100,7 +100,6 @@ export function ScoreInputDialog({
     return failure
   }
   const cancel = useScoreInputCancel()
-  const focusRef = useRef<HTMLButtonElement>(null)
   const heardAudio = useRef(false)
   const tapSound = useRhythmTapSound()
   const pitchEntry = usePitchEntry({
@@ -130,11 +129,8 @@ export function ScoreInputDialog({
   }, [selection.enterPitches, ready, phase, startPitch])
 
   useEffect(() => {
-    if (phase === 'capture') {
-      if (rhythm) focusRef.current?.focus()
-      else container?.focus({ preventScroll: true })
-    }
-  }, [container, phase, rhythm])
+    if (phase === 'capture') container?.focus({ preventScroll: true })
+  }, [container, phase])
 
   useEffect(() => {
     if (!rhythm || phase !== 'capture') return
@@ -170,7 +166,7 @@ export function ScoreInputDialog({
       heardAudio.current = false
       tapSound.prepare()
       onPlay(range.start, range.end, metronome, true)
-      focusRef.current?.focus()
+      container?.focus({ preventScroll: true })
     } else if (note) {
       if (!pitchEntry.start()) {
         setError(
@@ -181,6 +177,14 @@ export function ScoreInputDialog({
     }
     setError('')
     setPhase('capture')
+  }
+
+  const recordTap = () => {
+    if (!audio || audio.paused) return
+    const onset = audio.currentTime - countIn
+    if (onset < 0) return
+    setTaps((previous) => [...previous, onset])
+    tapSound.play()
   }
 
   const take = useMemo(() => {
@@ -215,7 +219,6 @@ export function ScoreInputDialog({
           tabIndex={-1}
           onKeyDown={(event) => {
             if (
-              rhythm ||
               cancel.open ||
               phase !== 'capture' ||
               event.repeat ||
@@ -225,8 +228,27 @@ export function ScoreInputDialog({
               (event.key === ' ' && event.target instanceof HTMLButtonElement)
             )
               return
+            if (rhythm) {
+              if (event.code === 'Space') {
+                event.preventDefault()
+                recordTap()
+              }
+              return
+            }
             if (pitchEntry.handleKey(event.key.toLowerCase()))
               event.preventDefault()
+          }}
+          onClick={(event) => {
+            if (
+              rhythm &&
+              phase === 'capture' &&
+              !cancel.open &&
+              event.target instanceof Element &&
+              event.target.closest('figure.score-input-preview')
+            ) {
+              container?.focus({ preventScroll: true })
+              recordTap()
+            }
           }}
           onInteractOutside={
             pane ? (event) => event.preventDefault() : undefined
@@ -235,16 +257,16 @@ export function ScoreInputDialog({
           <div className="score-input-dialog-scroll">
             <ResponsiveMenuContainerContext.Provider value={container}>
               {(rhythm || phase === 'setup') && (
-                <>
+                <header className="score-input-header">
                   <Dialog.Title>{title}</Dialog.Title>
-                  <Dialog.Description>
+                  <Dialog.Description className="score-input-position">
                     {rhythm && range
                       ? range.start === range.end
                         ? `Measure ${range.start + 1}`
                         : `Measures ${range.start + 1}–${range.end + 1}`
                       : 'Replace pitches in order while keeping the written rhythm.'}
                   </Dialog.Description>
-                </>
+                </header>
               )}
               {error && <p role="alert">{error}</p>}
               {phase === 'setup' && (
@@ -263,35 +285,6 @@ export function ScoreInputDialog({
               )}
               {rhythm && phase === 'capture' && (
                 <>
-                  <button
-                    type="button"
-                    ref={focusRef}
-                    className="preview-export-btn"
-                    onKeyDown={(event) => {
-                      if (
-                        event.repeat ||
-                        event.altKey ||
-                        event.metaKey ||
-                        event.ctrlKey
-                      )
-                        return
-                      if (event.code === 'Space') {
-                        event.preventDefault()
-                        const onset = audio ? audio.currentTime - countIn : -1
-                        if (audio && !audio.paused && onset >= 0) {
-                          setTaps((previous) => [...previous, onset])
-                          tapSound.play()
-                        }
-                      }
-                    }}
-                  >
-                    Rhythm capture
-                  </button>
-                  <p role="status">
-                    {generating
-                      ? 'Preparing playback…'
-                      : `Tap Space after the count-in · ${taps.length} taps`}
-                  </p>
                   {take?.preview.length ? (
                     <RhythmTakePreview documents={take.preview} />
                   ) : (
@@ -303,26 +296,33 @@ export function ScoreInputDialog({
                       />
                     )
                   )}
-                  <div className="score-input-options">
-                    <button
-                      type="button"
-                      className="preview-export-btn"
-                      onClick={start}
-                    >
-                      <ResetIcon aria-hidden="true" />
-                      Restart recording
-                    </button>
-                    <button
-                      type="button"
-                      className="preview-export-btn"
-                      onClick={() => {
-                        onStop()
-                        setPhase('review')
-                      }}
-                    >
-                      Stop
-                    </button>
-                  </div>
+                  <footer className="score-input-footer">
+                    <p role="status" className="score-input-position">
+                      {generating
+                        ? 'Preparing playback…'
+                        : `Press Space or tap the score after the count-in · ${taps.length} taps`}
+                    </p>
+                    <div className="score-input-actions">
+                      <button
+                        type="button"
+                        className="preview-export-btn"
+                        onClick={start}
+                      >
+                        <ResetIcon aria-hidden="true" />
+                        Restart recording
+                      </button>
+                      <button
+                        type="button"
+                        className="preview-export-btn"
+                        onClick={() => {
+                          onStop()
+                          setPhase('review')
+                        }}
+                      >
+                        Stop
+                      </button>
+                    </div>
+                  </footer>
                 </>
               )}
               {!rhythm && phase === 'capture' && (
@@ -378,11 +378,7 @@ export function ScoreInputDialog({
             onKeep={cancel.keep}
             onDiscard={close}
             restoreFocus={
-              phase !== 'capture'
-                ? cancel.invoker.current
-                : rhythm
-                  ? focusRef.current
-                  : container
+              phase === 'capture' ? container : cancel.invoker.current
             }
           />
         </Dialog.Content>
