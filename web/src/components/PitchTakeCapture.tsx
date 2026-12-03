@@ -24,9 +24,9 @@ export function PitchTakeCapture({
   const { current, cursor, draft, preview } = entry
   return (
     <>
-      <header className="score-input-pitch-header">
+      <header className="score-input-header">
         <Dialog.Title>Re-enter Pitches</Dialog.Title>
-        <Dialog.Description className="score-input-pitch-position">
+        <Dialog.Description className="score-input-position">
           {current
             ? `Measure ${current.measureIndex + 1} · Event ${cursor + 1}`
             : 'End of selection'}
@@ -46,7 +46,7 @@ export function PitchTakeCapture({
         />
       )}
       <PitchKeyboardLegend keyboard={entry.keyboard} onResume={onResume} />
-      <footer className="score-input-pitch-footer">
+      <footer className="score-input-footer">
         <ul className="score-input-shortcuts" aria-label="Pitch shortcuts">
           <li>
             <kbd aria-label="Left arrow">←</kbd>

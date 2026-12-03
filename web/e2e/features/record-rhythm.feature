@@ -20,7 +20,7 @@ Feature: Record Rhythm
     When I open the "Record Rhythm" dialog
     And I start recording
     Then the written rhythm preview is shown
-    When I tap Space 2 times after the count-in
+    When I click the score preview 2 times after the count-in
     Then the dialog's preview no longer reads as the written rhythm
 
   Scenario: Recording a part with nothing written, in a score with an alternative lyric line

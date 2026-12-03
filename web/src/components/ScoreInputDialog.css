@@ -159,8 +159,8 @@
   max-height: none;
 }
 
-.score-input-pitch-header,
-.score-input-pitch-footer,
+.score-input-header,
+.score-input-footer,
 .score-input-shortcuts {
   display: flex;
   flex-wrap: wrap;
@@ -168,17 +168,17 @@
   gap: 0.35rem 0.65rem;
 }
 
-.score-input-pitch-position {
+.score-input-position {
   margin: 0;
   color: var(--text-secondary, GrayText);
   font-size: 0.85rem;
 }
 
-.score-input-pitch-footer {
+.score-input-footer {
   justify-content: space-between;
 }
 
-.score-input-pitch-footer .score-input-actions {
+.score-input-footer .score-input-actions {
   margin: 0 0 0 auto;
 }
 
