@@ -53,6 +53,9 @@ export function PitchTakeCapture({
             <kbd aria-label="Right arrow">→</kbd> Move
           </li>
           <li>
+            <kbd>0</kbd> Rest
+          </li>
+          <li>
             <kbd>Space</kbd> Skip
           </li>
           <li>

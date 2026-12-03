@@ -69,16 +69,19 @@ export function usePitchEntry({
     })
   }, [ready, part, pitchStart, pitchEnd, draft])
 
-  const pitch = (value?: ReentryPitch) => {
+  const pitch = (value?: ReentryPitch | 'rest') => {
     if (!current) return
     if (value) {
-      const result = poentaroWasm().reenterPitch(
-        draft,
-        part,
-        current.ranges,
-        value,
-        current.tieFragments,
-      )
+      const result =
+        value === 'rest'
+          ? poentaroWasm().reenterRest(draft, part, current.ranges)
+          : poentaroWasm().reenterPitch(
+              draft,
+              part,
+              current.ranges,
+              value,
+              current.tieFragments,
+            )
       if (result.source !== draft) {
         setUndoStack((history) => [...history, { draft, steps, cursor }])
         setSteps(poentaroWasm().remapPitchSteps(steps, cursor, result.ranges))
@@ -109,6 +112,8 @@ export function usePitchEntry({
       undoPitch()
     } else if (key === ' ') {
       pitch()
+    } else if (key === '0') {
+      pitch('rest')
     } else if (Object.hasOwn(keyboard.keys, key)) {
       const value = keyboard.keys[key]
       if (!value) return false

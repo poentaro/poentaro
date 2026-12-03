@@ -74,3 +74,27 @@ fn a_key_tone_keeps_the_parts_octave_in_a_measure_without_the_part() {
         pitch_input_tone(source, "B", 0, &NumberedPitch::One, 0)
     );
 }
+
+#[test]
+fn a_rest_keeps_the_duration_and_drops_the_octave_and_tie() {
+    let source = r#"parts ["Melody" [M] : notes],
+score """
+[M] 2b,_~ 2,_ 3'. 4
+""",
+"#;
+    let start = source.find("2b,_~").unwrap() as u32;
+    let end = (source.find("3'.").unwrap() + 3) as u32;
+    let result = reenter_rest(
+        source,
+        "M",
+        &[ByteRange {
+            start_byte: start,
+            end_byte: end,
+        }],
+    );
+    assert_eq!(
+        result.source,
+        source.replacen("2b,_~ 2,_ 3'.", "0_ 0_ 0.", 1)
+    );
+    crate::compile(&result.source, "input.poentaro", &[]).unwrap();
+}

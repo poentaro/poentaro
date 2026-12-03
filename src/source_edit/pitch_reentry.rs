@@ -14,6 +14,42 @@ pub fn reenter_pitch(
     octave: i8,
     tie_fragments: bool,
 ) -> RangeEditResult {
+    let marker = if octave < 0 { "," } else { "'" };
+    let head = format!(
+        "{}{marker}",
+        pitch.to_digit(),
+        marker = marker.repeat(octave.unsigned_abs() as usize)
+    );
+    let ties = if tie_fragments {
+        Ties::TieFragments
+    } else {
+        Ties::Keep
+    };
+    reenter_head(source, abbreviation, ranges, &head, ties)
+}
+
+/// Turns the selected explicit notes in a written melodic part into rests,
+/// keeping their written duration. A rest cannot be tied, so ties are dropped.
+pub fn reenter_rest(source: &str, abbreviation: &str, ranges: &[ByteRange]) -> RangeEditResult {
+    reenter_head(source, abbreviation, ranges, "0", Ties::Drop)
+}
+
+/// What a re-entered head does with the ties written after it.
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Ties {
+    Keep,
+    /// Also tie each fragment to the next (a recorded onset written as untied rests).
+    TieFragments,
+    Drop,
+}
+
+fn reenter_head(
+    source: &str,
+    abbreviation: &str,
+    ranges: &[ByteRange],
+    head: &str,
+    ties: Ties,
+) -> RangeEditResult {
     let Ok(document) = crate::parser::parse(source, "input.poentaro", &[]) else {
         return RangeEditResult::unchanged(source);
     };
@@ -28,12 +64,6 @@ pub fn reenter_pitch(
         return RangeEditResult::unchanged(source);
     };
 
-    let marker = if octave < 0 { "," } else { "'" };
-    let head = format!(
-        "{}{marker}",
-        pitch.to_digit(),
-        marker = marker.repeat(octave.unsigned_abs() as usize)
-    );
     let edits = track
         .measure_slots
         .iter()
@@ -54,9 +84,9 @@ pub fn reenter_pitch(
             let suffix: String = chars
                 .iter()
                 .skip(end)
-                .filter(|&&ch| !matches!(ch, '\'' | ','))
+                .filter(|&&ch| !(matches!(ch, '\'' | ',') || ties == Ties::Drop && ch == '~'))
                 .collect();
-            let tie = if tie_fragments
+            let tie = if ties == Ties::TieFragments
                 && ranges
                     .last()
                     .is_some_and(|range| event.span.start < range.start_byte as usize)
