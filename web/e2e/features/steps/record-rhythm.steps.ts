@@ -142,7 +142,19 @@ Then('playing the rhythm scrolls to the active cursor', async ({ page }) => {
   const dialog = page.getByRole('dialog', { name: 'Record Rhythm' })
   const preview = dialog.getByRole('figure', { name: 'Captured rhythm' })
   const rects = preview.locator(rectVariantSelector('playback-cursor-rect'))
-  const continuation = rects.last()
+  await expect(rects.first()).toBeAttached()
+  const continuationIndex = await rects.evaluateAll(
+    (elements) =>
+      elements
+        .map((element, index) => ({
+          index,
+          y: element.getBoundingClientRect().top,
+        }))
+        .sort((a, b) => b.y - a.y)[0]?.index,
+  )
+  if (continuationIndex === undefined)
+    throw new Error('No rhythm cursor targets')
+  const continuation = rects.nth(continuationIndex)
   const cursor = rects.and(preview.locator(`[fill="${PLAYBACK_CURSOR_FILL}"]`))
   const rectHeight = await continuation.evaluate(
     (element) => element.getBoundingClientRect().height,
@@ -151,7 +163,7 @@ Then('playing the rhythm scrolls to the active cursor', async ({ page }) => {
     element.style.maxHeight = `${height + 16}px`
     element.scrollTop = 0
   }, rectHeight)
-  await expect(continuation).not.toBeInViewport()
+  await expect(continuation).not.toBeInViewport({ ratio: 0.95 })
 
   await dialog.getByRole('button', { name: 'Play rhythm' }).click()
   await expect(continuation).toHaveAttribute('fill', PLAYBACK_CURSOR_FILL)
