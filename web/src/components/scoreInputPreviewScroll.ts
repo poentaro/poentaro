@@ -16,6 +16,9 @@ export function revealScoreInputNote(
   const top = container.getBoundingClientRect().top + container.clientTop
   const bottom = top + container.clientHeight
 
-  if (note.top < top) container.scrollTop += note.top - top
-  else if (note.bottom > bottom) container.scrollTop += note.bottom - bottom
+  if (note.top < top || note.height > container.clientHeight) {
+    container.scrollTop += note.top - top
+  } else if (note.bottom > bottom) {
+    container.scrollTop += note.bottom - bottom
+  }
 }

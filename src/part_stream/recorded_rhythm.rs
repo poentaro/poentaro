@@ -7,11 +7,19 @@ pub struct RecordedRhythmTake {
     pub source: String,
     pub onsets: Vec<Vec<ByteRange>>,
     pub playback: RhythmPlayback,
+    pub(super) timeline: crate::midi::PlaybackTimeline,
 }
 
 pub struct RhythmPlayback {
     pub onsets_seconds: Vec<f64>,
     pub duration_seconds: f64,
+}
+
+#[derive(Default)]
+pub struct RecordedRhythmPreview {
+    pub documents: Vec<crate::renderer::new_types::SvgDocument>,
+    pub latest_onset: Option<crate::note_spans::NoteSourceSpan>,
+    pub timings: Vec<crate::midi::NoteTiming>,
 }
 
 impl RecordedRhythmTake {
@@ -23,20 +31,17 @@ impl RecordedRhythmTake {
         first_measure: usize,
         last_measure: usize,
     ) -> Option<Vec<crate::renderer::new_types::SvgDocument>> {
-        self.preview_with_latest_onset(part, first_measure, last_measure)
-            .map(|(documents, _)| documents)
+        self.preview_with_playback(part, first_measure, last_measure)
+            .map(|preview| preview.documents)
     }
 
-    /// Return the engraving and the SVG identity of the latest attack.
-    pub fn preview_with_latest_onset(
+    /// Return the engraving, cursor timings, and SVG identity of the latest attack.
+    pub fn preview_with_playback(
         &self,
         part: &str,
         first_measure: usize,
         last_measure: usize,
-    ) -> Option<(
-        Vec<crate::renderer::new_types::SvgDocument>,
-        Option<crate::note_spans::NoteSourceSpan>,
-    )> {
+    ) -> Option<RecordedRhythmPreview> {
         let mut latest_start = self
             .onsets
             .last()
@@ -65,15 +70,24 @@ impl RecordedRhythmTake {
         let mut range =
             crate::midi::build_measure_range_score(&score, first_measure, last_measure)?;
         crate::filters::apply_track_filter(&mut range, Some(&[part.to_owned()]));
-        let latest_onset = latest_start.and_then(|start| {
+        let mut latest_onset = latest_start.and_then(|start| {
             crate::note_spans::collect_note_spans(&range, false)
                 .spans
                 .into_iter()
                 .find(|span| span.start == Some(start))
         });
-        let documents =
-            crate::document_render::render_rhythm_preview(&mut range, first_measure).ok()?;
-        Some((documents, latest_onset))
+        let (documents, timings) = crate::document_render::render_rhythm_preview(
+            &mut range,
+            first_measure,
+            &self.timeline,
+            &mut latest_onset,
+        )
+        .ok()?;
+        Some(RecordedRhythmPreview {
+            documents,
+            latest_onset,
+            timings,
+        })
     }
 }
 
@@ -309,6 +323,7 @@ fn rhythm_token(head: &str, duration: u32, suffix_marks: &str) -> String {
 pub(super) struct RhythmClock {
     /// The playback time, in seconds, of each quarter-beat boundary.
     boundaries: Vec<f64>,
+    pub(super) timeline: crate::midi::PlaybackTimeline,
 }
 
 impl RhythmClock {
@@ -336,7 +351,10 @@ impl RhythmClock {
             .chain(timeline.measure_start_ticks.last().copied())
             .map(|tick| timeline.seconds_at(tick))
             .collect_vec();
-        Some(Self { boundaries })
+        Some(Self {
+            boundaries,
+            timeline,
+        })
     }
 
     pub(super) fn score_onsets(&self, onsets: &[f64]) -> Vec<f64> {

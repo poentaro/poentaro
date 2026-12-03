@@ -1384,6 +1384,7 @@ world poentaro-wasm {
         onsets: list<rhythm-onset>,
         preview: list<svg-document>,
         latest-onset: option<note-cell-in>,
+        preview-timings: list<note-timing>,
         playback: rhythm-playback,
     }
 
