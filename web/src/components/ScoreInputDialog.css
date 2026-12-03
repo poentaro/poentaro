@@ -44,8 +44,11 @@
 
 .score-input-keyboard {
   display: grid;
-  grid-template-columns: repeat(11, minmax(0, 1fr));
-  gap: 0.2rem;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  --pitch-key-gap: 0.2rem;
+  gap: var(--pitch-key-gap);
+  overflow: clip;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -116,6 +119,30 @@
 .score-input-key-glyph {
   display: grid;
   justify-items: center;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .score-input-keyboard[data-slide-direction] .score-input-key-glyph {
+    animation: score-input-pitch-slide 180ms ease-out;
+  }
+
+  .score-input-keyboard[data-slide-direction="left"] {
+    --pitch-slide-offset: calc(-100% - var(--pitch-key-gap));
+  }
+
+  .score-input-keyboard[data-slide-direction="right"] {
+    --pitch-slide-offset: calc(100% + var(--pitch-key-gap));
+  }
+}
+
+@keyframes score-input-pitch-slide {
+  from {
+    transform: translateX(var(--pitch-slide-offset));
+  }
+
+  to {
+    transform: translateX(0);
+  }
 }
 
 .score-input-key-glyph svg {
