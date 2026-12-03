@@ -1,7 +1,7 @@
 use crate::ast::parsed::ScoreEvent;
 use crate::error::{Diagnostic, IrrecoverableError, RecoverableError, Span, Spanned, Warning};
 
-const HALF_BAR_BOUNDARY: u32 = 8;
+pub(crate) const HALF_BAR_BOUNDARY: u32 = 8;
 
 struct TimedBeatFields {
     dotted: bool,

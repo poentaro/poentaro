@@ -9,7 +9,8 @@ use super::document::{ScoreDocument, ScoreLine, ScoreMeasure};
 use super::editable::{editable_part, EditablePart};
 #[cfg(feature = "midi")]
 use super::recorded_rhythm::{
-    recorded_chunks, recorded_rhythm_blocker, RecordedRhythmTake, RhythmClock,
+    normalize_recorded_rhythm, recorded_chunks, recorded_rhythm_blocker, RecordedRhythmTake,
+    RhythmClock,
 };
 use super::{
     find_part, PartStreamApplyResult, PartStreamError, StreamDiagnostic, StreamDiagnosticSeverity,
@@ -110,7 +111,8 @@ pub fn apply_recorded_rhythm(
         return None;
     }
     let clock = RhythmClock::new(&score, first_measure, last_measure, &durations)?;
-    let rhythm = quantize_recorded_rhythm(&durations, &clock.score_onsets(onsets), grid)?;
+    let mut rhythm = quantize_recorded_rhythm(&durations, &clock.score_onsets(onsets), grid)?;
+    normalize_recorded_rhythm(&mut rhythm, &score, first_measure);
     let chunks = recorded_chunks(
         source,
         &score,
