@@ -286,7 +286,10 @@ export function ScoreInputDialog({
               {rhythm && phase === 'capture' && (
                 <>
                   {take?.preview.length ? (
-                    <RhythmTakePreview documents={take.preview} />
+                    <RhythmTakePreview
+                      documents={take.preview}
+                      latestOnset={take.latestOnset}
+                    />
                   ) : (
                     writtenPreview && (
                       <PitchTakePreview

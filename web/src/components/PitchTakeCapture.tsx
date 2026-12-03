@@ -36,6 +36,7 @@ export function PitchTakeCapture({
         <PitchTakePreview
           preview={preview}
           current={current}
+          completedTarget={entry.completedTarget}
           playback={playback}
           onSelect={(note) => {
             if (entry.selectNote(note)) {

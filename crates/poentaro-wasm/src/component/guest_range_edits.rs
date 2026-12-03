@@ -227,8 +227,8 @@ pub(super) fn apply_recorded_rhythm(
         &recording.onsets_seconds,
         grid,
     )?;
-    let preview = take
-        .preview(
+    let (preview, latest_onset) = take
+        .preview_with_latest_onset(
             &recording.part,
             recording.first_measure as usize,
             recording.last_measure as usize,
@@ -243,6 +243,10 @@ pub(super) fn apply_recorded_rhythm(
                 )
             })
             .collect(),
+        latest_onset: latest_onset.map(|span| NoteCellIn {
+            source_part_index: span.source_part_index as u32,
+            note_id: span.note_id as u32,
+        }),
         playback: RhythmPlayback {
             onsets_seconds: take.playback.onsets_seconds,
             duration_seconds: take.playback.duration_seconds,

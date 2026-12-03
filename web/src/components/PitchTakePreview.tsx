@@ -1,23 +1,25 @@
-import { useEffect, useRef } from 'react'
-import {
-  rectVariantSelector,
-  tagFromElement,
-  tagSelector,
-} from '../dataAttributes'
+import { useEffect, useLayoutEffect, useRef } from 'react'
+import { tagFromElement, tagSelector } from '../dataAttributes'
 import type { NoteCellIn, PitchInputPreview, PitchStep } from '../poentaroWasm'
 import type { PitchInputPlayback } from '../types'
 import { renderSvgDocument } from './PreviewSvgRenderer'
+import {
+  revealScoreInputNote,
+  scoreInputNoteSelector,
+} from './scoreInputPreviewScroll'
 import { PLAYBACK_CURSOR_FILL, usePlaybackCursor } from './usePlaybackCursor'
 
 export function PitchTakePreview({
   preview,
   current,
+  completedTarget,
   playback,
   onSelect,
   label = 'Pitch preview',
 }: {
   preview: PitchInputPreview
   current: PitchStep | undefined
+  completedTarget?: PitchStep
   playback?: PitchInputPlayback
   onSelect?: (note: NoteCellIn) => void
   label?: string
@@ -26,42 +28,34 @@ export function PitchTakePreview({
 
   usePlaybackCursor(containerRef, playback?.audio, playback?.timings, false)
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const container = containerRef.current
-    if (!container || !current || playback) return
+    const step = current ?? completedTarget
+    if (!container || !step || playback) return
     const notes = preview.spans.filter(
       ({ start, end }) =>
         start !== undefined &&
         end !== undefined &&
-        current.ranges.some(
+        step.ranges.some(
           ({ startByte, endByte }) => start < endByte && end > startByte,
         ),
     )
-    const selectors = new Set(
-      notes.map(
-        ({ sourcePartIndex, noteId }) =>
-          `${tagSelector('note', { sourcePartIndex, noteId })} ${rectVariantSelector('playback-cursor-rect')}`,
-      ),
-    )
+    const selectors = new Set(notes.map(scoreInputNoteSelector))
     if (selectors.size === 0) return
     const targets = container.querySelectorAll<SVGRectElement>(
       [...selectors].join(','),
     )
+    const target = targets[0]
+    if (target) revealScoreInputNote(container, target)
+    if (!current) return
+
     for (const target of targets) {
       target.setAttribute('fill', PLAYBACK_CURSOR_FILL)
-    }
-    const target = targets[0]
-    if (target) {
-      const note = target.getBoundingClientRect()
-      const viewport = container.getBoundingClientRect()
-      if (note.top < viewport.top || note.bottom > viewport.bottom) {
-        target.scrollIntoView({ block: 'nearest' })
-      }
     }
     return () => {
       for (const target of targets) target.setAttribute('fill', 'transparent')
     }
-  }, [preview, current, playback])
+  }, [preview, current, completedTarget, playback])
 
   useEffect(() => {
     const container = containerRef.current

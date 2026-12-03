@@ -151,6 +151,7 @@ export function usePitchEntry({
     keyboard,
     cursor,
     current,
+    completedTarget: current ? undefined : steps.at(-1),
     draft,
     preview: pitchPreview,
     setupTarget:

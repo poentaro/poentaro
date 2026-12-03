@@ -1383,6 +1383,7 @@ world poentaro-wasm {
         source: string,
         onsets: list<rhythm-onset>,
         preview: list<svg-document>,
+        latest-onset: option<note-cell-in>,
         playback: rhythm-playback,
     }
 

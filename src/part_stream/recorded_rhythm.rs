@@ -23,6 +23,25 @@ impl RecordedRhythmTake {
         first_measure: usize,
         last_measure: usize,
     ) -> Option<Vec<crate::renderer::new_types::SvgDocument>> {
+        self.preview_with_latest_onset(part, first_measure, last_measure)
+            .map(|(documents, _)| documents)
+    }
+
+    /// Return the engraving and the SVG identity of the latest attack.
+    pub fn preview_with_latest_onset(
+        &self,
+        part: &str,
+        first_measure: usize,
+        last_measure: usize,
+    ) -> Option<(
+        Vec<crate::renderer::new_types::SvgDocument>,
+        Option<crate::note_spans::NoteSourceSpan>,
+    )> {
+        let mut latest_start = self
+            .onsets
+            .last()
+            .and_then(|fragments| fragments.first())
+            .map(|range| range.start_byte as usize);
         let mut source = self.source.clone();
         for fragments in self.onsets.iter().rev() {
             for (index, range) in fragments.iter().enumerate().rev() {
@@ -35,17 +54,26 @@ impl RecordedRhythmTake {
                 };
                 let tie = if index + 1 < fragments.len() { "~" } else { "" };
                 let continuation = if extension.is_empty() { "" } else { " " };
-                source.replace_range(
-                    start..end,
-                    &format!("1{suffix}{tie}{continuation}{extension}"),
-                );
+                let replacement = format!("1{suffix}{tie}{continuation}{extension}");
+                if let Some(latest) = latest_start.as_mut().filter(|latest| start < **latest) {
+                    *latest = *latest - rest.len() + replacement.len();
+                }
+                source.replace_range(start..end, &replacement);
             }
         }
         let score = crate::compile(&source, "rhythm-preview.poentaro", &[]).ok()?;
         let mut range =
             crate::midi::build_measure_range_score(&score, first_measure, last_measure)?;
         crate::filters::apply_track_filter(&mut range, Some(&[part.to_owned()]));
-        crate::document_render::render_rhythm_preview(&mut range, first_measure).ok()
+        let latest_onset = latest_start.and_then(|start| {
+            crate::note_spans::collect_note_spans(&range, false)
+                .spans
+                .into_iter()
+                .find(|span| span.start == Some(start))
+        });
+        let documents =
+            crate::document_render::render_rhythm_preview(&mut range, first_measure).ok()?;
+        Some((documents, latest_onset))
     }
 }
 
