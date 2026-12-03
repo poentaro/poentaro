@@ -102,6 +102,80 @@ fn note_marks(source: &str, note: &GroupedNote) -> String {
     format!("{}{fermata}", if note.accent { ">" } else { "" })
 }
 
+/// Preserve a dotted eighth on the beat by splitting the next attack at
+/// the beat boundary. Show the midpoint of 4/4 with a tie when necessary.
+pub(super) fn normalize_recorded_rhythm(
+    rhythm: &mut [Vec<RecordedRhythmEvent>],
+    score: &Score,
+    first_measure: usize,
+) {
+    use crate::grouping::HALF_BAR_BOUNDARY;
+    use RecordedRhythmEventKind::{Continuation, Silence};
+
+    let common_time = score
+        .measures
+        .iter()
+        .scan(true, |common_time, measure| {
+            if let Some(time) = &measure.time_signature {
+                *common_time = time.numerator == 4 && time.denominator == 4;
+            }
+            Some(*common_time)
+        })
+        .skip(first_measure);
+    for (measure, common_time) in rhythm.iter_mut().zip(common_time) {
+        if !common_time {
+            continue;
+        }
+        let mut position = 0;
+        let mut needs_sixteenth = false;
+        *measure = measure
+            .iter()
+            .map(Some)
+            .chain(std::iter::once(None))
+            .tuple_windows()
+            .filter_map(|(event, next)| event.map(|event| (event, next)))
+            .flat_map(|(event, next)| {
+                let split_at_start = needs_sixteenth && event.duration > 1;
+                let start = position + u32::from(split_at_start);
+                position += event.duration;
+                let duration = position - start;
+                let crosses_half_bar = (HALF_BAR_BOUNDARY - 2..HALF_BAR_BOUNDARY).contains(&start);
+                let dotted_head = event.kind != Silence && duration % 4 == 3;
+                let on_beat = start % 4 == 0;
+                let split_at_end = dotted_head && on_beat && (duration != 3 || next.is_none());
+                let head_duration = if dotted_head && crosses_half_bar {
+                    HALF_BAR_BOUNDARY - start
+                } else {
+                    duration - u32::from(split_at_end)
+                };
+                needs_sixteenth = event.kind != Silence && on_beat && head_duration == 3;
+
+                let sixteenth = split_at_start.then_some(RecordedRhythmEvent {
+                    duration: 1,
+                    kind: event.kind,
+                });
+                let continuation = if event.kind == Silence {
+                    Silence
+                } else {
+                    Continuation
+                };
+                let head = RecordedRhythmEvent {
+                    duration: head_duration,
+                    kind: sixteenth.map_or(event.kind, |_| continuation),
+                };
+                let tail = (head_duration < duration).then_some(RecordedRhythmEvent {
+                    duration: duration - head_duration,
+                    kind: continuation,
+                });
+                sixteenth
+                    .into_iter()
+                    .chain(std::iter::once(head))
+                    .chain(tail)
+            })
+            .collect();
+    }
+}
+
 /// Fit the original pitches, in attack order, to the recorded onsets.
 pub(super) fn recorded_chunks(
     source: &str,
@@ -137,16 +211,23 @@ pub(super) fn recorded_chunks(
     Some(
         rhythm
             .iter()
-            .map(|measure| {
+            .enumerate()
+            .map(|(index, measure)| {
+                let barline_onset = rhythm
+                    .get(index + 1)
+                    .and_then(|measure| measure.first())
+                    .filter(|event| event.kind == Continuation)
+                    .and_then(|_| measure.iter().rposition(|event| event.kind == Onset));
                 measure
                     .iter()
-                    .map(|event| {
+                    .enumerate()
+                    .map(|(index, event)| {
                         let tie = next.next().is_some_and(|event| event.kind == Continuation);
                         if event.kind == Onset {
                             pitch = pitches.next();
                             // A rest cannot carry a tie, so sustain a guide note when
                             // there is no written pitch for a cross-bar attack.
-                            guide_pitch = pitch.is_none() && tie;
+                            guide_pitch = pitch.is_none() && barline_onset == Some(index);
                         }
                         let marks = match (event.kind, pitch) {
                             (Onset, Some(note)) => note_marks(source, note),
