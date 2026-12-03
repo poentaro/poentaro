@@ -33,6 +33,8 @@ export interface ScoreInputSelection {
   enterPitches?: boolean
 }
 
+const FIRST_BEAT_EARLY_TAP_SECONDS = 0.05
+
 interface ScoreInputDialogProps {
   selection: ScoreInputSelection
   editorPane: HTMLElement | null
@@ -182,8 +184,8 @@ export function ScoreInputDialog({
   const recordTap = () => {
     if (!audio || audio.paused) return
     const onset = audio.currentTime - countIn
-    if (onset < 0) return
-    setTaps((previous) => [...previous, onset])
+    if (onset < -FIRST_BEAT_EARLY_TAP_SECONDS) return
+    setTaps((previous) => [...previous, Math.max(0, onset)])
     tapSound.play()
   }
 

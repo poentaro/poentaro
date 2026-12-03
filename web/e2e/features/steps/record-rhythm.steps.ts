@@ -175,3 +175,35 @@ Then('playing the rhythm scrolls to the active cursor', async ({ page }) => {
   await dialog.getByRole('button', { name: 'Stop rhythm' }).click()
   await expect(cursor).toHaveCount(0)
 })
+
+When(
+  'I tap Space {int} milliseconds before the first beat',
+  async ({ page }, milliseconds: number) => {
+    const dialog = page.getByRole('dialog', { name: 'Record Rhythm' })
+    await expect(dialog).toBeFocused()
+    await expect(dialog.getByRole('status')).toContainText('· 0 taps')
+    // The fixture has a four-beat count-in at 120 BPM. Pin the media clock
+    // just for the keydown so browser scheduling cannot move it past beat one.
+    await page.evaluate(
+      (onset) => {
+        const media = HTMLMediaElement.prototype
+        const clock = Object.getOwnPropertyDescriptor(media, 'currentTime')
+        if (!clock?.get) throw new Error('Media clock is unavailable')
+        Object.defineProperty(media, 'currentTime', {
+          ...clock,
+          get: () => onset,
+        })
+        window.addEventListener(
+          'keydown',
+          () =>
+            queueMicrotask(() =>
+              Object.defineProperty(media, 'currentTime', clock),
+            ),
+          { once: true },
+        )
+      },
+      4 * (60 / 120) - milliseconds / 1_000,
+    )
+    await page.keyboard.press('Space')
+  },
+)
