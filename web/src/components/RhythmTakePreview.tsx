@@ -1,10 +1,37 @@
-import type { SvgDocument } from '../poentaroWasm'
+import { useLayoutEffect, useRef } from 'react'
+import type { NoteCellIn, SvgDocument } from '../poentaroWasm'
 import { renderSvgDocument } from './PreviewSvgRenderer'
+import {
+  revealScoreInputNote,
+  scoreInputNoteSelector,
+} from './scoreInputPreviewScroll'
 
-export function RhythmTakePreview({ documents }: { documents: SvgDocument[] }) {
+export function RhythmTakePreview({
+  documents,
+  latestOnset,
+}: {
+  documents: SvgDocument[]
+  latestOnset?: NoteCellIn
+}) {
+  const containerRef = useRef<HTMLElement>(null)
+
+  // biome-ignore lint/correctness/useExhaustiveDependencies: Follow the latest onset after each render replaces the score SVG.
+  useLayoutEffect(() => {
+    const container = containerRef.current
+    if (!container || !latestOnset) return
+    const target = container.querySelector<SVGRectElement>(
+      scoreInputNoteSelector(latestOnset),
+    )
+    if (target) revealScoreInputNote(container, target)
+  }, [documents, latestOnset])
+
   if (documents.length === 0) return null
   return (
-    <figure className="score-input-preview" aria-label="Captured rhythm">
+    <figure
+      ref={containerRef}
+      className="score-input-preview"
+      aria-label="Captured rhythm"
+    >
       {documents.map(renderSvgDocument)}
     </figure>
   )
