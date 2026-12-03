@@ -102,8 +102,8 @@ fn note_marks(source: &str, note: &GroupedNote) -> String {
     format!("{}{fermata}", if note.accent { ">" } else { "" })
 }
 
-/// Tie dotted eighths that would need a sixteenth tail or obscure the
-/// middle of a 4/4 measure. Each split still represents one recorded attack.
+/// Preserve a dotted eighth on the beat by splitting the next attack at
+/// the beat boundary. Show the midpoint of 4/4 with a tie when necessary.
 pub(super) fn normalize_recorded_rhythm(
     rhythm: &mut [Vec<RecordedRhythmEvent>],
     score: &Score,
@@ -127,6 +127,7 @@ pub(super) fn normalize_recorded_rhythm(
             continue;
         }
         let mut position = 0;
+        let mut needs_sixteenth = false;
         *measure = measure
             .iter()
             .map(Some)
@@ -134,27 +135,42 @@ pub(super) fn normalize_recorded_rhythm(
             .tuple_windows()
             .filter_map(|(event, next)| event.map(|event| (event, next)))
             .flat_map(|(event, next)| {
-                let start = position;
+                let split_at_start = needs_sixteenth && event.duration > 1;
+                let start = position + u32::from(split_at_start);
                 position += event.duration;
-                let missing_tail = start % 4 == 0 && next.is_none_or(|next| next.duration != 1);
+                let duration = position - start;
                 let crosses_half_bar = (HALF_BAR_BOUNDARY - 2..HALF_BAR_BOUNDARY).contains(&start);
-                let split = event.kind != Silence
-                    && event.duration % 4 == 3
-                    && (missing_tail || crosses_half_bar);
-                let head_duration = if split && crosses_half_bar {
+                let dotted_head = event.kind != Silence && duration % 4 == 3;
+                let on_beat = start % 4 == 0;
+                let split_at_end = dotted_head && on_beat && (duration != 3 || next.is_none());
+                let head_duration = if dotted_head && crosses_half_bar {
                     HALF_BAR_BOUNDARY - start
                 } else {
-                    event.duration - u32::from(split)
+                    duration - u32::from(split_at_end)
+                };
+                needs_sixteenth = event.kind != Silence && on_beat && head_duration == 3;
+
+                let sixteenth = split_at_start.then_some(RecordedRhythmEvent {
+                    duration: 1,
+                    kind: event.kind,
+                });
+                let continuation = if event.kind == Silence {
+                    Silence
+                } else {
+                    Continuation
                 };
                 let head = RecordedRhythmEvent {
                     duration: head_duration,
-                    kind: event.kind,
+                    kind: sixteenth.map_or(event.kind, |_| continuation),
                 };
-                let tail = split.then_some(RecordedRhythmEvent {
-                    duration: event.duration - head_duration,
-                    kind: Continuation,
+                let tail = (head_duration < duration).then_some(RecordedRhythmEvent {
+                    duration: duration - head_duration,
+                    kind: continuation,
                 });
-                std::iter::once(head).chain(tail)
+                sixteenth
+                    .into_iter()
+                    .chain(std::iter::once(head))
+                    .chain(tail)
             })
             .collect();
     }

@@ -183,10 +183,10 @@ score """
 fn consecutive_dotted_eighths_keep_their_timing_without_diagnostics() {
     let onsets = [0.0, 0.375, 0.75, 1.125, 1.5];
     let take = super::apply_recorded_rhythm(MELODY_AND_BASS, "M", 0, 0, &onsets, 1).unwrap();
-    assert!(take.source.contains("[M]   1_~ 1= 2_. 3_~ 3= 4_. 0"));
+    assert!(take.source.contains("[M]   1_. 2=~ 2_ 3_~ 3= 4_. 0"));
     assert_eq!(take.playback.onsets_seconds, onsets);
     assert_eq!(take.playback.duration_seconds, 2.0);
-    assert_eq!(take.onsets[0].len(), 2);
+    assert_eq!(take.onsets[1].len(), 2);
     let score = crate::compile(&take.source, "take.poentaro", &[]).unwrap();
     assert!(crate::collect_measure_diagnostics(&score).is_empty());
     assert!(!take.preview("M", 0, 0).unwrap().is_empty());
@@ -196,16 +196,16 @@ fn consecutive_dotted_eighths_keep_their_timing_without_diagnostics() {
 fn normalized_rest_fragments_stay_silent_and_accept_one_pitch() {
     let source = MELODY_AND_BASS.replace("1  2 3 4", "0 - - -");
     let take = super::apply_recorded_rhythm(&source, "M", 0, 0, &[0.0, 0.375, 0.625], 1).unwrap();
-    assert!(take.source.contains("[M]   0_ 0= 0_ 0_. - -"));
+    assert!(take.source.contains("[M]   0_. 0= 0= 0_. - -"));
     let pitched = crate::source_edit::reenter_pitch(
         &take.source,
         "M",
-        &take.onsets[0],
+        &take.onsets[1],
         &crate::ast::parsed::NumberedPitch::Three,
         0,
         true,
     );
-    assert!(pitched.source.contains("[M]   3_~ 3= 0_ 0_. - -"));
+    assert!(pitched.source.contains("[M]   0_. 3=~ 3= 0_. - -"));
     assert!(!take.preview("M", 0, 0).unwrap().is_empty());
 }
 
