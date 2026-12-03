@@ -55,9 +55,16 @@
   text-align: center;
 }
 
-.score-input-keyboard li {
+.score-input-pitch-key {
   display: grid;
+  width: 100%;
   gap: 0.12rem;
+  padding: 0;
+  border: 0;
+  border-radius: 0.3rem;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
 }
 
 .score-input-options {
@@ -237,6 +244,10 @@
 
 .score-input-keyboard kbd {
   padding-inline: 0;
+}
+
+.score-input-pitch-key:is(:hover, :focus-visible) kbd {
+  background: color-mix(in srgb, CanvasText 16%, Canvas);
 }
 
 .score-input-cancel-confirm {

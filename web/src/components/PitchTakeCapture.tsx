@@ -46,7 +46,11 @@ export function PitchTakeCapture({
           }}
         />
       )}
-      <PitchKeyboardLegend keyboard={entry.keyboard} onResume={onResume} />
+      <PitchKeyboardLegend
+        keyboard={entry.keyboard}
+        onPreview={entry.previewPitch}
+        onResume={onResume}
+      />
       <footer className="score-input-footer">
         <ul className="score-input-shortcuts" aria-label="Pitch shortcuts">
           <li>
