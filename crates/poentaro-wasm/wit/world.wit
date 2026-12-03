@@ -1364,6 +1364,7 @@ world poentaro-wasm {
     export pitch-input-tone: func(source: string, part: string, measure: u32, pitch: reentry-pitch) -> option<u8>;
 
     export reenter-pitch: func(source: string, part: string, ranges: list<byte-range>, pitch: reentry-pitch, tie-fragments: bool) -> range-edit-response;
+    export reenter-rest: func(source: string, part: string, ranges: list<byte-range>) -> range-edit-response;
 
     enum rhythm-grid {
         quarter, eighth, sixteenth,

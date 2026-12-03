@@ -173,6 +173,16 @@ pub(super) fn reenter_pitch(
     })
 }
 
+pub(super) fn reenter_rest(
+    source: String,
+    part: String,
+    ranges: Vec<ByteRange>,
+) -> RangeEditResponse {
+    edit_ranges(&source, ranges, |source, ranges| {
+        poentaro::source_edit::reenter_rest(source, &part, ranges)
+    })
+}
+
 #[cfg(feature = "midi")]
 pub(super) fn recorded_rhythm_blocker(
     source: String,
