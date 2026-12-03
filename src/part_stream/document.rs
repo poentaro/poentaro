@@ -77,7 +77,12 @@ impl ScoreDocument {
         if let Some(error) = read.section_structure_errors.first() {
             return Err(does_not_parse(error.message()));
         }
-        let declarations = read.declarations;
+        // A part's second (third, …) line in a measure is its alternative
+        // line, declared the way the parser declares it.
+        let declarations = crate::parser::alternative_lines::with_alternative_lines(
+            read.declarations,
+            &read.score.text,
+        );
         let (score_content, score_offset) = (read.score.text, read.score.offset);
         if declarations.is_empty() {
             return Err(does_not_parse("no parts are declared"));
