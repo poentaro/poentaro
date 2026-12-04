@@ -1,4 +1,4 @@
-use crate::ast::grouped::{GroupedNote, MultiPartMeasure, NoteEvent, Score};
+use crate::ast::grouped::{GroupedNote, NoteEvent, Score};
 use crate::ast::parsed::Accidental;
 use crate::source_edit::{ByteRange, RecordedRhythmEvent, RecordedRhythmEventKind};
 use itertools::Itertools;
@@ -89,43 +89,6 @@ impl RecordedRhythmTake {
             timings,
         })
     }
-}
-
-/// Why a take can't re-time `part`'s measures `range` without losing
-/// what is written there, or `None` when it can. Chords, percussion hits,
-/// slur groups and tuplets have no place in a quantized rhythm, and a tie
-/// across the range's edge would be left pointing at a different note.
-pub fn recorded_rhythm_blocker(
-    score: &Score,
-    part: &str,
-    range: std::ops::RangeInclusive<usize>,
-) -> Option<&'static str> {
-    let before = part_events(score.measures.get(..*range.start())?, part);
-    let inside = part_events(score.measures.get(range)?, part);
-    let tied = |event: Option<&&NoteEvent>| matches!(event, Some(NoteEvent::Note(note)) if note.tie_to_next());
-    if inside
-        .iter()
-        .any(|event| matches!(event, NoteEvent::Chord(_) | NoteEvent::Percussion(_)))
-    {
-        Some("Record Rhythm can't keep the chords in these measures.")
-    } else if inside.iter().any(|event| {
-        matches!(event, NoteEvent::Note(note) if note.group_membership > 0 || note.tuplet.is_some())
-    }) {
-        Some("Record Rhythm can't keep the slurs or tuplets in these measures.")
-    } else if tied(before.last()) || tied(inside.last()) {
-        Some("A tie crosses the edge of these measures. Include the tied note in the selection.")
-    } else {
-        None
-    }
-}
-
-fn part_events<'a>(measures: &'a [MultiPartMeasure], part: &str) -> Vec<&'a NoteEvent> {
-    measures
-        .iter()
-        .flat_map(|measure| &measure.parts)
-        .filter(|row| row.name().is_some_and(|name| name == part))
-        .flat_map(|row| &row.slice().notes.events)
-        .collect()
 }
 
 /// The accent and fermata written on `note`, copied from `source` so a

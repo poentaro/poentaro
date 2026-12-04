@@ -154,16 +154,6 @@ export function ScoreInputDialog({
 
   const start = () => {
     if (rhythm && range) {
-      const blocker = poentaroWasm().recordedRhythmBlocker(
-        source,
-        part,
-        range.start,
-        range.end,
-      )
-      if (blocker) {
-        setError(blocker)
-        return
-      }
       setTaps([])
       heardAudio.current = false
       tapSound.prepare()

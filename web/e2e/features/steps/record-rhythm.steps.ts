@@ -42,6 +42,14 @@ const ALTERNATIVE_LYRIC_LINE = [
 
 const SCORES: Record<string, string> = {
   'the two-part rhythm practice score': RHYTHM_PRACTICE,
+  'a score with a slur across two measures': RHYTHM_PRACTICE.replace(
+    '[M] 1 2 3 4',
+    '[M] 1 2 3 (4',
+  ).replace('[M] 5 6 7', '[M] 5) 6 7'),
+  'a score with a slurred melody': RHYTHM_PRACTICE.replace(
+    '1 2 3 4',
+    '(1 2) 3 4',
+  ),
   'a score with an alternative lyric line': ALTERNATIVE_LYRIC_LINE,
 }
 
@@ -174,6 +182,14 @@ Then('playing the rhythm scrolls to the active cursor', async ({ page }) => {
 
   await dialog.getByRole('button', { name: 'Stop rhythm' }).click()
   await expect(cursor).toHaveCount(0)
+})
+
+Then('I can apply the take across the slur', async ({ page }) => {
+  const dialog = page.getByRole('dialog', { name: 'Record Rhythm' })
+  await dialog
+    .getByRole('button', { name: 'Apply Rhythm', exact: true })
+    .click()
+  await expect(dialog).toBeHidden()
 })
 
 When(
