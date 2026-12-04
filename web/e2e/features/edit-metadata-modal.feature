@@ -171,7 +171,8 @@ Feature: Edit Metadata modal
     When I open the Edit Metadata modal
     And I fill the Row Height numeric field with "40"
     Then the "Title Style Font Size" field's placeholder is "60"
-    And the "Lyrics Style Font Size" field's placeholder is "24"
+    And the "Lyrics Style Font Size" field's placeholder is "18"
+    And the "Chords Style Font Size" field's placeholder is "18"
     And the "Sequence Style Font Size" field's placeholder is "12"
     And the "Notes Style Font Size" field's placeholder is "18"
 

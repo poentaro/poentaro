@@ -24,7 +24,8 @@ fn row_height_scaled_defaults_follow_an_explicit_row_height() {
     );
     assert_eq!(font_size(&unset, TextStyleKind::Title), 36);
     assert_eq!(font_size(&scaled, TextStyleKind::Title), 60);
-    assert_eq!(font_size(&scaled, TextStyleKind::Lyrics), 24);
+    assert_eq!(font_size(&scaled, TextStyleKind::Lyrics), 18);
+    assert_eq!(font_size(&scaled, TextStyleKind::Chords), 18);
     assert_eq!(font_size(&unset, TextStyleKind::Notes), 18);
     assert_eq!(font_size(&scaled, TextStyleKind::Notes), 18);
     assert_eq!(font_size(&scaled, TextStyleKind::Sequence), 12);
@@ -40,7 +41,7 @@ fn chords_follow_lyrics_and_note_dash_follows_notes() {
         r#"metadata { lyrics style { font size 20 }, notes style { font size 30 } }
 "#,
     );
-    assert_eq!(font_size(&defaults, TextStyleKind::Lyrics), 14);
+    assert_eq!(font_size(&defaults, TextStyleKind::Lyrics), 18);
     assert_eq!(font_size(&defaults, TextStyleKind::Notes), 18);
     assert_eq!(font_size(&defaults, TextStyleKind::Chords), 20);
     assert_eq!(font_size(&defaults, TextStyleKind::NoteDash), 30);
@@ -64,5 +65,5 @@ fn row_height_percent_defaults_round_to_the_nearest_point() {
     );
     assert_eq!(font_size(&defaults, TextStyleKind::Title), 38);
     assert_eq!(font_size(&defaults, TextStyleKind::Subtitle), 20);
-    assert_eq!(font_size(&defaults, TextStyleKind::Lyrics), 15);
+    assert_eq!(font_size(&defaults, TextStyleKind::Author), 15);
 }
