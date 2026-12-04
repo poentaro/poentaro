@@ -37,12 +37,13 @@ When('I finish entering pitches', async ({ page }) => {
 })
 
 Then(
-  'the pitch keyboard rows are {string} and {string}',
-  async ({ page }, top: string, home: string) => {
+  'the pitch keyboard rows are {string}, {string} and {string}',
+  async ({ page }, top: string, home: string, bottom: string) => {
     const rows = page.getByRole('dialog').locator('.score-input-keyboard-keys')
-    await expect(rows).toHaveCount(2)
-    await expect(rows.nth(0).locator('kbd')).toHaveText(top.split(' '))
-    await expect(rows.nth(1).locator('kbd')).toHaveText(home.split(' '))
+    await expect(rows).toHaveCount(3)
+    for (const [index, keys] of [top, home, bottom].entries()) {
+      await expect(rows.nth(index).locator('kbd')).toHaveText(keys.split(' '))
+    }
   },
 )
 

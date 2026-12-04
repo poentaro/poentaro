@@ -46,6 +46,7 @@
   display: grid;
   grid-template-columns: repeat(var(--pitch-key-half-columns), minmax(0, 1fr));
   --pitch-key-gap: 0.2rem;
+  --pitch-key-height: 3.75rem;
   column-gap: 0;
   row-gap: var(--pitch-key-gap);
   overflow: clip;
@@ -64,7 +65,9 @@
 .score-input-pitch-key {
   display: grid;
   justify-items: center;
+  align-content: center;
   width: 100%;
+  height: var(--pitch-key-height);
   gap: 0.12rem;
   padding: 0.15rem 0 0.25rem;
   border: 1px solid var(--border);
@@ -117,7 +120,7 @@
 
 .score-input-preview svg {
   display: block;
-  width: 100%;
+  max-width: 100%;
   height: auto;
 }
 
@@ -153,6 +156,7 @@
 
 .score-input-key-glyph {
   display: grid;
+  justify-self: stretch;
   justify-items: center;
 }
 
@@ -161,23 +165,31 @@
     animation: score-input-pitch-slide 180ms ease-out;
   }
 
-  /* A semitone shift moves each pitch half a key along. */
+  /* A semitone shift moves each pitch half a key along and onto the row a
+     semitone off: up or down by --pitch-slide-rows rows. */
+  .score-input-keyboard[data-slide-direction] .score-input-keyboard-keys {
+    --pitch-slide-y: calc(
+      var(--pitch-slide-rows) *
+      (var(--pitch-key-height) + var(--pitch-key-gap))
+    );
+  }
+
   .score-input-keyboard[data-slide-direction="left"] {
-    --pitch-slide-offset: calc(-50% - var(--pitch-key-gap) / 2);
+    --pitch-slide-x: calc(-50% - var(--pitch-key-gap) / 2);
   }
 
   .score-input-keyboard[data-slide-direction="right"] {
-    --pitch-slide-offset: calc(50% + var(--pitch-key-gap) / 2);
+    --pitch-slide-x: calc(50% + var(--pitch-key-gap) / 2);
   }
 }
 
 @keyframes score-input-pitch-slide {
   from {
-    transform: translateX(var(--pitch-slide-offset));
+    transform: translate(var(--pitch-slide-x), var(--pitch-slide-y));
   }
 
   to {
-    transform: translateX(0);
+    transform: translate(0, 0);
   }
 }
 

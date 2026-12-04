@@ -17,31 +17,30 @@ export function PitchKeyboardLegend({
   onResume,
 }: PitchKeyboardLegendProps) {
   const [slideDirection, setSlideDirection] = useState<'left' | 'right'>()
-  // Each row sits half a key right of the row below it, so the grid
-  // counts half-key columns and every key spans two.
+  // Rows are set in by half keys, so the grid counts half-key columns and
+  // every key spans two.
   const rows = useMemo(
     () =>
-      keyboard.rows.map((row, rowIndex) => {
-        const stagger = keyboard.rows.length - 1 - rowIndex
-        return {
-          stagger,
-          keys: row.keys.map(({ key, pitch }, keyIndex) => {
-            const { document, label } = poentaroWasm().renderPitchKey(pitch)
-            return {
-              key,
-              pitch,
-              label,
-              column: stagger + keyIndex * 2 + 1,
-              glyph: renderSvgDocument(document, keyIndex),
-            }
-          }),
-        }
-      }),
+      keyboard.rows.map(({ indentHalfKeys, semitoneRow, keys }, rowIndex) => ({
+        end: indentHalfKeys + keys.length * 2,
+        // A shift slides each pitch in from the row a semitone off.
+        slideRows: semitoneRow - rowIndex,
+        keys: keys.map(({ key, pitch }, keyIndex) => {
+          const { document, label } = poentaroWasm().renderPitchKey(pitch)
+          return {
+            key,
+            pitch,
+            label,
+            column: indentHalfKeys + keyIndex * 2 + 1,
+            glyph: renderSvgDocument(document, keyIndex),
+          }
+        }),
+      })),
     [keyboard.rows],
   )
   const halfColumns =
     R.firstBy(
-      rows.map(({ stagger, keys }) => stagger + keys.length * 2),
+      rows.map(({ end }) => end),
       [R.identity(), 'desc'],
     ) ?? 0
 
@@ -66,8 +65,12 @@ export function PitchKeyboardLegend({
         data-slide-direction={slideDirection}
         style={{ '--pitch-key-half-columns': halfColumns } as CSSProperties}
       >
-        {rows.map(({ keys }, rowIndex) => (
-          <ul key={keys[0]?.key} className="score-input-keyboard-keys">
+        {rows.map(({ keys, slideRows }, rowIndex) => (
+          <ul
+            key={keys[0]?.key}
+            className="score-input-keyboard-keys"
+            style={{ '--pitch-slide-rows': slideRows } as CSSProperties}
+          >
             {keys.map(({ key, pitch, label, column, glyph }) => (
               <li
                 key={key}

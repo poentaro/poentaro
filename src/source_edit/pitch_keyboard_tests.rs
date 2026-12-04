@@ -42,6 +42,24 @@ fn the_home_row_is_whole_tones_and_the_top_row_sits_a_semitone_up() {
 }
 
 #[test]
+fn the_bottom_row_repeats_the_top_row_so_a_scale_can_also_dip_down() {
+    let keyboard = pitch_keyboard(0);
+    assert_eq!(
+        typed(&keyboard, "zxcvbnm,./"),
+        "1# 2# 4 5 6 7 1#' 2#' 4' 5'"
+    );
+    assert_eq!(typed(&keyboard, "asdcvbnj"), "1 2 3 4 5 6 7 1'");
+    assert_eq!(
+        keyboard
+            .rows
+            .iter()
+            .map(|row| row.indent_half_keys)
+            .collect_vec(),
+        vec![1, 0, 1]
+    );
+}
+
+#[test]
 fn shifting_the_keyboard_keeps_the_scale_shape() {
     // Starting the same shape on S gives the major scale a whole tone up.
     assert_eq!(typed(&pitch_keyboard(-2), "sdftyuik"), "1 2 3 4 5 6 7 1'");
@@ -66,4 +84,16 @@ fn shifting_is_clamped_to_an_octave() {
             octave: -1,
         }
     );
+}
+
+#[test]
+fn each_row_names_a_row_a_semitone_off_it() {
+    let keyboard = pitch_keyboard(0);
+    for row in &keyboard.rows {
+        let other = &keyboard.rows[usize::from(row.semitone_row)];
+        let first = |row: &PitchKeyRow| typed(&keyboard, &row.keys[0].key.to_string());
+        // The rows' first keys sit half a key apart, a semitone apart.
+        let pair = [first(row), first(other)];
+        assert!(pair.contains(&"1".to_owned()) && pair.contains(&"1#".to_owned()));
+    }
 }
