@@ -1,4 +1,4 @@
-use crate::renderer::new_types::{SvgElement, Tag};
+use crate::renderer::new_types::{SvgElement, SvgKind, Tag};
 
 use super::{escape_xml, serialize_element};
 
@@ -66,7 +66,9 @@ pub(super) fn serialize_group(out: &mut String, children: &[SvgElement], tag: &O
         }) => serialize_bar_line_group(out, *measure_index_next, *measure_index_prev),
         Some(Tag::PlaybackLyric { .. }) => {
             for child in children {
-                serialize_element(child, out);
+                if !matches!(child.kind, SvgKind::PlaybackCursorRect { .. }) {
+                    serialize_element(child, out);
+                }
             }
             return;
         }

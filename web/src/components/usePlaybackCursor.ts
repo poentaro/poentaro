@@ -12,20 +12,15 @@ import {
 } from './playbackCursorPosition'
 
 export const PLAYBACK_CURSOR_FILL = 'rgba(220,38,38,0.25)'
-export const PLAYBACK_LYRIC_FILL = '#991b1b'
 
 const noteHighlight = {
   tag: 'note',
   target: ` ${rectVariantSelector('playback-cursor-rect')}`,
-  activeFill: PLAYBACK_CURSOR_FILL,
-  idleFill: 'transparent',
 } as const
 
 const lyricHighlight = {
   tag: 'playback-lyric',
-  target: '',
-  activeFill: PLAYBACK_LYRIC_FILL,
-  idleFill: 'inherit',
+  target: ` ${rectVariantSelector('lyric')}`,
 } as const
 
 function noteKey(
@@ -66,10 +61,10 @@ export function clearStaleHighlights(
   matchSequenceEntry = false,
   highlight: typeof noteHighlight | typeof lyricHighlight = noteHighlight,
 ): void {
-  const { tag, target, activeFill, idleFill } = highlight
+  const { tag, target } = highlight
   const groupSelector = tagSelector(tag)
   const highlighted = container.querySelectorAll(
-    `${groupSelector}${target}[fill="${activeFill}"]`,
+    `${groupSelector}${target}[fill="${PLAYBACK_CURSOR_FILL}"]`,
   )
   for (const element of highlighted) {
     const group = element.closest(groupSelector)
@@ -86,13 +81,13 @@ export function clearStaleHighlights(
         ? noteKey(partIndex, noteId, sequenceEntryIndex)
         : null
     if (!key || !keep.has(key)) {
-      element.setAttribute('fill', idleFill)
+      element.setAttribute('fill', 'transparent')
     }
   }
 }
 
 /**
- * Highlights the sounding note/rest and any linked lyric glyphs in sync with
+ * Highlights the sounding note/rest and any linked syllable backgrounds in sync with
  * audio playback, independently per part. Runs outside
  * React state/rendering (rAF, direct attribute writes) since it updates
  * every animation frame.
@@ -125,9 +120,9 @@ export function usePlaybackCursor(
         rect.setAttribute('fill', PLAYBACK_CURSOR_FILL)
       }
       for (const lyric of container.querySelectorAll(
-        tagSelector(lyricHighlight.tag, note),
+        `${tagSelector(lyricHighlight.tag, note)}${lyricHighlight.target}`,
       )) {
-        lyric.setAttribute('fill', PLAYBACK_LYRIC_FILL)
+        lyric.setAttribute('fill', PLAYBACK_CURSOR_FILL)
       }
     }
 

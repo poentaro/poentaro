@@ -3,24 +3,7 @@ import { rectVariantSelector, tagSelector } from '../../../src/dataAttributes'
 import { stableBoundingBox } from '../../rangeSelectHelpers'
 import { Given, Then } from './fixtures'
 
-/**
- * Regression test for the bug fixed by splitting `PlaybackCursorTarget`'s
- * `row_end` into `row_end` (playback-cursor rect, absorbs a following lyric
- * verse row) and `click_row_end` (note's own click/selection target, never
- * absorbs it) — see `resolve_note_click_target` in
- * `src/coordinate_resolver/highlights.rs` and
- * `note_click_target_does_not_extend_over_its_lyric_verse_row` in
- * `src/grid_layout/tests_playback_cursor.rs`.
- *
- * Before the fix, a note's `NoteClickTarget` rect (`data-tag="note"`,
- * `rect[data-variant="note-click-target"]`) reused the same row range as
- * the playback cursor rect, which is deliberately widened to cover the
- * note's lyric verse row(s) so the "now playing" highlight visually covers
- * the lyric text too. That meant hovering/selecting a note with a lyric
- * syllable underneath drew a selection box tall enough to also cover the
- * lyric text — this spec asserts the note's own click-target rect stops
- * above the lyric row instead.
- */
+/** A note selection ends at the note row so the lyric remains independently selectable. */
 const source = [
   'metadata { title "note click target lyric row test", max measures per system 48 },',
   '',

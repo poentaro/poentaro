@@ -6,9 +6,9 @@ Feature: Playback cursor follows export playback
     Then the inline audio player is visible with a blob src, as seen in playback cursor export
     When I play the inline audio player
     Then the first note shows the playback cursor highlight
-    And its lyric glyph is highlighted
+    And its lyric shows a red background behind black text
     When I pause the inline audio player
-    Then the lyric glyph returns to its original color
+    Then the lyric background clears
 
     Examples:
       | format |

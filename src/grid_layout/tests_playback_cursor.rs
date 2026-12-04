@@ -140,13 +140,7 @@ fn test_render_config() -> RenderConfig {
 }
 
 #[test]
-fn playback_cursor_target_extends_over_its_lyric_verse_row() {
-    // A `notes+lyrics` part compiles to two sibling `MeasureRow`s sharing
-    // `source_part_index` — a notes row and a separate lyric-verse row (see
-    // `ElementContent::Lyric`'s doc comment) — rather than lyrics being
-    // mixed into the notes row's own elements. Each note's highlight target
-    // must still reach down through its part's verse row(s) so the
-    // highlight rect covers the lyric text too, not just the note glyph.
+fn note_playback_cursor_stops_above_the_independent_lyric_highlight() {
     let block = MeasureBlock {
         rows: vec![notes_row_with_two_notes(), lyric_verse_row()],
         decorations: vec![],
@@ -179,67 +173,7 @@ fn playback_cursor_target_extends_over_its_lyric_verse_row() {
         "one highlight target per note, none for the lyric-only row itself"
     );
     for target in targets {
-        assert_eq!(
-            target.row_end - target.row_start,
-            6,
-            "note's highlight span should cover its 6 note sub-rows (no \
-             tuplet in this block, so no tuplet_bracket sub-row) plus the 1 \
-             lyric-verse row that follows them, not just the note sub-rows"
-        );
-    }
-}
-
-#[test]
-fn note_click_target_does_not_extend_over_its_lyric_verse_row() {
-    // Same fixture as `playback_cursor_target_extends_over_its_lyric_verse_row`,
-    // but asserting the click/selection-target field (`click_row_end`)
-    // instead of the playback-cursor field (`row_end`): a note's own
-    // click/selection target must stop at its own note row, never reaching
-    // into a following lyric-verse row — a lyric syllable is independently
-    // selectable via its own `LyricClickTarget`. Regression test for the
-    // bug where hovering/selecting a note with a lyric underneath drew a
-    // selection box that also covered the lyric text.
-    let block = MeasureBlock {
-        rows: vec![notes_row_with_two_notes(), lyric_verse_row()],
-        decorations: vec![],
-        diagnostics: vec![],
-        represents_measures: 1,
-        merge_duplicate_measures_across_parts: true,
-        system_break: false,
-        closing_bar_line: crate::compiler::types::BarLineKind::Single,
-        source_span: crate::error::Span::new(0, 0),
-    };
-
-    let pages = crate::grid_layout::layout(
-        &CompileResult {
-            blocks: vec![block],
-            slur_spans: vec![],
-            tuplet_spans: vec![],
-            lyric_links: vec![verse_link()],
-        },
-        &test_render_config(),
-        &no_header(),
-        crate::grid_layout::PageLayout::A4,
-        None,
-    )
-    .pages;
-
-    let targets = &pages[0].playback_cursor_targets;
-    assert_eq!(targets.len(), 2);
-    for target in targets {
-        assert_eq!(
-            target.click_row_end - target.row_start,
-            5,
-            "note's click/selection span should cover only its 6 note \
-             sub-rows (rows row_start..=row_start+5), not the lyric-verse \
-             row that follows"
-        );
-        assert!(
-            target.row_end > target.click_row_end,
-            "playback-cursor row_end should still extend past click_row_end \
-             to cover the lyric-verse row, so the two fields genuinely \
-             differ for this fixture"
-        );
+        assert_eq!(target.row_end - target.row_start, 5);
     }
 }
 

@@ -1,8 +1,5 @@
 import { expect, test } from '@playwright/test'
-import {
-  PLAYBACK_CURSOR_FILL,
-  PLAYBACK_LYRIC_FILL,
-} from '../../../src/components/usePlaybackCursor'
+import { PLAYBACK_CURSOR_FILL } from '../../../src/components/usePlaybackCursor'
 import { rectVariantSelector, tagSelector } from '../../../src/dataAttributes'
 import { Given, Then } from './fixtures'
 
@@ -140,7 +137,7 @@ Then(
       `${rectVariantSelector('playback-cursor-rect')}[fill="${PLAYBACK_CURSOR_FILL}"]`,
     )
     const highlightedLyrics = page.locator(
-      `${tagSelector('playback-lyric')}[fill="${PLAYBACK_LYRIC_FILL}"]`,
+      `${tagSelector('playback-lyric')} ${rectVariantSelector('lyric')}[fill="${PLAYBACK_CURSOR_FILL}"]`,
     )
     for (const entry of [0, 2]) {
       await expect(highlighted).toHaveCount(1, { timeout: 15_000 })
@@ -155,9 +152,9 @@ Then(
       await expect(highlightedLyrics).toHaveCount(1)
       await expect(
         page.locator(
-          tagSelector('playback-lyric', { sequenceEntryIndex: entry }),
+          `${tagSelector('playback-lyric', { sequenceEntryIndex: entry })} ${rectVariantSelector('lyric')}`,
         ),
-      ).toHaveAttribute('fill', PLAYBACK_LYRIC_FILL)
+      ).toHaveAttribute('fill', PLAYBACK_CURSOR_FILL)
     }
   },
 )

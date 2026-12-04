@@ -1,8 +1,5 @@
 import { expect } from '@playwright/test'
-import {
-  PLAYBACK_CURSOR_FILL,
-  PLAYBACK_LYRIC_FILL,
-} from '../../../src/components/usePlaybackCursor'
+import { PLAYBACK_CURSOR_FILL } from '../../../src/components/usePlaybackCursor'
 import { rectVariantSelector, tagSelector } from '../../../src/dataAttributes'
 import { Given, Then, When } from './fixtures'
 
@@ -70,29 +67,38 @@ const firstLyricGroup = tagSelector('playback-lyric', {
   noteId: 0,
 })
 const firstLyricGlyph = `${firstLyricGroup} text`
+const firstLyricBackground = `${firstLyricGroup} ${rectVariantSelector('lyric')}`
 
-Then('its lyric glyph is highlighted', async ({ page }) => {
+Then('its lyric shows a red background behind black text', async ({ page }) => {
   const lyric = page.locator(firstLyricGlyph)
   await expect(lyric).toHaveText('濁')
-  await expect(page.locator(firstLyricGroup)).toHaveAttribute(
+  await expect(page.locator(firstLyricBackground)).toHaveAttribute(
     'fill',
-    PLAYBACK_LYRIC_FILL,
+    PLAYBACK_CURSOR_FILL,
   )
-  await expect(lyric).not.toHaveCSS('fill', 'rgb(0, 0, 0)')
+  await expect(lyric).toHaveCSS('fill', 'rgb(0, 0, 0)')
   const cursorBounds = await page.locator(sharedCursor).boundingBox()
   const lyricBounds = await lyric.boundingBox()
-  if (!cursorBounds || !lyricBounds) throw new Error('Missing note or lyric')
+  const backgroundBounds = await page
+    .locator(firstLyricBackground)
+    .boundingBox()
+  if (!cursorBounds || !lyricBounds || !backgroundBounds)
+    throw new Error('Missing note, lyric, or background')
+  expect(backgroundBounds.x).toBeLessThan(lyricBounds.x)
+  expect(backgroundBounds.x + backgroundBounds.width).toBeGreaterThanOrEqual(
+    lyricBounds.x + lyricBounds.width,
+  )
   expect(cursorBounds.y + cursorBounds.height).toBeLessThanOrEqual(
     lyricBounds.y,
   )
-  const nextLyric = page.locator(
-    `${tagSelector('playback-lyric', {
-      sourcePartIndex: 1,
-      noteId: 1,
-    })} text`,
-  )
-  await expect(nextLyric).toHaveText('浪')
-  await expect(nextLyric).toHaveCSS('fill', 'rgb(0, 0, 0)')
+  const nextLyric = tagSelector('playback-lyric', {
+    sourcePartIndex: 1,
+    noteId: 1,
+  })
+  await expect(page.locator(`${nextLyric} text`)).toHaveText('浪')
+  await expect(
+    page.locator(`${nextLyric} ${rectVariantSelector('lyric')}`),
+  ).toHaveAttribute('fill', 'transparent')
 })
 
 When('I pause the inline audio player', async ({ page }) => {
@@ -101,6 +107,10 @@ When('I pause the inline audio player', async ({ page }) => {
     .evaluate((el: HTMLAudioElement) => el.pause())
 })
 
-Then('the lyric glyph returns to its original color', async ({ page }) => {
+Then('the lyric background clears', async ({ page }) => {
+  await expect(page.locator(firstLyricBackground)).toHaveAttribute(
+    'fill',
+    'transparent',
+  )
   await expect(page.locator(firstLyricGlyph)).toHaveCSS('fill', 'rgb(0, 0, 0)')
 })

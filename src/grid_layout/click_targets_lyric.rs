@@ -12,12 +12,8 @@ use crate::grid_layout::types::{GridElement, Header, LyricClickTarget, LyricLabe
 use std::collections::HashMap;
 
 /// One absolute row index per entry in `first.rows`, `Some` only for entries
-/// that are a lyric row (`is_lyric_row`) — `None` for note rows. Mirrors
-/// `note_row_spans`'s cursor walk exactly (same sub-row counts, same
-/// verse-absorption order), but records each verse row's own single row
-/// index instead of merging it into its note row's combined span, since a
-/// lyric syllable's click target needs to sit on exactly the one row its
-/// text is drawn on.
+/// that are a lyric row. Each syllable's click target sits on the row
+/// where its text is drawn.
 fn lyric_row_absolute_indices(
     lyric_links: &[LyricLink],
     system: &[MeasureBlock],

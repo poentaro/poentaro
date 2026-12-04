@@ -1,6 +1,6 @@
-use crate::compiler::types::{ColumnElement, ElementContent, LyricLink, MeasureBlock};
+use crate::compiler::types::{ColumnElement, ElementContent, MeasureBlock};
 use crate::grid_layout::layout::{
-    block_column_width, is_lyric_row, sings_along_to, SystemBands, LABEL_COLS, MUSIC_START_COL,
+    block_column_width, is_lyric_row, SystemBands, LABEL_COLS, MUSIC_START_COL,
 };
 use crate::grid_layout::system_walk::for_each_system;
 use crate::grid_layout::types::{GridElement, Header, PlaybackCursorTarget};
@@ -41,37 +41,14 @@ pub(crate) fn group_elements_by_note_id(elements: &[ColumnElement]) -> Vec<(usiz
         .collect()
 }
 
-/// Per-part row span for every row template in `first.rows`, in the same
-/// order and using the same sub-row counts as
-/// `expand_system_to_rows`/`system_musical_row_count`, so a note's playback
-/// cursor rect lines up with the sub-rows its own part actually renders into
-/// (rather than the whole system's row range, which `MeasureHighlight` uses).
-#[derive(Clone)]
+/// Per-part row span in the same order and with the same sub-row counts
+/// as the rendered system. Lyrics get their own independent highlight.
 pub(crate) struct NoteRowSpan {
     pub row_start: usize,
-    /// Absorbs any immediately-following lyric verse row(s) — today's
-    /// playback-cursor behavior, unchanged. See [`PlaybackCursorTarget::row_end`].
-    pub playback_row_end: usize,
-    /// `row_start + sub_count - 1`: never absorbs a following lyric verse
-    /// row, since a lyric syllable's click target is independent of its
-    /// note's. See [`PlaybackCursorTarget::click_row_end`].
-    ///
-    /// [`PlaybackCursorTarget::row_end`]: crate::grid_layout::types::PlaybackCursorTarget::row_end
-    /// [`PlaybackCursorTarget::click_row_end`]: crate::grid_layout::types::PlaybackCursorTarget::click_row_end
-    pub click_row_end: usize,
+    pub row_end: usize,
 }
 
-/// A lyric part is its own row in `first.rows` (an `is_lyric_row` entry per
-/// lyric part, immediately following the row it sings along to — see
-/// `PartKind::Lyrics`). This absorbs those following lyric rows into the note
-/// row's `playback_row_end` (so its
-/// playback cursor rect extends down to cover the lyric text) while capturing
-/// `click_row_end` *before* that absorption, and gives each absorbed verse
-/// row the same span as its note row — verse rows never carry a `note_id`,
-/// so `compute_all_playback_cursor_targets` never emits a playback cursor
-/// target for their own entry anyway.
 pub(crate) fn note_row_spans(
-    lyric_links: &[LyricLink],
     system: &[MeasureBlock],
     row_offset: usize,
     bands: &SystemBands,
@@ -80,51 +57,26 @@ pub(crate) fn note_row_spans(
         return Vec::new();
     };
     let mut cursor = row_offset;
-    let mut spans: Vec<NoteRowSpan> = Vec::with_capacity(first.rows.len());
-    let mut idx = 0;
-    while let Some(part_template) = first.rows.get(idx) {
-        if is_lyric_row(part_template) {
-            // A lyric row not immediately preceded by its target's row (the
-            // target is hidden). Give it its own single-row span.
-            let start = cursor;
-            cursor += 1;
-            spans.push(NoteRowSpan {
-                row_start: start,
-                playback_row_end: cursor - 1,
-                click_row_end: cursor - 1,
-            });
-            idx += 1;
-            continue;
-        }
-        let sub_count = bands.sub_row_count(idx, part_template);
-        let start = cursor;
-        cursor += sub_count;
-        let click_row_end = cursor - 1;
-        let mut verse_end = idx + 1;
-        while first
-            .rows
-            .get(verse_end)
-            .is_some_and(|verse_row| sings_along_to(lyric_links, verse_row, part_template))
-        {
-            cursor += 1;
-            verse_end += 1;
-        }
-        let playback_row_end = cursor - 1;
-        spans.extend(std::iter::repeat_n(
+    first
+        .rows
+        .iter()
+        .enumerate()
+        .map(|(index, part)| {
+            let row_start = cursor;
+            cursor += if is_lyric_row(part) {
+                1
+            } else {
+                bands.sub_row_count(index, part)
+            };
             NoteRowSpan {
-                row_start: start,
-                playback_row_end,
-                click_row_end,
-            },
-            verse_end - idx,
-        ));
-        idx = verse_end;
-    }
-    spans
+                row_start,
+                row_end: cursor - 1,
+            }
+        })
+        .collect()
 }
 
 pub(crate) fn compute_all_playback_cursor_targets(
-    lyric_links: &[LyricLink],
     page_systems: &[Vec<Vec<MeasureBlock>>],
     tuplet_bracket_map: &HashMap<(usize, usize), Vec<GridElement>>,
     header: &Header,
@@ -141,7 +93,7 @@ pub(crate) fn compute_all_playback_cursor_targets(
         base,
         hide_system_dividers,
         |page_idx, system, row_offset, bands, _musical_row_count| {
-            let part_spans = note_row_spans(lyric_links, system, row_offset, bands);
+            let part_spans = note_row_spans(system, row_offset, bands);
 
             let last_block_idx = system.len() - 1;
             let mut col_offset: u32 = MUSIC_START_COL;
@@ -226,8 +178,7 @@ pub(crate) fn compute_all_playback_cursor_targets(
                                 measure_index,
                                 sequence_entry_index: None,
                                 row_start: span.row_start,
-                                row_end: span.playback_row_end,
-                                click_row_end: span.click_row_end,
+                                row_end: span.row_end,
                                 column_start,
                                 column_end,
                                 source_part_index: block_row.source_part_index,

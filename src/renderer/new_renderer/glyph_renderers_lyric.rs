@@ -1,6 +1,9 @@
 use super::glyph_weight;
 use crate::compositor::types::{AbsoluteContent, AbsoluteElement};
 use crate::compositor::types::{DominantBaseline, FontFamily, TextAnchor};
+use crate::font_metrics::{
+    advance_width_for_family, is_cjk_char, text_vertical_extent, text_width_for_family,
+};
 use crate::renderer::new_renderer::GlyphStyle;
 use crate::renderer::new_types::{SvgElement, SvgKind, SvgVariant, Tag};
 
@@ -25,7 +28,7 @@ pub(in crate::renderer::new_renderer) fn render_lyric(
         let ruby_font_size = crate::font_metrics::lyric_ruby_font_size(*cjk_font_size);
         SvgElement {
             // Centred over the syllable, just above its top.
-            x: elem.x + crate::font_metrics::text_width_for_family(font_family, s, font_size) * 0.5,
+            x: elem.x + text_width_for_family(font_family, s, font_size) * 0.5,
             y: elem.y
                 - font_size * 0.5
                 - crate::font_metrics::lyric_ruby_gap_pt(*cjk_font_size)
@@ -62,9 +65,11 @@ pub(in crate::renderer::new_renderer) fn render_lyric(
             underline: style.underline,
         },
     };
-    let children = std::iter::once(syllable).chain(ruby).collect();
-    match playback_note {
-        Some(note) if !s.is_empty() => vec![SvgElement {
+    if let Some(note) = playback_note.filter(|_| !s.is_empty()) {
+        let mut children = Vec::with_capacity(3);
+        children.push(lyric_playback_rect(&syllable, ruby.as_ref()));
+        children.extend(std::iter::once(syllable).chain(ruby));
+        return vec![SvgElement {
             x: elem.x,
             y: elem.y,
             variant: None,
@@ -76,8 +81,59 @@ pub(in crate::renderer::new_renderer) fn render_lyric(
                     sequence_entry_index: note.sequence_entry_index,
                 }),
             },
-        }],
-        _ => children,
+        }];
+    }
+    std::iter::once(syllable).chain(ruby).collect()
+}
+
+fn lyric_playback_rect(syllable: &SvgElement, ruby: Option<&SvgElement>) -> SvgElement {
+    const PADDING: f32 = 3.0;
+
+    let (mut left, mut right, mut top, mut bottom) =
+        (syllable.x, syllable.x, syllable.y, syllable.y);
+    for glyph in std::iter::once(syllable).chain(ruby) {
+        let SvgKind::Text {
+            content,
+            font,
+            font_size,
+            anchor,
+            ..
+        } = &glyph.kind
+        else {
+            continue;
+        };
+        // A browser can use a fallback for ideographs missing from the
+        // selected font. Allow a full em for those glyphs.
+        let width: f32 = content
+            .chars()
+            .map(|ch| {
+                let advance = advance_width_for_family(*font, ch, *font_size);
+                if is_cjk_char(ch) {
+                    advance.max(*font_size)
+                } else {
+                    advance
+                }
+            })
+            .sum();
+        let height = text_vertical_extent(*font, *font_size);
+        let x = if *anchor == TextAnchor::Middle {
+            glyph.x - width * 0.5
+        } else {
+            glyph.x
+        };
+        left = left.min(x);
+        right = right.max(x + width);
+        top = top.min(glyph.y - height * 0.5);
+        bottom = bottom.max(glyph.y + height * 0.5);
+    }
+    SvgElement {
+        x: left - PADDING,
+        y: top - PADDING,
+        variant: Some(SvgVariant::Lyric),
+        kind: SvgKind::PlaybackCursorRect {
+            width: right - left + 2.0 * PADDING,
+            height: bottom - top + 2.0 * PADDING,
+        },
     }
 }
 
