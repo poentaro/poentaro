@@ -84,6 +84,7 @@ fn lyric_verse_row() -> MeasureRow {
             ColumnElement {
                 column: 0,
                 content: ElementContent::Lyric {
+                    playback_note: None,
                     text: "Ho".to_string(),
                     ruby: None,
                     note_id: 0,
@@ -93,6 +94,7 @@ fn lyric_verse_row() -> MeasureRow {
             ColumnElement {
                 column: 1,
                 content: ElementContent::Lyric {
+                    playback_note: None,
                     text: "Ho".to_string(),
                     ruby: None,
                     note_id: 0,

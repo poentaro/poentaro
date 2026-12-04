@@ -132,6 +132,7 @@ fn make_block_with_lyric_part(bar_col: u32) -> MeasureBlock {
                 elements: vec![ColumnElement {
                     column: 0,
                     content: ElementContent::Lyric {
+                        playback_note: None,
                         text: "la".to_string(),
                         ruby: None,
                         note_id: 0,

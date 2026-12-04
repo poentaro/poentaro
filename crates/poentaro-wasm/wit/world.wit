@@ -194,6 +194,7 @@ world poentaro-wasm {
         bar-number(bar-number-tag),
         section-label(section-label-tag),
         note(note-tag),
+        playback-lyric(note-tag),
         part-label(part-label-tag),
         lyric(lyric-tag),
         lyric-label(lyric-label-tag),

@@ -1,15 +1,15 @@
 use super::beam::{flush_beam_buffer, BeamEntry};
+use super::lyric_slice::compile_lyrics_slice;
 use super::part_slice_unit::{compile_unit, written_underline_count, CompiledUnit, PartState};
 use super::slur_chains::{extend_note_chains, PendingSlurOpen, SlurChainContext, SlurKey};
 use super::timed_unit::TimedUnit;
 use super::tuplet_spans::{finish_tuplet_spans, record_tuplet_tag, TupletSpanContext};
 use super::PartSliceResult;
-use crate::ast::grouped::{GroupedRest, LyricsSlice, NoteEvent, PartSlice};
+use crate::ast::grouped::{GroupedRest, NoteEvent, PartSlice};
 use crate::ast::parsed::PartMark;
-use crate::chord_lyric_placement::place_chord_syllables;
-use crate::compiler::types::{ArcKind, ColumnElement, ElementContent, SlurSpan, TupletSpan};
-use crate::lyric_slots::measure_lyric_slots;
-use crate::pinyin::PinyinSyllable;
+use crate::compiler::types::{
+    ArcKind, ColumnElement, ElementContent, PlaybackNote, SlurSpan, TupletSpan,
+};
 
 pub(super) struct PartSliceInput {
     pub(super) pending_opens: Vec<Option<PendingSlurOpen>>,
@@ -20,6 +20,7 @@ pub(super) struct PartSliceInput {
     pub(super) next_note_id: usize,
     pub(super) measure_index: usize,
     pub(super) part_index: usize,
+    pub(super) lyric_playback_note: Option<PlaybackNote>,
 }
 
 pub(super) fn compile_part_slice(
@@ -118,70 +119,6 @@ fn append_part_marks(slice: &PartSlice, elements: &mut Vec<ColumnElement>) {
                 note_id: None,
             }),
     );
-}
-
-/// Compiles a lyric part's row: a `Lyric` element at the column of each of its
-/// target's notes that takes a syllable, then the bar line. It has no arcs,
-/// beams or tuplets of its own, and its note ids count the target's events the
-/// same way the target's own compile does, so `(part, note_id)` of a syllable
-/// names the note it is sung on.
-fn compile_lyrics_slice(lyrics: &LyricsSlice, input: &PartSliceInput) -> PartSliceResult {
-    let measure_slots = measure_lyric_slots(&lyrics.target_events, lyrics.entering_tied);
-    let syllable_elements: Vec<ColumnElement> = if lyrics.targets_chords {
-        // Under a chord part the line places itself: brackets at the chord
-        // attacks, other syllables spread between (see `chord_lyric_placement`).
-        place_chord_syllables(&lyrics.target_events, &lyrics.syllables)
-            .into_iter()
-            .filter_map(|placed| {
-                let syllable = lyrics.syllables.get(placed.syllable_index)?;
-                Some(ColumnElement {
-                    column: placed.column,
-                    content: ElementContent::Lyric {
-                        text: if syllable.bracketed {
-                            format!("({})", syllable.text)
-                        } else {
-                            syllable.text.clone()
-                        },
-                        ruby: syllable.pinyin.as_ref().map(PinyinSyllable::marked),
-                        note_id: placed.note_id(input.next_note_id),
-                    },
-                    note_id: None,
-                })
-            })
-            .collect()
-    } else {
-        measure_slots
-            .slots
-            .iter()
-            .zip(&lyrics.syllables)
-            .map(|(slot, syllable)| ColumnElement {
-                column: slot.column,
-                content: ElementContent::Lyric {
-                    text: syllable.text.clone(),
-                    ruby: syllable.pinyin.as_ref().map(PinyinSyllable::marked),
-                    note_id: input.next_note_id + slot.event_index,
-                },
-                note_id: None,
-            })
-            .collect()
-    };
-    let elements = syllable_elements
-        .into_iter()
-        .chain(std::iter::once(ColumnElement {
-            column: measure_slots.end_column,
-            content: ElementContent::BarLine,
-            note_id: None,
-        }))
-        .collect();
-    PartSliceResult {
-        elements,
-        final_pending_opens: Vec::new(),
-        final_tie: measure_slots.exits_tied,
-        final_tie_column: None,
-        final_tie_measure: None,
-        final_tie_note_id: None,
-        final_next_note_id: input.next_note_id + lyrics.target_events.len(),
-    }
 }
 
 fn process_events(state: &mut PartState<'_>, slice: &PartSlice) {

@@ -98,6 +98,7 @@ pub enum AbsoluteContent {
     /// itself (which only needs `text`).
     Lyric {
         text: String,
+        playback_note: Option<crate::compiler::types::PlaybackNote>,
         /// Pinyin drawn above `text`, centred on it in a smaller font.
         ruby: Option<String>,
         source_part_index: usize,

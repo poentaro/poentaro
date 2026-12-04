@@ -92,7 +92,6 @@ fn push_leading_bar_line(row: &mut GridRow, part_idx: usize, bar_height: f32) {
 
 pub(crate) fn expand_lyric_part(system: &[MeasureBlock], params: &LyricPartParams<'_>) -> GridRow {
     let part_idx = params.part_idx;
-    let column_count = params.column_count;
     let bar_height = params.bar_height;
     let font_size = lyric_part_max_font_size(system, part_idx, params.lyric_sizing.font_sizes);
     let ruby_band_pt = lyric_ruby_band_pt(system, part_idx, params.lyric_sizing.font_sizes.cjk);
@@ -102,7 +101,7 @@ pub(crate) fn expand_lyric_part(system: &[MeasureBlock], params: &LyricPartParam
             font_size,
             params.lyric_sizing.click_target_padding_pt,
         ) + ruby_band_pt,
-        column_count,
+        column_count: params.column_count,
         has_label_region: true,
         measure_layout: params.measure_layout.to_vec(),
         elements: vec![],
@@ -120,6 +119,7 @@ pub(crate) fn expand_lyric_part(system: &[MeasureBlock], params: &LyricPartParam
                         text,
                         ruby,
                         note_id,
+                        playback_note,
                     } => {
                         row.elements.push(GridElement {
                             column: MUSIC_START_COL + measure_col_offset + el.column,
@@ -132,6 +132,7 @@ pub(crate) fn expand_lyric_part(system: &[MeasureBlock], params: &LyricPartParam
                                 ruby_band_pt,
                                 source_part_index: part_row.source_part_index,
                                 note_id: *note_id,
+                                playback_note: *playback_note,
                             },
                         });
                     }

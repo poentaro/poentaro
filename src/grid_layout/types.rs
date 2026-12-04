@@ -239,6 +239,7 @@ pub enum GridContent {
     /// see `renderer::new_types::Tag::Lyric`.
     LyricSyllable {
         text: String,
+        playback_note: Option<crate::compiler::types::PlaybackNote>,
         /// Pinyin printed above `text` (see `ElementContent::Lyric::ruby`).
         ruby: Option<String>,
         /// How much taller the row grew for pinyin above its syllables (`0`

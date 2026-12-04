@@ -2,7 +2,7 @@ use super::glyph_weight;
 use crate::compositor::types::{AbsoluteContent, AbsoluteElement};
 use crate::compositor::types::{DominantBaseline, FontFamily, TextAnchor};
 use crate::renderer::new_renderer::GlyphStyle;
-use crate::renderer::new_types::{SvgElement, SvgKind, SvgVariant};
+use crate::renderer::new_types::{SvgElement, SvgKind, SvgVariant, Tag};
 
 pub(in crate::renderer::new_renderer) fn render_lyric(
     elem: &AbsoluteElement,
@@ -13,9 +13,13 @@ pub(in crate::renderer::new_renderer) fn render_lyric(
     font_family: FontFamily,
 ) -> Vec<SvgElement> {
     let font_size = crate::font_metrics::lyric_font_size(s, *base_font_size, *cjk_font_size);
-    let ruby = match &elem.content {
-        AbsoluteContent::Lyric { ruby, .. } => ruby.as_deref(),
-        _ => None,
+    let (ruby, playback_note) = match &elem.content {
+        AbsoluteContent::Lyric {
+            ruby,
+            playback_note,
+            ..
+        } => (ruby.as_deref(), *playback_note),
+        _ => (None, None),
     };
     let ruby = ruby.map(|ruby| {
         let ruby_font_size = crate::font_metrics::lyric_ruby_font_size(*cjk_font_size);
@@ -58,7 +62,23 @@ pub(in crate::renderer::new_renderer) fn render_lyric(
             underline: style.underline,
         },
     };
-    std::iter::once(syllable).chain(ruby).collect()
+    let children = std::iter::once(syllable).chain(ruby).collect();
+    match playback_note {
+        Some(note) if !s.is_empty() => vec![SvgElement {
+            x: elem.x,
+            y: elem.y,
+            variant: None,
+            kind: SvgKind::Group {
+                children,
+                tag: Some(Tag::PlaybackLyric {
+                    source_part_index: note.source_part_index,
+                    note_id: note.note_id,
+                    sequence_entry_index: note.sequence_entry_index,
+                }),
+            },
+        }],
+        _ => children,
+    }
 }
 
 /// Renders a standalone `lyrics` part's whole verse line, left-aligned at

@@ -48,6 +48,7 @@ export const DATA_TAG = {
   'bar-number': 'bar-number',
   'section-label': 'section-label',
   note: 'note',
+  'playback-lyric': 'playback-lyric',
   'part-label': 'part-label',
   lyric: 'lyric',
   'lyric-label': 'lyric-label',
@@ -77,6 +78,12 @@ type TagValue<K extends Tag['tag']> = Extract<Tag, { tag: K }>['val']
  * reader (`tagFromElement`) and the selector builder (`tagSelector`) all
  * derive their attribute names from this one table.
  */
+const playbackNoteFields = {
+  sourcePartIndex: 'data-part-index',
+  noteId: 'data-note-id',
+  sequenceEntryIndex: 'data-sequence-entry-index',
+} as const
+
 const TAG_FIELD_ATTRIBUTES = {
   measure: {
     index: 'data-measure-index',
@@ -88,11 +95,8 @@ const TAG_FIELD_ATTRIBUTES = {
     end: 'data-measure-index-end',
   },
   'section-label': { label: 'data-section-label' },
-  note: {
-    sourcePartIndex: 'data-part-index',
-    noteId: 'data-note-id',
-    sequenceEntryIndex: 'data-sequence-entry-index',
-  },
+  note: playbackNoteFields,
+  'playback-lyric': playbackNoteFields,
   'part-label': {
     sourcePartIndex: 'data-part-index',
     measureIndexStart: 'data-measure-index-start',
@@ -125,6 +129,7 @@ const TAG_HAS_POINTER_CURSOR = {
   'bar-number': true,
   'section-label': true,
   note: false,
+  'playback-lyric': false,
   'part-label': true,
   lyric: false,
   'lyric-label': true,
@@ -251,14 +256,15 @@ export function tagFromElement(el: Element): Tag | undefined {
       if (label === null) return undefined
       return { tag: 'section-label', val: { label } }
     }
-    case 'note': {
+    case 'note':
+    case 'playback-lyric': {
       const sourcePartIndex = readIntField(el, tagType, 'sourcePartIndex')
       const noteId = readIntField(el, tagType, 'noteId')
       if (sourcePartIndex === undefined || noteId === undefined)
         return undefined
       const sequenceEntryIndex = readIntField(el, tagType, 'sequenceEntryIndex')
       return {
-        tag: 'note',
+        tag: tagType,
         val: { sourcePartIndex, noteId, sequenceEntryIndex },
       }
     }

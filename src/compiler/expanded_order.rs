@@ -1,4 +1,6 @@
-use super::{compile_measure, compile_order::compile_in_order, CompileResult, PartCrossState};
+use super::{
+    compile_measure, compile_order::compile_in_order, CompileResult, MeasureSource, PartCrossState,
+};
 use crate::ast::grouped::{MultiPartMeasure, Score};
 use crate::midi::ExpandedMeasureOrigin;
 
@@ -38,7 +40,7 @@ pub(crate) fn compile_expanded(
                 &mut cross_states,
                 &mut Vec::new(),
                 &mut Vec::new(),
-                None,
+                MeasureSource::default(),
             );
             states
         })
@@ -59,7 +61,7 @@ impl ExpandedOrder<'_> {
         measure: &MultiPartMeasure,
         index: usize,
         states: &mut Vec<PartCrossState>,
-    ) -> Option<&[usize]> {
+    ) -> Option<MeasureSource<'_>> {
         let origin = self.origins.get(index)?;
         let written = self.note_states.get(origin.written_measure_index)?;
 
@@ -75,6 +77,9 @@ impl ExpandedOrder<'_> {
                 state.prev_tie_note_id = written.tie_note_id;
             }
         }
-        Some(&origin.part_written_indices)
+        Some(MeasureSource {
+            part_indices: Some(&origin.part_written_indices),
+            sequence_entry_index: origin.sequence_entry_index,
+        })
     }
 }

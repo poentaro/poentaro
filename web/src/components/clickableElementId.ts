@@ -72,6 +72,7 @@ export function clickableElementIdFromElement(
     }
     case 'section-label':
     case 'guitar-diagram':
+    case 'playback-lyric':
       return undefined
     default: {
       const exhaustiveCheck: never = tag

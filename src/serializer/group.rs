@@ -63,15 +63,12 @@ pub(super) fn serialize_group(out: &mut String, children: &[SvgElement], tag: &O
         Some(Tag::BarLine {
             measure_index_next,
             measure_index_prev,
-        }) => {
-            out.push_str("<g data-tag=\"bar-line\"");
-            if let Some(next) = measure_index_next {
-                out.push_str(&format!(r#" data-measure-index-next="{next}""#));
+        }) => serialize_bar_line_group(out, *measure_index_next, *measure_index_prev),
+        Some(Tag::PlaybackLyric { .. }) => {
+            for child in children {
+                serialize_element(child, out);
             }
-            if let Some(prev) = measure_index_prev {
-                out.push_str(&format!(r#" data-measure-index-prev="{prev}""#));
-            }
-            out.push_str(" style=\"cursor:pointer\">");
+            return;
         }
         None => {
             out.push_str("<g>");
@@ -81,4 +78,15 @@ pub(super) fn serialize_group(out: &mut String, children: &[SvgElement], tag: &O
         serialize_element(child, out);
     }
     out.push_str("</g>");
+}
+
+fn serialize_bar_line_group(out: &mut String, next: Option<usize>, prev: Option<usize>) {
+    out.push_str("<g data-tag=\"bar-line\"");
+    if let Some(next) = next {
+        out.push_str(&format!(r#" data-measure-index-next="{next}""#));
+    }
+    if let Some(prev) = prev {
+        out.push_str(&format!(r#" data-measure-index-prev="{prev}""#));
+    }
+    out.push_str(" style=\"cursor:pointer\">");
 }

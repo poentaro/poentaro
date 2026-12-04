@@ -138,6 +138,7 @@ fn lyric_syllable_shares_the_note_head_padding_formula() {
         halign: HAlign::Center,
         valign: VAlign::Center,
         content: GridContent::LyricSyllable {
+            playback_note: None,
             text: "la".to_string(),
             ruby: None,
             ruby_band_pt: 0.0,
@@ -200,6 +201,7 @@ fn cjk_lyric_syllable_compensates_its_leading_glyphs_left_bearing() {
         halign: HAlign::Center,
         valign: VAlign::Center,
         content: GridContent::LyricSyllable {
+            playback_note: None,
             text: "漢字".to_string(),
             ruby: None,
             ruby_band_pt: 0.0,
@@ -255,6 +257,7 @@ fn cjk_lyric_syllable_compensates_its_leading_glyphs_left_bearing() {
 
 fn la_syllable() -> GridContent {
     GridContent::LyricSyllable {
+        playback_note: None,
         text: "la".to_string(),
         ruby: None,
         ruby_band_pt: 0.0,

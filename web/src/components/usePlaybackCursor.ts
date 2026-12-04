@@ -12,6 +12,21 @@ import {
 } from './playbackCursorPosition'
 
 export const PLAYBACK_CURSOR_FILL = 'rgba(220,38,38,0.25)'
+export const PLAYBACK_LYRIC_FILL = '#991b1b'
+
+const noteHighlight = {
+  tag: 'note',
+  target: ` ${rectVariantSelector('playback-cursor-rect')}`,
+  activeFill: PLAYBACK_CURSOR_FILL,
+  idleFill: 'transparent',
+} as const
+
+const lyricHighlight = {
+  tag: 'playback-lyric',
+  target: '',
+  activeFill: PLAYBACK_LYRIC_FILL,
+  idleFill: 'inherit',
+} as const
 
 function noteKey(
   sourcePartIndex: number | string,
@@ -24,7 +39,7 @@ function noteKey(
 }
 
 function cursorSelector(note: ActiveNote): string {
-  return `${tagSelector('note', note)} ${rectVariantSelector('playback-cursor-rect')}`
+  return `${tagSelector(noteHighlight.tag, note)}${noteHighlight.target}`
 }
 
 // Minimal DOM surface `clearStaleHighlights` needs — kept narrow (rather
@@ -33,48 +48,37 @@ function cursorSelector(note: ActiveNote): string {
 interface CursorGroupLike {
   getAttribute(name: string): string | null
 }
-interface CursorRectLike {
+interface HighlightElementLike {
   closest(selector: string): CursorGroupLike | null
   setAttribute(name: string, value: string): void
 }
 interface CursorContainerLike {
-  querySelectorAll(selector: string): Iterable<CursorRectLike>
+  querySelectorAll(selector: string): Iterable<HighlightElementLike>
 }
 
-/**
- * Ground-truth sweep: finds every rect the DOM currently shows as
- * highlighted (fill === `PLAYBACK_CURSOR_FILL`) and turns off whichever
- * ones aren't in `keep` (a set of note keys, scoped to the sequence
- * entry when the clip follows a sequence in Expanded View).
- *
- * Deliberately doesn't trust a remembered set of "currently active" keys
- * instead — React keys the note `<g>` groups by array index
- * (`renderSvgElement` in `PreviewSvgRenderer.tsx`), and always renders
- * `fill="transparent"` as a literal prop on `playbackCursorRect`. Since the
- * highlight is applied imperatively via `setAttribute` (bypassing React), a
- * re-render that doesn't change that literal prop leaves the manual fill
- * untouched; if the score also reshuffles note order, the same DOM node can
- * get reused for a *different* note's data, and a lookup keyed on the old
- * (sourcePartIndex, noteId) would never find it again — leaving a stale
- * cursor stuck on an unrelated note. Reading each highlighted rect's own
- * current attributes instead sidesteps that entirely.
+/** Clears highlighted elements whose current DOM keys are no longer active.
+ * React can reuse an SVG element for another note after an edit while keeping
+ * the fill written by playback, so use the key on the element itself.
  */
 export function clearStaleHighlights(
   container: CursorContainerLike,
   keep: Set<string>,
   matchSequenceEntry = false,
+  highlight: typeof noteHighlight | typeof lyricHighlight = noteHighlight,
 ): void {
+  const { tag, target, activeFill, idleFill } = highlight
+  const groupSelector = tagSelector(tag)
   const highlighted = container.querySelectorAll(
-    `${tagSelector('note')} ${rectVariantSelector('playback-cursor-rect')}[fill="${PLAYBACK_CURSOR_FILL}"]`,
+    `${groupSelector}${target}[fill="${activeFill}"]`,
   )
-  for (const rect of highlighted) {
-    const group = rect.closest(tagSelector('note'))
+  for (const element of highlighted) {
+    const group = element.closest(groupSelector)
     const partIndex = group?.getAttribute(
-      tagFieldAttribute('note', 'sourcePartIndex'),
+      tagFieldAttribute(tag, 'sourcePartIndex'),
     )
-    const noteId = group?.getAttribute(tagFieldAttribute('note', 'noteId'))
+    const noteId = group?.getAttribute(tagFieldAttribute(tag, 'noteId'))
     const sequenceEntryIndex = matchSequenceEntry
-      ? (group?.getAttribute(tagFieldAttribute('note', 'sequenceEntryIndex')) ??
+      ? (group?.getAttribute(tagFieldAttribute(tag, 'sequenceEntryIndex')) ??
         undefined)
       : undefined
     const key =
@@ -82,16 +86,14 @@ export function clearStaleHighlights(
         ? noteKey(partIndex, noteId, sequenceEntryIndex)
         : null
     if (!key || !keep.has(key)) {
-      rect.setAttribute('fill', 'transparent')
+      element.setAttribute('fill', idleFill)
     }
   }
 }
 
 /**
- * Imperatively toggles the `fill` of each currently-sounding note/rest's
- * background rect (`data-tag="note"` groups, see `PreviewSvgRenderer.tsx`)
- * in sync with `audio`'s playback position, independently per part — the
- * per-note replacement for the old measure-level playhead. Runs outside
+ * Highlights the sounding note/rest and any linked lyric glyphs in sync with
+ * audio playback, independently per part. Runs outside
  * React state/rendering (rAF, direct attribute writes) since it updates
  * every animation frame.
  */
@@ -122,6 +124,11 @@ export function usePlaybackCursor(
       for (const rect of rects) {
         rect.setAttribute('fill', PLAYBACK_CURSOR_FILL)
       }
+      for (const lyric of container.querySelectorAll(
+        tagSelector(lyricHighlight.tag, note),
+      )) {
+        lyric.setAttribute('fill', PLAYBACK_LYRIC_FILL)
+      }
     }
 
     const scrollIntoViewIfNeeded = (note: ActiveNote) => {
@@ -141,8 +148,13 @@ export function usePlaybackCursor(
       }
     }
 
+    const clearHighlights = (keep: Set<string>) => {
+      clearStaleHighlights(container, keep, matchSequenceEntry)
+      clearStaleHighlights(container, keep, matchSequenceEntry, lyricHighlight)
+    }
+
     const clearActive = () => {
-      clearStaleHighlights(container, new Set())
+      clearHighlights(new Set())
       activeKeys = new Set()
     }
 
@@ -158,7 +170,7 @@ export function usePlaybackCursor(
           noteKey(a.sourcePartIndex, a.noteId, a.sequenceEntryIndex),
         ),
       )
-      clearStaleHighlights(container, nextKeys, matchSequenceEntry)
+      clearHighlights(nextKeys)
       let newlyActive: ActiveNote | null = null
       for (const a of active) {
         const key = noteKey(a.sourcePartIndex, a.noteId, a.sequenceEntryIndex)
