@@ -44,27 +44,39 @@
 
 .score-input-keyboard {
   display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: minmax(0, 1fr);
+  grid-template-columns: repeat(var(--pitch-key-half-columns), minmax(0, 1fr));
   --pitch-key-gap: 0.2rem;
-  gap: var(--pitch-key-gap);
+  column-gap: 0;
+  row-gap: var(--pitch-key-gap);
   overflow: clip;
-  margin: 0;
-  padding: 0;
-  list-style: none;
   text-align: center;
+}
+
+.score-input-keyboard-keys {
+  display: contents;
+  list-style: none;
+}
+
+.score-input-keyboard-keys > li {
+  padding-inline: calc(var(--pitch-key-gap) / 2);
 }
 
 .score-input-pitch-key {
   display: grid;
+  justify-items: center;
   width: 100%;
   gap: 0.12rem;
-  padding: 0;
-  border: 0;
+  padding: 0.15rem 0 0.25rem;
+  border: 1px solid var(--border);
   border-radius: 0.3rem;
-  background: transparent;
-  color: inherit;
+  background: color-mix(in srgb, CanvasText 7%, Canvas);
+  box-shadow: 0 1px 0 var(--border);
+  color: CanvasText;
   cursor: pointer;
+}
+
+.score-input-pitch-key:is(:hover, :focus-visible) {
+  background: color-mix(in srgb, CanvasText 16%, Canvas);
 }
 
 .score-input-options {
@@ -133,12 +145,13 @@
     animation: score-input-pitch-slide 180ms ease-out;
   }
 
+  /* A semitone shift moves each pitch half a key along. */
   .score-input-keyboard[data-slide-direction="left"] {
-    --pitch-slide-offset: calc(-100% - var(--pitch-key-gap));
+    --pitch-slide-offset: calc(-50% - var(--pitch-key-gap) / 2);
   }
 
   .score-input-keyboard[data-slide-direction="right"] {
-    --pitch-slide-offset: calc(100% + var(--pitch-key-gap));
+    --pitch-slide-offset: calc(50% + var(--pitch-key-gap) / 2);
   }
 }
 
@@ -230,8 +243,7 @@
   white-space: nowrap;
 }
 
-.score-input-shortcuts kbd,
-.score-input-keyboard kbd {
+.score-input-shortcuts kbd {
   padding: 0.05rem 0.3rem;
   border: 1px solid var(--border);
   border-radius: 0.3rem;
@@ -243,11 +255,9 @@
 }
 
 .score-input-keyboard kbd {
-  padding-inline: 0;
-}
-
-.score-input-pitch-key:is(:hover, :focus-visible) kbd {
-  background: color-mix(in srgb, CanvasText 16%, Canvas);
+  color: color-mix(in srgb, CanvasText 60%, Canvas);
+  font-size: 0.7rem;
+  line-height: 1.2;
 }
 
 .score-input-cancel-confirm {

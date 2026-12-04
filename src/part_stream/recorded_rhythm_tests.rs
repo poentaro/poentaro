@@ -31,8 +31,11 @@ fn a_recorded_onset_crossing_a_barline_reenters_as_one_tied_pitch() {
         &take.source,
         "M",
         &take.onsets[0],
-        &crate::ast::parsed::NumberedPitch::Three,
-        0,
+        &crate::source_edit::ReentryPitch {
+            degree: crate::ast::parsed::NumberedPitch::Three,
+            accidental: crate::ast::parsed::Accidental::Natural,
+            octave: 0,
+        },
         true,
     );
     assert!(pitched.source.contains("[M]   0 - - 3~"));
@@ -212,8 +215,11 @@ fn normalized_rest_fragments_stay_silent_and_accept_one_pitch() {
         &take.source,
         "M",
         &take.onsets[1],
-        &crate::ast::parsed::NumberedPitch::Three,
-        0,
+        &crate::source_edit::ReentryPitch {
+            degree: crate::ast::parsed::NumberedPitch::Three,
+            accidental: crate::ast::parsed::Accidental::Natural,
+            octave: 0,
+        },
         true,
     );
     assert!(pitched.source.contains("[M]   0_. 3=~ 3= 0_. - -"));

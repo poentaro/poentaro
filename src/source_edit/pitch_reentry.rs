@@ -1,5 +1,6 @@
+use super::pitch_keyboard::ReentryPitch;
 use super::range_edit::{overlaps_any, ByteRange, RangeEditResult, SourceEdit};
-use crate::ast::parsed::{NumberedPitch, ParsedMeasureSlot, ParsedTrack, PartKind, ScoreEvent};
+use crate::ast::parsed::{Accidental, ParsedMeasureSlot, ParsedTrack, PartKind, ScoreEvent};
 use crate::parser::score::timed_parser::{NoteHead, TimedUnitHead};
 use itertools::Itertools;
 
@@ -10,15 +11,19 @@ pub fn reenter_pitch(
     source: &str,
     abbreviation: &str,
     ranges: &[ByteRange],
-    pitch: &NumberedPitch,
-    octave: i8,
+    pitch: &ReentryPitch,
     tie_fragments: bool,
 ) -> RangeEditResult {
-    let marker = if octave < 0 { "," } else { "'" };
+    let accidental = match pitch.accidental {
+        Accidental::Sharp => "#",
+        Accidental::Flat => "b",
+        Accidental::Natural => "",
+    };
+    let marker = if pitch.octave < 0 { "," } else { "'" };
     let head = format!(
-        "{}{marker}",
-        pitch.to_digit(),
-        marker = marker.repeat(octave.unsigned_abs() as usize)
+        "{}{accidental}{marker}",
+        pitch.degree.to_digit(),
+        marker = marker.repeat(pitch.octave.unsigned_abs() as usize)
     );
     let ties = if tie_fragments {
         Ties::TieFragments
@@ -111,10 +116,9 @@ pub fn pitch_input_tone(
     source: &str,
     part: &str,
     measure_index: usize,
-    degree: &NumberedPitch,
-    octave: i8,
+    pitch: &ReentryPitch,
 ) -> Option<u8> {
-    use crate::ast::parsed::{Accidental, KeyChange};
+    use crate::ast::parsed::KeyChange;
     let score = crate::compile(source, "input.poentaro", &[]).ok()?;
     let measure = score.measures.get(measure_index)?;
     let octave_offset = measure
@@ -129,9 +133,9 @@ pub fn pitch_input_tone(
         .rev()
         .find_map(|measure| measure.key.as_ref());
     Some(crate::sounding_pitch::resolve_midi_note_with_accidental(
-        degree,
-        &Accidental::Natural,
-        octave.saturating_add(octave_offset),
+        &pitch.degree,
+        &pitch.accidental,
+        pitch.octave.saturating_add(octave_offset),
         key.unwrap_or(&KeyChange::default()),
     ))
 }

@@ -125,10 +125,25 @@ fn numbered_pitch(degree: PitchDegree) -> poentaro::ast::parsed::NumberedPitch {
     }
 }
 
+fn reentry_pitch(pitch: ReentryPitch) -> poentaro::source_edit::ReentryPitch {
+    use poentaro::ast::parsed::Accidental;
+    poentaro::source_edit::ReentryPitch {
+        degree: numbered_pitch(pitch.degree),
+        accidental: match pitch.accidental {
+            PitchAccidental::Natural => Accidental::Natural,
+            PitchAccidental::Sharp => Accidental::Sharp,
+            PitchAccidental::Flat => Accidental::Flat,
+        },
+        octave: pitch.octave,
+    }
+}
+
 pub(super) fn render_pitch_key(pitch: ReentryPitch) -> PitchKeyGlyph {
+    let pitch = reentry_pitch(pitch);
     let poentaro::renderer::new_renderer::PitchKeyRender { document, label } =
         poentaro::renderer::new_renderer::render_pitch_key(
-            &numbered_pitch(pitch.degree),
+            &pitch.degree,
+            &pitch.accidental,
             pitch.octave,
         );
     PitchKeyGlyph {
@@ -149,13 +164,7 @@ pub(super) fn pitch_input_tone(
     measure: u32,
     pitch: ReentryPitch,
 ) -> Option<u8> {
-    poentaro::source_edit::pitch_input_tone(
-        &source,
-        &part,
-        measure as usize,
-        &numbered_pitch(pitch.degree),
-        pitch.octave,
-    )
+    poentaro::source_edit::pitch_input_tone(&source, &part, measure as usize, &reentry_pitch(pitch))
 }
 
 pub(super) fn reenter_pitch(
@@ -165,16 +174,9 @@ pub(super) fn reenter_pitch(
     pitch: ReentryPitch,
     tie_fragments: bool,
 ) -> RangeEditResponse {
-    let degree = numbered_pitch(pitch.degree);
+    let pitch = reentry_pitch(pitch);
     edit_ranges(&source, ranges, |source, ranges| {
-        poentaro::source_edit::reenter_pitch(
-            source,
-            &part,
-            ranges,
-            &degree,
-            pitch.octave,
-            tie_fragments,
-        )
+        poentaro::source_edit::reenter_pitch(source, &part, ranges, &pitch, tie_fragments)
     })
 }
 

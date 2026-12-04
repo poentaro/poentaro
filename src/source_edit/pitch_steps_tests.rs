@@ -105,25 +105,3 @@ fn remapping_shifts_later_ranges_by_the_rewritten_steps_growth() {
     assert_eq!(remapped[0].ranges, vec![range(0, 2)]);
     assert_eq!(remapped[1].ranges, vec![range(3, 4)]);
 }
-
-#[test]
-fn shifting_the_keyboard_moves_every_key_by_scale_steps() {
-    let key = |keyboard: &PitchKeyboard, key: char| {
-        keyboard
-            .keys
-            .iter()
-            .find(|binding| binding.key == key)
-            .map(|binding| (binding.degree.clone(), binding.octave))
-    };
-    let home = pitch_keyboard(0);
-    assert_eq!(key(&home, 'd'), Some((NumberedPitch::One, 0)));
-    assert_eq!(key(&home, 'a'), Some((NumberedPitch::Six, -1)));
-    assert_eq!(key(&pitch_keyboard(1), 'l'), Some((NumberedPitch::One, 1)));
-    assert_eq!(
-        key(&pitch_keyboard(-1), 'd'),
-        Some((NumberedPitch::Seven, -1))
-    );
-    let clamped = pitch_keyboard(9);
-    assert_eq!(clamped.shift, 7);
-    assert!(!clamped.can_shift_up && clamped.can_shift_down);
-}
