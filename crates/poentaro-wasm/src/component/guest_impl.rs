@@ -332,6 +332,7 @@ impl Guest for Component {
         list_measure_spans(source: String) -> ListMeasureSpansResponse;
         apply_recorded_rhythm(source: String, recording: RhythmRecording) -> Option<RhythmTake>;
         apply_part_stream(source: String, abbreviation: String, edited_stream: String) -> PartStreamApplyResult;
+        apply_written_part_lines(source: String, abbreviation: String, text: String) -> PartStreamApplyResult;
         format_part_stream(source: String, abbreviation: String, edited_stream: String, cursors: Vec<u32>) -> FormattedPartStream;
         part_focus_measures(source: String, abbreviation: String, toggles: PartToggleState) -> PartFocusMeasuresResponse;
         part_stream_ranges_to_source(source: String, abbreviation: String, edited_stream: String, ranges: Vec<Span>) -> Vec<Span>;

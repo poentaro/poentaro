@@ -85,7 +85,10 @@ pub(super) fn extract_part_stream(
             text: stream.text,
             measure_starts: offsets_to_wit(&stream.measure_starts),
         }),
-        Err(error) => ExtractPartStreamResponse::Err(part_stream_failure_to_wit(error)),
+        Err(_) => match part_stream::extract_written_part_lines(&source, &abbreviation) {
+            Ok(text) => ExtractPartStreamResponse::WrittenLines(text),
+            Err(error) => ExtractPartStreamResponse::Err(part_stream_failure_to_wit(error)),
+        },
     }
 }
 
@@ -171,8 +174,29 @@ pub(super) fn apply_part_stream(
     abbreviation: String,
     edited_stream: String,
 ) -> PartStreamApplyResult {
+    part_stream_result_to_wit(poentaro::part_stream::apply_part_stream(
+        &source,
+        &abbreviation,
+        &edited_stream,
+    ))
+}
+
+pub(super) fn apply_written_part_lines(
+    source: String,
+    abbreviation: String,
+    text: String,
+) -> PartStreamApplyResult {
+    part_stream_result_to_wit(poentaro::part_stream::apply_written_part_lines(
+        &source,
+        &abbreviation,
+        &text,
+    ))
+}
+
+fn part_stream_result_to_wit(
+    result: poentaro::part_stream::PartStreamApplyResult,
+) -> PartStreamApplyResult {
     use poentaro::part_stream::StreamDiagnosticSeverity;
-    let result = poentaro::part_stream::apply_part_stream(&source, &abbreviation, &edited_stream);
     PartStreamApplyResult {
         source: result.source,
         diagnostics: result

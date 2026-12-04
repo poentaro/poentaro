@@ -31,6 +31,7 @@ interface PartFocusEditorProps {
   part: StreamablePart
   /** The stream as extracted when the part was chosen. */
   initialStream: string
+  writtenLines: boolean
   initialCursorOffset: number | undefined
   partToggles: PartToggleState
   /** The last good draft source, so the preview can follow it; `null` once
@@ -66,6 +67,7 @@ export function PartFocusEditor({
   source,
   part,
   initialStream,
+  writtenLines,
   initialCursorOffset,
   partToggles,
   onDraftChange,
@@ -76,6 +78,8 @@ export function PartFocusEditor({
   onSelectionOffsetChange,
 }: PartFocusEditorProps) {
   const abbreviation = part.abbreviation
+  const [initialSource] = useState(source)
+  const sourceChanged = writtenLines && source !== initialSource
   const [text, setText] = useState(initialStream)
   const [mounted, setMounted] = useState<MountedEditor | null>(null)
   const viewZoneIdsRef = useRef<string[]>([])
@@ -87,7 +91,7 @@ export function PartFocusEditor({
     onCancelRef.current = onCancel
   })
   const { goodDraftRef, reportSelection } = usePartFocusSelection({
-    mounted,
+    mounted: writtenLines ? null : mounted,
     source,
     abbreviation,
     handleRef,
@@ -107,25 +111,36 @@ export function PartFocusEditor({
   }, [])
 
   const result = useMemo(
-    () => poentaroWasm().applyPartStream(source, abbreviation, text),
-    [source, abbreviation, text],
+    () =>
+      writtenLines
+        ? poentaroWasm().applyWrittenPartLines(
+            initialSource,
+            abbreviation,
+            text,
+          )
+        : poentaroWasm().applyPartStream(source, abbreviation, text),
+    [source, initialSource, abbreviation, text, writtenLines],
   )
   // A draft with errors has no source; the preview keeps the last good one.
   useEffect(() => {
-    if (result.source === undefined) return
+    if (sourceChanged || result.source === undefined) return
     goodDraftRef.current = { stream: text, draft: result.source }
     onDraftChange(result.source)
-  }, [result.source, text, onDraftChange, goodDraftRef])
+  }, [sourceChanged, result.source, text, onDraftChange, goodDraftRef])
+  useEffect(() => {
+    if (sourceChanged) onDraftChange(null)
+  }, [sourceChanged, onDraftChange])
   useEffect(() => () => onDraftChange(null), [onDraftChange])
 
   const focusMeasures = useMemo(() => {
+    if (writtenLines) return []
     const response = poentaroWasm().partFocusMeasures(
       source,
       abbreviation,
       partToggles,
     )
     return response.tag === 'ok' ? response.val : []
-  }, [source, abbreviation, partToggles])
+  }, [source, abbreviation, partToggles, writtenLines])
 
   useEffect(() => {
     if (!mounted) return
@@ -175,6 +190,7 @@ export function PartFocusEditor({
     // Re-bars the stream in place. The edit joins the keystroke's undo
     // element (no `pushUndoStop`), so one undo reverts both.
     const format = () => {
+      if (writtenLines) return
       const current = model.getValue()
       const selections = ed.getSelections() ?? []
       const formatted = poentaroWasm().formatPartStream(
@@ -254,7 +270,10 @@ export function PartFocusEditor({
   }
 
   const appliedSource = result.source
-  const canApply = appliedSource !== undefined && result.changedMeasureCount > 0
+  const canApply =
+    !sourceChanged &&
+    appliedSource !== undefined &&
+    result.changedMeasureCount > 0
   const errorCount = result.diagnostics.filter(
     (diagnostic) => diagnostic.severity === 'error',
   ).length
@@ -270,7 +289,11 @@ export function PartFocusEditor({
           data-testid="part-focus-status"
           role="status"
         >
-          {changedMeasuresLabel(result.changedMeasureCount)}
+          {sourceChanged
+            ? 'Score changed. Reopen this part to apply edits.'
+            : writtenLines
+              ? 'Editing written lines'
+              : changedMeasuresLabel(result.changedMeasureCount)}
           {errorCount > 0 &&
             ` · ${errorCount} ${errorCount === 1 ? 'error' : 'errors'}`}
         </span>

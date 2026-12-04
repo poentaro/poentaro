@@ -119,6 +119,10 @@ score """
 `
 
 export const EXPECTED_SOURCES: Record<string, string> = {
+  'repaired chord lyrics': OVER_BRACKETED_CHORD_LYRICS_SOURCE.replace(
+    '(a) (b) (c)',
+    '(a) (b)',
+  ),
   'original fixture': SOURCE,
   'shifted melody': SHIFTED_MELODY_SOURCE,
   're-barred melody': RE_BARRED_MELODY_SOURCE,

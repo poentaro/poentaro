@@ -282,6 +282,7 @@ export function AppWorkspace(props: AppWorkspaceProps) {
                 source={source}
                 part={focusedPart.part}
                 initialStream={focusedPart.stream}
+                writtenLines={focusedPart.writtenLines}
                 initialCursorOffset={focusedPart.initialCursorOffset}
                 partToggles={partToggles}
                 onDraftChange={onPartFocusDraftChange}

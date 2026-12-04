@@ -206,12 +206,20 @@ Feature: Part focus editor
     And I press Escape in the part focus editor
     Then the main editor is shown
 
-  Scenario: An ineligible part is disabled in the menu with its reason
+  Scenario: A part with invalid lyrics opens and can be repaired
     Given the over-bracketed chord lyrics fixture is loaded instead
-    When I open the Edit part as stream menu
-    Then the menu item for part "C" is disabled
-    And the menu item for part "C" explains "3 bracketed items for 2 chord attacks"
-    And the menu item for part "H" is enabled
+    When I choose part "C" from the Edit part as stream menu
+    Then the part focus header says "Editing Chant [C]"
+    And part focus line 1 is "(a) (b) (c)"
+    When I place the cursor after "(a) (b)" on part focus line 1
+    And I press Delete in the part focus editor
+    And I press Delete in the part focus editor
+    And I press Delete in the part focus editor
+    And I press Delete in the part focus editor
+    And I apply the part focus editor
+    Then the main editor source is the repaired chord lyrics source
+    When I choose part "C" from the Edit part as stream menu
+    Then the part focus status says "0 measures changed"
 
   Scenario: A follow part shows its copied measures as @ and round-trips unchanged
     When I choose part "A" from the Edit part as stream menu

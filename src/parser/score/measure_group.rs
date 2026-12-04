@@ -95,7 +95,7 @@ pub fn collect_groups(content: &str) -> Vec<Vec<SourceLine>> {
     let mut current: Vec<SourceLine> = Vec::new();
     let mut byte_offset: usize = 0;
 
-    for line in content.lines() {
+    for line in content.split_inclusive('\n') {
         let leading = line.len() - line.trim_start().len();
         let trimmed = line.trim();
         if trimmed.is_empty() {
@@ -105,7 +105,7 @@ pub fn collect_groups(content: &str) -> Vec<Vec<SourceLine>> {
         } else {
             current.push((trimmed.to_string(), byte_offset + leading));
         }
-        byte_offset += line.len() + 1; // +1 for '\n'
+        byte_offset += line.len();
     }
     if !current.is_empty() {
         groups.push(current);
