@@ -24,7 +24,6 @@ interface UsePoentaroWorkerRenderRequestsParams {
   /** A4 pages, or max view's continuous page (`usePreviewLayout`). */
   pageLayout: PageLayout
   scoreOrder: ScoreOrder
-  renderedTracks: string[] | undefined
   setDocuments: (value: SvgDocument[]) => void
   setNextWavUrl: (value: string | null) => void
   setNextMp3Url: (value: string | null) => void
@@ -72,7 +71,6 @@ export function usePoentaroWorkerRenderRequests({
   notation,
   pageLayout,
   scoreOrder,
-  renderedTracks,
   setDocuments,
   setNextWavUrl,
   setNextMp3Url,
@@ -292,12 +290,12 @@ export function usePoentaroWorkerRenderRequests({
         type: 'listNoteSpans',
         source,
         id,
-        enabledTracks: renderedTracks,
+        visibility,
       } satisfies WorkerRequest)
     }, debounceMs)
 
     return () => window.clearTimeout(timer)
-  }, [source, debounceMs, renderedTracks])
+  }, [source, debounceMs, visibility])
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: workerRef/lyricSpansRequestIdRef/latestLyricSpansIdRef are stable refs passed in as params
   useEffect(() => {
@@ -312,12 +310,12 @@ export function usePoentaroWorkerRenderRequests({
         type: 'listLyricSpans',
         source,
         id,
-        enabledTracks: renderedTracks,
+        visibility,
       } satisfies WorkerRequest)
     }, debounceMs)
 
     return () => window.clearTimeout(timer)
-  }, [source, debounceMs, renderedTracks])
+  }, [source, debounceMs, visibility])
 
   return { notifySelection }
 }

@@ -374,7 +374,6 @@ export function usePoentaroWorkerState(
     enabledTracks,
     filenameLabels,
     visibility,
-    renderedTracks,
     wavFilename,
     mp3Filename,
   }

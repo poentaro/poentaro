@@ -313,7 +313,11 @@ self.onmessage = async (event: MessageEvent<WorkerRequest>) => {
   }
 
   if (msg.type === 'listNoteSpans') {
-    const result = poentaroWasm().listNoteSpans(msg.source, msg.enabledTracks)
+    const result = poentaroWasm().listNoteSpans(
+      msg.source,
+      msg.visibility,
+      GM_INSTRUMENTS,
+    )
     postMessage({
       type: 'noteSpans',
       id: msg.id,
@@ -324,7 +328,11 @@ self.onmessage = async (event: MessageEvent<WorkerRequest>) => {
   }
 
   if (msg.type === 'listLyricSpans') {
-    const result = poentaroWasm().listLyricSpans(msg.source, msg.enabledTracks)
+    const result = poentaroWasm().listLyricSpans(
+      msg.source,
+      msg.visibility,
+      GM_INSTRUMENTS,
+    )
     postMessage({
       type: 'lyricSpans',
       id: msg.id,

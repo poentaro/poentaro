@@ -120,7 +120,10 @@ pub fn list_lyric_spans_from_source(
 ) -> Result<LyricSpansResult, IrrecoverableError> {
     let mut score = crate::compile(source, filename, &[])?;
     crate::filters::apply_track_filter(&mut score, enabled_tracks);
+    Ok(collect_lyric_spans(&score))
+}
 
+pub fn collect_lyric_spans(score: &crate::ast::grouped::Score) -> LyricSpansResult {
     let max_parts = score
         .measures
         .iter()
@@ -166,7 +169,7 @@ pub fn list_lyric_spans_from_source(
         }
     }
 
-    Ok(LyricSpansResult { spans })
+    LyricSpansResult { spans }
 }
 
 /// One selected `(source_part_index, note_id)` cell — see

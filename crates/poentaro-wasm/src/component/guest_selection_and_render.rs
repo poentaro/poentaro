@@ -90,21 +90,33 @@ pub(super) fn list_measure_spans(source: String) -> ListMeasureSpansResponse {
 
 pub(super) fn list_note_spans(
     source: String,
-    enabled_tracks: Option<Vec<String>>,
+    visibility: ResolvedPartVisibility,
+    instruments: Vec<InstrumentInfo>,
 ) -> ListNoteSpansResponse {
+    let instruments = instruments
+        .into_iter()
+        .map(instrument_info_from_wit)
+        .collect::<Vec<_>>();
     list_note_spans_response_to_wit(crate::responses::list_note_spans_response(
         &source,
-        enabled_tracks.as_deref(),
+        &resolved_part_visibility_from_wit(visibility),
+        &instruments,
     ))
 }
 
 pub(super) fn list_lyric_spans(
     source: String,
-    enabled_tracks: Option<Vec<String>>,
+    visibility: ResolvedPartVisibility,
+    instruments: Vec<InstrumentInfo>,
 ) -> ListLyricSpansResponse {
+    let instruments = instruments
+        .into_iter()
+        .map(instrument_info_from_wit)
+        .collect::<Vec<_>>();
     list_lyric_spans_response_to_wit(crate::responses::list_lyric_spans_response(
         &source,
-        enabled_tracks.as_deref(),
+        &resolved_part_visibility_from_wit(visibility),
+        &instruments,
     ))
 }
 
