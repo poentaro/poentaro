@@ -1,19 +1,59 @@
-import { ChevronDown, Music } from 'lucide-react'
+import type { ReactNode } from 'react'
 import * as R from 'remeda'
 import type { NotationMark } from '../poentaroWasm'
 import type { EditorSelection, RangeEditOperation } from '../types'
 import { EditorToolbarButton } from './EditorToolbarButton'
-import { ResponsiveMenu } from './ResponsiveMenu'
 import { SlurIcon } from './SlurIcon'
 import { TieIcon } from './TieIcon'
 
 const notationMarks = {
-  fermata: 'Add fermata',
-  breath: 'Add breath mark',
-  accent: 'Add accent',
-  ritardando: 'Add ritardando (rit.)',
-  accelerando: 'Add accelerando (accel.)',
-} satisfies Record<NotationMark, string>
+  fermata: {
+    label: 'Add fermata',
+    icon: (
+      <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true">
+        <path
+          d="M1.5 9a5.5 5.5 0 0 1 11 0"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.4"
+        />
+        <circle cx="7" cy="8.5" r="1.4" fill="currentColor" />
+      </svg>
+    ),
+  },
+  breath: {
+    label: 'Add breath mark',
+    icon: (
+      <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true">
+        <path
+          d="M5 5.5a2 2 0 1 1 4 0c0 2.5-2 4.2-4.4 5 .9-.9 1.5-1.9 1.6-3.2A2 2 0 0 1 5 5.5Z"
+          fill="currentColor"
+        />
+      </svg>
+    ),
+  },
+  accent: {
+    label: 'Add accent',
+    icon: (
+      <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true">
+        <path
+          d="m2 4 10 3-10 3"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.4"
+        />
+      </svg>
+    ),
+  },
+  ritardando: {
+    label: 'Add ritardando (rit.)',
+    icon: <span aria-hidden="true">rit.</span>,
+  },
+  accelerando: {
+    label: 'Add accelerando (accel.)',
+    icon: <span aria-hidden="true">accel.</span>,
+  },
+} satisfies Record<NotationMark, { label: string; icon: ReactNode }>
 
 interface EditorMarkControlsProps {
   ranges: EditorSelection[] | null
@@ -53,41 +93,18 @@ export function EditorMarkControls({
           })
         }}
       />
-      <ResponsiveMenu.Root>
-        <ResponsiveMenu.Trigger asChild>
-          <button
-            type="button"
-            className="preview-export-btn"
-            disabled={readOnly || ranges === null}
-          >
-            <Music size={14} aria-hidden="true" />
-            Marks
-            <ChevronDown size={12} aria-hidden="true" />
-          </button>
-        </ResponsiveMenu.Trigger>
-        <ResponsiveMenu.Content
-          className="export-menu-list"
-          align="start"
-          sideOffset={4}
-          title="Marks"
-        >
-          {R.entries(notationMarks).map(([mark, label]) => (
-            <ResponsiveMenu.Item
-              key={mark}
-              className="export-menu-item"
-              onSelect={() => {
-                if (ranges === null) return
-                onEditSelection(ranges, {
-                  kind: 'addNotationMark',
-                  mark,
-                })
-              }}
-            >
-              {label}
-            </ResponsiveMenu.Item>
-          ))}
-        </ResponsiveMenu.Content>
-      </ResponsiveMenu.Root>
+      {R.entries(notationMarks).map(([mark, { label, icon }]) => (
+        <EditorToolbarButton
+          key={mark}
+          label={label}
+          icon={icon}
+          disabled={readOnly || ranges === null}
+          onClick={() => {
+            if (ranges === null) return
+            onEditSelection(ranges, { kind: 'addNotationMark', mark })
+          }}
+        />
+      ))}
     </>
   )
 }

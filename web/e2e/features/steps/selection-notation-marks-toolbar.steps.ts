@@ -1,10 +1,5 @@
 import { expect } from '@playwright/test'
-import { Then, When } from './fixtures'
-
-When('I add {string} from the Marks menu', async ({ page }, label: string) => {
-  await page.getByRole('button', { name: 'Marks', exact: true }).click()
-  await page.getByRole('menuitem', { name: label, exact: true }).click()
-})
+import { Then } from './fixtures'
 
 Then(
   'the score shows the {string} marking',
