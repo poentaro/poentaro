@@ -1,5 +1,4 @@
-//! The order in which Re-enter Pitches visits a part's notes, and the keys
-//! that type each pitch.
+//! The order in which Re-enter Pitches visits a part's notes.
 
 use std::collections::HashMap;
 
@@ -7,7 +6,6 @@ use itertools::Itertools;
 
 use super::range_edit::ByteRange;
 use crate::ast::grouped::{NoteEvent, Score};
-use crate::ast::parsed::NumberedPitch;
 use crate::note_spans::{collect_note_spans, NoteSourceSpan};
 
 /// One note pitch entry stops at: every byte range it rewrites at once.
@@ -216,72 +214,6 @@ pub fn remap_pitch_steps(
             ..step
         })
         .collect()
-}
-
-/// A key that types a pitch during pitch entry.
-#[derive(Debug, Clone, PartialEq)]
-pub struct PitchKey {
-    pub key: char,
-    pub degree: NumberedPitch,
-    pub octave: i8,
-}
-
-/// The pitch keys, moved `shift` scale steps up (or down), and whether they
-/// can move further.
-#[derive(Debug, Clone, PartialEq)]
-pub struct PitchKeyboard {
-    pub shift: i8,
-    pub keys: Vec<PitchKey>,
-    pub can_shift_down: bool,
-    pub can_shift_up: bool,
-}
-
-const DEGREES: [NumberedPitch; 7] = [
-    NumberedPitch::One,
-    NumberedPitch::Two,
-    NumberedPitch::Three,
-    NumberedPitch::Four,
-    NumberedPitch::Five,
-    NumberedPitch::Six,
-    NumberedPitch::Seven,
-];
-
-/// The home row, from 6 below middle 1 up to 2 above it.
-const HOME_ROW: [(char, usize, i8); 11] = [
-    ('a', 5, -1),
-    ('s', 6, -1),
-    ('d', 0, 0),
-    ('f', 1, 0),
-    ('g', 2, 0),
-    ('h', 3, 0),
-    ('j', 4, 0),
-    ('k', 5, 0),
-    ('l', 6, 0),
-    (';', 0, 1),
-    ('\'', 1, 1),
-];
-
-/// The pitch keys moved by `shift` scale steps, clamped to one octave
-/// either way.
-pub fn pitch_keyboard(shift: i8) -> PitchKeyboard {
-    let size = DEGREES.len() as i8;
-    let shift = shift.clamp(-size, size);
-    PitchKeyboard {
-        shift,
-        keys: HOME_ROW
-            .iter()
-            .filter_map(|&(key, degree, octave)| {
-                let position = degree as i8 + shift;
-                Some(PitchKey {
-                    key,
-                    degree: DEGREES.get(position.rem_euclid(size) as usize)?.clone(),
-                    octave: octave + position.div_euclid(size),
-                })
-            })
-            .collect(),
-        can_shift_down: shift > -size,
-        can_shift_up: shift < size,
-    }
 }
 
 #[cfg(test)]

@@ -3,6 +3,7 @@ mod anyx_part_edit;
 mod metadata_edit;
 mod notation_mark;
 mod octave_shift;
+mod pitch_keyboard;
 mod pitch_reentry;
 mod pitch_steps;
 mod preset_edit;
@@ -15,12 +16,12 @@ pub use metadata_edit::{
 };
 pub use notation_mark::{toggle_notation_mark, NotationMark};
 pub use octave_shift::{shift_part_octave, shift_range_octave};
+pub use pitch_keyboard::{pitch_keyboard, PitchKey, PitchKeyRow, PitchKeyboard, ReentryPitch};
 pub use pitch_reentry::{
     pitch_input_playback_source, pitch_input_tone, reenter_pitch, reenter_rest,
 };
 pub use pitch_steps::{
-    pitch_input_steps, pitch_keyboard, remap_pitch_steps, PitchKey, PitchKeyboard, PitchStep,
-    PitchSteps, RecordedOnsets,
+    pitch_input_steps, remap_pitch_steps, PitchStep, PitchSteps, RecordedOnsets,
 };
 pub use preset_edit::{
     add_preset_section, follow_preset_rename, list_presets, new_preset_name_error,

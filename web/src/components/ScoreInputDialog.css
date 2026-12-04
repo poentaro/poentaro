@@ -44,27 +44,97 @@
 
 .score-input-keyboard {
   display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: minmax(0, 1fr);
+  grid-template-columns: repeat(var(--pitch-key-half-columns), minmax(0, 1fr));
   --pitch-key-gap: 0.2rem;
-  gap: var(--pitch-key-gap);
+  --pitch-key-height: 3.75rem;
+  column-gap: 0;
+  row-gap: var(--pitch-key-gap);
   overflow: clip;
-  margin: 0;
-  padding: 0;
-  list-style: none;
   text-align: center;
 }
 
+.score-input-keyboard-keys {
+  display: contents;
+  list-style: none;
+}
+
+.score-input-keyboard-keys > li {
+  padding-inline: calc(var(--pitch-key-gap) / 2);
+}
+
 .score-input-pitch-key {
+  position: relative;
+  isolation: isolate;
   display: grid;
+  justify-items: center;
+  align-content: center;
   width: 100%;
+  height: var(--pitch-key-height);
   gap: 0.12rem;
-  padding: 0;
+  padding: 0.15rem 0 0.25rem;
   border: 0;
-  border-radius: 0.3rem;
   background: transparent;
-  color: inherit;
+  color: CanvasText;
   cursor: pointer;
+}
+
+/* The keycap's face travels with its note when the keyboard shifts, while
+   the key letter stays put, so a shift reads as scrolling the keyboard. */
+.score-input-key-face {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border: 1px solid var(--border);
+  border-radius: 0.3rem;
+  background: color-mix(in srgb, CanvasText 7%, Canvas);
+  box-shadow: 0 1px 0 var(--border);
+}
+
+.score-input-key-glyph {
+  display: grid;
+  justify-self: stretch;
+  justify-items: center;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .score-input-keyboard[data-slide-direction]
+    :is(.score-input-key-face, .score-input-key-glyph) {
+    animation: score-input-pitch-slide 320ms ease-out;
+  }
+
+  /* A whole-tone shift moves each pitch one key along its row. Shifting
+     down brings each note in from the left, so it moves right. */
+  .score-input-keyboard[data-slide-direction="left"] {
+    --pitch-slide-x: calc(-100% - var(--pitch-key-gap));
+  }
+
+  .score-input-keyboard[data-slide-direction="right"] {
+    --pitch-slide-x: calc(100% + var(--pitch-key-gap));
+  }
+}
+
+.score-input-pitch-key:is(:hover, :focus-visible) .score-input-key-face {
+  background: color-mix(in srgb, CanvasText 16%, Canvas);
+}
+
+/* Sharp keys recede so the eye follows the scale's natural notes. */
+.score-input-pitch-key:not([data-accidental="natural"]) .score-input-key-face {
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+}
+
+.score-input-pitch-key:not([data-accidental="natural"]) .score-input-key-glyph {
+  opacity: 0.4;
+}
+
+.score-input-pitch-key:not([data-accidental="natural"]):is(
+    :hover,
+    :focus-visible
+  )
+  :is(.score-input-key-face, .score-input-key-glyph) {
+  background: color-mix(in srgb, CanvasText 7%, Canvas);
+  opacity: 1;
 }
 
 .score-input-options {
@@ -89,7 +159,7 @@
 
 .score-input-preview svg {
   display: block;
-  width: 100%;
+  max-width: 100%;
   height: auto;
 }
 
@@ -117,34 +187,15 @@
 }
 
 .score-input-keyboard-row > button {
-  align-self: end;
+  align-self: stretch;
   justify-content: center;
-  block-size: 2.25rem;
+  block-size: auto;
   padding-inline: 0.2rem;
-}
-
-.score-input-key-glyph {
-  display: grid;
-  justify-items: center;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .score-input-keyboard[data-slide-direction] .score-input-key-glyph {
-    animation: score-input-pitch-slide 180ms ease-out;
-  }
-
-  .score-input-keyboard[data-slide-direction="left"] {
-    --pitch-slide-offset: calc(-100% - var(--pitch-key-gap));
-  }
-
-  .score-input-keyboard[data-slide-direction="right"] {
-    --pitch-slide-offset: calc(100% + var(--pitch-key-gap));
-  }
 }
 
 @keyframes score-input-pitch-slide {
   from {
-    transform: translateX(var(--pitch-slide-offset));
+    transform: translateX(var(--pitch-slide-x));
   }
 
   to {
@@ -230,8 +281,7 @@
   white-space: nowrap;
 }
 
-.score-input-shortcuts kbd,
-.score-input-keyboard kbd {
+.score-input-shortcuts kbd {
   padding: 0.05rem 0.3rem;
   border: 1px solid var(--border);
   border-radius: 0.3rem;
@@ -243,11 +293,9 @@
 }
 
 .score-input-keyboard kbd {
-  padding-inline: 0;
-}
-
-.score-input-pitch-key:is(:hover, :focus-visible) kbd {
-  background: color-mix(in srgb, CanvasText 16%, Canvas);
+  color: color-mix(in srgb, CanvasText 60%, Canvas);
+  font-size: 0.7rem;
+  line-height: 1.2;
 }
 
 .score-input-cancel-confirm {

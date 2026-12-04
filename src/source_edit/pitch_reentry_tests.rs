@@ -1,4 +1,13 @@
 use super::*;
+use crate::ast::parsed::NumberedPitch;
+
+fn pitch(degree: NumberedPitch, accidental: Accidental, octave: i8) -> ReentryPitch {
+    ReentryPitch {
+        degree,
+        accidental,
+        octave,
+    }
+}
 
 #[test]
 fn pitch_playback_uses_piano_for_only_the_selected_vocal_part() {
@@ -50,11 +59,31 @@ time=4/4 key=C4 bpm=120
             start_byte: start,
             end_byte: start + 7,
         }],
-        &NumberedPitch::Six,
-        1,
+        &pitch(NumberedPitch::Six, Accidental::Natural, 1),
         false,
     );
     assert_eq!(result.source, source.replacen("2b,_ 0_", "6'_ 6'_", 1));
+}
+
+#[test]
+fn a_sharp_is_written_after_the_digit_and_replaces_the_old_accidental() {
+    let source = r#"parts ["Melody" [M] : notes],
+score """
+[M] 2b,_ 0_ 3 4 5
+""",
+"#;
+    let start = source.find("2b,_").unwrap() as u32;
+    let result = reenter_pitch(
+        source,
+        "M",
+        &[ByteRange {
+            start_byte: start,
+            end_byte: start + 4,
+        }],
+        &pitch(NumberedPitch::Four, Accidental::Sharp, -1),
+        false,
+    );
+    assert_eq!(result.source, source.replacen("2b,_", "4#,_", 1));
 }
 
 #[test]
@@ -67,11 +96,21 @@ fn a_key_tone_keeps_the_parts_octave_in_a_measure_without_the_part() {
         [B] 1 2 3 4
         """,
         "#;
-    let tone = |measure| pitch_input_tone(source, "M", measure, &NumberedPitch::One, 0);
+    let one = pitch(NumberedPitch::One, Accidental::Natural, 0);
+    let tone = |measure| pitch_input_tone(source, "M", measure, &one);
     assert_eq!(tone(1), tone(0));
     assert_eq!(
         tone(0).map(|midi| midi + 12),
-        pitch_input_tone(source, "B", 0, &NumberedPitch::One, 0)
+        pitch_input_tone(source, "B", 0, &one)
+    );
+    assert_eq!(
+        tone(0).map(|midi| midi + 1),
+        pitch_input_tone(
+            source,
+            "M",
+            0,
+            &pitch(NumberedPitch::One, Accidental::Sharp, 0)
+        )
     );
 }
 

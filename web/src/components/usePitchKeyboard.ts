@@ -1,7 +1,8 @@
 import { useMemo, useState } from 'react'
 import { poentaroWasm, type ReentryPitch } from '../poentaroWasm'
 
-const storageKey = 'poentaro:pitch-keyboard:v1'
+// v2: the shift counts semitones on the Jankó layout, not scale steps.
+const storageKey = 'poentaro:pitch-keyboard:v2'
 
 function loadShift() {
   try {
@@ -21,7 +22,11 @@ export function usePitchKeyboard() {
   )
   const keys: Record<string, ReentryPitch> = useMemo(
     () =>
-      Object.fromEntries(keyboard.keys.map(({ key, pitch }) => [key, pitch])),
+      Object.fromEntries(
+        keyboard.rows.flatMap((row) =>
+          row.keys.map(({ key, pitch }) => [key, pitch]),
+        ),
+      ),
     [keyboard],
   )
 
@@ -36,6 +41,7 @@ export function usePitchKeyboard() {
   }
 
   return {
+    rows: keyboard.rows,
     keys,
     shiftBy,
     canShiftDown: keyboard.canShiftDown,

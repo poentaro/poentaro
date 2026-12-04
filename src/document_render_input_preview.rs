@@ -63,6 +63,11 @@ pub(crate) fn render_rhythm_preview(
     Ok((documents, timings))
 }
 
+/// The width the input dialogs' previews are engraved at. The web shows them
+/// no larger than this, so a wide dialog fits more measures instead of
+/// blowing the notes up.
+const INPUT_PREVIEW_WIDTH_PT: f32 = 440.0;
+
 fn render_input_preview(
     score: &mut Score,
     order: DocumentOrder<'_>,
@@ -71,7 +76,9 @@ fn render_input_preview(
     score.metadata.subtitle = None;
     score.metadata.author = None;
     let view = RenderView {
-        page_layout: PageLayout::Continuous(crate::grid_layout::ContinuousPage { width_pt: 275.0 }),
+        page_layout: PageLayout::Continuous(crate::grid_layout::ContinuousPage {
+            width_pt: INPUT_PREVIEW_WIDTH_PT,
+        }),
         ..RenderView::default()
     };
     render_documents(score, &[], None, view, order).map(|result| result.documents)

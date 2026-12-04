@@ -3,7 +3,7 @@
 #![allow(clippy::needless_pass_by_value)]
 
 use super::*;
-use poentaro::ast::parsed::NumberedPitch;
+use poentaro::ast::parsed::{Accidental, NumberedPitch};
 
 pub(super) fn pitch_input_steps(
     source: String,
@@ -69,15 +69,23 @@ pub(super) fn pitch_keys(shift: i8) -> PitchKeyboard {
     let keyboard = poentaro::source_edit::pitch_keyboard(shift);
     PitchKeyboard {
         shift: keyboard.shift,
-        keys: keyboard
-            .keys
+        rows: keyboard
+            .rows
             .into_iter()
-            .map(|key| PitchKey {
-                key: key.key.to_string(),
-                pitch: ReentryPitch {
-                    degree: pitch_degree(&key.degree),
-                    octave: key.octave,
-                },
+            .map(|row| PitchKeyRow {
+                indent_half_keys: row.indent_half_keys,
+                keys: row
+                    .keys
+                    .into_iter()
+                    .map(|key| PitchKey {
+                        key: key.key.to_string(),
+                        pitch: ReentryPitch {
+                            degree: pitch_degree(&key.pitch.degree),
+                            accidental: pitch_accidental(&key.pitch.accidental),
+                            octave: key.pitch.octave,
+                        },
+                    })
+                    .collect(),
             })
             .collect(),
         can_shift_down: keyboard.can_shift_down,
@@ -116,5 +124,13 @@ fn pitch_degree(degree: &NumberedPitch) -> PitchDegree {
         NumberedPitch::Five => PitchDegree::Five,
         NumberedPitch::Six => PitchDegree::Six,
         NumberedPitch::Seven => PitchDegree::Seven,
+    }
+}
+
+fn pitch_accidental(accidental: &Accidental) -> PitchAccidental {
+    match accidental {
+        Accidental::Natural => PitchAccidental::Natural,
+        Accidental::Sharp => PitchAccidental::Sharp,
+        Accidental::Flat => PitchAccidental::Flat,
     }
 }

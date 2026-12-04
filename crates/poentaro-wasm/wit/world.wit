@@ -1301,8 +1301,13 @@ world poentaro-wasm {
         one, two, three, four, five, six, seven,
     }
 
+    enum pitch-accidental {
+        natural, sharp, flat,
+    }
+
     record reentry-pitch {
         degree: pitch-degree,
+        accidental: pitch-accidental,
         octave: s8,
     }
 
@@ -1340,10 +1345,18 @@ world poentaro-wasm {
         pitch: reentry-pitch,
     }
 
-    // The pitch keys moved `shift` scale steps, clamped to an octave either way.
+    // One row of pitch keys, left to right, set in from the left edge by
+    // `indent-half-keys` half-key widths, as on a typing keyboard.
+    record pitch-key-row {
+        indent-half-keys: u8,
+        keys: list<pitch-key>,
+    }
+
+    // The pitch keys as a Jankó layout, moved `shift` whole tones, clamped
+    // to an octave either way. Rows run top to bottom.
     record pitch-keyboard {
         shift: s8,
-        keys: list<pitch-key>,
+        rows: list<pitch-key-row>,
         can-shift-down: bool,
         can-shift-up: bool,
     }
