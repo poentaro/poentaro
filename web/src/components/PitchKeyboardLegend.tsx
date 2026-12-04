@@ -79,6 +79,7 @@ export function PitchKeyboardLegend({
                 <button
                   type="button"
                   className="score-input-pitch-key"
+                  data-accidental={pitch.accidental}
                   aria-label={`Preview ${label} (${key.toUpperCase()})`}
                   onClick={() => onPreview(pitch)}
                 >

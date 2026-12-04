@@ -79,6 +79,22 @@
   background: color-mix(in srgb, CanvasText 16%, Canvas);
 }
 
+/* Sharp keys recede so the eye follows the scale's natural notes. */
+.score-input-pitch-key:not([data-accidental="natural"]) {
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+  opacity: 0.4;
+}
+
+.score-input-pitch-key:not([data-accidental="natural"]):is(
+  :hover,
+  :focus-visible
+) {
+  background: color-mix(in srgb, CanvasText 7%, Canvas);
+  opacity: 1;
+}
+
 .score-input-options {
   display: flex;
   flex-wrap: wrap;
