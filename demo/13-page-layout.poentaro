@@ -2,6 +2,7 @@ metadata {
     title "Page layout",
     title style { vertical padding pt 0 },
     page margin pt 50,
+    row height 32,
     part label width pt 60,
     max measures per system 1,
 },
@@ -12,5 +13,6 @@ score """
     label="Wider page margin and part-label column"
     [M] 1 2 3 4
 
+    label="18 pt notes at a 32 pt row height"
     [M] 5 6 7 1
     """,

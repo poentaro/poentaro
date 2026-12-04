@@ -61,7 +61,8 @@ impl TextStyleKind {
             | Self::Lyrics => RowHeightPercent { percent: 60 },
             Self::Sequence | Self::SectionLabel | Self::PartLabel => Fixed { points: 12 },
             Self::MeasureNumber => Fixed { points: 10 },
-            Self::Notes | Self::Chords => SameAs { kind: Self::Lyrics },
+            Self::Notes => Fixed { points: 18 },
+            Self::Chords => SameAs { kind: Self::Lyrics },
             Self::NoteDash => SameAs { kind: Self::Notes },
             Self::Dynamics => RowHeightPercent {
                 percent: DYNAMICS_ROW_HEIGHT_PERCENT,

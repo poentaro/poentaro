@@ -25,6 +25,8 @@ fn row_height_scaled_defaults_follow_an_explicit_row_height() {
     assert_eq!(font_size(&unset, TextStyleKind::Title), 36);
     assert_eq!(font_size(&scaled, TextStyleKind::Title), 60);
     assert_eq!(font_size(&scaled, TextStyleKind::Lyrics), 24);
+    assert_eq!(font_size(&unset, TextStyleKind::Notes), 18);
+    assert_eq!(font_size(&scaled, TextStyleKind::Notes), 18);
     assert_eq!(font_size(&scaled, TextStyleKind::Sequence), 12);
     assert_eq!(
         scaled.row_height, 24,
@@ -33,13 +35,13 @@ fn row_height_scaled_defaults_follow_an_explicit_row_height() {
 }
 
 #[test]
-fn notes_and_chords_follow_lyrics_and_note_dash_follows_notes() {
+fn chords_follow_lyrics_and_note_dash_follows_notes() {
     let defaults = defaults_of(
         r#"metadata { lyrics style { font size 20 }, notes style { font size 30 } }
 "#,
     );
     assert_eq!(font_size(&defaults, TextStyleKind::Lyrics), 14);
-    assert_eq!(font_size(&defaults, TextStyleKind::Notes), 20);
+    assert_eq!(font_size(&defaults, TextStyleKind::Notes), 18);
     assert_eq!(font_size(&defaults, TextStyleKind::Chords), 20);
     assert_eq!(font_size(&defaults, TextStyleKind::NoteDash), 30);
 }

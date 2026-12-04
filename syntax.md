@@ -135,7 +135,7 @@ Defaults by kind:
 | `running title` | `row height * 0.6` | `0` | `0` | `no` | `yes` | `no` | `serif` |
 | `part label` | `12` | `0` | `0` | `no` | `no` | `no` | `sans serif` |
 | `lyrics` | `row height * 0.6` | `4` | `12` | `no` | `no` | `no` | `serif` |
-| `notes` | `lyrics font size` | `4` | `0` | `no` | `no` | `no` | `monospace` |
+| `notes` | `18` | `4` | `0` | `no` | `no` | `no` | `monospace` |
 | `chords` | `lyrics font size` | `4` | `0` | `no` | `no` | `no` | `monospace` |
 | `note dash` | `notes font size` | `4` | `0` | `no` | `no` | `no` | `monospace` |
 | `dynamics` | `row height * 0.55` | `0` | `0` | `yes` | `yes` | `no` | `serif` |
