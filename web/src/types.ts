@@ -1,4 +1,8 @@
-import type { MeasureRangeIn, SequenceEntryRange } from './poentaroWasm'
+import type {
+  MeasureRangeIn,
+  NotationMark,
+  SequenceEntryRange,
+} from './poentaroWasm'
 
 export type {
   Diagnostic,
@@ -69,6 +73,7 @@ export type RangeEditOperation =
   | { kind: 'shiftOctave'; delta: number }
   | { kind: 'toggleSlur' }
   | { kind: 'toggleTie' }
+  | { kind: 'addNotationMark'; mark: NotationMark }
 
 export interface EditorHandle {
   /** Insert text at the current cursor, replacing any selection. */

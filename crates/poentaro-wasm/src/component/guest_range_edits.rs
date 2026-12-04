@@ -21,6 +21,24 @@ pub(super) fn toggle_range_slur(source: String, ranges: Vec<ByteRange>) -> Range
     edit_ranges(&source, ranges, poentaro::source_edit::toggle_range_slur)
 }
 
+pub(super) fn add_notation_mark(
+    source: String,
+    ranges: Vec<ByteRange>,
+    mark: NotationMark,
+) -> RangeEditResponse {
+    use poentaro::source_edit::NotationMark as CoreMark;
+    let mark = match mark {
+        NotationMark::Fermata => CoreMark::Fermata,
+        NotationMark::Accent => CoreMark::Accent,
+        NotationMark::Breath => CoreMark::Breath,
+        NotationMark::Ritardando => CoreMark::Ritardando,
+        NotationMark::Accelerando => CoreMark::Accelerando,
+    };
+    edit_ranges(&source, ranges, |source, ranges| {
+        poentaro::source_edit::add_notation_mark(source, ranges, mark)
+    })
+}
+
 pub(super) fn toggle_range_tie(source: String, ranges: Vec<ByteRange>) -> RangeEditResponse {
     edit_ranges(&source, ranges, poentaro::source_edit::toggle_range_tie)
 }

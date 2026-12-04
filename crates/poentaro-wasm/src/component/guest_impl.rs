@@ -240,16 +240,11 @@ impl Guest for Component {
         extract_part_stream(source, abbreviation)
     }
 
-    fn shift_range_octave(source: String, ranges: Vec<ByteRange>, delta: i32) -> RangeEditResponse {
-        shift_range_octave(source, ranges, delta)
-    }
-
-    fn toggle_range_slur(source: String, ranges: Vec<ByteRange>) -> RangeEditResponse {
-        toggle_range_slur(source, ranges)
-    }
-
-    fn toggle_range_tie(source: String, ranges: Vec<ByteRange>) -> RangeEditResponse {
-        toggle_range_tie(source, ranges)
+    forward_to_free_functions! {
+        shift_range_octave(source: String, ranges: Vec<ByteRange>, delta: i32) -> RangeEditResponse;
+        toggle_range_slur(source: String, ranges: Vec<ByteRange>) -> RangeEditResponse;
+        toggle_range_tie(source: String, ranges: Vec<ByteRange>) -> RangeEditResponse;
+        add_notation_mark(source: String, ranges: Vec<ByteRange>, mark: NotationMark) -> RangeEditResponse;
     }
 
     fn format_score(source: String) -> String {
