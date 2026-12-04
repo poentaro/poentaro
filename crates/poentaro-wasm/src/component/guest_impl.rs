@@ -32,16 +32,18 @@ impl Guest for Component {
 
     fn list_note_spans(
         source: String,
-        enabled_tracks: Option<Vec<String>>,
+        visibility: ResolvedPartVisibility,
+        instruments: Vec<InstrumentInfo>,
     ) -> ListNoteSpansResponse {
-        list_note_spans(source, enabled_tracks)
+        list_note_spans(source, visibility, instruments)
     }
 
     fn list_lyric_spans(
         source: String,
-        enabled_tracks: Option<Vec<String>>,
+        visibility: ResolvedPartVisibility,
+        instruments: Vec<InstrumentInfo>,
     ) -> ListLyricSpansResponse {
-        list_lyric_spans(source, enabled_tracks)
+        list_lyric_spans(source, visibility, instruments)
     }
 
     fn list_parts(source: String, raw_instruments: Vec<InstrumentInfo>) -> ListPartsResponse {

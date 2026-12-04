@@ -207,13 +207,13 @@ export type WorkerRequest =
       type: 'listNoteSpans'
       source: string
       id: number
-      enabledTracks?: string[]
+      visibility: ResolvedPartVisibility
     }
   | {
       type: 'listLyricSpans'
       source: string
       id: number
-      enabledTracks?: string[]
+      visibility: ResolvedPartVisibility
     }
   | { type: 'previewInstrument'; id: number; programNumber: number }
   | { type: 'previewPercussion'; id: number; key: number }

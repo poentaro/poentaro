@@ -266,13 +266,7 @@ fn render_documents_from_source(
         crate::list_parts_from_source(source, filename, instruments)?,
         enabled_tracks,
     );
-    let mut score = crate::compile_with_preset(
-        source,
-        filename,
-        instruments,
-        visibility.preset_name.as_deref(),
-    )?;
-    crate::apply_track_filter(&mut score, enabled_tracks);
+    let score = crate::filters::compile_visible_score(source, filename, instruments, visibility)?;
     let mut diagnostics = crate::collect_measure_diagnostics(&score);
     let expanded = view.score_order.expand(&score)?;
     let highlighted_measure_ranges = highlight.map(|highlight| match &expanded {
@@ -320,13 +314,7 @@ pub fn render_mei_in_order(
     .into_iter()
     .map(|part| (part.abbreviation, part.display_name))
     .collect();
-    let mut score = crate::compile_with_preset(
-        source,
-        filename,
-        instruments,
-        visibility.preset_name.as_deref(),
-    )?;
-    crate::apply_track_filter(&mut score, enabled_tracks);
+    let score = crate::filters::compile_visible_score(source, filename, instruments, visibility)?;
     score_to_mei_in_order(&score, &display_names, clef_choice, order)
 }
 

@@ -1,6 +1,23 @@
 use crate::ast::grouped::Score;
 use crate::ast::parsed::AlternativeLine;
 
+/// Compile the written score seen by the preview and its source-span lookups.
+pub fn compile_visible_score(
+    source: &str,
+    filename: &str,
+    instruments: &[crate::parser::parts_parser::InstrumentInfo],
+    visibility: &ResolvedPartVisibility,
+) -> Result<Score, crate::error::IrrecoverableError> {
+    let mut score = crate::compile_with_preset(
+        source,
+        filename,
+        instruments,
+        visibility.preset_name.as_deref(),
+    )?;
+    apply_track_filter(&mut score, visibility.rendered_tracks.as_deref());
+    Ok(score)
+}
+
 /// Retain only parts whose names appear in `enabled_tracks`. A part's
 /// alternative line (`S.2`) goes with the part.
 ///

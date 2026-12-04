@@ -104,7 +104,8 @@ fn list_source_spans(
     Ok(collect_note_spans(&score, include_resting_rows))
 }
 
-pub(crate) fn collect_note_spans(
+/// Collect note spans from a compiled score before layout.
+pub fn collect_note_spans(
     score: &crate::ast::grouped::Score,
     include_resting_rows: bool,
 ) -> NoteSpansResult {

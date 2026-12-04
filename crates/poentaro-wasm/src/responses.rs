@@ -1,7 +1,6 @@
 use poentaro::parser::parts_parser::InstrumentInfo;
 use poentaro::{
-    compile, find_measure_at_byte_offset, list_lyric_spans_from_source,
-    list_measure_spans_from_source, list_note_spans_from_source,
+    compile, find_measure_at_byte_offset, list_measure_spans_from_source,
     render_documents_from_source_with_visibility,
     render_documents_with_highlight_range_and_visibility, MeasureHighlight, RenderView,
     ResolvedPartVisibility,
@@ -204,13 +203,13 @@ pub(crate) fn list_measure_spans_response(source: &str) -> ListMeasureSpansRespo
 
 pub(crate) fn list_note_spans_response(
     source: &str,
-    enabled_tracks: Option<&[String]>,
+    visibility: &ResolvedPartVisibility,
+    instruments: &[InstrumentInfo],
 ) -> ListNoteSpansResponse {
-    note_spans_response(list_note_spans_from_source(
-        source,
-        "input.poentaro",
-        enabled_tracks,
-    ))
+    note_spans_response(
+        poentaro::filters::compile_visible_score(source, "input.poentaro", instruments, visibility)
+            .map(|score| poentaro::note_spans::collect_note_spans(&score, false)),
+    )
 }
 
 pub(crate) fn list_pitch_input_spans_response(source: &str) -> ListNoteSpansResponse {
@@ -285,10 +284,17 @@ pub(crate) fn group_note_selection_response(
 
 pub(crate) fn list_lyric_spans_response(
     source: &str,
-    enabled_tracks: Option<&[String]>,
+    visibility: &ResolvedPartVisibility,
+    instruments: &[InstrumentInfo],
 ) -> ListLyricSpansResponse {
-    match list_lyric_spans_from_source(source, "input.poentaro", enabled_tracks) {
-        Ok(result) => {
+    match poentaro::filters::compile_visible_score(
+        source,
+        "input.poentaro",
+        instruments,
+        visibility,
+    ) {
+        Ok(score) => {
+            let result = poentaro::lyric_spans::collect_lyric_spans(&score);
             let spans: Vec<LyricSpanOut> = result
                 .spans
                 .into_iter()

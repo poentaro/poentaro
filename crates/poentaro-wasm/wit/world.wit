@@ -828,7 +828,7 @@ world poentaro-wasm {
     }
 
     // Phase 3, group 2 of PLAN-wit-bindgen-migration.md.
-    export list-note-spans: func(source: string, enabled-tracks: option<list<string>>) -> list-note-spans-response;
+    export list-note-spans: func(source: string, visibility: resolved-part-visibility, instruments: list<instrument-info>) -> list-note-spans-response;
 
     record lyric-span {
         source-part-index: u32,
@@ -851,7 +851,7 @@ world poentaro-wasm {
     }
 
     // Phase 3, group 2 of PLAN-wit-bindgen-migration.md.
-    export list-lyric-spans: func(source: string, enabled-tracks: option<list<string>>) -> list-lyric-spans-response;
+    export list-lyric-spans: func(source: string, visibility: resolved-part-visibility, instruments: list<instrument-info>) -> list-lyric-spans-response;
 
     record section-range {
         first-line: u32,

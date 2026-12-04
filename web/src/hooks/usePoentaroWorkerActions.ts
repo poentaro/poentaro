@@ -205,7 +205,6 @@ export function usePoentaroWorkerActions({
     notation: staffNotation.notation,
     pageLayout: previewLayout.pageLayout,
     scoreOrder: previewLayout.scoreOrder,
-    renderedTracks: state.renderedTracks,
     setDocuments: state.setDocuments,
     setNextWavUrl,
     setNextMp3Url,

@@ -122,6 +122,7 @@ export function useByteRangeSelectionCore<
   // The source byte ranges behind `selectedCells`, so the selection can be
   // re-derived when `spans` change underneath it (see the effect below).
   const selectedByteRangesRef = useRef<ByteRange[]>([])
+  const tracksEditorSelectionRef = useRef(false)
 
   const deriveSelection = useCallback(
     async (ranges: ByteRange[]) => {
@@ -133,25 +134,28 @@ export function useByteRangeSelectionCore<
     [spans, selectCellsInByteRanges],
   )
 
-  // Hiding or showing a part re-lists `spans` without that part, which
-  // renumbers every cell's part index, while the selected source text stays
-  // the same. Re-derive the cells from that text, so the highlight and "play
-  // selection" follow the parts that are visible now. Only on a change of
-  // visible parts: after a source edit the stored ranges point into the old
-  // text.
+  // Span lookups are debounced separately from painting the preview. A
+  // selection made in the editor can arrive before its new spans, including
+  // when a preset changes the IDs without changing the visible part names.
+  // Preview gestures also hold cells with no source span, so only rebuild
+  // those selections when their parts change.
   const visiblePartsKey = distinctPartAbbreviations(spans).join('\n')
   const previousVisiblePartsKeyRef = useRef(visiblePartsKey)
-  // biome-ignore lint/correctness/useExhaustiveDependencies: re-derive only when the visible parts change
   useEffect(() => {
-    if (previousVisiblePartsKeyRef.current === visiblePartsKey) return
+    const partsChanged = previousVisiblePartsKeyRef.current !== visiblePartsKey
     previousVisiblePartsKeyRef.current = visiblePartsKey
-    if (selectedByteRangesRef.current.length === 0) return
-    void deriveSelection(selectedByteRangesRef.current)
-  }, [visiblePartsKey])
+    if (
+      (tracksEditorSelectionRef.current || partsChanged) &&
+      selectedByteRangesRef.current.length > 0
+    ) {
+      void deriveSelection(selectedByteRangesRef.current)
+    }
+  }, [deriveSelection, visiblePartsKey])
 
   const handleRangeSelect = useCallback(
     async (cells: Cell[]) => {
       const newRuns = await groupSelectedCellsIntoRuns(cells, spans)
+      tracksEditorSelectionRef.current = false
       selectedByteRangesRef.current = newRuns.map(runByteRange)
       if (!editorRef.current) {
         // No mounted editor (e.g. a Synced/shared view): a caller supplying
@@ -195,6 +199,7 @@ export function useByteRangeSelectionCore<
         suppressNextEditorSelectionSyncCountRef.current -= 1
         return
       }
+      tracksEditorSelectionRef.current = true
       await deriveSelection(ranges.filter((range) => range.start !== range.end))
     },
     [deriveSelection],
@@ -202,6 +207,7 @@ export function useByteRangeSelectionCore<
 
   const applySelectionSilently = useCallback(
     (cells: Cell[], newRuns: Run[], pendingEditorEchoes = 1) => {
+      tracksEditorSelectionRef.current = false
       selectedByteRangesRef.current = newRuns.map(runByteRange)
       setSelectedCells(cells)
       setRuns(newRuns)
@@ -214,6 +220,7 @@ export function useByteRangeSelectionCore<
   )
 
   const clearSelection = useCallback(() => {
+    tracksEditorSelectionRef.current = false
     selectedByteRangesRef.current = []
     setSelectedCells([])
     setRuns([])

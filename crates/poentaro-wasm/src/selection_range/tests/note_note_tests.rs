@@ -169,7 +169,9 @@ fn resolved_note_cells_in_source(
     let source = format!(
         "metadata {{ hide resting parts : no, merge duplicate measures across parts : no }},\n\n{source}"
     );
-    let ListNoteSpansResponse::Ok { spans } = list_note_spans_response(&source, None) else {
+    let ListNoteSpansResponse::Ok { spans } =
+        list_note_spans_response(&source, &Default::default(), &[])
+    else {
         panic!("failed to compile:\n{source}");
     };
     resolved_note_cells(&spans, anchor, current)

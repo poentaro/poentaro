@@ -196,10 +196,10 @@ proptest! {
     ) {
         let generated = to_source(&score);
         let source = &generated.text;
-        let ListNoteSpansResponse::Ok { spans: note_spans } = list_note_spans_response(source, None) else {
+        let ListNoteSpansResponse::Ok { spans: note_spans } = list_note_spans_response(source, &Default::default(), &[]) else {
             return Err(TestCaseError::fail(format!("notes failed to compile:\n{source}")));
         };
-        let ListLyricSpansResponse::Ok { spans: lyric_spans } = list_lyric_spans_response(source, None) else {
+        let ListLyricSpansResponse::Ok { spans: lyric_spans } = list_lyric_spans_response(source, &Default::default(), &[]) else {
             return Err(TestCaseError::fail(format!("lyrics failed to compile:\n{source}")));
         };
         let timing_of = |start: Option<usize>| {
