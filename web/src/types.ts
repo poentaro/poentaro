@@ -73,7 +73,7 @@ export type RangeEditOperation =
   | { kind: 'shiftOctave'; delta: number }
   | { kind: 'toggleSlur' }
   | { kind: 'toggleTie' }
-  | { kind: 'addNotationMark'; mark: NotationMark }
+  | { kind: 'toggleNotationMark'; mark: NotationMark }
 
 export interface EditorHandle {
   /** Insert text at the current cursor, replacing any selection. */

@@ -170,7 +170,11 @@ self.onmessage = async (event: MessageEvent<WorkerRequest>) => {
           ? poentaroWasm().toggleRangeSlur(msg.source, ranges)
           : operation.kind === 'toggleTie'
             ? poentaroWasm().toggleRangeTie(msg.source, ranges)
-            : poentaroWasm().addNotationMark(msg.source, ranges, operation.mark)
+            : poentaroWasm().toggleNotationMark(
+                msg.source,
+                ranges,
+                operation.mark,
+              )
     postMessage({
       type: 'rangeEdited',
       id: msg.id,

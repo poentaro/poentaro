@@ -21,7 +21,7 @@ pub(super) fn toggle_range_slur(source: String, ranges: Vec<ByteRange>) -> Range
     edit_ranges(&source, ranges, poentaro::source_edit::toggle_range_slur)
 }
 
-pub(super) fn add_notation_mark(
+pub(super) fn toggle_notation_mark(
     source: String,
     ranges: Vec<ByteRange>,
     mark: NotationMark,
@@ -37,7 +37,7 @@ pub(super) fn add_notation_mark(
         NotationMark::Diminuendo => CoreMark::Diminuendo,
     };
     edit_ranges(&source, ranges, |source, ranges| {
-        poentaro::source_edit::add_notation_mark(source, ranges, mark)
+        poentaro::source_edit::toggle_notation_mark(source, ranges, mark)
     })
 }
 

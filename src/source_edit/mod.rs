@@ -13,7 +13,7 @@ mod tie_toggle;
 pub use metadata_edit::{
     parse_metadata_fields, update_metadata_field, MetadataEdit, MetadataFields,
 };
-pub use notation_mark::{add_notation_mark, NotationMark};
+pub use notation_mark::{toggle_notation_mark, NotationMark};
 pub use octave_shift::{shift_part_octave, shift_range_octave};
 pub use pitch_reentry::{
     pitch_input_playback_source, pitch_input_tone, reenter_pitch, reenter_rest,

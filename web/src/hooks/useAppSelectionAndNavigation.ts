@@ -228,7 +228,7 @@ export function useAppSelectionAndNavigation(
     (ranges: EditorSelection[], operation: RangeEditOperation) => {
       void editRange(ranges, operation).then(
         ({ source, ranges: newRanges }) => {
-          if (operation.kind === 'addNotationMark' && newRanges.length === 0)
+          if (operation.kind === 'toggleNotationMark' && newRanges.length === 0)
             return
           if (noteSelectionCells.length > 0) {
             applyNoteSelectionSilently(

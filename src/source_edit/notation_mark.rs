@@ -1,19 +1,13 @@
 use itertools::Itertools;
 
 use super::range_edit::{overlaps_any, ByteRange, RangeEditResult, SourceEdit};
-use crate::ast::parsed::{
-    ParsedDocument, ParsedMeasureSlot, ParsedTimedTrack, ParsedTrack, PartMark, ScoreEvent,
-};
+use crate::ast::parsed::{ParsedMeasureSlot, ParsedTimedTrack, ParsedTrack, PartMark, ScoreEvent};
 use crate::error::{Span, Spanned};
-use crate::parser::{
-    self,
-    score::{
-        directive_keyword::{
-            classify_directive_token, tokenize_directive_tokens, DirectiveKey, DirectiveToken,
-        },
-        measure_group,
-    },
-};
+use crate::parser;
+
+#[path = "notation_mark_tempo.rs"]
+mod tempo;
+use tempo::tempo_edit;
 
 #[derive(Clone, Copy)]
 pub enum NotationMark {
@@ -26,9 +20,8 @@ pub enum NotationMark {
     Diminuendo,
 }
 
-/// Adds marks to written notes, or starts a tempo change at the first selected
-/// measure. Existing marks and tempo instructions are preserved.
-pub fn add_notation_mark(
+/// Adds or removes a notation mark using the current selection.
+pub fn toggle_notation_mark(
     source: &str,
     ranges: &[ByteRange],
     mark: NotationMark,
@@ -43,10 +36,27 @@ pub fn add_notation_mark(
 
     if matches!(mark, NotationMark::Crescendo | NotationMark::Diminuendo) {
         let mut endpoints = std::collections::HashSet::new();
-        let edits = parsed
-            .tracks
-            .iter()
-            .filter_map(|ParsedTrack::Timed(track)| hairpin_edits(source, track, ranges, mark))
+        let tracks = parsed.tracks.iter().map(|ParsedTrack::Timed(track)| track);
+        let existing = tracks
+            .clone()
+            .flat_map(|track| {
+                selected_hairpins(
+                    source,
+                    track,
+                    ranges,
+                    matches!(mark, NotationMark::Crescendo),
+                )
+            })
+            .collect_vec();
+        let pairs = if existing.is_empty() {
+            tracks
+                .filter_map(|track| hairpin_edits(source, track, ranges, mark))
+                .collect_vec()
+        } else {
+            existing
+        };
+        let edits = pairs
+            .into_iter()
             .filter(|[start, end]| {
                 // Follow parts can share the same written notes.
                 if endpoints.contains(&start.span.start) || endpoints.contains(&end.span.start) {
@@ -82,6 +92,14 @@ pub fn add_notation_mark(
         })
         .unique_by(|edit| edit.span.start)
         .collect_vec();
+    let edits = if edits.iter().any(|edit| edit.span.start == edit.span.end) {
+        edits
+            .into_iter()
+            .filter(|edit| edit.span.start == edit.span.end)
+            .collect()
+    } else {
+        edits
+    };
     RangeEditResult::from_edits(source, ranges, edits)
 }
 
@@ -109,17 +127,30 @@ fn suffix_edit(
     if !text.starts_with(|ch: char| ch.is_ascii_digit()) {
         return None;
     }
-    let suffix = match (mark, &event.value) {
-        (NotationMark::Fermata, ScoreEvent::Note(note)) if note.fermata.is_none() => "^",
-        (NotationMark::Fermata, ScoreEvent::Rest(rest))
-            if rest.fermata.is_none() && written_rest(source, event) =>
-        {
-            "^"
+    let (suffix, marked) = match (mark, &event.value) {
+        (NotationMark::Fermata, ScoreEvent::Note(note)) => ('^', note.fermata.is_some()),
+        (NotationMark::Fermata, ScoreEvent::Rest(rest)) if written_rest(source, event) => {
+            ('^', rest.fermata.is_some())
         }
-        (NotationMark::Accent, ScoreEvent::Note(note)) if !note.accent => ">",
+        (NotationMark::Accent, ScoreEvent::Note(note)) => ('>', note.accent),
         _ => return None,
     };
-    Some(insert_at(event.span.end, suffix))
+    if !marked {
+        return Some(insert_at(event.span.end, suffix.to_string()));
+    }
+    let mut stripped = String::new();
+    let mut chars = text.chars().peekable();
+    while let Some(ch) = chars.next() {
+        if ch != suffix {
+            stripped.push(ch);
+        } else if suffix == '^' && chars.next_if_eq(&'+').is_some() {
+            while chars.next_if(char::is_ascii_digit).is_some() {}
+        }
+    }
+    Some(SourceEdit {
+        span: event.span,
+        replacement: stripped,
+    })
 }
 
 fn breath_edit(
@@ -142,11 +173,11 @@ fn breath_edit(
     {
         end = end.max(event.span.end);
     }
-    if matches!(
-        following.peek().map(|event| &event.value),
-        Some(ScoreEvent::PartMark(PartMark::Breath))
-    ) {
-        return None;
+    if let Some(mark) = following
+        .take_while(|event| matches!(event.value, ScoreEvent::PartMark(_)))
+        .find(|event| matches!(event.value, ScoreEvent::PartMark(PartMark::Breath)))
+    {
+        return Some(remove_token(source, mark.span));
     }
     let next = source.get(end..)?.chars().next();
     let text = if next.is_some_and(|ch| !ch.is_whitespace()) {
@@ -155,6 +186,65 @@ fn breath_edit(
         " !breath"
     };
     Some(insert_at(end, text))
+}
+
+fn remove_token(source: &str, span: Span) -> SourceEdit {
+    let before = source
+        .get(..span.start)
+        .and_then(|text| text.chars().next_back());
+    let after = source.get(span.end..).and_then(|text| text.chars().next());
+    let span = match (before, after) {
+        (Some(' ' | '\t'), Some(' ' | '\t' | '\r' | '\n') | None) => {
+            Span::new(span.start - 1, span.end)
+        }
+        (Some('(' | '{'), Some(' ' | '\t')) => Span::new(span.start, span.end + 1),
+        _ => span,
+    };
+    SourceEdit {
+        span,
+        replacement: String::new(),
+    }
+}
+
+fn selected_hairpins(
+    source: &str,
+    track: &ParsedTimedTrack,
+    ranges: &[ByteRange],
+    crescendo: bool,
+) -> Vec<[SourceEdit; 2]> {
+    let mut open = None;
+    let mut selected = false;
+    track
+        .measure_slots
+        .iter()
+        .filter_map(|slot| match slot {
+            ParsedMeasureSlot::Real { events } => Some(events),
+            ParsedMeasureSlot::EmptyNote { .. } => None,
+        })
+        .flatten()
+        .filter_map(|event| match event.value {
+            ScoreEvent::PartMark(PartMark::Start {
+                crescendo: direction,
+            }) => {
+                open = (direction == crescendo).then_some(event.span);
+                selected = overlaps_any(ranges, event.span);
+                None
+            }
+            ScoreEvent::PartMark(PartMark::End) => {
+                let start = open.take()?;
+                (selected || overlaps_any(ranges, event.span)).then(|| {
+                    [
+                        remove_token(source, start),
+                        remove_token(source, event.span),
+                    ]
+                })
+            }
+            _ => {
+                selected |= overlaps_any(ranges, event.span);
+                None
+            }
+        })
+        .collect()
 }
 
 fn hairpin_edits(
@@ -246,72 +336,6 @@ fn hairpin_edits(
         " !end"
     };
     Some([insert_at(start, start_text), insert_at(end, end_text)])
-}
-
-fn tempo_edit(
-    source: &str,
-    ranges: &[ByteRange],
-    parsed: ParsedDocument,
-    mark: NotationMark,
-) -> Option<RangeEditResult> {
-    let score_text = parser::read_document(source, &[]).score;
-    let groups = measure_group::collect_groups(&score_text.text);
-    let score = crate::grouper::group(parsed).ok()?;
-    let (index, measure) = score
-        .measures
-        .iter()
-        .enumerate()
-        .find(|(_, measure)| overlaps_any(ranges, measure.source_span))?;
-    let group = groups.get(index)?;
-    let (line, offset) = group.first()?;
-    let has_directives = measure_group::directive_line_count(group) == 1;
-    if has_directives
-        && tokenize_directive_tokens(line)
-            .ok()?
-            .iter()
-            .any(|(token, _)| {
-                matches!(
-                    classify_directive_token(token),
-                    Some(DirectiveToken::Assignment {
-                        key: DirectiveKey::Tempo,
-                        ..
-                    })
-                )
-            })
-    {
-        return None;
-    }
-    let fixed_bpm = score
-        .measures
-        .iter()
-        .take(index + 1)
-        .rev()
-        .find_map(|measure| measure.bpm)?;
-    let bpm = measure
-        .playback_tempo
-        .map_or(f64::from(fixed_bpm), |tempo| tempo.bpm_at(0.0));
-    let (direction, ratio) = match mark {
-        NotationMark::Ritardando => ("rit", 0.8),
-        NotationMark::Accelerando => ("accel", 1.2),
-        _ => return None,
-    };
-    let target = (bpm * ratio).round().clamp(4.0, 60_000_000.0);
-    if (direction == "rit" && target >= bpm) || (direction == "accel" && target <= bpm) {
-        return None;
-    }
-    let offset = score_text.offset + offset;
-    let directive = format!("tempo={direction}:{target}/4");
-    let insertion = if has_directives {
-        format!("{directive} ")
-    } else {
-        let indentation = source.get(..offset)?.rsplit('\n').next()?;
-        format!("{directive}\n{indentation}")
-    };
-    Some(RangeEditResult::from_edits(
-        source,
-        ranges,
-        vec![insert_at(offset, insertion)],
-    ))
 }
 
 #[cfg(test)]

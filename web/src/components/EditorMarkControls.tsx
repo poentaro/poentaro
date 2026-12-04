@@ -8,7 +8,7 @@ import { TieIcon } from './TieIcon'
 
 const notationMarks = {
   fermata: {
-    label: 'Add fermata',
+    label: 'Toggle fermata',
     icon: (
       <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true">
         <path
@@ -22,7 +22,7 @@ const notationMarks = {
     ),
   },
   breath: {
-    label: 'Add breath mark',
+    label: 'Toggle breath mark',
     icon: (
       <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true">
         <path
@@ -33,7 +33,7 @@ const notationMarks = {
     ),
   },
   accent: {
-    label: 'Add accent',
+    label: 'Toggle accent',
     icon: (
       <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true">
         <path
@@ -47,7 +47,7 @@ const notationMarks = {
     ),
   },
   crescendo: {
-    label: 'Add crescendo',
+    label: 'Toggle crescendo',
     icon: (
       <svg width="20" height="14" viewBox="0 0 20 14" aria-hidden="true">
         <path
@@ -60,7 +60,7 @@ const notationMarks = {
     ),
   },
   diminuendo: {
-    label: 'Add diminuendo',
+    label: 'Toggle diminuendo',
     icon: (
       <svg width="20" height="14" viewBox="0 0 20 14" aria-hidden="true">
         <path
@@ -73,11 +73,11 @@ const notationMarks = {
     ),
   },
   ritardando: {
-    label: 'Add ritardando (rit.)',
+    label: 'Toggle ritardando (rit.)',
     icon: <span aria-hidden="true">rit.</span>,
   },
   accelerando: {
-    label: 'Add accelerando (accel.)',
+    label: 'Toggle accelerando (accel.)',
     icon: <span aria-hidden="true">accel.</span>,
   },
 } satisfies Record<NotationMark, { label: string; icon: ReactNode }>
@@ -128,7 +128,7 @@ export function EditorMarkControls({
           disabled={readOnly || ranges === null}
           onClick={() => {
             if (ranges === null) return
-            onEditSelection(ranges, { kind: 'addNotationMark', mark })
+            onEditSelection(ranges, { kind: 'toggleNotationMark', mark })
           }}
         />
       ))}

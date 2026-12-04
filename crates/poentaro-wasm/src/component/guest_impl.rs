@@ -244,7 +244,7 @@ impl Guest for Component {
         shift_range_octave(source: String, ranges: Vec<ByteRange>, delta: i32) -> RangeEditResponse;
         toggle_range_slur(source: String, ranges: Vec<ByteRange>) -> RangeEditResponse;
         toggle_range_tie(source: String, ranges: Vec<ByteRange>) -> RangeEditResponse;
-        add_notation_mark(source: String, ranges: Vec<ByteRange>, mark: NotationMark) -> RangeEditResponse;
+        toggle_notation_mark(source: String, ranges: Vec<ByteRange>, mark: NotationMark) -> RangeEditResponse;
     }
 
     fn format_score(source: String) -> String {
