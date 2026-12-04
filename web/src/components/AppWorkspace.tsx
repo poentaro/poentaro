@@ -8,6 +8,7 @@ import { staffClefFor } from '../worker/staffClef'
 import type { AppWorkspaceProps } from './AppWorkspace.types'
 import { EditMetadataModal } from './EditMetadataModal'
 import { Editor } from './Editor'
+import { EditorMarkControls } from './EditorMarkControls'
 import { EditorToolbarButton } from './EditorToolbarButton'
 import { EditPartsModal } from './EditPartsModal'
 import { FileLoadingIndicator } from './FileLoadingIndicator'
@@ -19,9 +20,8 @@ import { PreviewFullscreenButton } from './PreviewFullscreenButton'
 import { PartFocusEditor } from './partFocus/PartFocusEditor'
 import { type FocusedPart, PartFocusMenu } from './partFocus/PartFocusMenu'
 import { ScoreOrderToggle } from './ScoreOrderToggle'
-import { SlurIcon } from './SlurIcon'
-import { TieIcon } from './TieIcon'
 import { useScoreInputControls as useScoreInput } from './useScoreInputControls'
+
 export function AppWorkspace(props: AppWorkspaceProps) {
   const {
     editorCollapsed,
@@ -217,27 +217,10 @@ export function AppWorkspace(props: AppWorkspaceProps) {
                           })
                         }}
                       />
-                      <EditorToolbarButton
-                        label="Slur/Unslur"
-                        icon={<SlurIcon size={14} />}
-                        disabled={selectionByteRanges === null}
-                        onClick={() => {
-                          if (selectionByteRanges === null) return
-                          handleEditSelection(selectionByteRanges, {
-                            kind: 'toggleSlur',
-                          })
-                        }}
-                      />
-                      <EditorToolbarButton
-                        label="Tie/Untie"
-                        icon={<TieIcon size={14} />}
-                        disabled={selectionByteRanges === null}
-                        onClick={() => {
-                          if (selectionByteRanges === null) return
-                          handleEditSelection(selectionByteRanges, {
-                            kind: 'toggleTie',
-                          })
-                        }}
+                      <EditorMarkControls
+                        ranges={selectionByteRanges}
+                        readOnly={readOnly}
+                        onEditSelection={handleEditSelection}
                       />
                     </Tooltip.Provider>
                   }

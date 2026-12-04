@@ -8,7 +8,7 @@ const SINGLE_MEASURE_SOURCE = [
   'parts ["Melody": notes, "Bass": notes],',
   '',
   'score """',
-  '    (bpm=120 key=C4 time=4/4)',
+  '    bpm=100 key=C4 time=4/4',
   '    [Melody] 1 2 3 4',
   '    [Bass] 5 6 7 1',
   '    """,',

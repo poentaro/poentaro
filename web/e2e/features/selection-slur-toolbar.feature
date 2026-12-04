@@ -2,7 +2,7 @@ Feature: Slur or unslur the selected range from the editor toolbar
 
   Scenario: Slur/Unslur wraps the selected notes in a slur
     Given the single-measure melody-bass fixture is loaded
-    When I select "2 3" on the Melody line
+    When I precisely select "2 3" on the Melody line
     And I click the "Slur/Unslur" editor toolbar button
     Then the editor source contains "[Melody] 1 (2 3) 4"
     And the stored source contains "[Melody] 1 (2 3) 4"
@@ -10,7 +10,7 @@ Feature: Slur or unslur the selected range from the editor toolbar
 
   Scenario: Clicking Slur/Unslur again removes the slur it just added
     Given the single-measure melody-bass fixture is loaded
-    When I select "2 3" on the Melody line
+    When I precisely select "2 3" on the Melody line
     And I click the "Slur/Unslur" editor toolbar button
     And I click the "Slur/Unslur" editor toolbar button
     Then the editor source contains "[Melody] 1 2 3 4"

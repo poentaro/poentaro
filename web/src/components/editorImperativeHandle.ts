@@ -91,6 +91,7 @@ export function createEditorImperativeHandle(
       // `buildMonacoSelections` needs below only works once the model
       // already reflects `newSource`. Deliberately no `endCursorState` here;
       // see the doc comment on `EditorHandle.replaceContentWithSelections`.
+      ed.pushUndoStop()
       ed.executeEdits('replaceContentWithSelections', [
         {
           range: model.getFullModelRange(),
@@ -98,6 +99,8 @@ export function createEditorImperativeHandle(
           forceMoveMarkers: true,
         },
       ])
+
+      ed.pushUndoStop()
 
       if (ranges.length === 0) return
 
