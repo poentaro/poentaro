@@ -151,11 +151,6 @@ Given(
   },
 )
 
-When('I open the Edit part as stream menu', async ({ page }) => {
-  await page.click(MENU_BUTTON)
-  await expect(page.getByTestId('part-focus-part-item').first()).toBeVisible()
-})
-
 When(
   'I choose part {string} from the Edit part as stream menu',
   async ({ page }, abbreviation: string) => {
@@ -372,29 +367,3 @@ When('I press undo in the main editor', async ({ page, focusEditor }) => {
   await focusEditor()
   await page.keyboard.press('Control+z')
 })
-
-Then(
-  'the menu item for part {string} is disabled',
-  async ({ page }, abbreviation: string) => {
-    await expect(menuItem(page, abbreviation)).toHaveAttribute(
-      'data-disabled',
-      '',
-    )
-  },
-)
-
-Then(
-  'the menu item for part {string} is enabled',
-  async ({ page }, abbreviation: string) => {
-    await expect(menuItem(page, abbreviation)).not.toHaveAttribute(
-      'data-disabled',
-    )
-  },
-)
-
-Then(
-  'the menu item for part {string} explains {string}',
-  async ({ page }, abbreviation: string, reason: string) => {
-    await expect(menuItem(page, abbreviation)).toContainText(reason)
-  },
-)

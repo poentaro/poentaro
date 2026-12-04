@@ -1443,6 +1443,7 @@ world poentaro-wasm {
 
     variant extract-part-stream-response {
         ok(part-stream),
+        written-lines(string),
         err(part-stream-failure),
     }
 
@@ -1464,6 +1465,8 @@ world poentaro-wasm {
     // Re-bars `edited-stream` into the part's measures; pure, so the
     // editor calls it on every keystroke and uses `source` only on Apply.
     export apply-part-stream: func(source: string, abbreviation: string, edited-stream: string) -> part-stream-apply-result;
+    // Replaces only the contents of the part’s written lines, in place.
+    export apply-written-part-lines: func(source: string, abbreviation: string, text: string) -> part-stream-apply-result;
 
     // `part_stream::StreamTextEdit`: replace `span` (UTF-8 byte offsets of
     // the edited stream) with `replacement`.

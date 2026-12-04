@@ -17,13 +17,13 @@ use super::{
 };
 
 /// Replace `span` of the source with `replacement`.
-struct SourceEdit {
+pub(super) struct SourceEdit {
     span: Span,
     replacement: String,
 }
 
 impl SourceEdit {
-    fn new(start: usize, end: usize, replacement: impl Into<String>) -> Self {
+    pub(super) fn new(start: usize, end: usize, replacement: impl Into<String>) -> Self {
         Self {
             span: Span::new(start, end),
             replacement: replacement.into(),
@@ -285,7 +285,7 @@ struct LoadedPart {
     part: EditablePart,
 }
 
-fn refused(error: &PartStreamError) -> PartStreamApplyResult {
+pub(super) fn refused(error: &PartStreamError) -> PartStreamApplyResult {
     PartStreamApplyResult {
         source: None,
         diagnostics: vec![StreamDiagnostic {
@@ -380,7 +380,7 @@ fn insert_line(source: &str, measure: &ScoreMeasure, part_index: usize, line: &s
     }
 }
 
-fn splice(source: &str, edits: Vec<SourceEdit>) -> String {
+pub(super) fn splice(source: &str, edits: Vec<SourceEdit>) -> String {
     let mut result = String::with_capacity(source.len());
     let mut cursor = 0;
     for edit in edits.into_iter().sorted_by_key(|edit| edit.span.start) {

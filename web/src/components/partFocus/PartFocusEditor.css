@@ -63,11 +63,6 @@
   flex-wrap: wrap;
 }
 
-.part-focus-menu-item[data-disabled] {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-
 .part-focus-menu-kind {
   margin-left: auto;
   color: var(--muted);

@@ -28,6 +28,7 @@ mod lyrics;
 mod recorded_rhythm;
 #[cfg(all(test, feature = "midi"))]
 mod recorded_rhythm_tests;
+mod recovery;
 mod selection;
 mod split;
 #[cfg(test)]
@@ -44,6 +45,7 @@ pub use focus::{part_focus_measures, FocusMeasure};
 pub use format::{format_part_stream, FormattedPartStream, StreamCursor, StreamTextEdit};
 #[cfg(feature = "midi")]
 pub use recorded_rhythm::RecordedRhythmTake;
+pub use recovery::{apply_written_part_lines, extract_written_part_lines};
 pub use selection::{part_stream_ranges_to_source, source_ranges_to_part_stream};
 
 /// A follow part's measure that it doesn't write, so it copies its target.

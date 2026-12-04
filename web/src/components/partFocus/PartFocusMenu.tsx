@@ -11,6 +11,7 @@ const LABEL = 'Edit part as stream'
 export interface FocusedPart {
   part: StreamablePart
   stream: string
+  writtenLines: boolean
   initialCursorOffset: number | undefined
 }
 
@@ -21,8 +22,8 @@ interface PartFocusMenuProps {
 }
 
 /** The editor toolbar's part picker for the part focus editor: every
- * declared part, in declaration order; parts Rust marks ineligible are
- * listed but disabled, with Rust's reason. */
+ * declared part, in declaration order. When re-barring is unavailable,
+ * the editor opens the part’s written lines. */
 export function PartFocusMenu({
   source,
   measureIndex,
@@ -39,12 +40,14 @@ export function PartFocusMenu({
 
   const choose = (part: StreamablePart) => {
     const response = poentaroWasm().extractPartStream(source, part.abbreviation)
-    if (response.tag !== 'ok') return
+    if (response.tag === 'err') return
     onChoose({
       part,
-      stream: response.val.text,
+      writtenLines: response.tag === 'written-lines',
+      stream:
+        response.tag === 'written-lines' ? response.val : response.val.text,
       initialCursorOffset:
-        measureIndex === undefined
+        measureIndex === undefined || response.tag === 'written-lines'
           ? undefined
           : response.val.measureStarts[measureIndex],
     })
@@ -88,7 +91,6 @@ export function PartFocusMenu({
           <ResponsiveMenu.Item
             key={part.abbreviation}
             className="export-menu-item part-focus-menu-item"
-            disabled={part.ineligibleReason !== undefined}
             onSelect={() => choose(part)}
             data-testid="part-focus-part-item"
             data-abbreviation={part.abbreviation}

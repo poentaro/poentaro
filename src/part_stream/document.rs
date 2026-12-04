@@ -159,7 +159,8 @@ impl ScoreDocument {
 
 /// The declared parts of `source`, even when its score can't be loaded.
 pub(super) fn declarations_of(source: &str) -> Vec<PartDecl> {
-    read_document(source, &[]).declarations
+    let read = read_document(source, &[]);
+    crate::parser::alternative_lines::with_alternative_lines(read.declarations, &read.score.text)
 }
 
 fn group_start(group: &[(String, usize)]) -> usize {
