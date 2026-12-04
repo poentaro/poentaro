@@ -100,6 +100,13 @@ export function usePitchEntry({
     setCursor(previous.cursor)
   }
 
+  const previewPitch = (value: ReentryPitch) => {
+    const measure = current?.measureIndex ?? pitchEnd
+    if (measure === undefined) return
+    const midi = poentaroWasm().pitchInputTone(source, part, measure, value)
+    if (midi !== undefined) playTone(midi)
+  }
+
   const handleKey = (key: string) => {
     if (key === 'arrowleft' || key === 'arrowright') {
       setCursor((position) =>
@@ -117,11 +124,7 @@ export function usePitchEntry({
     } else if (Object.hasOwn(keyboard.keys, key)) {
       const value = keyboard.keys[key]
       if (!value) return false
-      const measure = current?.measureIndex ?? pitchEnd
-      if (measure !== undefined) {
-        const midi = poentaroWasm().pitchInputTone(source, part, measure, value)
-        if (midi !== undefined) playTone(midi)
-      }
+      previewPitch(value)
       pitch(value)
     } else return false
     return true
@@ -163,6 +166,7 @@ export function usePitchEntry({
       return true
     },
     handleKey,
+    previewPitch,
     selectNote,
   }
 }

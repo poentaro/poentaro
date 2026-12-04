@@ -4,7 +4,6 @@ import type {
   PartDeclaration,
   PitchInputPreview,
   PitchStep,
-  RhythmBlocker,
 } from '../poentaroWasm'
 import { MetronomeToggleButton } from './MetronomeToggleButton'
 import { PitchTakePreview } from './PitchTakePreview'
@@ -19,7 +18,6 @@ interface ScoreInputSetupProps {
   onMetronomeChange: (enabled: boolean) => void
   preview: PitchInputPreview | undefined
   pitchTarget: PitchStep | undefined
-  rhythmBlocker: RhythmBlocker | undefined
   disabled: boolean
   onStart: () => void
 }
@@ -34,7 +32,6 @@ export function ScoreInputSetup({
   onMetronomeChange,
   preview,
   pitchTarget,
-  rhythmBlocker,
   disabled,
   onStart,
 }: ScoreInputSetupProps) {
@@ -61,11 +58,6 @@ export function ScoreInputSetup({
           label={rhythm ? 'Written rhythm' : 'Pitch preview'}
         />
       )}
-      {rhythmBlocker && (
-        <p role="status" className="score-input-position">
-          {rhythmBlocker.message}
-        </p>
-      )}
       <div className="score-input-actions">
         <Dialog.Close className="preview-export-btn">Cancel</Dialog.Close>
         <button
@@ -80,11 +72,7 @@ export function ScoreInputSetup({
               aria-hidden="true"
             />
           )}
-          {rhythmBlocker?.canReplaceGroups
-            ? 'Record and replace groups'
-            : rhythm
-              ? 'Record'
-              : 'Start'}
+          {rhythm ? 'Record' : 'Start'}
         </button>
       </div>
     </>

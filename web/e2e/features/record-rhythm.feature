@@ -40,3 +40,23 @@ Feature: Record Rhythm
     And I start recording
     And I tap Space 2 times after the count-in
     Then the captured rhythm preview is shown
+
+  Scenario: Playing a captured rhythm follows the cursor across systems
+    Given "the two-part rhythm practice score" is loaded
+    When I select both measures for rhythm recording
+    Then the play-measure button becomes enabled once the soundfont loads
+    When I open the "Record Rhythm" dialog
+    And I start recording
+    And I tap Space 1 times after the count-in
+    And I stop recording
+    Then playing the rhythm scrolls to the active cursor
+
+  Scenario: A slur across the selection edge allows recording and applying
+    Given "a score with a slur across two measures" is loaded
+    When I plain-click the bar number for measure 0
+    Then the play-measure button becomes enabled once the soundfont loads
+    When I open the "Record Rhythm" dialog
+    And I start recording
+    And I tap Space 1 times after the count-in
+    And I stop recording
+    Then I can apply the take across the slur

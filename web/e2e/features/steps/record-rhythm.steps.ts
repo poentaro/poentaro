@@ -1,5 +1,8 @@
 import type { Page } from '@playwright/test'
 import { expect } from '@playwright/test'
+import { PLAYBACK_CURSOR_FILL } from '../../../src/components/usePlaybackCursor'
+import { rectVariantSelector, tagSelector } from '../../../src/dataAttributes'
+import { clickThenStableClick } from '../../rangeSelectHelpers'
 import { Given, Then, When } from './fixtures'
 
 /** The user's "Rhythm practice" score, one measure per system so each
@@ -39,6 +42,10 @@ const ALTERNATIVE_LYRIC_LINE = [
 
 const SCORES: Record<string, string> = {
   'the two-part rhythm practice score': RHYTHM_PRACTICE,
+  'a score with a slur across two measures': RHYTHM_PRACTICE.replace(
+    '[M] 1 2 3 4',
+    '[M] 1 2 3 (4',
+  ).replace('[M] 5 6 7', '[M] 5) 6 7'),
   'a score with a slurred melody': RHYTHM_PRACTICE.replace(
     '1 2 3 4',
     '(1 2) 3 4',
@@ -129,4 +136,58 @@ Then(
 
 When('I stop recording', async ({ page }) => {
   await page.getByRole('dialog').getByRole('button', { name: 'Stop' }).click()
+})
+
+When('I select both measures for rhythm recording', async ({ page }) => {
+  const barNumber = (index: number) =>
+    page.locator(
+      `${tagSelector('bar-number', { index })} > ${rectVariantSelector('bar-number-click-target')}`,
+    )
+  await clickThenStableClick(page, barNumber(0), barNumber(1))
+})
+
+Then('playing the rhythm scrolls to the active cursor', async ({ page }) => {
+  const dialog = page.getByRole('dialog', { name: 'Record Rhythm' })
+  const preview = dialog.getByRole('figure', { name: 'Captured rhythm' })
+  const rects = preview.locator(rectVariantSelector('playback-cursor-rect'))
+  await expect(rects.first()).toBeAttached()
+  const continuationIndex = await rects.evaluateAll(
+    (elements) =>
+      elements
+        .map((element, index) => ({
+          index,
+          y: element.getBoundingClientRect().top,
+        }))
+        .sort((a, b) => b.y - a.y)[0]?.index,
+  )
+  if (continuationIndex === undefined)
+    throw new Error('No rhythm cursor targets')
+  const continuation = rects.nth(continuationIndex)
+  const cursor = rects.and(preview.locator(`[fill="${PLAYBACK_CURSOR_FILL}"]`))
+  const rectHeight = await continuation.evaluate(
+    (element) => element.getBoundingClientRect().height,
+  )
+  await preview.evaluate((element, height) => {
+    element.style.maxHeight = `${height + 16}px`
+    element.scrollTop = 0
+  }, rectHeight)
+  await expect(continuation).not.toBeInViewport({ ratio: 0.95 })
+
+  await dialog.getByRole('button', { name: 'Play rhythm' }).click()
+  await expect(continuation).toHaveAttribute('fill', PLAYBACK_CURSOR_FILL)
+  await expect(continuation).toBeInViewport({ ratio: 0.95 })
+  expect(
+    await preview.evaluate((element) => element.scrollTop),
+  ).toBeGreaterThan(0)
+
+  await dialog.getByRole('button', { name: 'Stop rhythm' }).click()
+  await expect(cursor).toHaveCount(0)
+})
+
+Then('I can apply the take across the slur', async ({ page }) => {
+  const dialog = page.getByRole('dialog', { name: 'Record Rhythm' })
+  await dialog
+    .getByRole('button', { name: 'Apply Rhythm', exact: true })
+    .click()
+  await expect(dialog).toBeHidden()
 })

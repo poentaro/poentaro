@@ -33,6 +33,8 @@ export interface ScoreInputSelection {
   enterPitches?: boolean
 }
 
+const FIRST_BEAT_EARLY_TAP_SECONDS = 0.05
+
 interface ScoreInputDialogProps {
   selection: ScoreInputSelection
   editorPane: HTMLElement | null
@@ -94,16 +96,6 @@ export function ScoreInputDialog({
   const [grid, setGrid] = useState<RhythmGrid>('sixteenth')
   const [taps, setTaps] = useState<number[]>([])
   const [error, setError] = useState('')
-  const rhythmBlocker = useMemo(() => {
-    if (!ready || !rhythm || !part || !range) return
-    return poentaroWasm().recordedRhythmBlocker(
-      source,
-      part,
-      range.start,
-      range.end,
-    )
-  }, [ready, rhythm, source, part, range])
-  const replaceGroups = rhythmBlocker?.canReplaceGroups ?? false
   const apply: typeof onApply = (...args) => {
     const failure = onApply(...args)
     if (failure) setError(failure)
@@ -162,7 +154,6 @@ export function ScoreInputDialog({
 
   const start = () => {
     if (rhythm && range) {
-      if (rhythmBlocker && !replaceGroups) return
       setTaps([])
       heardAudio.current = false
       tapSound.prepare()
@@ -183,8 +174,8 @@ export function ScoreInputDialog({
   const recordTap = () => {
     if (!audio || audio.paused) return
     const onset = audio.currentTime - countIn
-    if (onset < 0) return
-    setTaps((previous) => [...previous, onset])
+    if (onset < -FIRST_BEAT_EARLY_TAP_SECONDS) return
+    setTaps((previous) => [...previous, Math.max(0, onset)])
     tapSound.play()
   }
 
@@ -196,9 +187,8 @@ export function ScoreInputDialog({
       lastMeasure: range.end,
       onsetsSeconds: Float64Array.from(taps),
       grid,
-      replaceGroups,
     })
-  }, [rhythm, phase, range, taps, source, part, grid, replaceGroups])
+  }, [rhythm, phase, range, taps, source, part, grid])
 
   return (
     <Dialog.Root open modal={!pane} onOpenChange={cancel.request}>
@@ -281,10 +271,7 @@ export function ScoreInputDialog({
                   onMetronomeChange={onMetronomeChange}
                   preview={writtenPreview}
                   pitchTarget={pitchEntry.setupTarget}
-                  rhythmBlocker={rhythmBlocker}
-                  disabled={
-                    !part || !ready || (!!rhythmBlocker && !replaceGroups)
-                  }
+                  disabled={!part || !ready}
                   onStart={start}
                 />
               )}

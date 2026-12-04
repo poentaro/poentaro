@@ -1,4 +1,4 @@
-use crate::ast::grouped::{GroupedNote, MultiPartMeasure, NoteEvent, Score};
+use crate::ast::grouped::{GroupedNote, NoteEvent, Score};
 use crate::ast::parsed::Accidental;
 use crate::source_edit::{ByteRange, RecordedRhythmEvent, RecordedRhythmEventKind};
 use itertools::Itertools;
@@ -7,11 +7,19 @@ pub struct RecordedRhythmTake {
     pub source: String,
     pub onsets: Vec<Vec<ByteRange>>,
     pub playback: RhythmPlayback,
+    pub(super) timeline: crate::midi::PlaybackTimeline,
 }
 
 pub struct RhythmPlayback {
     pub onsets_seconds: Vec<f64>,
     pub duration_seconds: f64,
+}
+
+#[derive(Default)]
+pub struct RecordedRhythmPreview {
+    pub documents: Vec<crate::renderer::new_types::SvgDocument>,
+    pub latest_onset: Option<crate::note_spans::NoteSourceSpan>,
+    pub timings: Vec<crate::midi::NoteTiming>,
 }
 
 impl RecordedRhythmTake {
@@ -23,20 +31,17 @@ impl RecordedRhythmTake {
         first_measure: usize,
         last_measure: usize,
     ) -> Option<Vec<crate::renderer::new_types::SvgDocument>> {
-        self.preview_with_latest_onset(part, first_measure, last_measure)
-            .map(|(documents, _)| documents)
+        self.preview_with_playback(part, first_measure, last_measure)
+            .map(|preview| preview.documents)
     }
 
-    /// Return the engraving and the SVG identity of the latest attack.
-    pub fn preview_with_latest_onset(
+    /// Return the engraving, cursor timings, and SVG identity of the latest attack.
+    pub fn preview_with_playback(
         &self,
         part: &str,
         first_measure: usize,
         last_measure: usize,
-    ) -> Option<(
-        Vec<crate::renderer::new_types::SvgDocument>,
-        Option<crate::note_spans::NoteSourceSpan>,
-    )> {
+    ) -> Option<RecordedRhythmPreview> {
         let mut latest_start = self
             .onsets
             .last()
@@ -65,85 +70,25 @@ impl RecordedRhythmTake {
         let mut range =
             crate::midi::build_measure_range_score(&score, first_measure, last_measure)?;
         crate::filters::apply_track_filter(&mut range, Some(&[part.to_owned()]));
-        let latest_onset = latest_start.and_then(|start| {
+        let mut latest_onset = latest_start.and_then(|start| {
             crate::note_spans::collect_note_spans(&range, false)
                 .spans
                 .into_iter()
                 .find(|span| span.start == Some(start))
         });
-        let documents =
-            crate::document_render::render_rhythm_preview(&mut range, first_measure).ok()?;
-        Some((documents, latest_onset))
+        let (documents, timings) = crate::document_render::render_rhythm_preview(
+            &mut range,
+            first_measure,
+            &self.timeline,
+            &mut latest_onset,
+        )
+        .ok()?;
+        Some(RecordedRhythmPreview {
+            documents,
+            latest_onset,
+            timings,
+        })
     }
-}
-
-pub struct RecordedRhythmBlocker {
-    pub message: &'static str,
-    pub can_replace_groups: bool,
-}
-
-/// Chords and connections that cross the selection edge always block a take.
-/// Slurs and tuplets contained in the selection can be replaced with consent.
-pub fn recorded_rhythm_blocker(
-    score: &Score,
-    part: &str,
-    range: std::ops::RangeInclusive<usize>,
-) -> Option<RecordedRhythmBlocker> {
-    let before = part_events(score.measures.get(..*range.start())?, part);
-    let inside = part_events(score.measures.get(range)?, part);
-    let crosses = |test: fn(&NoteEvent) -> bool| {
-        [before.last(), inside.last()]
-            .into_iter()
-            .flatten()
-            .any(|event| test(event))
-    };
-    let (message, can_replace_groups) = if inside
-        .iter()
-        .any(|event| matches!(event, NoteEvent::Chord(_) | NoteEvent::Percussion(_)))
-    {
-        (
-            "Record Rhythm can't keep the chords in these measures.",
-            false,
-        )
-    } else if crosses(|event| matches!(event, NoteEvent::Note(note) if note.tie_to_next())) {
-        (
-            "A tie crosses the edge of these measures. Include the tied note in the selection.",
-            false,
-        )
-    } else if crosses(|event| match event {
-        NoteEvent::Note(note) => note.group_continuation > 0,
-        NoteEvent::Rest(rest) => rest.group_continuation > 0,
-        _ => false,
-    }) {
-        (
-            "A slur crosses the edge of these measures. Include the whole slur in the selection.",
-            false,
-        )
-    } else if inside.iter().any(|event| match event {
-        NoteEvent::Note(note) => note.group_membership > 0 || note.tuplet.is_some(),
-        NoteEvent::Rest(rest) => rest.group_membership > 0 || rest.tuplet.is_some(),
-        _ => false,
-    }) {
-        (
-            "Applying a take will replace the existing slurs or tuplets in these measures.",
-            true,
-        )
-    } else {
-        return None;
-    };
-    Some(RecordedRhythmBlocker {
-        message,
-        can_replace_groups,
-    })
-}
-
-fn part_events<'a>(measures: &'a [MultiPartMeasure], part: &str) -> Vec<&'a NoteEvent> {
-    measures
-        .iter()
-        .flat_map(|measure| &measure.parts)
-        .filter(|row| row.name().is_some_and(|name| name == part))
-        .flat_map(|row| &row.slice().notes.events)
-        .collect()
 }
 
 /// The accent and fermata written on `note`, copied from `source` so a
@@ -341,6 +286,7 @@ fn rhythm_token(head: &str, duration: u32, suffix_marks: &str) -> String {
 pub(super) struct RhythmClock {
     /// The playback time, in seconds, of each quarter-beat boundary.
     boundaries: Vec<f64>,
+    pub(super) timeline: crate::midi::PlaybackTimeline,
 }
 
 impl RhythmClock {
@@ -368,7 +314,10 @@ impl RhythmClock {
             .chain(timeline.measure_start_ticks.last().copied())
             .map(|tick| timeline.seconds_at(tick))
             .collect_vec();
-        Some(Self { boundaries })
+        Some(Self {
+            boundaries,
+            timeline,
+        })
     }
 
     pub(super) fn score_onsets(&self, onsets: &[f64]) -> Vec<f64> {

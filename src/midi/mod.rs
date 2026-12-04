@@ -311,6 +311,7 @@ pub(crate) fn write_playback_midi(
 pub(crate) use timing::PlaybackTimeline;
 
 pub use timing_note_timings::note_timings_for_pitch_input;
+pub(crate) use timing_note_timings::rhythm_preview_cursors;
 
 pub use timing::{
     build_measure_range_score, measure_start_times_seconds, note_timings_seconds,

@@ -1,16 +1,18 @@
 import { ChevronLeftIcon, ChevronRightIcon } from '@radix-ui/react-icons'
 import { useMemo, useState } from 'react'
-import { poentaroWasm } from '../poentaroWasm'
+import { poentaroWasm, type ReentryPitch } from '../poentaroWasm'
 import { renderSvgDocument } from './PreviewSvgRenderer'
 import type { usePitchKeyboard } from './usePitchKeyboard'
 
 interface PitchKeyboardLegendProps {
   keyboard: ReturnType<typeof usePitchKeyboard>
+  onPreview: (pitch: ReentryPitch) => void
   onResume: () => void
 }
 
 export function PitchKeyboardLegend({
   keyboard,
+  onPreview,
   onResume,
 }: PitchKeyboardLegendProps) {
   const [slideDirection, setSlideDirection] = useState<'left' | 'right'>()
@@ -18,7 +20,7 @@ export function PitchKeyboardLegend({
     () =>
       Object.entries(keyboard.keys).map(([key, pitch], index) => {
         const { document, label } = poentaroWasm().renderPitchKey(pitch)
-        return { key, label, glyph: renderSvgDocument(document, index) }
+        return { key, pitch, label, glyph: renderSvgDocument(document, index) }
       }),
     [keyboard.keys],
   )
@@ -43,17 +45,23 @@ export function PitchKeyboardLegend({
         className="score-input-keyboard"
         data-slide-direction={slideDirection}
       >
-        {keys.map(({ key, label, glyph }) => (
+        {keys.map(({ key, pitch, label, glyph }) => (
           <li key={key}>
-            <kbd>{key.toUpperCase()}</kbd>
-            <span
-              key={label}
-              className="score-input-key-glyph"
-              role="img"
-              aria-label={label}
+            <button
+              type="button"
+              className="score-input-pitch-key"
+              aria-label={`Preview ${label} (${key.toUpperCase()})`}
+              onClick={() => onPreview(pitch)}
             >
-              {glyph}
-            </span>
+              <kbd>{key.toUpperCase()}</kbd>
+              <span
+                key={label}
+                className="score-input-key-glyph"
+                aria-hidden="true"
+              >
+                {glyph}
+              </span>
+            </button>
           </li>
         ))}
       </ul>

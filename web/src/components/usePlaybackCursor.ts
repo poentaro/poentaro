@@ -100,6 +100,7 @@ export function usePlaybackCursor(
   audio: HTMLAudioElement | null | undefined,
   noteTimings: NoteTiming[] | undefined,
   expanded: boolean,
+  revealNote?: (container: HTMLElement, target: SVGRectElement) => void,
 ) {
   useEffect(() => {
     const container = containerRef.current
@@ -126,6 +127,10 @@ export function usePlaybackCursor(
     const scrollIntoViewIfNeeded = (note: ActiveNote) => {
       const rect = container.querySelector<SVGRectElement>(cursorSelector(note))
       if (!rect) return
+      if (revealNote) {
+        revealNote(container, rect)
+        return
+      }
       const noteBounds = rect.getBoundingClientRect()
       const viewBounds = container.getBoundingClientRect()
       const isVisible =
@@ -194,5 +199,5 @@ export function usePlaybackCursor(
       audio.removeEventListener('ended', stop)
       stop()
     }
-  }, [containerRef, audio, noteTimings, expanded])
+  }, [containerRef, audio, noteTimings, expanded, revealNote])
 }

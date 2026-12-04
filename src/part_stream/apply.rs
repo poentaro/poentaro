@@ -9,8 +9,7 @@ use super::document::{ScoreDocument, ScoreLine, ScoreMeasure};
 use super::editable::{editable_part, EditablePart};
 #[cfg(feature = "midi")]
 use super::recorded_rhythm::{
-    normalize_recorded_rhythm, recorded_chunks, recorded_rhythm_blocker, RecordedRhythmTake,
-    RhythmClock,
+    normalize_recorded_rhythm, recorded_chunks, RecordedRhythmTake, RhythmClock,
 };
 use super::{
     find_part, PartStreamApplyResult, PartStreamError, StreamDiagnostic, StreamDiagnosticSeverity,
@@ -88,7 +87,6 @@ pub fn apply_recorded_rhythm(
     range: std::ops::RangeInclusive<usize>,
     onsets: &[f64],
     grid: u32,
-    replace_groups: bool,
 ) -> Option<RecordedRhythmTake> {
     use crate::source_edit::quantize_recorded_rhythm;
 
@@ -108,11 +106,6 @@ pub fn apply_recorded_rhythm(
         .map(|measure| measure.capacity)
         .collect_vec();
     let score = crate::compile(source, "input.poentaro", &[]).ok()?;
-    if recorded_rhythm_blocker(&score, abbreviation, range.clone())
-        .is_some_and(|blocker| !blocker.can_replace_groups || !replace_groups)
-    {
-        return None;
-    }
     let clock = RhythmClock::new(&score, first_measure, last_measure, &durations)?;
     let mut rhythm = quantize_recorded_rhythm(&durations, &clock.score_onsets(onsets), grid)?;
     normalize_recorded_rhythm(&mut rhythm, &score, first_measure);
@@ -133,6 +126,14 @@ pub fn apply_recorded_rhythm(
                 Some(&events.join(" ")),
             )
         })
+        .chain(rhythm_boundary_edits(
+            source,
+            &score,
+            abbreviation,
+            first_measure,
+            measures,
+        )?)
+        .unique_by(|edit| (edit.span.start, edit.span.end))
         .collect();
     let source = splice(source, edits);
     let updated = ScoreDocument::load(&source).ok()?;
@@ -141,7 +142,58 @@ pub fn apply_recorded_rhythm(
         source,
         onsets,
         playback: clock.playback(&rhythm)?,
+        timeline: clock.timeline,
     })
+}
+
+/// Remove the markers outside the rewritten measures that would otherwise
+/// remain attached to notes in the old rhythm.
+#[cfg(feature = "midi")]
+fn rhythm_boundary_edits(
+    source: &str,
+    score: &crate::ast::grouped::Score,
+    part: &str,
+    first_measure: usize,
+    measures: &[ScoreMeasure],
+) -> Option<Vec<SourceEdit>> {
+    use crate::ast::grouped::NoteEvent;
+    use crate::ast::parsed::ParsedTrack;
+
+    let start = measures.first()?.start;
+    let end = measures.last()?.end;
+    let parsed = crate::parser::parse(source, "input.poentaro", &[]).ok()?;
+    let slur_markers = parsed
+        .tracks
+        .into_iter()
+        .map(|ParsedTrack::Timed(track)| track)
+        .filter(|track| track.abbreviation == part)
+        .flat_map(|track| track.slur_groups)
+        .filter(move |group| {
+            group.open_paren_span.start < end && group.close_paren_span.end > start
+        })
+        .flat_map(|group| [group.open_paren_span, group.close_paren_span])
+        .filter(move |span| span.end <= start || span.start >= end);
+    let incoming_tie = first_measure
+        .checked_sub(1)
+        .and_then(|index| score.measures.get(index))
+        .and_then(|measure| {
+            measure
+                .parts
+                .iter()
+                .find(|row| row.name().is_some_and(|name| name == part))
+        })
+        .and_then(|row| row.slice().notes.events.last())
+        .and_then(|event| match event {
+            NoteEvent::Note(note) => note.tie_to_next_span,
+            _ => None,
+        })
+        .filter(|span| span.end <= start);
+    Some(
+        slur_markers
+            .chain(incoming_tie)
+            .map(|span| SourceEdit::new(span.start, span.end, ""))
+            .collect(),
+    )
 }
 
 #[cfg(feature = "midi")]

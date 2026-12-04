@@ -50,14 +50,19 @@ pub(super) fn list_pitch_input_timings(
     )
     .unwrap_or_default()
     .into_iter()
-    .map(|timing| NoteTiming {
+    .map(input_note_timing_to_wit)
+    .collect()
+}
+
+#[cfg(feature = "midi")]
+fn input_note_timing_to_wit(timing: poentaro::midi::NoteTiming) -> NoteTiming {
+    NoteTiming {
         sequence_entry_index: timing.sequence_entry_index.map(|index| index as u32),
         source_part_index: timing.source_part_index as u32,
         note_id: timing.note_id as u32,
         start_s: timing.start_s,
         end_s: timing.end_s,
-    })
-    .collect()
+    }
 }
 
 #[cfg(not(feature = "midi"))]
@@ -184,35 +189,6 @@ pub(super) fn reenter_rest(
 }
 
 #[cfg(feature = "midi")]
-pub(super) fn recorded_rhythm_blocker(
-    source: String,
-    part: String,
-    first_measure: u32,
-    last_measure: u32,
-) -> Option<RhythmBlocker> {
-    let score = poentaro::compile(&source, "input.poentaro", &[]).ok()?;
-    poentaro::part_stream::recorded_rhythm_blocker(
-        &score,
-        &part,
-        first_measure as usize..=last_measure as usize,
-    )
-    .map(|blocker| RhythmBlocker {
-        message: blocker.message.to_owned(),
-        can_replace_groups: blocker.can_replace_groups,
-    })
-}
-
-#[cfg(not(feature = "midi"))]
-pub(super) fn recorded_rhythm_blocker(
-    _source: String,
-    _part: String,
-    _first_measure: u32,
-    _last_measure: u32,
-) -> Option<RhythmBlocker> {
-    None
-}
-
-#[cfg(feature = "midi")]
 pub(super) fn apply_recorded_rhythm(
     source: String,
     recording: RhythmRecording,
@@ -228,10 +204,9 @@ pub(super) fn apply_recorded_rhythm(
         recording.first_measure as usize..=recording.last_measure as usize,
         &recording.onsets_seconds,
         grid,
-        recording.replace_groups,
     )?;
-    let (preview, latest_onset) = take
-        .preview_with_latest_onset(
+    let preview = take
+        .preview_with_playback(
             &recording.part,
             recording.first_measure as usize,
             recording.last_measure as usize,
@@ -239,6 +214,7 @@ pub(super) fn apply_recorded_rhythm(
         .unwrap_or_default();
     Some(RhythmTake {
         preview: preview
+            .documents
             .iter()
             .map(|document| {
                 super::svg_flatten::svg_document_to_wit(
@@ -246,7 +222,12 @@ pub(super) fn apply_recorded_rhythm(
                 )
             })
             .collect(),
-        latest_onset: latest_onset.map(|span| NoteCellIn {
+        preview_timings: preview
+            .timings
+            .into_iter()
+            .map(input_note_timing_to_wit)
+            .collect(),
+        latest_onset: preview.latest_onset.map(|span| NoteCellIn {
             source_part_index: span.source_part_index as u32,
             note_id: span.note_id as u32,
         }),

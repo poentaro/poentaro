@@ -1,19 +1,25 @@
 import { useLayoutEffect, useRef } from 'react'
-import type { NoteCellIn, SvgDocument } from '../poentaroWasm'
+import type { NoteCellIn, NoteTiming, SvgDocument } from '../poentaroWasm'
 import { renderSvgDocument } from './PreviewSvgRenderer'
 import {
   revealScoreInputNote,
   scoreInputNoteSelector,
 } from './scoreInputPreviewScroll'
+import { usePlaybackCursor } from './usePlaybackCursor'
 
 export function RhythmTakePreview({
   documents,
   latestOnset,
+  audio,
+  timings,
 }: {
   documents: SvgDocument[]
   latestOnset?: NoteCellIn
+  audio?: HTMLAudioElement | null
+  timings?: NoteTiming[]
 }) {
   const containerRef = useRef<HTMLElement>(null)
+  usePlaybackCursor(containerRef, audio, timings, false, revealScoreInputNote)
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: Follow the latest onset after each render replaces the score SVG.
   useLayoutEffect(() => {
