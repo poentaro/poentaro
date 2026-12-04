@@ -37,20 +37,21 @@ const notationMarks = {
     icon: (
       <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true">
         <path
-          d="m2 4 10 3-10 3"
+          d="m4 1.5 6 2-6 2M9 7v4"
           fill="none"
           stroke="currentColor"
           strokeWidth="1.4"
         />
+        <ellipse cx="7" cy="11.5" rx="2.7" ry="1.7" fill="currentColor" />
       </svg>
     ),
   },
   crescendo: {
     label: 'Add crescendo',
     icon: (
-      <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true">
+      <svg width="20" height="14" viewBox="0 0 20 14" aria-hidden="true">
         <path
-          d="m2 7 10-3M2 7l10 3"
+          d="M18 4.5 2 7l16 2.5"
           fill="none"
           stroke="currentColor"
           strokeWidth="1.4"
@@ -61,9 +62,9 @@ const notationMarks = {
   diminuendo: {
     label: 'Add diminuendo',
     icon: (
-      <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true">
+      <svg width="20" height="14" viewBox="0 0 20 14" aria-hidden="true">
         <path
-          d="m2 4 10 3M2 10l10-3"
+          d="M2 4.5 18 7 2 9.5"
           fill="none"
           stroke="currentColor"
           strokeWidth="1.4"
