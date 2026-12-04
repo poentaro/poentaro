@@ -1,11 +1,8 @@
 use super::*;
 
-/// Recursively collects the visual leading-glyph x of every `Text` element
-/// carrying `variant`, in document order. The leading-glyph x is where the
-/// first character actually starts painting, accounting for `anchor`
-/// (`Middle`/`End` shift the paint origin away from the box x), so it's the
-/// coordinate readers actually compare when eyeballing column alignment.
-fn collect_leading_glyph_x(
+/// Collects the left edge of the painted degree digit in document order.
+/// For a chord, the digit may follow an accidental in the same text run.
+fn collect_degree_ink_x(
     elements: &[renderer::new_types::SvgElement],
     variant: renderer::new_types::SvgVariant,
     out: &mut Vec<(f32, String)>,
@@ -19,6 +16,7 @@ fn collect_leading_glyph_x(
                 content,
                 font_size,
                 anchor,
+                font,
                 ..
             } = &elem.kind
             {
@@ -28,28 +26,24 @@ fn collect_leading_glyph_x(
                     TextAnchor::Middle => elem.x - text_width / 2.0,
                     TextAnchor::End => elem.x - text_width,
                 };
-                out.push((leading_x, content.clone()));
+                let accidental = if variant == renderer::new_types::SvgVariant::ChordSymbol {
+                    font_metrics::chord_leading_accidental(content)
+                } else {
+                    ""
+                };
+                let digit = content
+                    .strip_prefix(accidental)
+                    .and_then(|degree| degree.chars().next())
+                    .expect("expected a degree digit");
+                let accidental_width = font_metrics::monospace_text_width(accidental, *font_size);
+                let bearing = font_metrics::glyph_left_bearing_for_family(*font, digit, *font_size);
+                out.push((leading_x + accidental_width + bearing, content.clone()));
             }
         }
         if let SvgKind::Group { children, .. } = &elem.kind {
-            collect_leading_glyph_x(children, variant, out);
+            collect_degree_ink_x(children, variant, out);
         }
     }
-}
-
-/// Font size of the first `Text` element carrying `variant`, searched
-/// recursively in document order.
-fn first_text_font_size(
-    elements: &[renderer::new_types::SvgElement],
-    variant: renderer::new_types::SvgVariant,
-) -> Option<f32> {
-    use renderer::new_types::SvgKind;
-
-    elements.iter().find_map(|elem| match &elem.kind {
-        SvgKind::Text { font_size, .. } if elem.variant == Some(variant) => Some(*font_size),
-        SvgKind::Group { children, .. } => first_text_font_size(children, variant),
-        _ => None,
-    })
 }
 
 /// A chord symbol wider than a single digit (e.g. `2m`) must still have its
@@ -77,12 +71,12 @@ score """
 
     let mut chords = Vec::new();
     let mut notes = Vec::new();
-    collect_leading_glyph_x(
+    collect_degree_ink_x(
         &output.documents[0].elements,
         renderer::new_types::SvgVariant::ChordSymbol,
         &mut chords,
     );
-    collect_leading_glyph_x(
+    collect_degree_ink_x(
         &output.documents[0].elements,
         renderer::new_types::SvgVariant::NoteHead,
         &mut notes,
@@ -124,12 +118,12 @@ score """
 
     let mut chords = Vec::new();
     let mut notes = Vec::new();
-    collect_leading_glyph_x(
+    collect_degree_ink_x(
         &output.documents[0].elements,
         renderer::new_types::SvgVariant::ChordSymbol,
         &mut chords,
     );
-    collect_leading_glyph_x(
+    collect_degree_ink_x(
         &output.documents[0].elements,
         renderer::new_types::SvgVariant::NoteHead,
         &mut notes,
@@ -142,17 +136,7 @@ score """
     );
     assert_eq!(notes.len(), 4, "expected 4 note heads, got {notes:?}");
 
-    let chord_font_size = first_text_font_size(
-        &output.documents[0].elements,
-        renderer::new_types::SvgVariant::ChordSymbol,
-    )
-    .expect("expected a chord symbol");
-    for ((chord_x, chord_text), (note_x, note_text)) in chords.iter().zip(notes.iter()) {
-        let degree_x = chord_x
-            + font_metrics::monospace_text_width(
-                font_metrics::chord_leading_accidental(chord_text),
-                chord_font_size,
-            );
+    for ((degree_x, chord_text), (note_x, note_text)) in chords.iter().zip(notes.iter()) {
         assert!(
             (degree_x - note_x).abs() < 0.01,
             "chord {chord_text:?} (degree x={degree_x}) should align with note \
@@ -182,12 +166,12 @@ score """
 
     let mut chords = Vec::new();
     let mut notes = Vec::new();
-    collect_leading_glyph_x(
+    collect_degree_ink_x(
         &output.documents[0].elements,
         renderer::new_types::SvgVariant::ChordSymbol,
         &mut chords,
     );
-    collect_leading_glyph_x(
+    collect_degree_ink_x(
         &output.documents[0].elements,
         renderer::new_types::SvgVariant::NoteHead,
         &mut notes,

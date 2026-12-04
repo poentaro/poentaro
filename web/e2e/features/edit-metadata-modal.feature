@@ -171,16 +171,18 @@ Feature: Edit Metadata modal
     When I open the Edit Metadata modal
     And I fill the Row Height numeric field with "40"
     Then the "Title Style Font Size" field's placeholder is "60"
-    And the "Lyrics Style Font Size" field's placeholder is "24"
+    And the "Lyrics Style Font Size" field's placeholder is "18"
+    And the "Chords Style Font Size" field's placeholder is "18"
     And the "Sequence Style Font Size" field's placeholder is "12"
+    And the "Notes Style Font Size" field's placeholder is "18"
 
-  Scenario: Notes and chords Font Size placeholders follow an explicit lyrics font size
+  Scenario: Chords follow the lyrics font size while notes stay at 18 pt
     Given the edit-metadata-modal test fixture is loaded
     When I open the Edit Metadata modal
     And I fill the "Lyrics Style Font Size" field with "20"
-    Then the "Notes Style Font Size" field's placeholder is "20"
+    Then the "Notes Style Font Size" field's placeholder is "18"
     And the "Chords Style Font Size" field's placeholder is "20"
-    And the "Note Dash Style Font Size" field's placeholder is "20"
+    And the "Note Dash Style Font Size" field's placeholder is "18"
 
   Scenario: Modal stays within the editor pane and does not cover the preview pane
     Given the edit-metadata-modal test fixture is loaded with viewport 1400 by 900

@@ -56,11 +56,11 @@ Feature: Text style metadata object syntax
     Then the resolved lyrics TextStyle has font_size equal to 18
     And the resolved lyrics TextStyle has vertical_padding_pt equal to 6
 
-  Scenario: An unset component falls back to its row-height-derived default
+  Scenario: An unset lyric size falls back to the fixed default
     Given "metadata" sets "row_height" to "40"
     And "metadata" sets "lyrics" to "{ horizontal_padding_pt: 4 }"
     When it is compiled
-    Then the resolved lyrics TextStyle's font_size equals the default lyrics font size for row_height 40
+    Then the resolved lyrics TextStyle has font_size equal to 18
 
   Scenario: An unknown field inside the object is a recoverable error
     Given "metadata" sets "lyrics" to "{ bogus_field: 4 }"

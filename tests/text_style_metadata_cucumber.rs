@@ -109,33 +109,6 @@ fn then_text_style_field(world: &mut TextStyleWorld, kind: String, field: String
     );
 }
 
-#[then(
-    expr = "the resolved {word} TextStyle's font_size equals the default {word} font size for row_height {int}"
-)]
-fn then_default_font_size(
-    world: &mut TextStyleWorld,
-    kind: String,
-    default_kind: String,
-    row_height: i64,
-) {
-    assert!(
-        world.errors.is_empty(),
-        "expected `{kind}`'s unset components to fall back to their defaults with no parse errors, got: {:?}",
-        world.errors
-    );
-    assert_eq!(
-        kind, default_kind,
-        "step wording mismatch: kind and default_kind should always match"
-    );
-    let metadata = world.metadata.as_ref().expect("compiled score");
-    let resolved = text_style_of(metadata, &kind).font_size;
-    let expected = (row_height as f64 * 0.6).round() as u32;
-    assert_eq!(
-        resolved, expected,
-        "expected `{kind}.font_size` to default to {expected} at row_height {row_height}, got {resolved}"
-    );
-}
-
 #[then(expr = "compiling reports an error containing {string}")]
 fn then_error_containing(world: &mut TextStyleWorld, text: String) {
     assert!(

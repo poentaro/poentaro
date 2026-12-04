@@ -96,7 +96,11 @@ fn stacked_articulations_leave_room_above_an_octave_dot() {
     let accent = elements
         .iter()
         .filter(|element| {
-            element.variant == Some(SvgVariant::Accent) && (element.x - fermata.x).abs() < 5.0
+            let SvgKind::Line { x2, .. } = element.kind else {
+                return false;
+            };
+            let center_x = (element.x + x2) / 2.0;
+            element.variant == Some(SvgVariant::Accent) && (center_x - fermata.x).abs() < 0.01
         })
         .collect::<Vec<_>>();
     assert_eq!(accent.len(), 2);
