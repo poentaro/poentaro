@@ -40,8 +40,10 @@ Given(
 When(
   'I show resting parts with the preset and select the sung measure in the editor',
   async ({ page }) => {
-    await page.getByTestId('preset-menu').click()
-    await page.getByRole('menuitem', { name: 'All rows', exact: true }).click()
+    await page.getByTestId('preset-menu').press('Enter')
+    await page
+      .getByRole('menuitem', { name: 'All rows', exact: true })
+      .press('Enter')
     await expect(page.locator(tagSelector('lyric', { noteId: 4 }))).toHaveCount(
       1,
     )
