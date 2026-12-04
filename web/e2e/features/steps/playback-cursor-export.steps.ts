@@ -6,15 +6,16 @@ import {
 import { rectVariantSelector, tagSelector } from '../../../src/dataAttributes'
 import { Given, Then, When } from './fixtures'
 
+// D's notes share A's row. The lyric belongs to D even though the
+// only visible note cursor is keyed to A and stops above the lyric row.
 const source = [
-  'metadata { title "playback cursor export test" },',
-  '',
-  'parts ["Melody" [M]: notes, "Verse" [V]: lyrics [M]],',
-  '',
+  'metadata { title "Shared note row", merge duplicate measures across parts: yes },',
+  'parts ["Upper voice" [A]: notes, "Lower voice" [D]: notes, "Lower lyrics" [Dv]: lyrics [D]],',
   'score """',
-  '    (bpm=30 key=C4 time=4/4)',
-  '    [M] 1 2',
-  '    [V] 濁 浪',
+  '    bpm=45 key=C4 time=4/4',
+  '    [A] 6 5 4 3',
+  '    [D] 6 5 4 3',
+  '    [Dv] 濁 浪 退 去',
   '    """,',
 ].join('\n')
 
@@ -54,16 +55,18 @@ When('I play the inline audio player', async ({ page }) => {
   await audioPlayer.evaluate((el: HTMLAudioElement) => el.play())
 })
 
+const sharedCursor = `${tagSelector('note', { noteId: 0 })} ${rectVariantSelector('playback-cursor-rect')}`
+
 Then('the first note shows the playback cursor highlight', async ({ page }) => {
-  await expect(
-    page.locator(
-      `${tagSelector('note', { sourcePartIndex: 0, noteId: 0 })} ${rectVariantSelector('playback-cursor-rect')}`,
-    ),
-  ).toHaveAttribute('fill', PLAYBACK_CURSOR_FILL, { timeout: 20_000 })
+  const cursor = page.locator(sharedCursor)
+  await expect(cursor).toHaveCount(1)
+  await expect(cursor).toHaveAttribute('fill', PLAYBACK_CURSOR_FILL, {
+    timeout: 20_000,
+  })
 })
 
 const firstLyricGroup = tagSelector('playback-lyric', {
-  sourcePartIndex: 0,
+  sourcePartIndex: 1,
   noteId: 0,
 })
 const firstLyricGlyph = `${firstLyricGroup} text`
@@ -76,9 +79,15 @@ Then('its lyric glyph is highlighted', async ({ page }) => {
     PLAYBACK_LYRIC_FILL,
   )
   await expect(lyric).not.toHaveCSS('fill', 'rgb(0, 0, 0)')
+  const cursorBounds = await page.locator(sharedCursor).boundingBox()
+  const lyricBounds = await lyric.boundingBox()
+  if (!cursorBounds || !lyricBounds) throw new Error('Missing note or lyric')
+  expect(cursorBounds.y + cursorBounds.height).toBeLessThanOrEqual(
+    lyricBounds.y,
+  )
   const nextLyric = page.locator(
     `${tagSelector('playback-lyric', {
-      sourcePartIndex: 0,
+      sourcePartIndex: 1,
       noteId: 1,
     })} text`,
   )
