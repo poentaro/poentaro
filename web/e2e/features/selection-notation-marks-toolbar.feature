@@ -2,7 +2,7 @@ Feature: Add notation marks from the editor toolbar
 
   Scenario: Add notation marks and a tempo change to selected music
     Given the single-measure melody-bass fixture is loaded
-    When I select "2 3" on the Melody line
+    When I precisely select "2 3" on the Melody line
     And I add "Add fermata" from the Marks menu
     Then the editor source contains "[Melody] 1 2^ 3^ 4"
     When I add "Add breath mark" from the Marks menu
