@@ -1,3 +1,4 @@
+import * as R from 'remeda'
 import type { NoteTiming } from '../poentaroWasm'
 
 export type ActiveNote = Pick<
@@ -80,4 +81,30 @@ export function resolveActiveNotes(
     })
   }
   return active
+}
+
+export type ActiveMeasure = Pick<
+  NoteTiming,
+  'measureIndex' | 'sequenceEntryIndex'
+>
+
+/**
+ * The measure playing at time `t`: the one where the latest-starting
+ * note or rest still sounding at `t` begins. `undefined` when nothing
+ * sounds at `t`.
+ */
+export function resolveActiveMeasure(
+  t: number,
+  noteTimings: NoteTiming[],
+): ActiveMeasure | undefined {
+  const latest = R.firstBy(
+    noteTimings.filter((timing) => timing.startS <= t && t < timing.endS),
+    [(timing) => timing.startS, 'desc'],
+  )
+  return (
+    latest && {
+      measureIndex: latest.measureIndex,
+      sequenceEntryIndex: latest.sequenceEntryIndex,
+    }
+  )
 }

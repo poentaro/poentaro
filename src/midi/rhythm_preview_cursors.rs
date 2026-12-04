@@ -69,6 +69,7 @@ pub(crate) fn rhythm_preview_cursors(
             let (start, end) = span_by_target.remove(&key)?;
             Some(NoteTiming {
                 sequence_entry_index: None,
+                measure_index: target.measure_index,
                 source_part_index: target.source_part_index,
                 note_id: id,
                 start_s: timeline.seconds_at(start),

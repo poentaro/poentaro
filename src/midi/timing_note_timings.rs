@@ -55,6 +55,9 @@ pub struct NoteTiming {
     pub note_id: usize,
     /// Playback sequence entry where this note/rest begins, if the clip follows a sequence.
     pub sequence_entry_index: Option<usize>,
+    /// Written measure where this note/rest begins. A tie or a collapsed
+    /// rest run that carries on into later measures keeps its first one.
+    pub measure_index: usize,
     pub start_s: f64,
     pub end_s: f64,
 }
@@ -302,7 +305,7 @@ fn collect_note_timings(
     let note_id_lookup = build_written_note_id_lookup(written);
     let block_lookup = written_measure_to_block(written_blocks);
     let mut cursors = new_part_timing_cursors(written);
-    let mut sequence_entries = Vec::new();
+    let mut origins_of_results: Vec<&ExpandedMeasureOrigin> = Vec::new();
     let mut results: Vec<(usize, usize, u32, u32)> = Vec::new();
 
     for (measure, (tick_window, origin)) in range_score
@@ -320,29 +323,28 @@ fn collect_note_timings(
             continue;
         };
         record_measure_note_timings(measure, ctx, &mut cursors, &mut results);
-        sequence_entries.resize(results.len(), origin.sequence_entry_index);
+        origins_of_results.resize(results.len(), origin);
     }
 
-    timings_in_seconds(results, sequence_entries, timeline)
+    timings_in_seconds(results, origins_of_results, timeline)
 }
 
 fn timings_in_seconds(
     spans: Vec<(usize, usize, u32, u32)>,
-    sequence_entries: Vec<Option<usize>>,
+    origins: Vec<&ExpandedMeasureOrigin>,
     timeline: &PlaybackTimeline,
 ) -> Vec<NoteTiming> {
     spans
         .into_iter()
-        .zip(sequence_entries)
+        .zip(origins)
         .map(
-            |((source_part_index, note_id, start_tick, end_tick), sequence_entry_index)| {
-                NoteTiming {
-                    sequence_entry_index,
-                    source_part_index,
-                    note_id,
-                    start_s: timeline.seconds_at(start_tick),
-                    end_s: timeline.seconds_at(end_tick),
-                }
+            |((source_part_index, note_id, start_tick, end_tick), origin)| NoteTiming {
+                sequence_entry_index: origin.sequence_entry_index,
+                measure_index: origin.written_measure_index,
+                source_part_index,
+                note_id,
+                start_s: timeline.seconds_at(start_tick),
+                end_s: timeline.seconds_at(end_tick),
             },
         )
         .collect()

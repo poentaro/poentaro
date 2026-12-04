@@ -78,6 +78,7 @@ pub(super) fn list_pitch_input_timings(
 fn input_note_timing_to_wit(timing: poentaro::midi::NoteTiming) -> NoteTiming {
     NoteTiming {
         sequence_entry_index: timing.sequence_entry_index.map(|index| index as u32),
+        measure_index: timing.measure_index as u32,
         source_part_index: timing.source_part_index as u32,
         note_id: timing.note_id as u32,
         start_s: timing.start_s,
