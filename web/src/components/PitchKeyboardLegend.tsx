@@ -83,6 +83,13 @@ export function PitchKeyboardLegend({
                   gridColumn: `${column} / span 2`,
                 }}
               >
+                {slideDirection && (
+                  <ArrowRightIcon
+                    key={label}
+                    className="score-input-key-arrow"
+                    aria-hidden="true"
+                  />
+                )}
                 <button
                   type="button"
                   className="score-input-pitch-key"
@@ -90,13 +97,6 @@ export function PitchKeyboardLegend({
                   aria-label={`Preview ${label} (${key.toUpperCase()})`}
                   onClick={() => onPreview(pitch)}
                 >
-                  {slideDirection && (
-                    <ArrowRightIcon
-                      key={label}
-                      className="score-input-key-arrow"
-                      aria-hidden="true"
-                    />
-                  )}
                   <kbd>{key.toUpperCase()}</kbd>
                   <span
                     key={label}

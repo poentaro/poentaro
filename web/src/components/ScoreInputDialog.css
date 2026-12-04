@@ -59,12 +59,11 @@
 }
 
 .score-input-keyboard-keys > li {
+  position: relative;
   padding-inline: calc(var(--pitch-key-gap) / 2);
 }
 
 .score-input-pitch-key {
-  position: relative;
-  isolation: isolate;
   display: grid;
   justify-items: center;
   align-content: center;
@@ -165,20 +164,35 @@
 .score-input-key-arrow {
   display: none;
   position: absolute;
-  inset: 0;
-  margin: auto;
-  width: 1.75rem;
-  height: 1.75rem;
+  z-index: 1;
+  /* Halfway to the key the note came from: a quarter of this key's slot
+     across (the slot spans two half-key columns) and half a row up or down. */
+  left: calc(50% + var(--pitch-arrow-x, 0%));
+  top: calc(50% + var(--pitch-slide-y, 0px) / 2);
+  width: 1.25rem;
+  height: 1.25rem;
   color: var(--accent, #2f6fde);
-  z-index: -1;
   opacity: 0;
   pointer-events: none;
+  translate: -50% -50%;
   rotate: var(--pitch-arrow-angle, 0deg);
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  .score-input-keyboard {
+    --pitch-slide-duration: 320ms;
+  }
+
   .score-input-keyboard[data-slide-direction] .score-input-key-glyph {
-    animation: score-input-pitch-slide 320ms ease-out;
+    animation: score-input-pitch-slide var(--pitch-slide-duration) ease-out;
+  }
+
+  /* A keycap keeps its old look (solid or faded) until its new note has
+     slid in, then eases into the new one. */
+  .score-input-keyboard[data-slide-direction] .score-input-pitch-key {
+    transition-property: opacity, background-color, border-color, box-shadow;
+    transition-duration: 150ms;
+    transition-delay: var(--pitch-slide-duration);
   }
 
   /* An arrow fades out along the way each note moved: half a key left or
@@ -200,10 +214,12 @@
   /* Shifting down brings each note in from the left, so it moves right. */
   .score-input-keyboard[data-slide-direction="left"] {
     --pitch-slide-x: calc(-50% - var(--pitch-key-gap) / 2);
+    --pitch-arrow-x: -25%;
   }
 
   .score-input-keyboard[data-slide-direction="right"] {
     --pitch-slide-x: calc(50% + var(--pitch-key-gap) / 2);
+    --pitch-arrow-x: 25%;
   }
 
   /* Angles are set per row, where --pitch-slide-rows is known. */
