@@ -45,6 +45,32 @@ const notationMarks = {
       </svg>
     ),
   },
+  crescendo: {
+    label: 'Add crescendo',
+    icon: (
+      <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true">
+        <path
+          d="m2 7 10-3M2 7l10 3"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.4"
+        />
+      </svg>
+    ),
+  },
+  diminuendo: {
+    label: 'Add diminuendo',
+    icon: (
+      <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true">
+        <path
+          d="m2 4 10 3M2 10l10-3"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.4"
+        />
+      </svg>
+    ),
+  },
   ritardando: {
     label: 'Add ritardando (rit.)',
     icon: <span aria-hidden="true">rit.</span>,

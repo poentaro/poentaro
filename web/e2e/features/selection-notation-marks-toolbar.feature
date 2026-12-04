@@ -20,3 +20,15 @@ Feature: Add notation marks from the editor toolbar
     Then the editor source contains "!breath 4>"
     When I click the "Add accelerando (accel.)" editor toolbar button
     Then the editor source contains "tempo=accel:120/4 bpm=100 key=C4 time=4/4"
+
+  Scenario: Add crescendo and diminuendo across a selected phrase
+    Given the single-measure melody-bass fixture is loaded
+    When I precisely select "2 3" on the Melody line
+    And I click the "Add crescendo" editor toolbar button
+    Then the editor source contains "[Melody] 1 !< 2 3 !end 4"
+    And the editor source still contains "[Bass] 5 6 7 1"
+    When I press undo in the main editor
+    Then the editor source contains "[Melody] 1 2 3 4"
+    When I precisely select "2 3" on the Melody line
+    And I click the "Add diminuendo" editor toolbar button
+    Then the editor source contains "[Melody] 1 !> 2 3 !end 4"

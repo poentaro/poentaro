@@ -1,7 +1,9 @@
 use itertools::Itertools;
 
 use super::range_edit::{overlaps_any, ByteRange, RangeEditResult, SourceEdit};
-use crate::ast::parsed::{ParsedDocument, ParsedMeasureSlot, ParsedTrack, PartMark, ScoreEvent};
+use crate::ast::parsed::{
+    ParsedDocument, ParsedMeasureSlot, ParsedTimedTrack, ParsedTrack, PartMark, ScoreEvent,
+};
 use crate::error::{Span, Spanned};
 use crate::parser::{
     self,
@@ -20,6 +22,8 @@ pub enum NotationMark {
     Breath,
     Ritardando,
     Accelerando,
+    Crescendo,
+    Diminuendo,
 }
 
 /// Adds marks to written notes, or starts a tempo change at the first selected
@@ -35,6 +39,25 @@ pub fn add_notation_mark(
     if matches!(mark, NotationMark::Ritardando | NotationMark::Accelerando) {
         return tempo_edit(source, ranges, parsed, mark)
             .unwrap_or_else(|| RangeEditResult::unchanged(source));
+    }
+
+    if matches!(mark, NotationMark::Crescendo | NotationMark::Diminuendo) {
+        let mut endpoints = std::collections::HashSet::new();
+        let edits = parsed
+            .tracks
+            .iter()
+            .filter_map(|ParsedTrack::Timed(track)| hairpin_edits(source, track, ranges, mark))
+            .filter(|[start, end]| {
+                // Follow parts can share the same written notes.
+                if endpoints.contains(&start.span.start) || endpoints.contains(&end.span.start) {
+                    return false;
+                }
+                endpoints.extend([start.span.start, end.span.start]);
+                true
+            })
+            .flatten()
+            .collect_vec();
+        return RangeEditResult::from_edits(source, ranges, edits);
     }
 
     let edits = parsed
@@ -132,6 +155,97 @@ fn breath_edit(
         " !breath"
     };
     Some(insert_at(end, text))
+}
+
+fn hairpin_edits(
+    source: &str,
+    track: &ParsedTimedTrack,
+    ranges: &[ByteRange],
+    mark: NotationMark,
+) -> Option<[SourceEdit; 2]> {
+    let mut start = None;
+    let mut end = None;
+    let mut open_hairpin = false;
+    let mut last_selected = false;
+
+    for event in track
+        .measure_slots
+        .iter()
+        .filter_map(|slot| match slot {
+            ParsedMeasureSlot::Real { events } => Some(events),
+            ParsedMeasureSlot::EmptyNote { .. } => None,
+        })
+        .flatten()
+    {
+        match event.value {
+            ScoreEvent::PartMark(PartMark::Start { .. }) => open_hairpin = true,
+            ScoreEvent::PartMark(PartMark::End) => {
+                open_hairpin = false;
+            }
+            ScoreEvent::Note(_)
+            | ScoreEvent::Chord(_)
+            | ScoreEvent::PercussionHit(_)
+            | ScoreEvent::Rest(_) => {
+                last_selected = overlaps_any(ranges, event.span)
+                    && (!matches!(event.value, ScoreEvent::Rest(_)) || written_rest(source, event));
+                if last_selected {
+                    if open_hairpin {
+                        return None;
+                    }
+                    start.get_or_insert(event.span.start);
+                    end = Some(event.span.end);
+                }
+            }
+            ScoreEvent::Extension { .. } if last_selected => {
+                if open_hairpin {
+                    return None;
+                }
+                end = Some(event.span.end);
+            }
+            _ => {}
+        }
+    }
+
+    let (start, end) = (start?, end?);
+    if start >= end {
+        return None;
+    }
+    // Existing hairpins may fall between disjoint selections in this part.
+    let has_interior_hairpin = track.measure_slots.iter().any(|slot| {
+        let ParsedMeasureSlot::Real { events } = slot else {
+            return false;
+        };
+        events.iter().any(|event| {
+            start < event.span.start
+                && event.span.start < end
+                && matches!(
+                    event.value,
+                    ScoreEvent::PartMark(PartMark::Start { .. } | PartMark::End)
+                )
+        })
+    });
+    if has_interior_hairpin {
+        return None;
+    }
+
+    let start_mark = if matches!(mark, NotationMark::Crescendo) {
+        "!< "
+    } else {
+        "!> "
+    };
+    let before = source.get(..start)?.chars().next_back();
+    let start_text = if before.is_some_and(|ch| !ch.is_whitespace()) {
+        format!(" {start_mark}")
+    } else {
+        start_mark.to_owned()
+    };
+    let after = source.get(end..)?.chars().next();
+    let end_text = if after.is_some_and(|ch| !ch.is_whitespace()) {
+        " !end "
+    } else {
+        " !end"
+    };
+    Some([insert_at(start, start_text), insert_at(end, end_text)])
 }
 
 fn tempo_edit(

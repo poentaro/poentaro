@@ -33,6 +33,8 @@ pub(super) fn add_notation_mark(
         NotationMark::Breath => CoreMark::Breath,
         NotationMark::Ritardando => CoreMark::Ritardando,
         NotationMark::Accelerando => CoreMark::Accelerando,
+        NotationMark::Crescendo => CoreMark::Crescendo,
+        NotationMark::Diminuendo => CoreMark::Diminuendo,
     };
     edit_ranges(&source, ranges, |source, ranges| {
         poentaro::source_edit::add_notation_mark(source, ranges, mark)

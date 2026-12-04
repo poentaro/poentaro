@@ -1294,7 +1294,7 @@ world poentaro-wasm {
     // notes, or — if there are none — ties the selected same-pitch neighbours.
     export toggle-range-tie: func(source: string, ranges: list<byte-range>) -> range-edit-response;
 
-    enum notation-mark { fermata, accent, breath, ritardando, accelerando }
+    enum notation-mark { fermata, accent, breath, ritardando, accelerando, crescendo, diminuendo }
     export add-notation-mark: func(source: string, ranges: list<byte-range>, mark: notation-mark) -> range-edit-response;
 
     enum pitch-degree {

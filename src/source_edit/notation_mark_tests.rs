@@ -37,3 +37,14 @@ fn accelerando_creates_a_directive_line_only_at_the_first_selected_measure() {
     let repeated = add_notation_mark(&result.source, &result.ranges, NotationMark::Ritardando);
     assert_eq!(repeated.source, result.source);
 }
+
+#[test]
+fn crescendo_spans_multiple_measures_and_preserves_existing_hairpins() {
+    let ranges = [select(SCORE, "0 2"), select(SCORE, "3 4")];
+    let result = add_notation_mark(SCORE, &ranges, NotationMark::Crescendo);
+    assert!(result
+        .source
+        .contains("[M] 1^+2 r !< 0 2\n\n    [M] 3 4 !end 5 6"));
+    let repeated = add_notation_mark(&result.source, &result.ranges, NotationMark::Diminuendo);
+    assert_eq!(repeated.source, result.source);
+}
