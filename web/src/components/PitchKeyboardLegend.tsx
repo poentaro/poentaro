@@ -1,4 +1,8 @@
-import { ChevronLeftIcon, ChevronRightIcon } from '@radix-ui/react-icons'
+import {
+  ArrowRightIcon,
+  ChevronLeftIcon,
+  ChevronRightIcon,
+} from '@radix-ui/react-icons'
 import { type CSSProperties, useMemo, useState } from 'react'
 import * as R from 'remeda'
 import { poentaroWasm, type ReentryPitch } from '../poentaroWasm'
@@ -86,6 +90,13 @@ export function PitchKeyboardLegend({
                   aria-label={`Preview ${label} (${key.toUpperCase()})`}
                   onClick={() => onPreview(pitch)}
                 >
+                  {slideDirection && (
+                    <ArrowRightIcon
+                      key={label}
+                      className="score-input-key-arrow"
+                      aria-hidden="true"
+                    />
+                  )}
                   <kbd>{key.toUpperCase()}</kbd>
                   <span
                     key={label}
