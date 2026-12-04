@@ -27,14 +27,10 @@ pub struct PitchKey {
 #[derive(Debug, Clone, PartialEq)]
 pub struct PitchKeyRow {
     pub indent_half_keys: u8,
-    /// The row a semitone off this one (an index into the keyboard's rows):
-    /// shifting the keyboard moves each pitch half a key along, into or out
-    /// of that row.
-    pub semitone_row: u8,
     pub keys: Vec<PitchKey>,
 }
 
-/// The pitch keys, moved `shift` semitones up (or down), and whether they
+/// The pitch keys, moved `shift` whole tones up (or down), and whether they
 /// can move further. Rows run top to bottom.
 #[derive(Debug, Clone, PartialEq)]
 pub struct PitchKeyboard {
@@ -56,32 +52,27 @@ struct RowLayout {
     /// Semitones from the home row's first key to this row's first key.
     first_semitones: i8,
     indent_half_keys: u8,
-    /// The row a semitone off this one. The home row has two; it pairs with
-    /// the top row.
-    semitone_row: u8,
 }
 
-/// The rows above and below the home row sit half a key to its right, so
-/// both are a semitone off it and repeat the same pitches, as on Jankó's
-/// original keyboard: every note in them can be played from either row.
+/// Each row sits half a key right of the row above, as on a typing keyboard,
+/// so neighbouring rows are a semitone apart. The rows above and below the
+/// home row repeat each other's pitches, as on Jankó's original keyboard:
+/// every note in them can be played from either row.
 const ROWS: [RowLayout; 3] = [
     RowLayout {
-        keys: &['w', 'e', 'r', 't', 'y', 'u', 'i', 'o', 'p'],
-        first_semitones: 1,
-        indent_half_keys: 1,
-        semitone_row: 1,
+        keys: &['q', 'w', 'e', 'r', 't', 'y', 'u', 'i', 'o', 'p', '[', ']'],
+        first_semitones: -1,
+        indent_half_keys: 0,
     },
     RowLayout {
-        keys: &['a', 's', 'd', 'f', 'g', 'h', 'j', 'k', 'l', ';'],
+        keys: &['a', 's', 'd', 'f', 'g', 'h', 'j', 'k', 'l', ';', '\''],
         first_semitones: 0,
-        indent_half_keys: 0,
-        semitone_row: 0,
+        indent_half_keys: 1,
     },
     RowLayout {
         keys: &['z', 'x', 'c', 'v', 'b', 'n', 'm', ',', '.', '/'],
         first_semitones: 1,
-        indent_half_keys: 1,
-        semitone_row: 1,
+        indent_half_keys: 2,
     },
 ];
 
@@ -121,26 +112,33 @@ fn spell(semitones: i8) -> ReentryPitch {
     }
 }
 
-/// The pitch keys moved by `shift` semitones, clamped to one octave either
+/// Whole tones in an octave, the furthest the keyboard shifts either way.
+const WHOLE_TONES_PER_OCTAVE: i8 = SEMITONES_PER_OCTAVE / 2;
+
+/// The pitch keys moved by `shift` whole tones, clamped to one octave either
 /// way. With no shift, the home row's first key (A) types middle 1.
+///
+/// Shifting by whole tones moves every pitch one key along its own row, so
+/// a scale keeps its shape (1 2 3 on the home row, 4 5 6 7 on the rows
+/// beside it). The price is that 1 2 3 never lands on the top row.
 pub fn pitch_keyboard(shift: i8) -> PitchKeyboard {
-    let shift = shift.clamp(-SEMITONES_PER_OCTAVE, SEMITONES_PER_OCTAVE);
+    let shift = shift.clamp(-WHOLE_TONES_PER_OCTAVE, WHOLE_TONES_PER_OCTAVE);
+    let semitones_shifted = shift * 2;
     let row = |layout: &RowLayout| PitchKeyRow {
         indent_half_keys: layout.indent_half_keys,
-        semitone_row: layout.semitone_row,
         keys: whole_tone_row(layout.keys, layout.first_semitones)
             .into_iter()
             .map(|KeyPosition { key, semitones }| PitchKey {
                 key,
-                pitch: spell(semitones + shift),
+                pitch: spell(semitones + semitones_shifted),
             })
             .collect_vec(),
     };
     PitchKeyboard {
         shift,
         rows: ROWS.iter().map(row).collect(),
-        can_shift_down: shift > -SEMITONES_PER_OCTAVE,
-        can_shift_up: shift < SEMITONES_PER_OCTAVE,
+        can_shift_down: shift > -WHOLE_TONES_PER_OCTAVE,
+        can_shift_up: shift < WHOLE_TONES_PER_OCTAVE,
     }
 }
 

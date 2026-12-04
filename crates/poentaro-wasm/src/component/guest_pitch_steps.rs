@@ -74,7 +74,6 @@ pub(super) fn pitch_keys(shift: i8) -> PitchKeyboard {
             .into_iter()
             .map(|row| PitchKeyRow {
                 indent_half_keys: row.indent_half_keys,
-                semitone_row: row.semitone_row,
                 keys: row
                     .keys
                     .into_iter()

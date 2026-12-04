@@ -32,7 +32,7 @@ Feature: Re-enter Pitches
     When I plain-click the bar number for measure 0
     And I open the "Re-enter Pitches" dialog
     And I start entering pitches
-    Then the pitch keyboard rows are "W E R T Y U I O P", "A S D F G H J K L ;" and "Z X C V B N M , . /"
+    Then the pitch keyboard rows are "Q W E R T Y U I O P [ ]", "A S D F G H J K L ; '" and "Z X C V B N M , . /"
     And the pitch key "W" previews "sharp 1"
     And the pitch key "A" previews "1"
     And the pitch key "Z" previews "sharp 1"

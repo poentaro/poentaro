@@ -1,8 +1,4 @@
-import {
-  ArrowRightIcon,
-  ChevronLeftIcon,
-  ChevronRightIcon,
-} from '@radix-ui/react-icons'
+import { ChevronLeftIcon, ChevronRightIcon } from '@radix-ui/react-icons'
 import { type CSSProperties, useMemo, useState } from 'react'
 import * as R from 'remeda'
 import { poentaroWasm, type ReentryPitch } from '../poentaroWasm'
@@ -25,10 +21,8 @@ export function PitchKeyboardLegend({
   // every key spans two.
   const rows = useMemo(
     () =>
-      keyboard.rows.map(({ indentHalfKeys, semitoneRow, keys }, rowIndex) => ({
+      keyboard.rows.map(({ indentHalfKeys, keys }) => ({
         end: indentHalfKeys + keys.length * 2,
-        // A shift slides each pitch in from the row a semitone off.
-        slideRows: semitoneRow - rowIndex,
         keys: keys.map(({ key, pitch }, keyIndex) => {
           const { document, label } = poentaroWasm().renderPitchKey(pitch)
           return {
@@ -53,12 +47,12 @@ export function PitchKeyboardLegend({
       <button
         type="button"
         className="preview-export-btn"
-        aria-label="Shift keyboard down one semitone"
-        title="Shift keyboard down one semitone"
-        disabled={!keyboard.canShiftDown}
+        aria-label="Shift keyboard up one whole tone"
+        title="Shift keyboard up one whole tone"
+        disabled={!keyboard.canShiftUp}
         onClick={() => {
-          setSlideDirection('left')
-          keyboard.shiftBy(-1)
+          setSlideDirection('right')
+          keyboard.shiftBy(1)
           onResume()
         }}
       >
@@ -69,12 +63,8 @@ export function PitchKeyboardLegend({
         data-slide-direction={slideDirection}
         style={{ '--pitch-key-half-columns': halfColumns } as CSSProperties}
       >
-        {rows.map(({ keys, slideRows }, rowIndex) => (
-          <ul
-            key={keys[0]?.key}
-            className="score-input-keyboard-keys"
-            style={{ '--pitch-slide-rows': slideRows } as CSSProperties}
-          >
+        {rows.map(({ keys }, rowIndex) => (
+          <ul key={keys[0]?.key} className="score-input-keyboard-keys">
             {keys.map(({ key, pitch, label, column, glyph }) => (
               <li
                 key={key}
@@ -83,13 +73,6 @@ export function PitchKeyboardLegend({
                   gridColumn: `${column} / span 2`,
                 }}
               >
-                {slideDirection && (
-                  <ArrowRightIcon
-                    key={label}
-                    className="score-input-key-arrow"
-                    aria-hidden="true"
-                  />
-                )}
                 <button
                   type="button"
                   className="score-input-pitch-key"
@@ -97,6 +80,11 @@ export function PitchKeyboardLegend({
                   aria-label={`Preview ${label} (${key.toUpperCase()})`}
                   onClick={() => onPreview(pitch)}
                 >
+                  <span
+                    key={`face ${label}`}
+                    className="score-input-key-face"
+                    aria-hidden="true"
+                  />
                   <kbd>{key.toUpperCase()}</kbd>
                   <span
                     key={label}
@@ -114,12 +102,12 @@ export function PitchKeyboardLegend({
       <button
         type="button"
         className="preview-export-btn"
-        aria-label="Shift keyboard up one semitone"
-        title="Shift keyboard up one semitone"
-        disabled={!keyboard.canShiftUp}
+        aria-label="Shift keyboard down one whole tone"
+        title="Shift keyboard down one whole tone"
+        disabled={!keyboard.canShiftDown}
         onClick={() => {
-          setSlideDirection('right')
-          keyboard.shiftBy(1)
+          setSlideDirection('left')
+          keyboard.shiftBy(-1)
           onResume()
         }}
       >

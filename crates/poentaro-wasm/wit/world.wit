@@ -1346,14 +1346,11 @@ world poentaro-wasm {
     // `indent-half-keys` half-key widths, as on a typing keyboard.
     record pitch-key-row {
         indent-half-keys: u8,
-        // The row a semitone off this one (an index into the rows): a
-        // shift moves each pitch half a key along, into or out of it.
-        semitone-row: u8,
         keys: list<pitch-key>,
     }
 
-    // The pitch keys as a Jankó layout, moved `shift` semitones, clamped to
-    // an octave either way. Rows run top to bottom.
+    // The pitch keys as a Jankó layout, moved `shift` whole tones, clamped
+    // to an octave either way. Rows run top to bottom.
     record pitch-keyboard {
         shift: s8,
         rows: list<pitch-key-row>,
