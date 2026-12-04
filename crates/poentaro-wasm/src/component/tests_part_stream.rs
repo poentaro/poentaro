@@ -77,17 +77,22 @@ fn extracting_an_unknown_part_fails_with_a_message() {
 }
 
 #[test]
-fn extracting_an_ineligible_part_fails_with_its_reason() {
-    let ExtractPartStreamResponse::Err(failure) =
+fn an_ineligible_part_can_be_repaired_through_its_written_lines() {
+    let ExtractPartStreamResponse::WrittenLines(text) =
         Component::extract_part_stream(SCORE.to_string(), "C".to_string())
     else {
-        panic!("expected a failure");
+        panic!("expected the written lyric line");
     };
-    assert!(matches!(failure.reason, PartStreamError::Ineligible(_)));
-    assert_eq!(
-        failure.message,
-        "its stream would not parse: lyrics under a chord part need at most one bracketed item per chord attack, found 5 bracketed items for 4 chord attacks"
+    assert_eq!(text, "(la) (la) (la) (la) (la)");
+
+    let corrected = "(la) (la) (la) (la)";
+    let result = Component::apply_written_part_lines(
+        SCORE.to_string(),
+        "C".to_string(),
+        corrected.to_string(),
     );
+    assert_eq!(result.changed_measure_count, 1);
+    assert_eq!(result.source.unwrap(), SCORE.replace(&text, corrected));
 }
 
 #[test]
