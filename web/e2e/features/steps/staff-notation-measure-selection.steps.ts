@@ -2,6 +2,7 @@ import { expect, type Page, test } from '@playwright/test'
 import {
   STAFF_MEASURE_HIGHLIGHT_TEST_ID,
   STAFF_MEASURE_HIT_TARGET_TEST_ID,
+  STAFF_PLAYBACK_CURSOR_TEST_ID,
 } from '../../../src/components/previewStaffMeasures'
 import { Given, Then, When } from './fixtures'
 
@@ -181,5 +182,32 @@ Then(
   async ({ page }, index: number) => {
     const { fill } = await staffMeasureHoverStyle(page, index)
     expect(TRANSPARENT_FILLS).toContain(fill)
+  },
+)
+
+function staffPlaybackCursors(page: Page) {
+  return page.locator(
+    `[data-testid="staff-page"] [data-testid="${STAFF_PLAYBACK_CURSOR_TEST_ID}"]`,
+  )
+}
+
+// At `bpm=240` in 4/4 each measure plays for one second; the timeout also
+// covers rendering the clip.
+Then(
+  'the staff playback cursor is on staff measure {int}',
+  async ({ page }, index: number) => {
+    await expect(
+      staffMeasure(page, index).getByTestId(STAFF_PLAYBACK_CURSOR_TEST_ID),
+    ).toHaveCount(1, { timeout: 15_000 })
+    await expect(staffPlaybackCursors(page)).toHaveCount(1)
+  },
+)
+
+Then(
+  'the staff playback cursor disappears once playback ends',
+  async ({ page }) => {
+    await expect(staffPlaybackCursors(page)).toHaveCount(0, {
+      timeout: 10_000,
+    })
   },
 )

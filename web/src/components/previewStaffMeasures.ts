@@ -5,12 +5,16 @@ import {
   type StaffMeasure,
   type StaffMeasureGeometry,
 } from '../poentaroWasm'
+import type { ActiveMeasure } from './playbackCursorPosition'
 import type { MeasureRange } from './previewSelection'
 
 const SVG_NS = 'http://www.w3.org/2000/svg'
 
 /** `data-testid` of the rect painted behind each selected staff measure. */
 export const STAFF_MEASURE_HIGHLIGHT_TEST_ID = 'staff-measure-highlight'
+
+/** `data-testid` of the rect painted behind the staff measure playing now. */
+export const STAFF_PLAYBACK_CURSOR_TEST_ID = 'staff-playback-cursor'
 
 /** `data-testid` of each staff measure's transparent hover/click target. */
 export const STAFF_MEASURE_HIT_TARGET_TEST_ID = 'staff-measure-hit-target'
@@ -210,4 +214,36 @@ export function applyPendingStaffMeasures(
 
 function measureIndicesOf(measures: StaffMeasureElement[]): Uint32Array {
   return Uint32Array.from(measures, ({ measureIndex }) => measureIndex)
+}
+
+/** Paints the playback cursor behind the staff measure `active` names
+ * (matched on its sequence entry too when `matchSequenceEntry`), clearing
+ * the previous one. Returns the measure's group, or `undefined` when there
+ * is none to paint. */
+export function applyStaffPlaybackCursor(
+  container: HTMLElement,
+  measures: StaffMeasure[],
+  active: ActiveMeasure | undefined,
+  matchSequenceEntry: boolean,
+): Element | undefined {
+  for (const rect of Array.from(
+    container.querySelectorAll(
+      `[data-testid="${STAFF_PLAYBACK_CURSOR_TEST_ID}"]`,
+    ),
+  )) {
+    rect.remove()
+  }
+  if (!active) return undefined
+  const measure = staffMeasureElements(container, measures).find(
+    ({ measureIndex, sequenceEntryIndex }) =>
+      measureIndex === active.measureIndex &&
+      (!matchSequenceEntry || sequenceEntryIndex === active.sequenceEntryIndex),
+  )
+  if (!measure) return undefined
+  insertMeasureRect(
+    measure,
+    'staff-playback-cursor',
+    STAFF_PLAYBACK_CURSOR_TEST_ID,
+  )
+  return measure.element
 }

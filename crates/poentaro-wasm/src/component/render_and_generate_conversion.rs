@@ -84,6 +84,7 @@ pub(super) fn note_timing_to_wit(timing: &crate::types::NoteTimingOut) -> NoteTi
         source_part_index: timing.source_part_index as u32,
         note_id: timing.note_id as u32,
         sequence_entry_index: timing.sequence_entry_index.map(|index| index as u32),
+        measure_index: timing.measure_index as u32,
         start_s: timing.start_s,
         end_s: timing.end_s,
     }
@@ -94,6 +95,7 @@ pub(super) fn note_timing_from_wit(timing: NoteTiming) -> crate::types::NoteTimi
         source_part_index: timing.source_part_index as usize,
         note_id: timing.note_id as usize,
         sequence_entry_index: timing.sequence_entry_index.map(|index| index as usize),
+        measure_index: timing.measure_index as usize,
         start_s: timing.start_s,
         end_s: timing.end_s,
     }

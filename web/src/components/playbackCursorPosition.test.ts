@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import type { NoteTiming } from '../poentaroWasm'
 import {
   groupNoteTimingsByPart,
+  resolveActiveMeasure,
   resolveActiveNotes,
 } from './playbackCursorPosition'
 
@@ -16,6 +17,7 @@ function timing(
     noteId: noteId,
     startS: startS,
     endS: endS,
+    measureIndex: 0,
   }
 }
 
@@ -68,5 +70,24 @@ describe('resolveActiveNotes', () => {
 
   it('returns an empty array for an empty timing set', () => {
     expect(resolveActiveNotes(0, groupNoteTimingsByPart([]))).toEqual([])
+  })
+})
+
+describe('resolveActiveMeasure', () => {
+  const inMeasure = (
+    measureIndex: number,
+    startS: number,
+    endS: number,
+  ): NoteTiming => ({ ...timing(0, 0, startS, endS), measureIndex })
+
+  it('is the measure of the latest note still sounding', () => {
+    const held = inMeasure(0, 0, 4)
+    const next = { ...inMeasure(1, 2, 3), sourcePartIndex: 1 }
+    expect(resolveActiveMeasure(1, [held, next])?.measureIndex).toBe(0)
+    expect(resolveActiveMeasure(2.5, [held, next])?.measureIndex).toBe(1)
+  })
+
+  it('is undefined when nothing sounds', () => {
+    expect(resolveActiveMeasure(5, [inMeasure(0, 0, 4)])).toBeUndefined()
   })
 })

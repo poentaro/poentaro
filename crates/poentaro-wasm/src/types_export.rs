@@ -16,6 +16,7 @@ pub struct NoteTimingOut {
     pub source_part_index: usize,
     pub note_id: usize,
     pub sequence_entry_index: Option<usize>,
+    pub measure_index: usize,
     pub start_s: f64,
     pub end_s: f64,
 }

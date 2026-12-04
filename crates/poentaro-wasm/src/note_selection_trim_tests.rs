@@ -9,6 +9,7 @@ fn timing(source_part_index: usize, note_id: usize, start_s: f64, end_s: f64) ->
         source_part_index,
         note_id,
         sequence_entry_index: None,
+        measure_index: 0,
         start_s,
         end_s,
     }

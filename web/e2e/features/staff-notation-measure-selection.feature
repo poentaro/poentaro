@@ -41,3 +41,12 @@ Feature: Selecting measures in the staff notation view
     And the play-measure button becomes enabled once the soundfont loads
     When I click the play-measure button
     Then the requested measure audio covers measures 1 to 2
+
+  Scenario: Playback highlights the staff measure playing now
+    When I click staff measure 1
+    And I click staff measure 2
+    And the play-measure button becomes enabled once the soundfont loads
+    And I click the play-measure button
+    Then the staff playback cursor is on staff measure 1
+    And the staff playback cursor is on staff measure 2
+    And the staff playback cursor disappears once playback ends

@@ -145,6 +145,13 @@
   pointer-events: none;
 }
 
+/* The measure playing now (`useStaffPlaybackCursor`), in the numbered
+   view's playback-cursor red. */
+.preview-page--staff .staff-playback-cursor {
+  fill: rgba(220, 38, 38, 0.25);
+  pointer-events: none;
+}
+
 [data-pending-selection] .preview-page--staff .staff-measure-highlight {
   fill: rgba(217, 119, 6, 0.25);
 }

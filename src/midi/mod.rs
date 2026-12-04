@@ -342,3 +342,6 @@ mod tests_tempo;
 
 #[cfg(test)]
 mod tests_fermata;
+
+#[cfg(test)]
+mod tests_note_timing_measures;

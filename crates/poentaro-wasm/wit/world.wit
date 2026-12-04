@@ -1613,6 +1613,7 @@ world poentaro-wasm {
         source-part-index: u32,
         note-id: u32,
         sequence-entry-index: option<u32>,
+        measure-index: u32,
         start-s: f64,
         end-s: f64,
     }

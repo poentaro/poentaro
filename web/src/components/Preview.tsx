@@ -14,6 +14,7 @@ import { findRevealTarget } from './previewRevealTarget'
 import { useElementWidth } from './useElementWidth'
 import { usePlaybackCursor } from './usePlaybackCursor'
 import { usePreviewClickSelection } from './usePreviewClickSelection'
+import { useStaffPlaybackCursor } from './useStaffPlaybackCursor'
 
 export type { LyricCell, NoteCell } from './previewSelection'
 
@@ -82,6 +83,20 @@ export function Preview({
     previewPagesRef,
     measureAudioElement,
     measureAudioNoteTimings,
+    scoreOrder === 'expanded',
+  )
+  useStaffPlaybackCursor(
+    previewPagesRef,
+    audioElement,
+    audioNoteTimings,
+    staffScore?.measures,
+    scoreOrder === 'expanded',
+  )
+  useStaffPlaybackCursor(
+    previewPagesRef,
+    measureAudioElement,
+    measureAudioNoteTimings,
+    staffScore?.measures,
     scoreOrder === 'expanded',
   )
   const {
