@@ -1,6 +1,6 @@
 ---
 name: next-issue
-description: Work on the next open GitHub issue that no agent has taken yet — claim it with a comment, implement it in a worktree, and open a PR whose description has annotated before/after screenshots, then hand over a local server with production data and a fixture that demonstrates the change. Use when asked to "work on the next issue" or when the user approves its PR for CI follow-through and merge.
+description: Work on the next open GitHub issue that no agent has taken yet — claim it with a comment, implement it in a worktree, and open a PR whose description has annotated before/after screenshots, then hand over a local server with production data and a fixture that demonstrates the change, and respond to PR comments until it is merged. Use when asked to "work on the next issue" or when the user approves its PR for CI follow-through and merge.
 ---
 
 # Next issue
@@ -12,6 +12,33 @@ description: Work on the next open GitHub issue that no agent has taken yet — 
 4. The PR description must contain annotated before/after screenshots
    (the changed area marked, e.g. with a red box).
 5. Hand over the local test setup using the steps below.
+6. Wait for PR events using the steps below. The user follows many agent
+   sessions at once, so the PR is where they talk to this one.
+
+## Waiting for PR events
+
+After the handoff, and after handling each event, run
+`.claude/skills/next-issue/wait-for-pr-event.sh <n>` in the background, so the
+session wakes when it exits instead of polling. It exits on a new PR comment
+or review, or when the PR is merged or closed, and prints those events as
+JSON. Keep waiting until the cleanup below is done.
+
+- **Mark your own posts.** You post from the user's GitHub account, so every
+  PR comment or review you write must contain `<!-- agent -->`; the script
+  skips those. Without it, your replies would wake you.
+- **Comment, review or inline comment:** act on it: answer a question, or
+  change the code, push, and refresh the screenshots or local fixture when
+  they no longer match. Then reply where it was asked:
+  - comment or review: `gh pr comment <n> --repo poentaro/poentaro --body ...`
+  - inline comment: in its thread, with
+    `gh api repos/poentaro/poentaro/pulls/<n>/comments/<reply_to>/replies -f body=...`
+    (`reply_to` is in the event)
+
+  An approval there ("approved", "lgtm", "ship it", or an approving review)
+  starts "Once the user approves the PR".
+- **Merged:** go to step 3 of "Once the user approves the PR", even if the
+  user merged it themselves.
+- **Closed without merging:** ask on the PR whether to clean up, and wait.
 
 ## Local test handoff
 
@@ -44,8 +71,8 @@ and “Set up the test fixture for the user” in that worktree’s `AGENTS.md`.
 
 ## Once the user approves the PR
 
-When the user says "approved", "lgtm", or "ship it" in chat, or leaves an
-approving GitHub review, treat that as authorization to take the active PR
+When the user says "approved", "lgtm", or "ship it" in chat or in a PR
+comment, or leaves an approving GitHub review, treat that as authorization to take the active PR
 through CI and merge it. Continue in the same turn until GitHub confirms the
 merge. Ask again only if resolving a failure would materially change what
 the user approved or a blocker requires their input.
@@ -64,8 +91,9 @@ the user approved or a blocker requires their input.
    with the verified SHA. If the head changes, watch the new head before
    merging. If GitHub queues the merge, stay on it until the PR is merged.
 3. **Notify on merge.** When `gh pr view <n> --json state` reports `MERGED`,
-   send a push notification (PushNotification) and tell the user the PR is
-   merged, then ask them to reply "ok" to start the cleanup. Do nothing more
+   send a push notification and tell the user the PR is merged, both in chat
+   and in a PR comment, then ask them to reply "ok" (in chat or on the PR)
+   to start the cleanup. Keep waiting for PR events and do nothing more
    until they do.
 4. **Clean up** after the "ok":
    - Stop every server started for this issue (dev servers from `just dev`,
@@ -79,6 +107,8 @@ the user approved or a blocker requires their input.
      anything in `/tmp`).
    - In the main checkout, `git fetch` and fast-forward `master` only if it
      has no local changes; other sessions may share that tree.
+   - Stop the PR event watcher and delete its state file
+     (`$TMPDIR/next-issue-pr-<n>-seen`).
    - Report what was removed and anything left behind on purpose.
 5. **Close this herdr pane** as the very last action, since it ends this
    session: `herdr pane close "$HERDR_PANE_ID"`. Skip it if `HERDR_PANE_ID`
