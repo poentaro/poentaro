@@ -160,10 +160,11 @@ Then(
 )
 
 When(
-  'the chain-highlight preview is set to Expanded order with {string} notation',
+  'the chain-highlight preview opens in Expanded order with {string} notation',
   async ({ page }, notation: 'Numbered' | 'Violin') => {
-    await page.getByRole('button', { name: 'Score order: Written' }).click()
-    await page.getByRole('menuitem', { name: 'Expanded' }).click()
+    await expect(
+      page.getByRole('button', { name: 'Score order: Expanded' }),
+    ).toBeVisible()
     if (notation === 'Violin') {
       await page.getByTestId('notation-toggle').click()
       await page.getByRole('menuitem', { name: /Violin/ }).click()
@@ -213,5 +214,16 @@ Then(
         return rect && measure ? Math.abs(rect.y - measure.y) : Infinity
       })
       .toBeLessThan(5)
+  },
+)
+
+When(
+  'I switch the chain-highlight preview to Written order',
+  async ({ page }) => {
+    await page.getByRole('button', { name: 'Score order: Expanded' }).click()
+    await page.getByRole('menuitem', { name: 'Written', exact: true }).click()
+    await expect(
+      page.locator(tagSelector('measure', { index: 0 })),
+    ).toHaveCount(1)
   },
 )

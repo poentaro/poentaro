@@ -66,6 +66,8 @@ When(
       timeout: 15_000,
     })
     await waitForAssetLoadingBannerGone(page)
+    await page.getByRole('button', { name: 'Score order: Expanded' }).click()
+    await page.getByRole('menuitem', { name: 'Written', exact: true }).click()
     // "C" is the last written measure (index 61): "Intro" (index 0) plus 60
     // filler measures (indices 1-60).
     await expect(page.locator(tagSelector('measure'))).toHaveCount(62, {
