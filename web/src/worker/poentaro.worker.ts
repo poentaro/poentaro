@@ -1,6 +1,7 @@
-import type { ByteRange, FontBytesByFamily } from '../poentaroWasm'
+import type { FontBytesByFamily } from '../poentaroWasm'
 import { poentaroWasm, setWasmRoot } from '../poentaroWasm'
-import type { EditorSelection, PartDeclaration } from '../types'
+import type { PartDeclaration } from '../types'
+import { editSourceRange, toByteRanges } from '../utils/editSourceRange'
 import { GM_INSTRUMENTS } from '../utils/gmInstruments'
 import { instantiateWasmComponentFromModule } from '../wasmInit'
 import {
@@ -71,10 +72,6 @@ function applyCoreFontsWhenReady(fonts: FontBytesByFamily): void {
 
 let loadedSoundfont: Uint8Array | null = null
 let loadedFonts: FontBytesByFamily | null = null
-
-function toByteRanges(ranges: EditorSelection[]): ByteRange[] {
-  return ranges.map((range) => ({ startByte: range.start, endByte: range.end }))
-}
 
 function listDeclarationsFromSource(source: string): PartDeclaration[] {
   const result = poentaroWasm().listPartDeclarations(source, GM_INSTRUMENTS)
@@ -161,28 +158,10 @@ self.onmessage = async (event: MessageEvent<WorkerRequest>) => {
   }
 
   if (msg.type === 'editRange') {
-    const { operation } = msg
-    const ranges = toByteRanges(msg.ranges)
-    const result =
-      operation.kind === 'shiftOctave'
-        ? poentaroWasm().shiftRangeOctave(msg.source, ranges, operation.delta)
-        : operation.kind === 'toggleSlur'
-          ? poentaroWasm().toggleRangeSlur(msg.source, ranges)
-          : operation.kind === 'toggleTie'
-            ? poentaroWasm().toggleRangeTie(msg.source, ranges)
-            : poentaroWasm().toggleNotationMark(
-                msg.source,
-                ranges,
-                operation.mark,
-              )
     postMessage({
       type: 'rangeEdited',
       id: msg.id,
-      source: result.source,
-      ranges: result.ranges.map((range) => ({
-        start: range.startByte,
-        end: range.endByte,
-      })),
+      ...editSourceRange(msg.source, msg.ranges, msg.operation),
     } satisfies WorkerResponse)
     return
   }

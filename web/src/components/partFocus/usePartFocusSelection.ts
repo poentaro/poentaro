@@ -58,6 +58,19 @@ function linesToByteRange(
   }
 }
 
+export function getStreamSelection(
+  model: editor.ITextModel,
+  selections: ReturnType<editor.IStandaloneCodeEditor['getSelections']>,
+): EditorSelection[] {
+  const text = model.getValue()
+  const byteAt = (position: { lineNumber: number; column: number }) =>
+    stringIndexToByteOffset(text, model.getOffsetAt(position))
+  return (selections ?? []).map((selection) => ({
+    start: byteAt(selection.getStartPosition()),
+    end: byteAt(selection.getEndPosition()),
+  }))
+}
+
 function reportStreamSelection(
   ed: editor.IStandaloneCodeEditor,
   source: string,
@@ -68,19 +81,13 @@ function reportStreamSelection(
 ) {
   const model = ed.getModel()
   if (!model || !goodDraft) return
-  const text = model.getValue()
   const selections = ed.getSelections() ?? []
   const isEmpty = selections.every((selection) => selection.isEmpty())
-  const byteAt = (position: { lineNumber: number; column: number }) =>
-    stringIndexToByteOffset(text, model.getOffsetAt(position))
   const ranges = poentaroWasm().partStreamRangesToSource(
     source,
     abbreviation,
     goodDraft.stream,
-    selections.map((selection) => ({
-      start: byteAt(selection.getStartPosition()),
-      end: byteAt(selection.getEndPosition()),
-    })),
+    getStreamSelection(model, selections),
   )
   if (ranges.length > 0) {
     onSelectionChange(

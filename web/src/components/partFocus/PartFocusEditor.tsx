@@ -1,4 +1,5 @@
 import MonacoEditor, { type OnMount } from '@monaco-editor/react'
+import * as Tooltip from '@radix-ui/react-tooltip'
 import type { editor } from 'monaco-editor'
 import { type RefObject, useEffect, useMemo, useRef, useState } from 'react'
 import {
@@ -11,12 +12,16 @@ import {
   byteOffsetToStringIndex,
   stringIndexToByteOffset,
 } from '../../utils/byteSpan'
+import { EditorSelectionControls } from '../EditorSelectionControls'
 import { buildDiagnosticMarkers } from '../editorDiagnosticViewZones'
 import { definePoentaroEditorTheme, EDITOR_THEME } from '../editorTheme'
 import '../FileDialogs.css'
+import { applyPartFocusSelectionEdit } from './editPartFocusSelection'
+import { PartFocusHeader } from './PartFocusHeader'
 import { applyPartFocusViewZones } from './partFocusViewZones'
 import './PartFocusEditor.css'
 import {
+  getStreamSelection,
   type MountedEditor,
   usePartFocusSelection,
 } from './usePartFocusSelection'
@@ -26,6 +31,7 @@ const FORMAT_EDIT_SOURCE = 'part-focus-format'
 
 interface PartFocusEditorProps {
   fileId: string
+  readOnly: boolean
   /** The main editor's source; the stream is applied onto it. */
   source: string
   part: StreamablePart
@@ -51,10 +57,6 @@ interface PartFocusEditorProps {
   onSelectionOffsetChange: (ranges: EditorSelection[], isEmpty: boolean) => void
 }
 
-function changedMeasuresLabel(count: number): string {
-  return `${count} ${count === 1 ? 'measure' : 'measures'} changed`
-}
-
 /**
  * Edits one part's stream in place of the main editor, one measure per
  * line, with every other part's lines around each measure as read-only
@@ -64,6 +66,7 @@ function changedMeasuresLabel(count: number): string {
  */
 export function PartFocusEditor({
   fileId,
+  readOnly,
   source,
   part,
   initialStream,
@@ -81,6 +84,8 @@ export function PartFocusEditor({
   const [initialSource] = useState(source)
   const sourceChanged = writtenLines && source !== initialSource
   const [text, setText] = useState(initialStream)
+  const [selection, setSelection] = useState<EditorSelection[] | null>(null)
+  const editingSelectionRef = useRef(false)
   const [mounted, setMounted] = useState<MountedEditor | null>(null)
   const viewZoneIdsRef = useRef<string[]>([])
   const prefixesRef = useRef<editor.IEditorDecorationsCollection | null>(null)
@@ -126,7 +131,20 @@ export function PartFocusEditor({
     if (sourceChanged || result.source === undefined) return
     goodDraftRef.current = { stream: text, draft: result.source }
     onDraftChange(result.source)
-  }, [sourceChanged, result.source, text, onDraftChange, goodDraftRef])
+    // Toolbar selections already refer to the new stream. Wait for its draft.
+    if (editingSelectionRef.current && mounted) {
+      editingSelectionRef.current = false
+      reportSelection(mounted.ed)
+    }
+  }, [
+    sourceChanged,
+    result.source,
+    text,
+    onDraftChange,
+    goodDraftRef,
+    mounted,
+    reportSelection,
+  ])
   useEffect(() => {
     if (sourceChanged) onDraftChange(null)
   }, [sourceChanged, onDraftChange])
@@ -237,12 +255,27 @@ export function PartFocusEditor({
 
     ed.onDidChangeModelContent((event) => {
       setText(model.getValue())
-      if (formatting || composing || event.isUndoing || event.isRedoing) {
+      if (
+        formatting ||
+        composing ||
+        editingSelectionRef.current ||
+        event.isUndoing ||
+        event.isRedoing
+      ) {
         return
       }
       queueMicrotask(format)
     })
-    ed.onDidChangeCursorSelection(() => reportSelection(ed))
+    const reportCursor = () => {
+      if (!writtenLines) {
+        const ranges = getStreamSelection(model, ed.getSelections())
+        setSelection(
+          ranges.some(({ start, end }) => start !== end) ? ranges : null,
+        )
+      }
+      if (!editingSelectionRef.current) reportSelection(ed)
+    }
+    ed.onDidChangeCursorSelection(reportCursor)
     ed.onDidCompositionStart(() => {
       composing = true
     })
@@ -265,12 +298,14 @@ export function PartFocusEditor({
     if (initialCursorOffset !== undefined && initialPosition) {
       ed.setPosition(initialPosition)
     }
+    reportCursor()
     setMounted({ ed, monacoApi })
     ed.focus()
   }
 
   const appliedSource = result.source
   const canApply =
+    !readOnly &&
     !sourceChanged &&
     appliedSource !== undefined &&
     result.changedMeasureCount > 0
@@ -280,43 +315,44 @@ export function PartFocusEditor({
 
   return (
     <div className="editor part-focus-editor" data-testid="part-focus-editor">
-      <div className="part-focus-header">
-        <span className="part-focus-title" data-testid="part-focus-title">
-          Editing {part.displayName} [{abbreviation}]
-        </span>
-        <span
-          className="part-focus-status"
-          data-testid="part-focus-status"
-          role="status"
-        >
-          {sourceChanged
+      <PartFocusHeader
+        part={part}
+        status={
+          sourceChanged
             ? 'Score changed. Reopen this part to apply edits.'
             : writtenLines
               ? 'Editing written lines'
-              : changedMeasuresLabel(result.changedMeasureCount)}
-          {errorCount > 0 &&
-            ` · ${errorCount} ${errorCount === 1 ? 'error' : 'errors'}`}
-        </span>
-        <div className="part-focus-actions">
-          <button
-            type="button"
-            className="file-dialog-button"
-            onClick={onCancel}
-          >
-            Cancel
-          </button>
-          <button
-            type="button"
-            className="file-dialog-button file-dialog-button--primary"
-            disabled={!canApply}
-            onClick={() => {
-              if (appliedSource !== undefined) onApply(appliedSource)
-            }}
-          >
-            Apply
-          </button>
+              : undefined
+        }
+        changedMeasureCount={result.changedMeasureCount}
+        errorCount={errorCount}
+        onCancel={onCancel}
+        onApply={canApply ? () => onApply(appliedSource) : undefined}
+      />
+      {!writtenLines && (
+        <div className="editor-toolbar">
+          <Tooltip.Provider delayDuration={0}>
+            <EditorSelectionControls
+              partOnly
+              ranges={selection}
+              readOnly={readOnly || appliedSource === undefined}
+              onEditSelection={(ranges, operation) => {
+                if (!mounted || readOnly || appliedSource === undefined) return
+                applyPartFocusSelectionEdit(
+                  mounted,
+                  editingSelectionRef,
+                  source,
+                  abbreviation,
+                  text,
+                  appliedSource,
+                  ranges,
+                  operation,
+                )
+              }}
+            />
+          </Tooltip.Provider>
         </div>
-      </div>
+      )}
       <div className="part-focus-surface">
         <MonacoEditor
           height="100%"
@@ -327,6 +363,7 @@ export function PartFocusEditor({
           beforeMount={definePoentaroEditorTheme}
           onMount={handleMount}
           options={{
+            readOnly,
             minimap: { enabled: false },
             fontFamily: 'var(--mono)',
             fontSize: 14,
