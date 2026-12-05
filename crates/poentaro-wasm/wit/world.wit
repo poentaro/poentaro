@@ -1296,6 +1296,8 @@ world poentaro-wasm {
 
     enum notation-mark { fermata, accent, breath, ritardando, accelerando, crescendo, diminuendo }
     export toggle-notation-mark: func(source: string, ranges: list<byte-range>, mark: notation-mark) -> range-edit-response;
+    export measure-annotation: func(source: string, measure: u32) -> option<string>;
+    export set-measure-annotation: func(source: string, measure: u32, text: string) -> option<string>;
 
     enum pitch-degree {
         one, two, three, four, five, six, seven,

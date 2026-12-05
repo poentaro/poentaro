@@ -84,6 +84,7 @@ const notationMarks = {
 
 interface EditorMarkControlsProps {
   ranges: EditorSelection[] | null
+  measureRemark: ReactNode
   readOnly: boolean
   onEditSelection: (
     ranges: EditorSelection[],
@@ -93,6 +94,7 @@ interface EditorMarkControlsProps {
 
 export function EditorMarkControls({
   ranges,
+  measureRemark,
   readOnly,
   onEditSelection,
 }: EditorMarkControlsProps) {
@@ -120,6 +122,7 @@ export function EditorMarkControls({
           })
         }}
       />
+      {measureRemark}
       {R.entries(notationMarks).map(([mark, { label, icon }]) => (
         <EditorToolbarButton
           key={mark}

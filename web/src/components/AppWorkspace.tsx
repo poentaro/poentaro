@@ -12,6 +12,7 @@ import { EditorMarkControls } from './EditorMarkControls'
 import { EditorToolbarButton } from './EditorToolbarButton'
 import { EditPartsModal } from './EditPartsModal'
 import { FileLoadingIndicator } from './FileLoadingIndicator'
+import { MeasureRemarkButton } from './MeasureRemarkButton'
 import { NotationToggle } from './NotationToggle'
 import { PageViewToggle } from './PageViewToggle'
 import { PitchDrawer } from './PitchDrawer'
@@ -221,6 +222,17 @@ export function AppWorkspace(props: AppWorkspaceProps) {
                         ranges={selectionByteRanges}
                         readOnly={readOnly}
                         onEditSelection={handleEditSelection}
+                        measureRemark={
+                          <MeasureRemarkButton
+                            key={fileId}
+                            source={source}
+                            selection={selectedMeasureRange}
+                            readOnly={readOnly}
+                            onApply={(next) =>
+                              editorRef.current?.replaceContent(next)
+                            }
+                          />
+                        }
                       />
                     </Tooltip.Provider>
                   }

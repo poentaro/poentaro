@@ -247,6 +247,8 @@ impl Guest for Component {
         toggle_range_slur(source: String, ranges: Vec<ByteRange>) -> RangeEditResponse;
         toggle_range_tie(source: String, ranges: Vec<ByteRange>) -> RangeEditResponse;
         toggle_notation_mark(source: String, ranges: Vec<ByteRange>, mark: NotationMark) -> RangeEditResponse;
+        measure_annotation(source: String, measure: u32) -> Option<String>;
+        set_measure_annotation(source: String, measure: u32, text: String) -> Option<String>;
     }
 
     fn format_score(source: String) -> String {

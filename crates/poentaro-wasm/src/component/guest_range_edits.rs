@@ -6,6 +6,13 @@
 #![allow(clippy::needless_pass_by_value)]
 
 use super::*;
+pub(super) fn measure_annotation(source: String, measure: u32) -> Option<String> {
+    poentaro::source_edit::measure_annotation(&source, measure as usize)
+}
+
+pub(super) fn set_measure_annotation(source: String, measure: u32, text: String) -> Option<String> {
+    poentaro::source_edit::set_measure_annotation(&source, measure as usize, &text)
+}
 
 pub(super) fn shift_range_octave(
     source: String,
