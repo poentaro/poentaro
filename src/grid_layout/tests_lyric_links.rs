@@ -2,12 +2,8 @@
 //! `lyric_links`, never anything stored on the rows themselves.
 
 use crate::ast::parsed::{Accidental, NumberedPitch, PartKind};
-use crate::compiler::types::{
-    ColumnElement, ElementContent, LyricLink, MeasureBlock, MeasureRow, RowId,
-};
-use crate::grid_layout::layout::SystemBands;
-use crate::grid_layout::playback_cursor::{note_row_spans, NoteRowSpan};
-
+use crate::compiler::types::{ColumnElement, ElementContent, LyricLink, MeasureRow, RowId};
+use crate::grid_layout::layout::sings_along_to;
 fn note_row(id: &str, source_part_index: usize) -> MeasureRow {
     MeasureRow {
         id: RowId(id.to_string()),
@@ -49,55 +45,14 @@ fn link(lyric: &str, target: &str) -> LyricLink {
     }
 }
 
-fn spans_of(rows: Vec<MeasureRow>, links: &[LyricLink]) -> Vec<NoteRowSpan> {
-    let block = MeasureBlock {
-        rows,
-        decorations: vec![],
-        diagnostics: vec![],
-        represents_measures: 1,
-        merge_duplicate_measures_across_parts: true,
-        system_break: false,
-        closing_bar_line: crate::compiler::types::BarLineKind::Single,
-        source_span: crate::error::Span::new(0, 0),
-    };
-    note_row_spans(links, &[block], 0, &SystemBands::default())
-}
-
-fn bounds(spans: &[NoteRowSpan]) -> Vec<(usize, usize, usize)> {
-    spans
-        .iter()
-        .map(|s| (s.row_start, s.playback_row_end, s.click_row_end))
-        .collect()
-}
-
 #[test]
-fn two_verses_under_one_target_are_absorbed_into_its_playback_span() {
-    let spans = spans_of(
-        vec![note_row("M", 0), lyric_row("V1", 1), lyric_row("V2", 2)],
-        &[link("V1", "M"), link("V2", "M")],
-    );
+fn only_the_lyric_rows_linked_to_a_target_sing_along_to_it() {
+    let melody = note_row("M", 0);
+    let verse = lyric_row("V1", 1);
+    let other_verse = lyric_row("W1", 2);
+    let links = [link("V1", "M"), link("W1", "B")];
 
-    // A note row is 6 rows tall: the playback span also covers both verses
-    // (rows 6 and 7) while the click span stops at the note row's own end.
-    assert_eq!(bounds(&spans), vec![(0, 7, 5), (0, 7, 5), (0, 7, 5)]);
-}
-
-#[test]
-fn a_lyric_row_whose_target_is_absent_is_not_absorbed_by_the_row_before_it() {
-    let spans = spans_of(
-        vec![note_row("C", 0), lyric_row("V1", 1)],
-        &[link("V1", "M")],
-    );
-
-    assert_eq!(bounds(&spans), vec![(0, 5, 5), (6, 6, 6)]);
-}
-
-#[test]
-fn only_the_lyric_rows_linked_to_a_target_are_absorbed_into_it() {
-    let spans = spans_of(
-        vec![note_row("M", 0), lyric_row("V1", 1), lyric_row("W1", 2)],
-        &[link("V1", "M"), link("W1", "B")],
-    );
-
-    assert_eq!(bounds(&spans), vec![(0, 6, 5), (0, 6, 5), (7, 7, 7)]);
+    assert!(sings_along_to(&links, &verse, &melody));
+    assert!(!sings_along_to(&links, &other_verse, &melody));
+    assert!(!sings_along_to(&links, &verse, &note_row("C", 0)));
 }

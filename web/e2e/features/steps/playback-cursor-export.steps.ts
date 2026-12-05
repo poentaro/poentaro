@@ -1,27 +1,22 @@
 import { expect } from '@playwright/test'
-import { rectVariantSelector, tagSelector } from '../../../src/dataAttributes'
+import { PLAYBACK_CURSOR_FILL } from '../../../src/components/usePlaybackCursor'
+import {
+  rectVariantSelector,
+  tagSelector,
+  variantSelector,
+} from '../../../src/dataAttributes'
 import { Given, Then, When } from './fixtures'
 
-/**
- * Regression coverage for the WAV/MP3 playback-cursor parity gap: WAV's
- * inline player animates the playback cursor onto the sounding note, but
- * MP3's never has, even though `usePlaybackCursor` itself doesn't care which
- * codec produced the audio (see `playback-cursor-export.feature`'s header
- * comment for the root cause). Parameterized over both formats so a fix
- * that special-cases one of them, or a regression in the WAV path, both
- * show up here.
- *
- * Fixture: a single part, single note — the smallest score that can show
- * (or fail to show) a cursor highlight at all.
- */
+// D's notes share A's row. The lyric belongs to D even though the
+// only visible note cursor is keyed to A and stops above the lyric row.
 const source = [
-  'metadata { title "playback cursor export test" },',
-  '',
-  'parts ["Melody" [M]: notes],',
-  '',
+  'metadata { title "Shared note row", merge duplicate measures across parts: yes },',
+  'parts ["Upper voice" [A]: notes, "Lower voice" [D]: notes, "Lower lyrics" [Dv]: lyrics [D]],',
   'score """',
-  '    (bpm=120 key=C4 time=4/4)',
-  '    [M] 1',
+  '    bpm=45 key=C4 time=4/4',
+  '    [A] 6 5 4 3',
+  '    [D] 6 5 4 3',
+  '    [Dv] 濁 浪 退 去',
   '    """,',
 ].join('\n')
 
@@ -61,10 +56,68 @@ When('I play the inline audio player', async ({ page }) => {
   await audioPlayer.evaluate((el: HTMLAudioElement) => el.play())
 })
 
+const sharedCursor = `${tagSelector('note', { noteId: 0 })} ${rectVariantSelector('playback-cursor-rect')}`
+
 Then('the first note shows the playback cursor highlight', async ({ page }) => {
+  const cursor = page.locator(sharedCursor)
+  await expect(cursor).toHaveCount(1)
+  await expect(cursor).toHaveAttribute('fill', PLAYBACK_CURSOR_FILL, {
+    timeout: 20_000,
+  })
+})
+
+const firstLyricGroup = tagSelector('playback-lyric', {
+  sourcePartIndex: 1,
+  noteId: 0,
+})
+const lyricGlyphs = `text${variantSelector('lyric')}`
+const firstLyricBackground = `${firstLyricGroup} ${rectVariantSelector('lyric')}`
+
+Then('its lyric shows a red background behind black text', async ({ page }) => {
+  const lyric = page.locator(lyricGlyphs).filter({ hasText: '濁' })
+  await expect(lyric).toHaveText('濁')
+  await expect(page.locator(firstLyricBackground)).toHaveAttribute(
+    'fill',
+    PLAYBACK_CURSOR_FILL,
+  )
+  await expect(lyric).toHaveCSS('fill', 'rgb(0, 0, 0)')
+  const cursorBounds = await page.locator(sharedCursor).boundingBox()
+  const lyricBounds = await lyric.boundingBox()
+  const backgroundBounds = await page
+    .locator(firstLyricBackground)
+    .boundingBox()
+  if (!cursorBounds || !lyricBounds || !backgroundBounds)
+    throw new Error('Missing note, lyric, or background')
+  expect(backgroundBounds.x).toBeCloseTo(cursorBounds.x)
+  expect(backgroundBounds.width).toBeCloseTo(cursorBounds.width)
+  expect(cursorBounds.y + cursorBounds.height).toBeLessThanOrEqual(
+    lyricBounds.y,
+  )
+  const nextLyric = tagSelector('playback-lyric', {
+    sourcePartIndex: 1,
+    noteId: 1,
+  })
   await expect(
-    page.locator(
-      `${tagSelector('note', { sourcePartIndex: 0, noteId: 0 })} ${rectVariantSelector('playback-cursor-rect')}`,
-    ),
-  ).toHaveAttribute('fill', 'rgba(220,38,38,0.25)', { timeout: 20_000 })
+    page.locator(lyricGlyphs).filter({ hasText: '浪' }),
+  ).toBeVisible()
+  await expect(
+    page.locator(`${nextLyric} ${rectVariantSelector('lyric')}`),
+  ).toHaveAttribute('fill', 'transparent')
+})
+
+When('I pause the inline audio player', async ({ page }) => {
+  await page
+    .locator('.preview-audio-player')
+    .evaluate((el: HTMLAudioElement) => el.pause())
+})
+
+Then('the lyric background clears', async ({ page }) => {
+  await expect(page.locator(firstLyricBackground)).toHaveAttribute(
+    'fill',
+    'transparent',
+  )
+  await expect(page.locator(lyricGlyphs).filter({ hasText: '濁' })).toHaveCSS(
+    'fill',
+    'rgb(0, 0, 0)',
+  )
 })

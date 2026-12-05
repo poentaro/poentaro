@@ -167,6 +167,14 @@ impl NoteHeadLabel {
     }
 }
 
+/// Identity of a note in the playback timeline.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct PlaybackNote {
+    pub source_part_index: usize,
+    pub note_id: usize,
+    pub sequence_entry_index: Option<usize>,
+}
+
 #[derive(Debug, Clone, PartialEq)]
 pub enum ElementContent {
     DynamicLevel(&'static str),
@@ -227,6 +235,7 @@ pub enum ElementContent {
     /// A syllable of a lyric part.
     Lyric {
         text: String,
+        playback_note: Option<PlaybackNote>,
         /// The pinyin printed above `text`, tone-marked (`háng`), when the
         /// lyric line gave the character's reading: `行(hang2)`.
         ruby: Option<String>,

@@ -125,6 +125,15 @@ fn tag_to_out(tag: &Tag) -> TagOut {
             note_id: *note_id,
             sequence_entry_index: *sequence_entry_index,
         },
+        Tag::PlaybackLyric {
+            source_part_index,
+            note_id,
+            sequence_entry_index,
+        } => TagOut::PlaybackLyric {
+            source_part_index: *source_part_index,
+            note_id: *note_id,
+            sequence_entry_index: *sequence_entry_index,
+        },
         Tag::PartLabel {
             source_part_index,
             measure_index_start,

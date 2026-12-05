@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test'
 import { PLAYBACK_CURSOR_FILL } from '../../../src/components/usePlaybackCursor'
-import { rectVariantSelector } from '../../../src/dataAttributes'
+import { rectVariantSelector, tagSelector } from '../../../src/dataAttributes'
 import { Given, Then } from './fixtures'
 
 /**
@@ -106,8 +106,8 @@ Then(
 Given('an "A, B, A" score is open in Expanded View', async ({ page }) => {
   const expandedSource = source
     .replace('sequence ["B", "A", "B"]', 'sequence ["A", "B", "A"]')
-    .replace('["M": notes]', '["Melody" [M]: notes]')
-    .replace('1 2 3 4', '[M] 1 - - -')
+    .replace('["M": notes]', '["Melody" [M]: notes, "Verse" [V]: lyrics [M]]')
+    .replace('1 2 3 4', '[M] 1 - - -\n    [V] la')
     .replace("5 6 7 1'", '[M] 5 - - -')
   await page.addInitScript((src) => {
     const name = 'repeated-sections.poentaro'
@@ -136,6 +136,9 @@ Then(
     const highlighted = page.locator(
       `${rectVariantSelector('playback-cursor-rect')}[fill="${PLAYBACK_CURSOR_FILL}"]`,
     )
+    const highlightedLyrics = page.locator(
+      `${tagSelector('playback-lyric')} ${rectVariantSelector('lyric')}[fill="${PLAYBACK_CURSOR_FILL}"]`,
+    )
     for (const entry of [0, 2]) {
       await expect(highlighted).toHaveCount(1, { timeout: 15_000 })
       await expect(cursors.nth(entry)).toHaveAttribute(
@@ -146,6 +149,12 @@ Then(
         },
       )
       await expect(highlighted).toHaveCount(1)
+      await expect(highlightedLyrics).toHaveCount(1)
+      await expect(
+        page.locator(
+          `${tagSelector('playback-lyric', { sequenceEntryIndex: entry })} ${rectVariantSelector('lyric')}`,
+        ),
+      ).toHaveAttribute('fill', PLAYBACK_CURSOR_FILL)
     }
   },
 )

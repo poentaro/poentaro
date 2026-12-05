@@ -200,7 +200,7 @@ function renderSvgElement(doc: SvgDocument, index: number): ReactNode {
       return (
         <rect
           key={key}
-          data-variant={tag satisfies DataVariant}
+          data-variant={(el.variantTag ?? tag) satisfies DataVariant}
           x={el.x}
           y={el.y}
           width={kind.width}

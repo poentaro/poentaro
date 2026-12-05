@@ -12,12 +12,8 @@ use crate::grid_layout::types::{GridElement, Header, LyricClickTarget, LyricLabe
 use std::collections::HashMap;
 
 /// One absolute row index per entry in `first.rows`, `Some` only for entries
-/// that are a lyric row (`is_lyric_row`) — `None` for note rows. Mirrors
-/// `note_row_spans`'s cursor walk exactly (same sub-row counts, same
-/// verse-absorption order), but records each verse row's own single row
-/// index instead of merging it into its note row's combined span, since a
-/// lyric syllable's click target needs to sit on exactly the one row its
-/// text is drawn on.
+/// that are a lyric row. Each syllable's click target sits on the row
+/// where its text is drawn.
 fn lyric_row_absolute_indices(
     lyric_links: &[LyricLink],
     system: &[MeasureBlock],
@@ -79,9 +75,12 @@ fn push_lyric_click_targets_for_row(
         .elements
         .iter()
         .filter_map(|el| match &el.content {
-            ElementContent::Lyric { text, note_id, .. } if !text.is_empty() => {
-                Some((el.column, *note_id))
-            }
+            ElementContent::Lyric {
+                text,
+                note_id,
+                playback_note,
+                ..
+            } if !text.is_empty() => Some((el.column, *note_id, *playback_note)),
             _ => None,
         });
     let measure_start = if pos.block_idx == 0 {
@@ -98,13 +97,14 @@ fn push_lyric_click_targets_for_row(
 
     let mut syllables = syllables.peekable();
     let mut column_start = measure_start;
-    while let Some((_, note_id)) = syllables.next() {
-        let column_end = syllables.peek().map_or(measure_end, |(next_column, _)| {
+    while let Some((_, note_id, playback_note)) = syllables.next() {
+        let column_end = syllables.peek().map_or(measure_end, |(next_column, ..)| {
             (pos.col_offset + *next_column) as f32
         });
         results.push((
             page_idx,
             LyricClickTarget {
+                playback_note,
                 row: pos.row_idx,
                 column_start,
                 column_end,

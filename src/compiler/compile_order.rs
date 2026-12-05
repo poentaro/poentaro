@@ -33,15 +33,16 @@ pub(super) fn compile_in_order(
         .iter()
         .enumerate()
         .map(|(measure_index, measure)| {
-            let source_parts = order
-                .and_then(|order| order.prepare_measure(measure, measure_index, &mut cross_states));
+            let source = order
+                .and_then(|order| order.prepare_measure(measure, measure_index, &mut cross_states))
+                .unwrap_or_default();
             compile_measure(
                 measure,
                 measure_index,
                 &mut cross_states,
                 &mut slur_spans,
                 &mut tuplet_spans,
-                source_parts,
+                source,
             )
         })
         .collect();

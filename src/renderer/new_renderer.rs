@@ -80,7 +80,12 @@ fn render_page(page: &AbsolutePage, config: &RenderConfig) -> SvgDocument {
     let elements = page
         .elements
         .iter()
-        .flat_map(|elem| render_element(elem, &params, &hairpins))
+        .filter_map(click_targets::render_lyric_playback_target)
+        .chain(
+            page.elements
+                .iter()
+                .flat_map(|elem| render_element(elem, &params, &hairpins)),
+        )
         .collect();
 
     SvgDocument {

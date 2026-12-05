@@ -17,6 +17,7 @@ fn chord_row_and_chord_lyric_row() -> Vec<MeasureRow> {
         element(
             column,
             ElementContent::Lyric {
+                playback_note: None,
                 text: text.to_string(),
                 ruby: None,
                 note_id,

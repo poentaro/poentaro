@@ -3,6 +3,7 @@ pub use types::*;
 
 mod beam;
 
+mod lyric_slice;
 mod part_slice;
 use part_slice::{compile_part_slice, PartSliceInput};
 
@@ -175,19 +176,58 @@ fn update_cross_state(cs: &mut PartCrossState, result: &mut PartSliceResult) {
     cs.next_note_id = result.final_next_note_id;
 }
 
+#[derive(Clone, Copy, Default)]
+struct MeasureSource<'a> {
+    part_indices: Option<&'a [usize]>,
+    sequence_entry_index: Option<usize>,
+}
+
+impl MeasureSource<'_> {
+    fn part_index(&self, index: usize) -> usize {
+        self.part_indices
+            .and_then(|parts| parts.get(index))
+            .copied()
+            .unwrap_or(index)
+    }
+
+    fn lyric_playback_notes(
+        &self,
+        measure: &MultiPartMeasure,
+        states: &[PartCrossState],
+    ) -> Vec<Option<PlaybackNote>> {
+        measure
+            .parts
+            .iter()
+            .map(|part| {
+                let lyrics = part.slice().lyrics.as_ref()?;
+                let target_index = measure
+                    .parts
+                    .iter()
+                    .position(|target| target.name() == Some(&lyrics.target_name))?;
+                Some(PlaybackNote {
+                    source_part_index: self.part_index(target_index),
+                    note_id: states.get(target_index)?.next_note_id,
+                    sequence_entry_index: self.sequence_entry_index,
+                })
+            })
+            .collect()
+    }
+}
+
 fn compile_measure(
     measure: &MultiPartMeasure,
     measure_index: usize,
     cross_states: &mut Vec<PartCrossState>,
     slur_spans: &mut Vec<SlurSpan>,
     tuplet_spans: &mut Vec<TupletSpan>,
-    source_parts: Option<&[usize]>,
+    source: MeasureSource<'_>,
 ) -> MeasureBlock {
     while cross_states.len() < measure.parts.len() {
         cross_states.push(PartCrossState::new());
     }
 
     let visible = visible_part_indices(measure);
+    let lyric_playback_notes = source.lyric_playback_notes(measure, cross_states);
 
     let decorations = collect_decorations(measure, measure_index + 1);
     let mut rows: Vec<MeasureRow> = Vec::new();
@@ -216,10 +256,7 @@ fn compile_measure(
                 )
             };
         let init_next_note_id = cs.next_note_id;
-        let source_part = source_parts
-            .and_then(|parts| parts.get(part_idx))
-            .copied()
-            .unwrap_or(part_idx);
+        let source_part = source.part_index(part_idx);
 
         let mut slice_result = compile_part_slice(
             part_row.slice(),
@@ -232,6 +269,7 @@ fn compile_measure(
                 next_note_id: init_next_note_id,
                 measure_index,
                 part_index: source_part,
+                lyric_playback_note: lyric_playback_notes.get(part_idx).copied().flatten(),
             },
             slur_spans,
             tuplet_spans,

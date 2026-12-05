@@ -4,11 +4,6 @@ use crate::grid_layout::types::GridRow;
 
 use super::highlights::{resolve_row_range_geometry, RowLayoutContext};
 
-/// Uses `target.click_row_end` rather than `target.row_end` — unlike the
-/// playback cursor rect in `highlights`, a note's own click/selection target
-/// never extends down into a following lyric verse row (a lyric syllable has
-/// its own independent [`crate::grid_layout::types::LyricClickTarget`]); see
-/// `PlaybackCursorTarget::click_row_end`'s doc comment.
 pub(super) fn resolve_note_click_target(
     target: &crate::grid_layout::types::PlaybackCursorTarget,
     rows: &[GridRow],
@@ -22,7 +17,7 @@ pub(super) fn resolve_note_click_target(
     };
     let geometry = resolve_row_range_geometry(
         target.row_start,
-        target.click_row_end,
+        target.row_end,
         target.column_start,
         target.column_end,
         ctx,
@@ -242,6 +237,7 @@ pub(super) fn resolve_lyric_click_target(
         x: target_x,
         y: *target_y,
         content: AbsoluteContent::LyricClickTarget {
+            playback_note: target.playback_note,
             width: target_width,
             height: row.height_pt,
             source_part_index: target.source_part_index,

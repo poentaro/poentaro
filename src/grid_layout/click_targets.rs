@@ -216,7 +216,6 @@ pub(crate) fn targets_on_page<T: Clone>(targets: &[(usize, T)], page_idx: usize)
 /// `page_systems` in identical order, so the running total agrees at every
 /// system boundary.
 pub(crate) fn compute_all_part_label_click_targets(
-    lyric_links: &[LyricLink],
     page_systems: &[Vec<Vec<MeasureBlock>>],
     tuplet_bracket_map: &HashMap<(usize, usize), Vec<GridElement>>,
     header: &Header,
@@ -233,7 +232,7 @@ pub(crate) fn compute_all_part_label_click_targets(
         base,
         hide_system_dividers,
         |page_idx, system, row_offset, bands, _musical_row_count| {
-            let part_spans = note_row_spans(lyric_links, system, row_offset, bands);
+            let part_spans = note_row_spans(system, row_offset, bands);
 
             let measure_index_start = global_measure_index;
             for block in system {
@@ -268,7 +267,7 @@ pub(crate) fn compute_all_part_label_click_targets(
                             // lyrics under it (see `lyricCellsForPartLabels`),
                             // which is resolved from `source_part_index` and
                             // the measure range, not from this rect's height.
-                            row_end: span.click_row_end,
+                            row_end: span.row_end,
                             source_part_index: part_template.source_part_index,
                             measure_index_start,
                             measure_index_end,
@@ -367,10 +366,8 @@ pub(crate) fn compute_highlight_and_click_infos(
         };
     }
     let all_click_target_infos = compute_all!(compute_all_measure_click_targets);
-    let all_playback_cursor_target_infos =
-        compute_all!(compute_all_playback_cursor_targets, lyric_links);
-    let all_part_label_click_target_infos =
-        compute_all!(compute_all_part_label_click_targets, lyric_links);
+    let all_playback_cursor_target_infos = compute_all!(compute_all_playback_cursor_targets);
+    let all_part_label_click_target_infos = compute_all!(compute_all_part_label_click_targets);
     let all_lyric_click_target_infos = compute_all!(compute_all_lyric_click_targets, lyric_links);
     let all_lyric_label_click_target_infos =
         compute_all!(compute_all_lyric_label_click_targets, lyric_links);

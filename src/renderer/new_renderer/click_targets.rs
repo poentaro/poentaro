@@ -1,5 +1,5 @@
 use crate::compositor::types::{AbsoluteContent, AbsoluteElement};
-use crate::renderer::new_types::{SvgElement, SvgKind, Tag, TransparentRectRole};
+use crate::renderer::new_types::{SvgElement, SvgKind, SvgVariant, Tag, TransparentRectRole};
 
 /// Shared shape behind every `render_*_click_target`/`render_playback_cursor_target`
 /// function below: a single-child `SvgKind::Group` (both elements positioned
@@ -50,6 +50,7 @@ pub(super) fn render_secondary_click_target(
             height,
             source_part_index,
             note_id,
+            ..
         } => render_lyric_click_target(elem, *width, *height, *source_part_index, *note_id),
         AbsoluteContent::LyricLabelClickTarget {
             width,
@@ -195,6 +196,41 @@ fn render_lyric_label_click_target(
             measure_index_end: args.measure_index_end,
         },
     )
+}
+
+/// Playback uses the same rectangle as lyric selection, drawn under the glyph.
+pub(super) fn render_lyric_playback_target(elem: &AbsoluteElement) -> Option<SvgElement> {
+    let AbsoluteContent::LyricClickTarget {
+        width,
+        height,
+        playback_note: Some(note),
+        ..
+    } = &elem.content
+    else {
+        return None;
+    };
+    let child = SvgElement {
+        x: elem.x,
+        y: elem.y,
+        variant: Some(SvgVariant::Lyric),
+        kind: SvgKind::PlaybackCursorRect {
+            width: *width,
+            height: *height,
+        },
+    };
+    Some(SvgElement {
+        x: elem.x,
+        y: elem.y,
+        variant: None,
+        kind: SvgKind::Group {
+            children: vec![child],
+            tag: Some(Tag::PlaybackLyric {
+                source_part_index: note.source_part_index,
+                note_id: note.note_id,
+                sequence_entry_index: note.sequence_entry_index,
+            }),
+        },
+    })
 }
 
 /// Sibling overlay to a lyric syllable's own text element, giving it a

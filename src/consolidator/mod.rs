@@ -1,4 +1,4 @@
-use crate::compiler::types::{CompileResult, MeasureBlock, MeasureRow};
+use crate::compiler::types::{CompileResult, ElementContent, MeasureBlock, MeasureRow};
 
 pub fn consolidate(mut result: CompileResult) -> CompileResult {
     result.blocks = result.blocks.into_iter().map(consolidate_block).collect();
@@ -71,7 +71,28 @@ fn content_equal(left: &MeasureRow, right: &MeasureRow) -> bool {
             .elements
             .iter()
             .zip(right.elements.iter())
-            .all(|(l, r)| l.column == r.column && l.content == r.content)
+            .all(|(l, r)| l.column == r.column && same_display_content(&l.content, &r.content))
+}
+
+/// The playback link identifies a performance event and does not affect engraving.
+fn same_display_content(left: &ElementContent, right: &ElementContent) -> bool {
+    match (left, right) {
+        (
+            ElementContent::Lyric {
+                text,
+                ruby,
+                note_id,
+                ..
+            },
+            ElementContent::Lyric {
+                text: right_text,
+                ruby: right_ruby,
+                note_id: right_note_id,
+                ..
+            },
+        ) => (text, ruby, note_id) == (right_text, right_ruby, right_note_id),
+        _ => left == right,
+    }
 }
 
 #[cfg(test)]

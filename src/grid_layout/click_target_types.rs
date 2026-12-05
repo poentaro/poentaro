@@ -83,6 +83,7 @@ pub struct PartLabelClickTarget {
 /// (see `renderer::new_types::Tag::Lyric`).
 #[derive(Debug, Clone)]
 pub struct LyricClickTarget {
+    pub playback_note: Option<crate::compiler::types::PlaybackNote>,
     pub row: usize,
     pub column_start: f32,
     pub column_end: f32,

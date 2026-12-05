@@ -160,6 +160,12 @@ pub enum Tag {
     SectionLabel {
         label: String,
     },
+    /// A syllable and its pinyin, keyed by the note played with them.
+    PlaybackLyric {
+        source_part_index: usize,
+        note_id: usize,
+        sequence_entry_index: Option<usize>,
+    },
     /// Identifies the sounding note/rest a `PlaybackCursorRect` sits behind,
     /// matching `crate::midi::timing::NoteTiming`'s `(source_part_index,
     /// note_id)` key so playback can look up which group(s) to highlight.
