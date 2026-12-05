@@ -1,3 +1,4 @@
+import { ChevronDown, ChevronUp } from 'lucide-react'
 import type { ReactNode } from 'react'
 import * as R from 'remeda'
 import type { NotationMark } from '../poentaroWasm'
@@ -82,59 +83,70 @@ const notationMarks = {
   },
 } satisfies Record<NotationMark, { label: string; icon: ReactNode }>
 
-interface EditorMarkControlsProps {
+interface EditorSelectionControlsProps {
   ranges: EditorSelection[] | null
-  measureRemark: ReactNode
+  measureRemark?: ReactNode
   readOnly: boolean
+  partOnly?: boolean
   onEditSelection: (
     ranges: EditorSelection[],
     operation: RangeEditOperation,
   ) => void
 }
 
-export function EditorMarkControls({
+export function EditorSelectionControls({
   ranges,
   measureRemark,
   readOnly,
+  partOnly = false,
   onEditSelection,
-}: EditorMarkControlsProps) {
+}: EditorSelectionControlsProps) {
+  const disabled = readOnly || ranges === null
+  const edit = (operation: RangeEditOperation) => {
+    if (disabled || ranges === null) return
+    onEditSelection(ranges, operation)
+  }
   return (
     <>
       <EditorToolbarButton
+        label="Octave up"
+        icon={<ChevronUp size={14} aria-hidden="true" />}
+        disabled={disabled}
+        onClick={() => edit({ kind: 'shiftOctave', delta: 1 })}
+      />
+      <EditorToolbarButton
+        label="Octave down"
+        icon={<ChevronDown size={14} aria-hidden="true" />}
+        disabled={disabled}
+        onClick={() => edit({ kind: 'shiftOctave', delta: -1 })}
+      />
+      <EditorToolbarButton
         label="Slur/Unslur"
         icon={<SlurIcon size={14} />}
-        disabled={ranges === null}
-        onClick={() => {
-          if (ranges === null) return
-          onEditSelection(ranges, {
-            kind: 'toggleSlur',
-          })
-        }}
+        disabled={disabled}
+        onClick={() => edit({ kind: 'toggleSlur' })}
       />
       <EditorToolbarButton
         label="Tie/Untie"
         icon={<TieIcon size={14} />}
-        disabled={ranges === null}
-        onClick={() => {
-          if (ranges === null) return
-          onEditSelection(ranges, {
-            kind: 'toggleTie',
-          })
-        }}
+        disabled={disabled}
+        onClick={() => edit({ kind: 'toggleTie' })}
       />
       {measureRemark}
-      {R.entries(notationMarks).map(([mark, { label, icon }]) => (
-        <EditorToolbarButton
-          key={mark}
-          label={label}
-          icon={icon}
-          disabled={readOnly || ranges === null}
-          onClick={() => {
-            if (ranges === null) return
-            onEditSelection(ranges, { kind: 'toggleNotationMark', mark })
-          }}
-        />
-      ))}
+      {R.entries(notationMarks)
+        .filter(
+          ([mark]) =>
+            !partOnly || (mark !== 'ritardando' && mark !== 'accelerando'),
+        )
+        .map(([mark, { label, icon }]) => (
+          <EditorToolbarButton
+            key={mark}
+            label={label}
+            icon={icon}
+            disabled={disabled}
+            onClick={() => edit({ kind: 'toggleNotationMark', mark })}
+          />
+        ))}
     </>
   )
 }

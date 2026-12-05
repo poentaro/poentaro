@@ -18,6 +18,24 @@ Feature: Part focus editor
       3 4 5 6
       """
 
+  Scenario: The part focus toolbar toggles a tie in the active draft
+    Given the repeated-pitch melody fixture is loaded instead
+    When I choose part "M" from the Edit part as stream menu
+    And I select the first two notes in the part focus editor
+    And I click "Tie/Untie" in the part focus toolbar
+    Then the part focus stream is:
+      """
+      1~ 1 3 4
+      5 6 7 1
+      3 4 5 6
+      """
+    And the main editor source is the untied melody source
+    When I click "Tie/Untie" in the part focus toolbar
+    Then the part focus Apply button is disabled
+    When I press undo in the part focus editor
+    And I apply the part focus editor
+    Then the main editor source is the tied melody source
+
   Scenario: Opening the part editor preserves the focused measure
     When I focus the main editor line containing "[M] 5 6 7 1"
     Then the play-measure button identifies measure 2

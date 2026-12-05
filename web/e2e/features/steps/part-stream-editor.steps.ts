@@ -7,6 +7,7 @@ import {
   OVER_BRACKETED_CHORD_LYRICS_SOURCE,
   OVERFLOWING_MELODY_SOURCE,
   SOURCE,
+  TIE_MELODY_SOURCE,
   UNWRITTEN_LYRICS_SOURCE,
 } from './part-stream-editor-sources'
 
@@ -367,3 +368,29 @@ When('I press undo in the main editor', async ({ page, focusEditor }) => {
   await focusEditor()
   await page.keyboard.press('Control+z')
 })
+
+Given(
+  'the repeated-pitch melody fixture is loaded instead',
+  async ({ page }) => {
+    await loadSource(page, TIE_MELODY_SOURCE)
+  },
+)
+
+When(
+  'I select the first two notes in the part focus editor',
+  async ({ page }) => {
+    await placeFocusCursor(page, 'start')
+    for (let step = 0; step < 3; step++)
+      await page.keyboard.press('Shift+ArrowRight')
+  },
+)
+
+When(
+  'I click {string} in the part focus toolbar',
+  async ({ page }, label: string) => {
+    await page
+      .locator(FOCUS_EDITOR)
+      .getByRole('button', { name: label, exact: true })
+      .click()
+  },
+)

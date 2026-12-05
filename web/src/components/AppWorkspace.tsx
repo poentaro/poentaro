@@ -1,5 +1,5 @@
 import * as Tooltip from '@radix-ui/react-tooltip'
-import { AlignLeft, ChevronDown, ChevronUp } from 'lucide-react'
+import { AlignLeft } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { MOBILE_BREAKPOINT_QUERY, useMediaQuery } from '../hooks/useMediaQuery'
 import { useSelectionPitchDescription } from '../hooks/useSelectionPitchDescription'
@@ -8,7 +8,7 @@ import { staffClefFor } from '../worker/staffClef'
 import type { AppWorkspaceProps } from './AppWorkspace.types'
 import { EditMetadataModal } from './EditMetadataModal'
 import { Editor } from './Editor'
-import { EditorMarkControls } from './EditorMarkControls'
+import { EditorSelectionControls } from './EditorSelectionControls'
 import { EditorToolbarButton } from './EditorToolbarButton'
 import { EditPartsModal } from './EditPartsModal'
 import { FileLoadingIndicator } from './FileLoadingIndicator'
@@ -194,31 +194,7 @@ export function AppWorkspace(props: AppWorkspaceProps) {
                         onChoose={setFocusedPart}
                       />
                       {scoreInput.buttons}
-                      <EditorToolbarButton
-                        label="Octave up"
-                        icon={<ChevronUp size={14} aria-hidden="true" />}
-                        disabled={selectionByteRanges === null}
-                        onClick={() => {
-                          if (selectionByteRanges === null) return
-                          handleEditSelection(selectionByteRanges, {
-                            kind: 'shiftOctave',
-                            delta: 1,
-                          })
-                        }}
-                      />
-                      <EditorToolbarButton
-                        label="Octave down"
-                        icon={<ChevronDown size={14} aria-hidden="true" />}
-                        disabled={selectionByteRanges === null}
-                        onClick={() => {
-                          if (selectionByteRanges === null) return
-                          handleEditSelection(selectionByteRanges, {
-                            kind: 'shiftOctave',
-                            delta: -1,
-                          })
-                        }}
-                      />
-                      <EditorMarkControls
+                      <EditorSelectionControls
                         ranges={selectionByteRanges}
                         readOnly={readOnly}
                         onEditSelection={handleEditSelection}
@@ -274,6 +250,7 @@ export function AppWorkspace(props: AppWorkspaceProps) {
             {focusedPart !== null && !hideEditor && (
               <PartFocusEditor
                 fileId={fileId}
+                readOnly={readOnly}
                 source={source}
                 part={focusedPart.part}
                 initialStream={focusedPart.stream}

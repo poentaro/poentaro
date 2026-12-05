@@ -118,12 +118,16 @@ score """
     """,
 `
 
+export const TIE_MELODY_SOURCE = SOURCE.replace('[M] 1 2 3 4', '[M] 1 1 3 4')
+
 export const EXPECTED_SOURCES: Record<string, string> = {
   'repaired chord lyrics': OVER_BRACKETED_CHORD_LYRICS_SOURCE.replace(
     '(a) (b) (c)',
     '(a) (b)',
   ),
   'original fixture': SOURCE,
+  'untied melody': TIE_MELODY_SOURCE,
+  'tied melody': TIE_MELODY_SOURCE.replace('[M] 1 1 3 4', '[M] 1~ 1 3 4'),
   'shifted melody': SHIFTED_MELODY_SOURCE,
   're-barred melody': RE_BARRED_MELODY_SOURCE,
   'first measure lyrics': FIRST_MEASURE_LYRICS_SOURCE,
