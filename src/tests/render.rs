@@ -44,3 +44,5 @@ mod tests_text_style_rendering;
 
 #[path = "tests_render_expanded_order.rs"]
 mod tests_render_expanded_order;
+#[path = "tests_render_expanded_tie.rs"]
+mod tests_render_expanded_tie;
