@@ -1,4 +1,4 @@
-use crate::ast::grouped::Score;
+use crate::ast::grouped::{Score, DEFAULT_BPM};
 use crate::ast::parsed::KeyChange;
 use crate::error::IrrecoverableError;
 
@@ -106,7 +106,8 @@ fn accumulated_context_before(score: &Score) -> (Vec<Option<u32>>, Vec<Option<Ke
 }
 
 /// Clones `score.measures` at each playback measure into a new `Score`,
-/// playing its entry's chosen lines (see [`chosen_lines`]) and dropping any
+/// playing its entry's chosen lines (see [`chosen_lines`]) and directives
+/// (its `SET { ... }`), and dropping any
 /// part whose abbreviation appears in the entry's `omit_parts`, alongside
 /// origin info for each resulting measure (its written index, and the
 /// written index of each surviving part).
@@ -116,18 +117,36 @@ fn build_expanded(
 ) -> (Score, Vec<ExpandedMeasureOrigin>) {
     let (bpm_before, key_before) = accumulated_context_before(score);
     let mut origins = Vec::with_capacity(playback.len());
+    let mut follows_set = false;
     let measures = playback
         .iter()
         .filter_map(|playback_measure| {
             let i = playback_measure.written_index;
             let omit_parts = &playback_measure.span.omit_parts;
             let mut measure = score.measures.get(i).cloned()?;
-            if measure.bpm.is_none() {
-                measure.bpm = bpm_before.get(i).copied().flatten();
+            let span = playback_measure.span;
+            match span
+                .directives
+                .as_ref()
+                .and_then(|all| all.get(i - span.start))
+            {
+                Some(directives) => directives.apply_to(&mut measure),
+                None => {
+                    if measure.bpm.is_none() {
+                        measure.bpm = bpm_before.get(i).copied().flatten();
+                    }
+                    if measure.key.is_none() {
+                        measure.key = key_before.get(i).cloned().flatten();
+                    }
+                    // A `SET` before this occurrence changed the tempo or
+                    // key; this one plays the score's again.
+                    if follows_set {
+                        measure.bpm.get_or_insert(DEFAULT_BPM);
+                        measure.key.get_or_insert_default();
+                    }
+                }
             }
-            if measure.key.is_none() {
-                measure.key = key_before.get(i).cloned().flatten();
-            }
+            follows_set = span.directives.is_some();
             let mut written_indices: Vec<usize> = (0..measure.parts.len()).collect();
             play_chosen_lines(
                 &mut measure,
@@ -217,3 +236,9 @@ mod tests_sequence_omission;
 #[cfg(test)]
 #[path = "navigation/tests_chosen_lines.rs"]
 mod tests_chosen_lines;
+#[cfg(test)]
+#[path = "navigation/tests_sequence_directive_overrides.rs"]
+mod tests_sequence_directive_overrides;
+#[cfg(test)]
+#[path = "navigation/tests_sequence_overrides.rs"]
+mod tests_sequence_overrides;

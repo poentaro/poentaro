@@ -3,8 +3,8 @@ use crate::error::{Diagnostic, RecoverableError, Span, Warning};
 
 #[path = "grouped_tempo.rs"]
 mod grouped_tempo;
-pub(crate) use grouped_tempo::PlaybackTempo;
 pub use grouped_tempo::TempoExtender;
+pub(crate) use grouped_tempo::{PlaybackTempo, DEFAULT_BPM};
 
 #[path = "grouped_text_style.rs"]
 mod grouped_text_style;
@@ -318,6 +318,7 @@ pub struct Score {
 
 // ── Intermediate grouper types (not part of the public API) ─────────────────
 
+#[derive(Clone)]
 pub(crate) struct MeasureDirectives {
     pub(crate) time_signature: Option<TimeSignature>,
     pub(crate) bpm: Option<u32>,

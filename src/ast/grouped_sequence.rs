@@ -26,6 +26,10 @@ pub struct SequenceSpan {
     /// The entry's `WITH (…)` choices as written, for the "Sequence: ..."
     /// summary line.
     pub line_choices_display: Vec<ChosenLine>,
+    /// The directives of this occurrence's measures, one per measure from
+    /// `start`, when the entry's `SET { ... }` changes them; `None` plays
+    /// the score's own.
+    pub(crate) directives: Option<Vec<crate::ast::grouped::MeasureDirectives>>,
 }
 
 /// A part and the line of it a `sequence` entry plays (`[w] 2`).
@@ -97,5 +101,22 @@ impl SequenceSpan {
             .unwrap_or_default();
         let suffix = sequence_entry_suffix(&self.line_choices_display, filter).unwrap_or_default();
         format!("{}{suffix}", self.label)
+    }
+}
+
+impl crate::ast::grouped::MeasureDirectives {
+    /// Plays these directives on `measure` in place of its own, keeping its
+    /// time signature: one occurrence's `SET { ... }`.
+    pub(crate) fn apply_to(&self, measure: &mut crate::ast::grouped::MultiPartMeasure) {
+        measure.bpm = self.bpm;
+        measure.playback_tempo = self.playback_tempo;
+        measure.tempo_extender = self.tempo_extender;
+        measure.key.clone_from(&self.key);
+        measure.annotation.clone_from(&self.annotation);
+        measure.label.clone_from(&self.label);
+        measure.merge_duplicate_measures_across_parts = self.merge_duplicate_measures_across_parts;
+        measure.hide_resting_parts = self.hide_resting_parts;
+        measure.system_break = self.system_break;
+        measure.closing_bar_line = self.closing_bar_line;
     }
 }

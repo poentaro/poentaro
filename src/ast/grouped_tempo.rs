@@ -1,3 +1,6 @@
+/// The tempo before any `bpm=`.
+pub(crate) const DEFAULT_BPM: u32 = 120;
+
 /// The written tempo at a barline, and the remaining portion of a ramp.
 #[derive(Debug, Clone, Copy)]
 pub(crate) struct PlaybackTempo {
