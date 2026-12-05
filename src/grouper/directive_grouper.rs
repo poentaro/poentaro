@@ -51,72 +51,99 @@ impl DirectiveGrouper {
         mut self,
         directive_events_per_measure: &[Vec<Spanned<ScoreEvent>>],
     ) -> Vec<MeasureDirectives> {
-        let mut result = Vec::new();
-        for events in directive_events_per_measure {
-            let mut annotation = None;
-            let mut pending_label: Option<String> = None;
-            let mut pending_system_break = false;
-            for event in events {
-                match &event.value {
-                    ScoreEvent::BpmChange(bpm) => {
-                        self.bpm_changed |= self.tempo.set_fixed(*bpm);
-                    }
-                    ScoreEvent::TimeSignatureChange {
-                        numerator,
-                        denominator,
-                    } => {
-                        let new_time_sig = TimeSignature {
-                            numerator: *numerator,
-                            denominator: *denominator,
-                        };
-                        if new_time_sig != self.current_time_sig {
-                            self.time_sig_changed = true;
-                        }
-                        self.current_time_sig = new_time_sig;
-                    }
-                    ScoreEvent::KeyChange(kc) => {
-                        if *kc != self.current_key {
-                            self.key_changed = true;
-                        }
-                        self.current_key = kc.clone();
-                    }
-                    ScoreEvent::Annotation(text) => annotation = Some(text.clone()),
-                    ScoreEvent::LabelChange(text) => {
-                        pending_label = Some(text.clone());
-                    }
-                    ScoreEvent::MergeDuplicateMeasuresAcrossPartsChange(value) => {
-                        self.current_merge_duplicate_measures_across_parts = *value;
-                    }
-                    ScoreEvent::HideRestingPartsChange(value) => {
-                        self.current_hide_resting_parts = *value;
-                    }
-                    ScoreEvent::SystemBreak => {
-                        pending_system_break = true;
-                    }
-                    _ => {}
+        directive_events_per_measure
+            .iter()
+            .map(|events| self.process_measure(events))
+            .collect()
+    }
+
+    /// The directives of the measures from `start` on, with the tempo, time
+    /// signature and key in effect restated on `start`: one occurrence of a
+    /// section played after any other.
+    pub(super) fn process_occurrence(
+        mut self,
+        directive_events_per_measure: &[Vec<Spanned<ScoreEvent>>],
+        start: usize,
+    ) -> Vec<MeasureDirectives> {
+        directive_events_per_measure
+            .iter()
+            .enumerate()
+            .filter_map(|(index, events)| {
+                if index == start {
+                    self.bpm_changed = true;
+                    self.time_sig_changed = true;
+                    self.key_changed = true;
                 }
+                let directives = self.process_measure(events);
+                (index >= start).then_some(directives)
+            })
+            .collect()
+    }
+
+    fn process_measure(&mut self, events: &[Spanned<ScoreEvent>]) -> MeasureDirectives {
+        let mut annotation = None;
+        let mut pending_label: Option<String> = None;
+        let mut pending_system_break = false;
+        for event in events {
+            match &event.value {
+                ScoreEvent::BpmChange(bpm) => {
+                    self.bpm_changed |= self.tempo.set_fixed(*bpm);
+                }
+                ScoreEvent::TimeSignatureChange {
+                    numerator,
+                    denominator,
+                } => {
+                    let new_time_sig = TimeSignature {
+                        numerator: *numerator,
+                        denominator: *denominator,
+                    };
+                    if new_time_sig != self.current_time_sig {
+                        self.time_sig_changed = true;
+                    }
+                    self.current_time_sig = new_time_sig;
+                }
+                ScoreEvent::KeyChange(kc) => {
+                    if *kc != self.current_key {
+                        self.key_changed = true;
+                    }
+                    self.current_key = kc.clone();
+                }
+                ScoreEvent::Annotation(text) => annotation = Some(text.clone()),
+                ScoreEvent::LabelChange(text) => {
+                    pending_label = Some(text.clone());
+                }
+                ScoreEvent::MergeDuplicateMeasuresAcrossPartsChange(value) => {
+                    self.current_merge_duplicate_measures_across_parts = *value;
+                }
+                ScoreEvent::HideRestingPartsChange(value) => {
+                    self.current_hide_resting_parts = *value;
+                }
+                ScoreEvent::SystemBreak => {
+                    pending_system_break = true;
+                }
+                _ => {}
             }
-            let tempo_diagnostics = self.tempo.apply_measure(events, &mut annotation);
-            result.push(MeasureDirectives {
-                tempo_extender: self.tempo.take_extender(&self.current_time_sig),
-                playback_tempo: self.tempo.take_measure(&self.current_time_sig),
-                tempo_diagnostics,
-                bpm: self.bpm_changed.then(|| self.tempo.fixed_bpm()),
-                time_signature: self.time_sig_changed.then(|| self.current_time_sig.clone()),
-                key: self.key_changed.then(|| self.current_key.clone()),
-                annotation,
-                label: pending_label,
-                merge_duplicate_measures_across_parts: self
-                    .current_merge_duplicate_measures_across_parts,
-                hide_resting_parts: self.current_hide_resting_parts,
-                system_break: pending_system_break,
-                closing_bar_line: closing_bar_line(events),
-            });
-            self.bpm_changed = false;
-            self.time_sig_changed = false;
-            self.key_changed = false;
         }
-        result
+        let tempo_diagnostics = self.tempo.apply_measure(events, &mut annotation);
+        let directives = MeasureDirectives {
+            tempo_extender: self.tempo.take_extender(&self.current_time_sig),
+            playback_tempo: self.tempo.take_measure(&self.current_time_sig),
+            tempo_diagnostics,
+            bpm: self.bpm_changed.then(|| self.tempo.fixed_bpm()),
+            time_signature: self.time_sig_changed.then(|| self.current_time_sig.clone()),
+            key: self.key_changed.then(|| self.current_key.clone()),
+            annotation,
+            label: pending_label,
+            merge_duplicate_measures_across_parts: self
+                .current_merge_duplicate_measures_across_parts,
+            hide_resting_parts: self.current_hide_resting_parts,
+            system_break: pending_system_break,
+            closing_bar_line: closing_bar_line(events),
+        };
+        self.bpm_changed = false;
+        self.time_sig_changed = false;
+        self.key_changed = false;
+        directives
     }
 }
 

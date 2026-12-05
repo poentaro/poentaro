@@ -1,3 +1,4 @@
+@smoke
 Feature: Export PDF
 
   Scenario: Export > PDF produces a non-empty downloaded file

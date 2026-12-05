@@ -13,6 +13,13 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # One job builds the wasm once and deploys both sites: the app, then the
+  # bridge page the app's old Cloudflare Pages project
+  # (`jianpu-generator.pages.dev`) now serves. Cloudflare Pages falls back to
+  # `index.html` for every path, so neither needs a `404.html`. The bridge is
+  # deployed from `web/` like the app, so `web/functions/` goes along and old
+  # `?s=` links keep their share's link-preview title. It goes out after the
+  # app, so it never points at a version that isn't live yet.
   deploy-cloudflare:
     runs-on: ubuntu-latest
     environment:
@@ -24,6 +31,8 @@ jobs:
       - uses: jdx/mise-action@v2
         with:
           install_args: rust node pnpm cargo-binstall cargo:cargo-component
+
+      - uses: Swatinem/rust-cache@v2
 
       - uses: actions/cache@v4
         with:
@@ -41,6 +50,13 @@ jobs:
           VITE_BASE_PATH: /
         run: pnpm build
 
+      # The wasm and generated types are already built by `pnpm build` above.
+      - name: Build the bridge page
+        working-directory: web
+        env:
+          VITE_BASE_PATH: /
+        run: pnpm exec vite build --config vite.bridge.config.ts
+
       - name: Deploy to Cloudflare Pages
         uses: cloudflare/wrangler-action@v3
         with:
@@ -49,41 +65,7 @@ jobs:
           workingDirectory: web
           command: pages deploy dist --project-name=poentaro --branch=master
 
-  # The app's old Cloudflare Pages project (`jianpu-generator.pages.dev`)
-  # now serves only the bridge page. Cloudflare Pages falls back to
-  # `index.html` for every path, so no `404.html` is needed. Deployed from
-  # `web/` like the app, so `web/functions/` goes along and old `?s=` links
-  # keep their share's link-preview title. Waits for the app's deploy, like `build`.
-  deploy-cloudflare-bridge:
-    needs: deploy-cloudflare
-    runs-on: ubuntu-latest
-    environment:
-      name: cloudflare-pages-bridge
-      url: https://jianpu-generator.pages.dev
-    steps:
-      - uses: actions/checkout@v4
-
-      - uses: jdx/mise-action@v2
-        with:
-          install_args: rust node pnpm cargo-binstall cargo:cargo-component
-
-      - uses: actions/cache@v4
-        with:
-          path: ~/.local/share/pnpm/store
-          key: pnpm-store-${{ runner.os }}-${{ hashFiles('web/pnpm-lock.yaml') }}
-          restore-keys: pnpm-store-${{ runner.os }}-
-
-      - name: Install dependencies
-        working-directory: web
-        run: pnpm install --frozen-lockfile
-
-      - name: Build the bridge page
-        working-directory: web
-        env:
-          VITE_BASE_PATH: /
-        run: pnpm build:bridge
-
-      - name: Deploy to Cloudflare Pages
+      - name: Deploy the bridge page to Cloudflare Pages
         uses: cloudflare/wrangler-action@v3
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}

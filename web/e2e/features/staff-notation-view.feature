@@ -1,3 +1,4 @@
+@smoke
 Feature: Staff notation view
 
   Background:

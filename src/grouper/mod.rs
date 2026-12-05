@@ -24,6 +24,7 @@ mod lyrics_pairing;
 mod metadata_defaults;
 mod part_grouper;
 mod range_validation;
+mod sequence_overrides;
 mod sequence_resolution;
 mod simple_text_styles;
 mod text_style_helpers;
@@ -33,6 +34,7 @@ use directive_grouper::DirectiveGrouper;
 pub use metadata_defaults::metadata_defaults;
 use part_grouper::{group_lyrics_track, group_timed_track};
 use range_validation::validate_ranges;
+use sequence_overrides::WrittenDirectives;
 use sequence_resolution::resolve_sequence;
 use simple_text_styles::resolve_simple_text_styles;
 use text_style_helpers::resolve_running_title;
@@ -65,15 +67,20 @@ pub fn group(doc: ParsedDocument) -> Result<Score, IrrecoverableError> {
         grouped_tracks.extend(grouped.map(GroupedTrack::Timed));
     }
 
-    let measure_directives = DirectiveGrouper::new(
-        metadata
+    let written_directives = WrittenDirectives {
+        events_per_measure: &doc.directive_events_per_measure,
+        merge_duplicate_measures_across_parts: metadata
             .merge_duplicate_measures_across_parts
             .unwrap_or(DEFAULT_MERGE_DUPLICATE_MEASURES_ACROSS_PARTS),
-        metadata
+        hide_resting_parts: metadata
             .hide_resting_parts
             .unwrap_or(DEFAULT_HIDE_RESTING_PARTS),
+    };
+    let measure_directives = DirectiveGrouper::new(
+        written_directives.merge_duplicate_measures_across_parts,
+        written_directives.hide_resting_parts,
     )
-    .process_all(&doc.directive_events_per_measure);
+    .process_all(written_directives.events_per_measure);
 
     let grouped_score = GroupedScore {
         measure_directives,
@@ -94,7 +101,13 @@ pub fn group(doc: ParsedDocument) -> Result<Score, IrrecoverableError> {
     };
     validate_ties(&mut score);
     validate_ranges(&mut score, &declarations);
-    resolve_sequence(&mut score, sequence, sequence_parse_errors, &declarations);
+    resolve_sequence(
+        &mut score,
+        sequence,
+        sequence_parse_errors,
+        &declarations,
+        &written_directives,
+    );
     Ok(score)
 }
 

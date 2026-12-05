@@ -10,6 +10,7 @@ use crate::parser::score::measure_group::{collect_groups, is_directive_line};
 mod key_directive;
 
 use key_directive::parse_key_value;
+pub(crate) use key_directive::resolve_key_value;
 
 pub(super) struct SplitDirective<'a> {
     pub(super) events: Vec<Spanned<ScoreEvent>>,
@@ -184,7 +185,7 @@ fn directive_event(
     event.map(|event| Spanned::new(event, span))
 }
 
-fn parse_tempo_value(value: &str) -> Option<TempoChange> {
+pub(crate) fn parse_tempo_value(value: &str) -> Option<TempoChange> {
     if value == "a-tempo" {
         return Some(TempoChange::Restore);
     }

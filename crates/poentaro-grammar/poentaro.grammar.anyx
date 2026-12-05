@@ -206,6 +206,7 @@ sequence entry: ONE OF [
     lines: line choices,
     WORD "WITHOUT",
     parts: SQUARE BRACKET: EACH: abbreviation,
+    overrides: OPTIONAL [WORD "SET", section overrides],
   ],
   with only: ANYFIX CALL [
     label,
@@ -213,12 +214,52 @@ sequence entry: ONE OF [
     lines: line choices,
     WORD "ONLY",
     parts: SQUARE BRACKET: EACH: abbreviation,
+    overrides: OPTIONAL [WORD "SET", section overrides],
   ],
-  with: ANYFIX CALL [label, WORD "WITH", lines: line choices],
-  without: ANYFIX CALL [label, WORD "WITHOUT", parts: SQUARE BRACKET: EACH: abbreviation],
-  only: ANYFIX CALL [label, WORD "ONLY", parts: SQUARE BRACKET: EACH: abbreviation],
+  with: ANYFIX CALL [
+    label,
+    WORD "WITH",
+    lines: line choices,
+    overrides: OPTIONAL [WORD "SET", section overrides],
+  ],
+  without: ANYFIX CALL [
+    label,
+    WORD "WITHOUT",
+    parts: SQUARE BRACKET: EACH: abbreviation,
+    overrides: OPTIONAL [WORD "SET", section overrides],
+  ],
+  only: ANYFIX CALL [
+    label,
+    WORD "ONLY",
+    parts: SQUARE BRACKET: EACH: abbreviation,
+    overrides: OPTIONAL [WORD "SET", section overrides],
+  ],
+  set: ANYFIX CALL [label, WORD "SET", overrides: section overrides],
   label,
 ],
+
+## `{ annotation "Key change", key + 1 }`: the directives one occurrence of a
+## section changes, as if written on its first measure's directive line
+## (`barline` on its last measure's).
+section overrides: CURLY BRACE: EACH: section override,
+
+section override: ONE OF [
+  annotation: ANYFIX CALL [key: WORDS "annotation", text: STRING],
+  label: ANYFIX CALL [key: WORDS "label", text: STRING],
+  bpm: ANYFIX CALL [key: WORDS "bpm", bpm: positive],
+  ## `"rit:80/8"`, written as a score's `tempo=` value.
+  tempo: ANYFIX CALL [key: WORDS "tempo", value: STRING],
+  key: ANYFIX CALL [key: WORDS "key", value: key value],
+  barline: ANYFIX CALL [key: WORDS "barline", kind: bar line kind],
+  break: ANYFIX CALL [key: WORDS "break", flag],
+  merge duplicate measures across parts: ANYFIX CALL [key: WORDS "merge duplicate measures across parts", flag],
+  hide resting parts: ANYFIX CALL [key: WORDS "hide resting parts", flag],
+],
+
+## `"Bb4"`, or `+ 2` semitones from the key in effect.
+key value: ONE OF [name: STRING, shift: signed integer],
+
+bar line kind: ONE OF [WORDS "single", WORDS "double", WORDS "final"],
 
 ## `Verse`, `Verse two` or `"Last chorus"`.
 label: ONE OF [text: STRING, words],

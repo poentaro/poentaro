@@ -1,3 +1,4 @@
+@smoke
 Feature: Re-enter Pitches
 
   Scenario: Pressing 0 turns the current note into a rest

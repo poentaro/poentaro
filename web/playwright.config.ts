@@ -32,6 +32,9 @@ const testDir = defineBddConfig({
 export default defineConfig({
   testDir,
   fullyParallel: true,
+  // One worker per vCPU on CI's 4-vCPU runners (Playwright's default is half
+  // the cores). Locally, keep the default.
+  workers: process.env.CI ? 4 : undefined,
   // Cleans up the per-worker Chromium cache dirs created below (via
   // `--disk-cache-dir`) after the run finishes. Runs regardless of whether
   // tests pass, fail, or time out.

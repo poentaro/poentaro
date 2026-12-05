@@ -2,7 +2,7 @@
 
 use super::DirectiveDiagnostics;
 use crate::ast::parsed::{Accidental, KeyChange, Note, NoteName, ScoreEvent};
-use crate::error::{RecoverableError, Span, Warning};
+use crate::error::{Diagnostic, RecoverableError, Span, Warning};
 use crate::parser::score::key_transposition::{transpose_key, MAX_RELATIVE_KEY_SEMITONES};
 
 /// Parses `key=`'s value, either an absolute key (`C4`, `F#3`, `Bb4`) or a
@@ -21,6 +21,20 @@ pub(super) fn parse_key_value(
     };
     *active_key = key.clone();
     Some(ScoreEvent::KeyChange(key))
+}
+
+/// A `key=` value written outside a directive line (a `sequence` entry's
+/// `SET { key ... }`): the key it resolves to from `active_key`, and what is
+/// wrong with it, errors first.
+pub(crate) fn resolve_key_value(
+    value: &str,
+    span: Span,
+    active_key: &KeyChange,
+) -> (Option<KeyChange>, Vec<Diagnostic>) {
+    let mut active = active_key.clone();
+    let mut diagnostics = DirectiveDiagnostics::default();
+    let key = parse_key_value(value, span, &mut active, &mut diagnostics).map(|_| active);
+    (key, diagnostics.into_ordered())
 }
 
 fn is_relative_key_value(value: &str) -> bool {

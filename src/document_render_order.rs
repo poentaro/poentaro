@@ -38,10 +38,10 @@ impl ScoreOrder {
             })
             .collect();
         let (mut time, mut bpm, mut key) = (None, None, None);
+        // A directive is drawn only where it changes, so a section the
+        // sequence returns to doesn't restate an unchanged key, tempo or
+        // time; its wide directive line would claim a system of its own.
         for (measure, origin) in score.measures.iter_mut().zip(&mut origins) {
-            let Some(source) = written.measures.get(origin.written_measure_index) else {
-                continue;
-            };
             // The selected alternative already occupies the base part's row.
             (measure.parts, origin.part_written_indices) = std::mem::take(&mut measure.parts)
                 .into_iter()
@@ -52,21 +52,18 @@ impl ScoreOrder {
                 .get(origin.written_measure_index)
                 .cloned()
                 .flatten();
-            if measure.time_signature.is_none() && time != next_time {
-                measure.time_signature = next_time.clone();
-            }
+            measure.time_signature = (time != next_time).then(|| next_time.clone()).flatten();
             time = next_time;
-            if source.bpm.is_none() && measure.bpm == bpm {
+            if measure.bpm == bpm {
                 measure.bpm = None;
             } else if measure.bpm.is_some() {
                 bpm = measure.bpm;
             }
-            if source.key.is_none() && measure.key == key {
+            if measure.key == key {
                 measure.key = None;
             } else if measure.key.is_some() {
                 key.clone_from(&measure.key);
             }
-            measure.system_break |= measure.label.is_some();
         }
         Ok(Some(ExpandedScore { score, origins }))
     }

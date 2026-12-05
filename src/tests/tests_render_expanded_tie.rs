@@ -13,13 +13,13 @@ fn tie_arc_count(elements: &[SvgElement]) -> usize {
 
 #[test]
 fn expanded_order_draws_a_tie_into_the_next_section_on_both_systems() {
-    // Expanded order starts each section on a new system, so the tie from
-    // the second Chorus's last note into Interlude's first note crosses a
-    // system break and is drawn as two half arcs (issue #311). The first
+    // One measure per system, so the tie from the second Chorus's last note
+    // into Interlude's first note crosses a system break and is drawn as
+    // two half arcs (issue #311). The first
     // Chorus jumps back to Chorus's start, which its tie doesn't continue
     // into, so that one draws no arc.
     let source = r#"
-metadata { title "Tie into the next section" },
+metadata { title "Tie into the next section", max measures per system 1 },
 parts ["Sing" [s]: notes],
 sequence [Chorus, Chorus, Interlude],
 score """
