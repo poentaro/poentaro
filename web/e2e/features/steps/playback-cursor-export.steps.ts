@@ -1,6 +1,10 @@
 import { expect } from '@playwright/test'
 import { PLAYBACK_CURSOR_FILL } from '../../../src/components/usePlaybackCursor'
-import { rectVariantSelector, tagSelector } from '../../../src/dataAttributes'
+import {
+  rectVariantSelector,
+  tagSelector,
+  variantSelector,
+} from '../../../src/dataAttributes'
 import { Given, Then, When } from './fixtures'
 
 // D's notes share A's row. The lyric belongs to D even though the
@@ -66,11 +70,11 @@ const firstLyricGroup = tagSelector('playback-lyric', {
   sourcePartIndex: 1,
   noteId: 0,
 })
-const firstLyricGlyph = `${firstLyricGroup} text`
+const lyricGlyphs = `text${variantSelector('lyric')}`
 const firstLyricBackground = `${firstLyricGroup} ${rectVariantSelector('lyric')}`
 
 Then('its lyric shows a red background behind black text', async ({ page }) => {
-  const lyric = page.locator(firstLyricGlyph)
+  const lyric = page.locator(lyricGlyphs).filter({ hasText: '濁' })
   await expect(lyric).toHaveText('濁')
   await expect(page.locator(firstLyricBackground)).toHaveAttribute(
     'fill',
@@ -84,10 +88,8 @@ Then('its lyric shows a red background behind black text', async ({ page }) => {
     .boundingBox()
   if (!cursorBounds || !lyricBounds || !backgroundBounds)
     throw new Error('Missing note, lyric, or background')
-  expect(backgroundBounds.x).toBeLessThan(lyricBounds.x)
-  expect(backgroundBounds.x + backgroundBounds.width).toBeGreaterThanOrEqual(
-    lyricBounds.x + lyricBounds.width,
-  )
+  expect(backgroundBounds.x).toBeCloseTo(cursorBounds.x)
+  expect(backgroundBounds.width).toBeCloseTo(cursorBounds.width)
   expect(cursorBounds.y + cursorBounds.height).toBeLessThanOrEqual(
     lyricBounds.y,
   )
@@ -95,7 +97,9 @@ Then('its lyric shows a red background behind black text', async ({ page }) => {
     sourcePartIndex: 1,
     noteId: 1,
   })
-  await expect(page.locator(`${nextLyric} text`)).toHaveText('浪')
+  await expect(
+    page.locator(lyricGlyphs).filter({ hasText: '浪' }),
+  ).toBeVisible()
   await expect(
     page.locator(`${nextLyric} ${rectVariantSelector('lyric')}`),
   ).toHaveAttribute('fill', 'transparent')
@@ -112,5 +116,8 @@ Then('the lyric background clears', async ({ page }) => {
     'fill',
     'transparent',
   )
-  await expect(page.locator(firstLyricGlyph)).toHaveCSS('fill', 'rgb(0, 0, 0)')
+  await expect(page.locator(lyricGlyphs).filter({ hasText: '濁' })).toHaveCSS(
+    'fill',
+    'rgb(0, 0, 0)',
+  )
 })

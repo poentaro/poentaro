@@ -98,7 +98,6 @@ pub enum AbsoluteContent {
     /// itself (which only needs `text`).
     Lyric {
         text: String,
-        playback_note: Option<crate::compiler::types::PlaybackNote>,
         /// Pinyin drawn above `text`, centred on it in a smaller font.
         ruby: Option<String>,
         source_part_index: usize,
@@ -200,6 +199,7 @@ pub enum AbsoluteContent {
     /// its note's own `NoteClickTarget` — see
     /// `renderer::new_types::Tag::Lyric`.
     LyricClickTarget {
+        playback_note: Option<crate::compiler::types::PlaybackNote>,
         width: f32,
         height: f32,
         source_part_index: usize,

@@ -227,14 +227,12 @@ pub(super) fn grid_to_absolute(
         }),
         PostArcGridContent::LyricSyllable {
             text,
-            playback_note,
             ruby,
             source_part_index,
             note_id,
             ..
         } => Some(AbsoluteContent::Lyric {
             text: text.clone(),
-            playback_note: *playback_note,
             ruby: ruby.clone(),
             source_part_index: *source_part_index,
             note_id: *note_id,

@@ -57,7 +57,6 @@ pub enum PostArcGridContent {
     RowLabel(String),
     LyricSyllable {
         text: String,
-        playback_note: Option<crate::compiler::types::PlaybackNote>,
         ruby: Option<String>,
         ruby_band_pt: f32,
         source_part_index: usize,
