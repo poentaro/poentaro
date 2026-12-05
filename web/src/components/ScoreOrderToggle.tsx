@@ -1,24 +1,21 @@
-import {
-  CheckIcon,
-  ChevronDownIcon,
-  FileTextIcon,
-  RowsIcon,
-} from '@radix-ui/react-icons'
+import { CheckIcon, ChevronDownIcon, Pencil1Icon } from '@radix-ui/react-icons'
+import { ListOrdered } from 'lucide-react'
+import type { ReactNode } from 'react'
 import * as R from 'remeda'
 import type { PreviewLayout } from '../hooks/usePreviewLayout'
 import type { ScoreOrder } from '../poentaroWasm'
 import { ResponsiveMenu } from './ResponsiveMenu'
 
 const ORDERS = {
-  written: { label: 'Written', icon: FileTextIcon },
-  expanded: { label: 'Expanded', icon: RowsIcon },
-} satisfies Record<ScoreOrder, { label: string; icon: typeof FileTextIcon }>
+  written: { label: 'Written', icon: <Pencil1Icon /> },
+  expanded: { label: 'Expanded', icon: <ListOrdered /> },
+} satisfies Record<ScoreOrder, { label: string; icon: ReactNode }>
 
-function ScoreOrderLabel({ label, icon: Icon }: (typeof ORDERS)[ScoreOrder]) {
+function ScoreOrderLabel({ label, icon }: (typeof ORDERS)[ScoreOrder]) {
   return (
     <>
       <span className="notation-toggle-icon" aria-hidden="true">
-        <Icon />
+        {icon}
       </span>
       {label}
     </>
