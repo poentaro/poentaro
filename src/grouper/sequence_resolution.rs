@@ -3,6 +3,8 @@ use crate::ast::parsed::PartDecl;
 use crate::error::{Diagnostic, RecoverableError, Span, Warning};
 use crate::parser::sequence_parser::{PartFilter, PartFilterKind, SequenceEntry, SequenceSection};
 
+use super::sequence_overrides::{occurrence_directives, WrittenDirectives};
+
 /// Resolves a parsed `sequence` section against `score.measures`' labels
 /// and stores the result on `score.sequence`, or leaves it `None` if the
 /// section is absent or invalid.
@@ -24,6 +26,7 @@ pub(super) fn resolve_sequence(
     sequence: Option<SequenceSection>,
     parse_errors: Vec<RecoverableError>,
     declarations: &[PartDecl],
+    written: &WrittenDirectives<'_>,
 ) {
     score
         .document_diagnostics
@@ -38,7 +41,13 @@ pub(super) fn resolve_sequence(
     };
 
     let spans = build_spans(&label_starts, score.measures.len());
-    score.sequence = Some(resolve_entries(score, sequence, &spans, declarations));
+    score.sequence = Some(resolve_entries(
+        score,
+        sequence,
+        &spans,
+        declarations,
+        written,
+    ));
 }
 
 /// Whether `abbreviation` matches a declared part.
@@ -90,7 +99,7 @@ fn build_spans(label_starts: &[(String, usize)], measure_count: usize) -> Vec<Se
                 part_filter_display: None,
                 chosen_lines: Vec::new(),
                 line_choices_display: Vec::new(),
-                annotation: None,
+                directives: None,
             }
         })
         .collect()
@@ -104,6 +113,7 @@ fn resolve_entries(
     sequence: SequenceSection,
     spans: &[SequenceSpan],
     declarations: &[PartDecl],
+    written: &WrittenDirectives<'_>,
 ) -> Vec<SequenceSpan> {
     sequence
         .entries
@@ -119,6 +129,14 @@ fn resolve_entries(
                         declarations,
                     );
                     let lines = resolve_line_choices(score, &entry, declarations);
+                    let occurrence = occurrence_directives(
+                        written,
+                        &score.measures,
+                        span.start,
+                        span.end,
+                        &entry.overrides,
+                    );
+                    score.document_diagnostics.extend(occurrence.diagnostics);
                     Some(SequenceSpan {
                         label: span.label.clone(),
                         start: span.start,
@@ -127,7 +145,7 @@ fn resolve_entries(
                         part_filter_display: resolved.display,
                         chosen_lines: lines.chosen,
                         line_choices_display: lines.display,
-                        annotation: entry.overrides.annotation,
+                        directives: occurrence.directives,
                     })
                 }
                 None => {

@@ -2,15 +2,18 @@
 
 use itertools::Itertools;
 
+use crate::ast::parsed::BarLineKind;
 use crate::error::RecoverableError;
+use crate::error::{Span, Spanned};
 use crate::parser::anyx::decoded::invalid;
 use crate::parser::anyx::decoded::{content_span, decode_error, span, AbbreviationText, WordsText};
+use crate::parser::score::interleaved_parser::parse_tempo_value;
 use crate::parser::sequence_parser::{
     LineChoice, PartFilter, PartFilterKind, SectionOverrides, SequenceEntry, SequenceSection,
 };
 use poentaro_grammar::{
-    self as shape, Abbreviation, DecodeError, EntryList, Label, LineChoices, SectionOverride,
-    Spanned,
+    self as shape, Abbreviation, DecodeError, EntryList, Flag, KeyValue, Label, LineChoices,
+    SectionOverride,
 };
 
 pub(super) fn read_sequence(
@@ -116,8 +119,8 @@ fn read_entry(
     })
 }
 
-/// `{ annotation "Key change" }`. An unknown, repeated or empty field is an
-/// error and is dropped; the first of a repeated field wins.
+/// `{ annotation "Key change", key + 1 }`. An unknown, repeated or invalid
+/// field is an error and is dropped; the first of a repeated field wins.
 fn section_overrides(
     overrides: &shape::SectionOverrides,
     errors: &mut Vec<RecoverableError>,
@@ -125,26 +128,104 @@ fn section_overrides(
     let mut read = SectionOverrides::default();
     for field in &overrides.section_override {
         match field {
+            Ok(field) => read_override(field, &mut read, errors),
             Err(error) => errors.push(decode_error(error)),
-            Ok(SectionOverride::Annotation { text, .. }) if read.annotation.is_some() => {
-                errors.push(invalid(
-                    text.span,
-                    "`annotation` is already set for this entry",
-                ));
-            }
-            Ok(SectionOverride::Annotation { text, .. }) if text.value.value.is_empty() => {
-                errors.push(invalid(text.span, "an annotation needs text"));
-            }
-            Ok(SectionOverride::Annotation { text, .. }) => {
-                read.annotation = Some(text.value.value.clone());
-            }
         }
     }
     read
 }
 
+fn read_override(
+    field: &SectionOverride,
+    read: &mut SectionOverrides,
+    errors: &mut Vec<RecoverableError>,
+) {
+    let at = span(field.span());
+    let result = match field {
+        SectionOverride::Annotation { text, .. } => nonempty(text, "an annotation")
+            .map(|text| set(&mut read.annotation, "annotation", text, at)),
+        SectionOverride::Label { text, .. } => {
+            nonempty(text, "a label").map(|text| set(&mut read.label, "label", text, at))
+        }
+        SectionOverride::Bpm { bpm, .. } => u32::try_from(bpm.value)
+            .map_err(|_| invalid(bpm.span, "a bpm this large can't play"))
+            .map(|bpm| set(&mut read.bpm, "bpm", bpm, at)),
+        SectionOverride::Tempo { value, .. } => parse_tempo_value(&value.value.value)
+            .ok_or_else(|| {
+                invalid(
+                    value.span,
+                    "a tempo is written as in the score, like \"rit:80/8\" or \"accel:144/4...\"",
+                )
+            })
+            .map(|tempo| set(&mut read.tempo, "tempo", tempo, at)),
+        SectionOverride::Key { value, .. } => {
+            let text = match value {
+                KeyValue::Name(name) => name.value.value.clone(),
+                KeyValue::Shift(shift) => format!("{:+}", shift.value),
+            };
+            Ok(set(&mut read.key, "key", text, at))
+        }
+        SectionOverride::Barline { kind, .. } => {
+            let kind = match kind {
+                shape::BarLineKind::Single(_) => BarLineKind::Single,
+                shape::BarLineKind::Double(_) => BarLineKind::Double,
+                shape::BarLineKind::Final(_) => BarLineKind::Final,
+            };
+            Ok(set(&mut read.bar_line, "barline", kind, at))
+        }
+        SectionOverride::Break { flag, .. } => {
+            Ok(set(&mut read.system_break, "break", is_yes(flag), at))
+        }
+        SectionOverride::MergeDuplicateMeasuresAcrossParts { flag, .. } => Ok(set(
+            &mut read.merge_duplicate_measures_across_parts,
+            "merge duplicate measures across parts",
+            is_yes(flag),
+            at,
+        )),
+        SectionOverride::HideRestingParts { flag, .. } => Ok(set(
+            &mut read.hide_resting_parts,
+            "hide resting parts",
+            is_yes(flag),
+            at,
+        )),
+    };
+    errors.extend(result.and_then(|result| result).err());
+}
+
+/// Sets `slot` unless an earlier field of the same `SET` already did.
+fn set<T>(
+    slot: &mut Option<Spanned<T>>,
+    name: &str,
+    value: T,
+    at: Span,
+) -> Result<(), RecoverableError> {
+    if slot.is_some() {
+        return Err(RecoverableError::anyx_invalid(
+            at,
+            format!("`{name}` is already set for this entry"),
+        ));
+    }
+    *slot = Some(Spanned::new(value, at));
+    Ok(())
+}
+
+fn nonempty(
+    text: &shape::Spanned<anyx::StringLiteral>,
+    what: &str,
+) -> Result<String, RecoverableError> {
+    let value = &text.value.value;
+    if value.is_empty() {
+        return Err(invalid(text.span, format!("{what} needs text")));
+    }
+    Ok(value.clone())
+}
+
+fn is_yes(flag: &Flag) -> bool {
+    matches!(flag, Flag::Yes(_))
+}
+
 fn part_filter(
-    parts: &Spanned<Vec<Result<Abbreviation, DecodeError>>>,
+    parts: &shape::Spanned<Vec<Result<Abbreviation, DecodeError>>>,
     kind: PartFilterKind,
 ) -> Result<Option<PartFilter>, RecoverableError> {
     if parts.value.is_empty() {

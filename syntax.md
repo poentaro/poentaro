@@ -301,7 +301,11 @@ abbreviation : string | ? words, numbers and symbols, joined without spaces ?,
 sequence   : "sequence" "[" { entry "," } "]",
 entry      : label [ "WITH" lines ] [ ( "WITHOUT" | "ONLY" ) "[" { abbreviation "," } "]" ]
              [ "SET" "{" { override "," } "}" ],
-override   : "annotation" string,           # the section's first measure, in this occurrence
+override   : ( "annotation" | "label" | "tempo" ) string
+           | "bpm" number
+           | "key" ( string | ":" sign number )     # `key "Bb4"`, `key: + 2`
+           | "barline" ":" ( "single" | "double" | "final" )
+           | ( "break" | "merge duplicate measures across parts" | "hide resting parts" ) ":" ( "yes" | "no" ),
 lines      : line | "(" { line "," } ")",
 line       : "[" abbreviation "]" number,   # the part's Nth line, from 1
 label      : string | word,                 # a word that is not all caps
@@ -554,15 +558,30 @@ sequence [Verse, Verse WITH ([w] 2, [A] 2) WITHOUT [S], Verse WITH [w] 3],
 - A line the part writes in no measure at all is a warning, and the part plays its line 1. An unknown part is an error and is dropped.
 - The summary line shows the choices after the label: `Sequence: Verse › Verse (w 2, A 2, -S)`, with any `WITHOUT` / `ONLY` parts in the same brackets.
 
-An entry may end with `SET { ... }`, changing the section's properties for that occurrence, e.g. a different annotation on the last chorus:
+An entry may end with `SET { ... }`, changing the section's directives for that occurrence only, e.g. a last chorus that is slower, a tone higher and renamed:
 
 ```text
-sequence [Verse, Chorus, Verse, Chorus WITHOUT [A2] SET { annotation "Key change, watch the conductor" }],
+sequence [Verse, Chorus, Verse, Chorus WITHOUT [A2] SET { label "Last chorus", bpm 80, key: + 2, barline: final }],
 ```
 
-- `annotation "..."` replaces the annotation on the section's first measure (the one with `label=`), or adds one there if the score has none. The section's other measures keep theirs.
-- It shows only where the section is laid out once per occurrence, in the Expanded view. The written order renders the score's own annotation, and playback and the summary line are unchanged.
-- An unknown field is an error and is dropped. So are a field set twice (the first wins) and an empty annotation. The rest of the entry still resolves.
+| Field | Example | Same as the directive |
+|-------|---------|-----------------------|
+| `annotation` | `annotation "Watch the conductor"` | `annotation=` |
+| `label` | `label "Last chorus"` | `label=` (the text shown; the entry still names the section by its own label) |
+| `bpm` | `bpm 80` | `bpm=` |
+| `tempo` | `tempo "rit:60/8"` | `tempo=`, its value written as in the score |
+| `key` | `key "Bb4"`, `key: + 2` | `key=`; a shift counts from the key in effect at the section |
+| `barline` | `barline: final` | `barline=`, plus `single` to drop the score's own |
+| `break` | `break: yes` | `break` |
+| `merge duplicate measures across parts` | `merge duplicate measures across parts: no` | `merge_duplicate_measures_across_parts=` |
+| `hide resting parts` | `hide resting parts: no` | `hide_resting_parts=` |
+
+- Each field acts as if written on the section's first measure's directive line, replacing that line's own directive of the same kind. `barline` acts on the section's last measure instead.
+- A change that lasts until the next directive (`bpm`, `tempo`, `key`, and the two layout flags) lasts until the section's own next directive of that kind, or its end. The next occurrence plays the score's directives again.
+- A word value takes a colon (`barline: final`, `break: yes`, `key: + 2`); a number or a string doesn't (`bpm 80`, `label "Last chorus"`). The formatter writes it this way.
+- There's no `time`: the section's measures are written for the score's time signature.
+- It shows where the section is laid out once per occurrence, in the Expanded view, and plays in that occurrence. The written order renders the score's own directives, and the summary line is unchanged.
+- An unknown field, a field set twice (the first wins), an empty text, a `tempo` or `key` written unlike the score's, and a `tempo` the score would reject at that point (e.g. a `rit.` to a faster tempo) are errors, and the field is dropped. The rest of the entry still resolves.
 
 ### Alternative lines
 

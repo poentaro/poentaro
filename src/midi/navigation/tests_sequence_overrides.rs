@@ -80,7 +80,7 @@ fn an_unknown_field_is_an_error_and_the_entry_still_plays() {
     let sequence = r#"Verse, Chorus SET { colour "red", annotation "Loud" }"#;
     assert_eq!(
         errors(sequence),
-        ["found the word `colour`; expected the word `annotation`"]
+        ["found the word `colour`; expected the word `annotation`, `label`, `bpm`, `tempo`, `key`, `barline`, `break`, `merge duplicate measures across parts` or `hide resting parts`"]
     );
     assert_eq!(expanded_annotations(sequence), [None, some("Loud"), None]);
 }

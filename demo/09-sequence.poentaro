@@ -2,7 +2,7 @@ metadata { title "Sequence", max measures per system 1 },
 
 parts ["Soprano" [S]: notes, "Alto" [A]: notes],
 
-sequence [Verse, Chorus WITHOUT [A], Chorus SET { annotation "Last time, slower" }],
+sequence [Verse, Chorus WITHOUT [A], Chorus SET { annotation "Last time", bpm 80, key: + 2 }],
 
 score """
     label="Verse"

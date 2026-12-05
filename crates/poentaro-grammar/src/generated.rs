@@ -518,6 +518,59 @@ pub enum SectionOverride {
         text: Spanned<StringLiteral>,
         span: Span,
     },
+    Label {
+        key: Span,
+        text: Spanned<StringLiteral>,
+        span: Span,
+    },
+    Bpm {
+        key: Span,
+        bpm: Positive,
+        span: Span,
+    },
+    Tempo {
+        key: Span,
+        value: Spanned<StringLiteral>,
+        span: Span,
+    },
+    Key {
+        key: Span,
+        value: KeyValue,
+        span: Span,
+    },
+    Barline {
+        key: Span,
+        kind: BarLineKind,
+        span: Span,
+    },
+    Break {
+        key: Span,
+        flag: Flag,
+        span: Span,
+    },
+    MergeDuplicateMeasuresAcrossParts {
+        key: Span,
+        flag: Flag,
+        span: Span,
+    },
+    HideRestingParts {
+        key: Span,
+        flag: Flag,
+        span: Span,
+    },
+}
+
+#[derive(Clone, Debug, PartialEq)]
+pub enum KeyValue {
+    Name(Spanned<StringLiteral>),
+    Shift(SignedInteger),
+}
+
+#[derive(Clone, Debug, PartialEq)]
+pub enum BarLineKind {
+    Single(Span),
+    Double(Span),
+    Final(Span),
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -734,7 +787,34 @@ impl SequenceEntry {
 impl SectionOverride {
     pub fn span(&self) -> Span {
         match self {
-            SectionOverride::Annotation { span, .. } => *span,
+            SectionOverride::Annotation { span, .. }
+            | SectionOverride::Label { span, .. }
+            | SectionOverride::Bpm { span, .. }
+            | SectionOverride::Tempo { span, .. }
+            | SectionOverride::Key { span, .. }
+            | SectionOverride::Barline { span, .. }
+            | SectionOverride::Break { span, .. }
+            | SectionOverride::MergeDuplicateMeasuresAcrossParts { span, .. }
+            | SectionOverride::HideRestingParts { span, .. } => *span,
+        }
+    }
+}
+
+impl KeyValue {
+    pub fn span(&self) -> Span {
+        match self {
+            KeyValue::Name(value) => value.span,
+            KeyValue::Shift(value) => value.span,
+        }
+    }
+}
+
+impl BarLineKind {
+    pub fn span(&self) -> Span {
+        match self {
+            BarLineKind::Single(span) | BarLineKind::Double(span) | BarLineKind::Final(span) => {
+                *span
+            }
         }
     }
 }
@@ -1327,6 +1407,57 @@ impl support::Errors for SectionOverride {
                 support::Errors::errors(key, found);
                 support::Errors::errors(text, found);
             }
+            SectionOverride::Label { key, text, .. } => {
+                support::Errors::errors(key, found);
+                support::Errors::errors(text, found);
+            }
+            SectionOverride::Bpm { key, bpm, .. } => {
+                support::Errors::errors(key, found);
+                support::Errors::errors(bpm, found);
+            }
+            SectionOverride::Tempo { key, value, .. } => {
+                support::Errors::errors(key, found);
+                support::Errors::errors(value, found);
+            }
+            SectionOverride::Key { key, value, .. } => {
+                support::Errors::errors(key, found);
+                support::Errors::errors(value, found);
+            }
+            SectionOverride::Barline { key, kind, .. } => {
+                support::Errors::errors(key, found);
+                support::Errors::errors(kind, found);
+            }
+            SectionOverride::Break { key, flag, .. } => {
+                support::Errors::errors(key, found);
+                support::Errors::errors(flag, found);
+            }
+            SectionOverride::MergeDuplicateMeasuresAcrossParts { key, flag, .. } => {
+                support::Errors::errors(key, found);
+                support::Errors::errors(flag, found);
+            }
+            SectionOverride::HideRestingParts { key, flag, .. } => {
+                support::Errors::errors(key, found);
+                support::Errors::errors(flag, found);
+            }
+        }
+    }
+}
+
+impl support::Errors for KeyValue {
+    fn errors<'a>(&'a self, found: &mut std::vec::Vec<&'a support::DecodeError>) {
+        match self {
+            KeyValue::Name(value) => support::Errors::errors(value, found),
+            KeyValue::Shift(value) => support::Errors::errors(value, found),
+        }
+    }
+}
+
+impl support::Errors for BarLineKind {
+    fn errors<'a>(&'a self, _: &mut std::vec::Vec<&'a support::DecodeError>) {
+        match self {
+            BarLineKind::Single(_) => {}
+            BarLineKind::Double(_) => {}
+            BarLineKind::Final(_) => {}
         }
     }
 }
@@ -2636,6 +2767,16 @@ pub fn decode_section_overrides(node: &Node) -> Result<SectionOverrides, DecodeE
 
 pub fn decode_section_override(node: &Node) -> Result<SectionOverride, DecodeError> {
     decode_section_override_annotation(node)
+        .or_else(|error| error.or(decode_section_override_label(node)))
+        .or_else(|error| error.or(decode_section_override_bpm(node)))
+        .or_else(|error| error.or(decode_section_override_tempo(node)))
+        .or_else(|error| error.or(decode_section_override_key(node)))
+        .or_else(|error| error.or(decode_section_override_barline(node)))
+        .or_else(|error| error.or(decode_section_override_break(node)))
+        .or_else(|error| {
+            error.or(decode_section_override_merge_duplicate_measures_across_parts(node))
+        })
+        .or_else(|error| error.or(decode_section_override_hide_resting_parts(node)))
 }
 
 fn decode_section_override_annotation(node: &Node) -> Result<SectionOverride, DecodeError> {
@@ -2650,6 +2791,115 @@ fn decode_section_override_annotation(node: &Node) -> Result<SectionOverride, De
     };
     parts.finish()?;
     Ok(decoded)
+}
+
+fn decode_section_override_label(node: &Node) -> Result<SectionOverride, DecodeError> {
+    let mut parts = support::call(node, "the call `label _`")?;
+    let decoded = SectionOverride::Label {
+        key: parts.word_span("label")?,
+        text: parts.one(
+            |node| support::string(node, |_| true, "a string"),
+            "a string",
+        )?,
+        span: node.span,
+    };
+    parts.finish()?;
+    Ok(decoded)
+}
+
+fn decode_section_override_bpm(node: &Node) -> Result<SectionOverride, DecodeError> {
+    let mut parts = support::call(node, "the call `bpm _`")?;
+    let decoded = SectionOverride::Bpm {
+        key: parts.word_span("bpm")?,
+        bpm: parts.one(decode_positive, "a positive")?,
+        span: node.span,
+    };
+    parts.finish()?;
+    Ok(decoded)
+}
+
+fn decode_section_override_tempo(node: &Node) -> Result<SectionOverride, DecodeError> {
+    let mut parts = support::call(node, "the call `tempo _`")?;
+    let decoded = SectionOverride::Tempo {
+        key: parts.word_span("tempo")?,
+        value: parts.one(
+            |node| support::string(node, |_| true, "a string"),
+            "a string",
+        )?,
+        span: node.span,
+    };
+    parts.finish()?;
+    Ok(decoded)
+}
+
+fn decode_section_override_key(node: &Node) -> Result<SectionOverride, DecodeError> {
+    let mut parts = support::call(node, "the call `key _`")?;
+    let decoded = SectionOverride::Key {
+        key: parts.word_span("key")?,
+        value: parts.one(decode_key_value, "a key value")?,
+        span: node.span,
+    };
+    parts.finish()?;
+    Ok(decoded)
+}
+
+fn decode_section_override_barline(node: &Node) -> Result<SectionOverride, DecodeError> {
+    let mut parts = support::call(node, "the call `barline _`")?;
+    let decoded = SectionOverride::Barline {
+        key: parts.word_span("barline")?,
+        kind: parts.one(decode_bar_line_kind, "a bar line kind")?,
+        span: node.span,
+    };
+    parts.finish()?;
+    Ok(decoded)
+}
+
+fn decode_section_override_break(node: &Node) -> Result<SectionOverride, DecodeError> {
+    let mut parts = support::call(node, "the call `break _`")?;
+    let decoded = SectionOverride::Break {
+        key: parts.word_span("break")?,
+        flag: parts.one(decode_flag, "a flag")?,
+        span: node.span,
+    };
+    parts.finish()?;
+    Ok(decoded)
+}
+
+fn decode_section_override_merge_duplicate_measures_across_parts(
+    node: &Node,
+) -> Result<SectionOverride, DecodeError> {
+    let mut parts = support::call(node, "the call `merge duplicate measures across parts _`")?;
+    let decoded = SectionOverride::MergeDuplicateMeasuresAcrossParts {
+        key: parts.word_span("merge duplicate measures across parts")?,
+        flag: parts.one(decode_flag, "a flag")?,
+        span: node.span,
+    };
+    parts.finish()?;
+    Ok(decoded)
+}
+
+fn decode_section_override_hide_resting_parts(node: &Node) -> Result<SectionOverride, DecodeError> {
+    let mut parts = support::call(node, "the call `hide resting parts _`")?;
+    let decoded = SectionOverride::HideRestingParts {
+        key: parts.word_span("hide resting parts")?,
+        flag: parts.one(decode_flag, "a flag")?,
+        span: node.span,
+    };
+    parts.finish()?;
+    Ok(decoded)
+}
+
+pub fn decode_key_value(node: &Node) -> Result<KeyValue, DecodeError> {
+    support::string(node, |_| true, "a string")
+        .map(KeyValue::Name)
+        .or_else(|error| error.or(decode_signed_integer(node).map(KeyValue::Shift)))
+}
+
+pub fn decode_bar_line_kind(node: &Node) -> Result<BarLineKind, DecodeError> {
+    support::word(node, "single")
+        .map(BarLineKind::Single)
+        .or_else(|error| error.or(support::word(node, "double").map(BarLineKind::Double)))
+        .or_else(|error| error.or(support::word(node, "final").map(BarLineKind::Final)))
 }
 
 pub fn decode_label(node: &Node) -> Result<Label, DecodeError> {

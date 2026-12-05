@@ -121,7 +121,7 @@ fn sequence_omit_parts_drops_named_parts_per_occurrence() {
                 chosen_lines: Vec::new(),
                 line_choices_display: Vec::new(),
                 part_filter_display: None,
-                annotation: None,
+                directives: None,
             },
             SequenceSpan {
                 label: "Chorus".to_string(),
@@ -131,7 +131,7 @@ fn sequence_omit_parts_drops_named_parts_per_occurrence() {
                 chosen_lines: Vec::new(),
                 line_choices_display: Vec::new(),
                 part_filter_display: None,
-                annotation: None,
+                directives: None,
             },
         ],
     );
@@ -168,7 +168,7 @@ fn expand_for_measure_range_respect_sequence_false_ignores_sequence_omission() {
             chosen_lines: Vec::new(),
             line_choices_display: Vec::new(),
             part_filter_display: None,
-            annotation: None,
+            directives: None,
         }],
     );
 
@@ -201,7 +201,7 @@ fn expand_for_measure_range_with_sequence_entry_index_selects_exact_occurrence()
                 chosen_lines: Vec::new(),
                 line_choices_display: Vec::new(),
                 part_filter_display: None,
-                annotation: None,
+                directives: None,
             },
             SequenceSpan {
                 label: "Chorus".to_string(),
@@ -211,7 +211,7 @@ fn expand_for_measure_range_with_sequence_entry_index_selects_exact_occurrence()
                 chosen_lines: Vec::new(),
                 line_choices_display: Vec::new(),
                 part_filter_display: None,
-                annotation: None,
+                directives: None,
             },
             SequenceSpan {
                 label: "Chorus".to_string(),
@@ -221,7 +221,7 @@ fn expand_for_measure_range_with_sequence_entry_index_selects_exact_occurrence()
                 chosen_lines: Vec::new(),
                 line_choices_display: Vec::new(),
                 part_filter_display: None,
-                annotation: None,
+                directives: None,
             },
         ],
     );
@@ -274,7 +274,7 @@ fn expand_for_measure_range_with_sequence_entry_index_handles_reversed_written_o
                 chosen_lines: Vec::new(),
                 line_choices_display: Vec::new(),
                 part_filter_display: None,
-                annotation: None,
+                directives: None,
             },
             SequenceSpan {
                 label: "Y".to_string(),
@@ -284,7 +284,7 @@ fn expand_for_measure_range_with_sequence_entry_index_handles_reversed_written_o
                 chosen_lines: Vec::new(),
                 line_choices_display: Vec::new(),
                 part_filter_display: None,
-                annotation: None,
+                directives: None,
             },
             SequenceSpan {
                 label: "Y".to_string(),
@@ -294,7 +294,7 @@ fn expand_for_measure_range_with_sequence_entry_index_handles_reversed_written_o
                 chosen_lines: Vec::new(),
                 line_choices_display: Vec::new(),
                 part_filter_display: None,
-                annotation: None,
+                directives: None,
             },
             SequenceSpan {
                 label: "X".to_string(),
@@ -304,7 +304,7 @@ fn expand_for_measure_range_with_sequence_entry_index_handles_reversed_written_o
                 chosen_lines: Vec::new(),
                 line_choices_display: Vec::new(),
                 part_filter_display: None,
-                annotation: None,
+                directives: None,
             },
         ],
     );

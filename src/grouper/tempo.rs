@@ -1,8 +1,6 @@
-use crate::ast::grouped::{PlaybackTempo, TempoExtender, TimeSignature};
+use crate::ast::grouped::{PlaybackTempo, TempoExtender, TimeSignature, DEFAULT_BPM};
 use crate::ast::parsed::{ScoreEvent, TempoChange, TempoDirection};
 use crate::error::{Diagnostic, RecoverableError, Spanned};
-
-pub(super) const DEFAULT_BPM: u32 = 120;
 
 pub(super) struct TempoState {
     fixed_bpm: u32,

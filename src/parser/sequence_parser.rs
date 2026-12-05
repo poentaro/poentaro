@@ -1,4 +1,5 @@
-use crate::error::Span;
+use crate::ast::parsed::{BarLineKind, TempoChange};
+use crate::error::{Span, Spanned};
 
 /// Whether a `sequence` entry's `(...)` suffix names parts to omit or the
 /// only parts to keep, for that one occurrence's playback.
@@ -52,12 +53,29 @@ pub struct SequenceEntry {
     pub span: Span,
 }
 
-/// A `sequence` entry's `SET { annotation "..." }`: the section properties
-/// that one occurrence changes. Every field is `None` when not set.
+/// A `sequence` entry's `SET { ... }`: the directives that one occurrence of
+/// the section changes, as if written on its first measure's directive line
+/// (`bar_line` on its last measure's). Every field is `None` when not set.
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct SectionOverrides {
-    /// Replaces the annotation on the section's first measure.
-    pub annotation: Option<String>,
+    pub annotation: Option<Spanned<String>>,
+    pub label: Option<Spanned<String>>,
+    pub bpm: Option<Spanned<u32>>,
+    pub tempo: Option<Spanned<TempoChange>>,
+    /// As a score writes `key=`'s value (`Bb4`, `+2`); a shift resolves
+    /// against the key in effect at the section.
+    pub key: Option<Spanned<String>>,
+    pub bar_line: Option<Spanned<BarLineKind>>,
+    pub system_break: Option<Spanned<bool>>,
+    pub merge_duplicate_measures_across_parts: Option<Spanned<bool>>,
+    pub hide_resting_parts: Option<Spanned<bool>>,
+}
+
+impl SectionOverrides {
+    /// Whether the entry has no `SET`, or an empty one.
+    pub fn is_empty(&self) -> bool {
+        *self == Self::default()
+    }
 }
 
 /// The parsed `sequence` section: an ordered list of section-label

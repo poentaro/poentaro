@@ -8,7 +8,12 @@ const FILE = 'sequence-section-overrides-test.poentaro'
 const SOURCE = [
   'parts ["Melody" [M]: notes],',
   '',
-  'sequence [Verse, Chorus, Verse, Chorus SET { annotation "Key change" }],',
+  'sequence [',
+  '    Verse,',
+  '    Chorus,',
+  '    Verse,',
+  '    Chorus SET { annotation "Key change", label "Last chorus", key: + 2 },',
+  '],',
   '',
   'score """',
   '    time=4/4 key=C4 bpm=120 label="Verse"',
@@ -19,7 +24,7 @@ const SOURCE = [
   '    """,',
 ].join('\n')
 
-function annotations(page: Page, text: string) {
+function previewTexts(page: Page, text: string) {
   return page.locator('.preview-page text', { hasText: text })
 }
 
@@ -68,15 +73,12 @@ When(
 )
 
 Then(
-  'the preview shows the annotation {string} once',
+  'the preview shows the text {string} once',
   async ({ page }, text: string) => {
-    await expect(annotations(page, text)).toHaveCount(1)
+    await expect(previewTexts(page, text)).toHaveCount(1)
   },
 )
 
-Then(
-  'the preview shows no annotation {string}',
-  async ({ page }, text: string) => {
-    await expect(annotations(page, text)).toHaveCount(0)
-  },
-)
+Then('the preview shows no text {string}', async ({ page }, text: string) => {
+  await expect(previewTexts(page, text)).toHaveCount(0)
+})
