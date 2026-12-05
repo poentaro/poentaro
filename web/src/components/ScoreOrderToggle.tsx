@@ -1,15 +1,29 @@
-import { CheckIcon, ChevronDownIcon } from '@radix-ui/react-icons'
+import {
+  CheckIcon,
+  ChevronDownIcon,
+  FileTextIcon,
+  RowsIcon,
+} from '@radix-ui/react-icons'
 import * as R from 'remeda'
 import type { PreviewLayout } from '../hooks/usePreviewLayout'
 import type { ScoreOrder } from '../poentaroWasm'
 import { ResponsiveMenu } from './ResponsiveMenu'
 
-const LABELS: Record<ScoreOrder, string> = {
-  written: 'Written',
-  expanded: 'Expanded',
-}
+const ORDERS = {
+  written: { label: 'Written', icon: FileTextIcon },
+  expanded: { label: 'Expanded', icon: RowsIcon },
+} satisfies Record<ScoreOrder, { label: string; icon: typeof FileTextIcon }>
 
-const OPTIONS = R.entries(LABELS)
+function ScoreOrderLabel({ label, icon: Icon }: (typeof ORDERS)[ScoreOrder]) {
+  return (
+    <>
+      <span className="notation-toggle-icon" aria-hidden="true">
+        <Icon />
+      </span>
+      {label}
+    </>
+  )
+}
 
 export function ScoreOrderToggle({
   layout: { scoreOrder, setScoreOrder },
@@ -22,9 +36,9 @@ export function ScoreOrderToggle({
         <button
           type="button"
           className="preview-export-btn notation-toggle-trigger"
-          aria-label={`Score order: ${LABELS[scoreOrder]}`}
+          aria-label={`Score order: ${ORDERS[scoreOrder].label}`}
         >
-          {LABELS[scoreOrder]}
+          <ScoreOrderLabel {...ORDERS[scoreOrder]} />
           <ChevronDownIcon className="export-menu-caret" aria-hidden="true" />
         </button>
       </ResponsiveMenu.Trigger>
@@ -34,13 +48,13 @@ export function ScoreOrderToggle({
         sideOffset={4}
         title="Score order"
       >
-        {OPTIONS.map(([value, label]) => (
+        {R.entries(ORDERS).map(([value, order]) => (
           <ResponsiveMenu.Item
             key={value}
             className="export-menu-item notation-toggle-item"
             onSelect={() => setScoreOrder(value)}
           >
-            {label}
+            <ScoreOrderLabel {...order} />
             {value === scoreOrder && (
               <CheckIcon
                 className="notation-toggle-check"
