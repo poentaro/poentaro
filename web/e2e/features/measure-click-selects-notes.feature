@@ -1,3 +1,4 @@
+@smoke
 Feature: Measure click selects notes
 
   Scenario: Clicking a measure selects just the note under the pointer

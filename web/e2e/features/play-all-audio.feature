@@ -1,3 +1,4 @@
+@smoke
 Feature: Play All audio playback
 
   Scenario: Clicking Play All starts and finishes playback of the whole score

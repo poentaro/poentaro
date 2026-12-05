@@ -1,6 +1,10 @@
 name: CI
 
-# Runs the complete validation suite for PRs and merge queue candidates.
+# Pull requests run every check but only part of the e2e suite (the `@smoke`
+# features plus the ones the PR touches, see `scripts/select-e2e.py`). The
+# merge queue runs the whole suite, so nothing reaches master without it.
+# A push to master skips e2e (the merge queue already ran it on that commit)
+# and only runs the other jobs, which keeps master's caches warm for PRs.
 # Auto-fixing local jobs (prek, cargo fmt, biome) run here in check-only mode.
 
 on:
@@ -116,6 +120,16 @@ jobs:
         working-directory: web
         run: python3 ../scripts/check-wasm-size.py && pnpm exec tsc -b
 
+      # The e2e shards download these instead of each rebuilding them.
+      - uses: actions/upload-artifact@v4
+        with:
+          name: web-wasm-and-generated
+          path: |
+            crates/poentaro-wasm/pkg-component
+            crates/poentaro-singer-wasm/pkg-component
+            web/src/generated
+          if-no-files-found: error
+
   # Builds the live-share-worker once and saves the cargo cache, so each e2e
   # shard below restores a warm build instead of compiling it from scratch.
   build-worker:
@@ -145,15 +159,31 @@ jobs:
           path: crates/live-share-worker/build
           if-no-files-found: error
 
+  plan-e2e:
+    if: github.event_name != 'push'
+    runs-on: ubuntu-latest
+    outputs:
+      shards: ${{ steps.select.outputs.shards }}
+      shard-total: ${{ steps.select.outputs.shard-total }}
+      filter: ${{ steps.select.outputs.filter }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch the PR's base commit
+        if: github.event_name == 'pull_request'
+        run: git fetch --depth=1 origin ${{ github.event.pull_request.base.sha }}
+      - id: select
+        run: python3 scripts/select-e2e.py ${{ github.event_name }} ${{ github.event.pull_request.base.sha }}
+
+  # Needs only the prebuilt worker and wasm, not the slower `rust` job.
   e2e:
-    needs: [rust, scripts, web, build-worker]
-    name: e2e (shard ${{ matrix.shard }}/4)
+    needs: [plan-e2e, web, build-worker]
+    name: e2e (shard ${{ matrix.shard }}/${{ needs.plan-e2e.outputs.shard-total }})
     runs-on: ubuntu-latest
     timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4]
+        shard: ${{ fromJSON(needs.plan-e2e.outputs.shards) }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/cache@v4
@@ -163,8 +193,11 @@ jobs:
           restore-keys: pnpm-store-${{ runner.os }}-
       - uses: jdx/mise-action@v2
         with:
-          install_args: rust node pnpm cargo-binstall cargo:cargo-component
-      - uses: Swatinem/rust-cache@v2
+          install_args: node pnpm
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: web-wasm-and-generated
 
       - name: Install dependencies
         working-directory: web
@@ -210,4 +243,21 @@ jobs:
         working-directory: web
         env:
           PREBUILT_WORKER: '1'
-        run: pnpm build:wasm-component && pnpm build:worker-types && pnpm test:e2e:resolve -- --shard=${{ matrix.shard }}/4
+          # Space-separated file filters, split into arguments on purpose.
+          E2E_FILTER: ${{ needs.plan-e2e.outputs.filter }}
+        run: pnpm test:e2e:resolve -- --shard=${{ matrix.shard }}/${{ needs.plan-e2e.outputs.shard-total }} $E2E_FILTER
+
+  # The one check the master ruleset requires, so the shard count and which
+  # jobs a given event runs can change without editing the ruleset. Skipped
+  # jobs (e2e on a push to master) count as passing.
+  ci-passed:
+    if: always()
+    needs: [file-quality, rust, scripts, sqruff, web, build-worker, plan-e2e, e2e]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Every job passed or was skipped
+        run: |
+          if ${{ contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') }}; then
+            echo "A required job failed or was cancelled."
+            exit 1
+          fi

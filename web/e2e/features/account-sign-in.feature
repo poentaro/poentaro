@@ -1,3 +1,4 @@
+@smoke
 Feature: Signing in for cloud storage
 
   Scenario: Signing in switches to cloud storage automatically

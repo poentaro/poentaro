@@ -1,3 +1,4 @@
+@smoke
 Feature: File operations on the cloud (D1) storage backend
 
   Background:
