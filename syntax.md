@@ -85,7 +85,7 @@ A single `#` outside a string starts a line string, which a document doesn't acc
 | `title` | no | none | Piece title (rendered in header) |
 | `author` | no | none | Author name (rendered in header) |
 | `subtitle` | no | none | Subtitle line |
-| `max measures per system` | no | no limit | Maximum number of measures per system line before wrapping. Leave it unset for no limit: each system fills the page width, then wraps. When set, it's a ceiling, not a fixed count: a system also wraps early when the next measure wouldn't fit the page width (e.g. in the guitar view, whose note heads are wider) |
+| `max measures per system` | no | no limit | Optional measure count limit for each system. With or without a limit, a system wraps when the next measure would exceed the page width. Leave this unset to fit as many measures as the page width allows. |
 | `row height` | no | `24` | Vertical spacing of one part row (pixels) |
 | `note number width` | no | `8` | Horizontal space per note column (pixels) |
 | `parts list columns` | no | `4` | Number of columns in the parts list header |
