@@ -65,9 +65,18 @@ impl ExpandedOrder<'_> {
         let origin = self.origins.get(index)?;
         let written = self.note_states.get(origin.written_measure_index)?;
 
-        // Each occurrence starts fresh for arc geometry. Event IDs still
-        // follow the written score, even when a different line is played.
-        if measure.label.is_some() {
+        // A jump in written order starts fresh for arc geometry, so an arc
+        // left open never lands on a note it doesn't continue into. A section
+        // that follows on from the previous one as written keeps its open
+        // ties and slurs. Event IDs still follow the written score, even when
+        // a different line is played.
+        let follows_on = index
+            .checked_sub(1)
+            .and_then(|previous| self.origins.get(previous))
+            .is_some_and(|previous| {
+                previous.written_measure_index + 1 == origin.written_measure_index
+            });
+        if !follows_on {
             states.clear();
         }
         states.resize_with(measure.parts.len(), PartCrossState::new);
