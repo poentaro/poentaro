@@ -262,13 +262,12 @@ fn unset_max_measures_per_system_puts_no_cap_on_the_count() {
 }
 
 #[test]
-fn uncapped_systems_leave_measures_room_beyond_their_rods() {
+fn uncapped_systems_pack_to_the_same_width_as_a_non_binding_cap() {
     let block = make_block("S", 3);
     let rod_pt = build_measure_column_layout(std::slice::from_ref(&block), &cfg())[0].rod_pt;
-    let blocks = vec![block; 8];
-    // Rods of four measures fit the width exactly, but only two fit at
-    // twice their rod.
-    let width_pt = 4.0 * rod_pt + 0.5;
+    let blocks = vec![block; 10];
+    // Five measures fit by width, regardless of whether a non-binding cap is set.
+    let width_pt = 5.0 * rod_pt + 0.5;
     let capped = RenderConfig {
         max_measures_per_system: Some(100),
         ..cfg()
@@ -283,8 +282,8 @@ fn uncapped_systems_leave_measures_room_beyond_their_rods() {
             .map(Vec::len)
             .collect::<Vec<_>>()
     };
-    assert_eq!(lengths(&capped), vec![4, 4]);
-    assert_eq!(lengths(&uncapped), vec![2, 2, 2, 2]);
+    assert_eq!(lengths(&capped), vec![5, 5]);
+    assert_eq!(lengths(&uncapped), vec![5, 5]);
 }
 
 #[cfg(test)]
