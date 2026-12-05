@@ -6,10 +6,11 @@ use crate::error::RecoverableError;
 use crate::parser::anyx::decoded::invalid;
 use crate::parser::anyx::decoded::{content_span, decode_error, span, AbbreviationText, WordsText};
 use crate::parser::sequence_parser::{
-    LineChoice, PartFilter, PartFilterKind, SequenceEntry, SequenceSection,
+    LineChoice, PartFilter, PartFilterKind, SectionOverrides, SequenceEntry, SequenceSection,
 };
 use poentaro_grammar::{
-    self as shape, Abbreviation, DecodeError, EntryList, Label, LineChoices, Spanned,
+    self as shape, Abbreviation, DecodeError, EntryList, Label, LineChoices, SectionOverride,
+    Spanned,
 };
 
 pub(super) fn read_sequence(
@@ -18,46 +19,86 @@ pub(super) fn read_sequence(
     if entries.sequence_entry.is_empty() {
         return (None, Vec::new());
     }
-    let (entries, errors): (Vec<_>, Vec<_>) = entries
+    let mut errors = Vec::new();
+    let entries = entries
         .sequence_entry
         .iter()
-        .map(|entry| entry.as_ref().map_err(decode_error).and_then(read_entry))
-        .partition_result();
+        .filter_map(|entry| {
+            entry
+                .as_ref()
+                .map_err(decode_error)
+                .and_then(|entry| read_entry(entry, &mut errors))
+                .map_err(|error| errors.push(error))
+                .ok()
+        })
+        .collect();
     (Some(SequenceSection { entries }), errors)
 }
 
-/// A label, optionally followed by `WITH (lines)`, and then by
-/// `WITHOUT [parts]` or `ONLY [parts]`.
-fn read_entry(entry: &shape::SequenceEntry) -> Result<SequenceEntry, RecoverableError> {
-    let (label, lines, part_filter) = match entry {
+/// A label, optionally followed by `WITH (lines)`, then by
+/// `WITHOUT [parts]` or `ONLY [parts]`, then by `SET { overrides }`. A
+/// mistake inside `SET` goes to `errors` and leaves the rest of the entry.
+fn read_entry(
+    entry: &shape::SequenceEntry,
+    errors: &mut Vec<RecoverableError>,
+) -> Result<SequenceEntry, RecoverableError> {
+    let (label, lines, part_filter, overrides) = match entry {
         shape::SequenceEntry::WithWithout {
             label,
             lines,
             parts,
+            overrides,
             ..
         } => (
             label,
             Some(lines),
             part_filter(parts, PartFilterKind::Omit)?,
+            overrides.as_ref(),
         ),
         shape::SequenceEntry::WithOnly {
             label,
             lines,
             parts,
+            overrides,
             ..
         } => (
             label,
             Some(lines),
             part_filter(parts, PartFilterKind::Only)?,
+            overrides.as_ref(),
         ),
-        shape::SequenceEntry::With { label, lines, .. } => (label, Some(lines), None),
-        shape::SequenceEntry::Without { label, parts, .. } => {
-            (label, None, part_filter(parts, PartFilterKind::Omit)?)
-        }
-        shape::SequenceEntry::Only { label, parts, .. } => {
-            (label, None, part_filter(parts, PartFilterKind::Only)?)
-        }
-        shape::SequenceEntry::Label(label) => (label, None, None),
+        shape::SequenceEntry::With {
+            label,
+            lines,
+            overrides,
+            ..
+        } => (label, Some(lines), None, overrides.as_ref()),
+        shape::SequenceEntry::Without {
+            label,
+            parts,
+            overrides,
+            ..
+        } => (
+            label,
+            None,
+            part_filter(parts, PartFilterKind::Omit)?,
+            overrides.as_ref(),
+        ),
+        shape::SequenceEntry::Only {
+            label,
+            parts,
+            overrides,
+            ..
+        } => (
+            label,
+            None,
+            part_filter(parts, PartFilterKind::Only)?,
+            overrides.as_ref(),
+        ),
+        shape::SequenceEntry::Set {
+            label, overrides, ..
+        } => (label, None, None, Some(overrides)),
+        shape::SequenceEntry::Label(label) => (label, None, None, None),
     };
     let (label, label_span) = match label {
         Label::Text(text) => (text.value.value.clone(), content_span(text)),
@@ -68,8 +109,38 @@ fn read_entry(entry: &shape::SequenceEntry) -> Result<SequenceEntry, Recoverable
         label_span,
         line_choices: lines.map(line_choices).transpose()?.unwrap_or_default(),
         part_filter,
+        overrides: overrides
+            .map(|overrides| section_overrides(overrides, errors))
+            .unwrap_or_default(),
         span: span(entry.span()),
     })
+}
+
+/// `{ annotation "Key change" }`. An unknown, repeated or empty field is an
+/// error and is dropped; the first of a repeated field wins.
+fn section_overrides(
+    overrides: &shape::SectionOverrides,
+    errors: &mut Vec<RecoverableError>,
+) -> SectionOverrides {
+    let mut read = SectionOverrides::default();
+    for field in &overrides.section_override {
+        match field {
+            Err(error) => errors.push(decode_error(error)),
+            Ok(SectionOverride::Annotation { text, .. }) if read.annotation.is_some() => {
+                errors.push(invalid(
+                    text.span,
+                    "`annotation` is already set for this entry",
+                ));
+            }
+            Ok(SectionOverride::Annotation { text, .. }) if text.value.value.is_empty() => {
+                errors.push(invalid(text.span, "an annotation needs text"));
+            }
+            Ok(SectionOverride::Annotation { text, .. }) => {
+                read.annotation = Some(text.value.value.clone());
+            }
+        }
+    }
+    read
 }
 
 fn part_filter(

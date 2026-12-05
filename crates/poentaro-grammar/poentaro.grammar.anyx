@@ -206,6 +206,7 @@ sequence entry: ONE OF [
     lines: line choices,
     WORD "WITHOUT",
     parts: SQUARE BRACKET: EACH: abbreviation,
+    overrides: OPTIONAL [WORD "SET", section overrides],
   ],
   with only: ANYFIX CALL [
     label,
@@ -213,11 +214,35 @@ sequence entry: ONE OF [
     lines: line choices,
     WORD "ONLY",
     parts: SQUARE BRACKET: EACH: abbreviation,
+    overrides: OPTIONAL [WORD "SET", section overrides],
   ],
-  with: ANYFIX CALL [label, WORD "WITH", lines: line choices],
-  without: ANYFIX CALL [label, WORD "WITHOUT", parts: SQUARE BRACKET: EACH: abbreviation],
-  only: ANYFIX CALL [label, WORD "ONLY", parts: SQUARE BRACKET: EACH: abbreviation],
+  with: ANYFIX CALL [
+    label,
+    WORD "WITH",
+    lines: line choices,
+    overrides: OPTIONAL [WORD "SET", section overrides],
+  ],
+  without: ANYFIX CALL [
+    label,
+    WORD "WITHOUT",
+    parts: SQUARE BRACKET: EACH: abbreviation,
+    overrides: OPTIONAL [WORD "SET", section overrides],
+  ],
+  only: ANYFIX CALL [
+    label,
+    WORD "ONLY",
+    parts: SQUARE BRACKET: EACH: abbreviation,
+    overrides: OPTIONAL [WORD "SET", section overrides],
+  ],
+  set: ANYFIX CALL [label, WORD "SET", overrides: section overrides],
   label,
+],
+
+## `{ annotation "Key change" }`: what one occurrence of a section changes.
+section overrides: CURLY BRACE: EACH: section override,
+
+section override: ONE OF [
+  annotation: ANYFIX CALL [key: WORDS "annotation", text: STRING],
 ],
 
 ## `Verse`, `Verse two` or `"Last chorus"`.

@@ -106,7 +106,8 @@ fn accumulated_context_before(score: &Score) -> (Vec<Option<u32>>, Vec<Option<Ke
 }
 
 /// Clones `score.measures` at each playback measure into a new `Score`,
-/// playing its entry's chosen lines (see [`chosen_lines`]) and dropping any
+/// playing its entry's chosen lines (see [`chosen_lines`]), putting its
+/// `SET { annotation }` on the occurrence's first measure, and dropping any
 /// part whose abbreviation appears in the entry's `omit_parts`, alongside
 /// origin info for each resulting measure (its written index, and the
 /// written index of each surviving part).
@@ -127,6 +128,11 @@ fn build_expanded(
             }
             if measure.key.is_none() {
                 measure.key = key_before.get(i).cloned().flatten();
+            }
+            if let Some(annotation) = playback_measure.span.annotation.as_ref() {
+                if i == playback_measure.span.start {
+                    measure.annotation = Some(annotation.clone());
+                }
             }
             let mut written_indices: Vec<usize> = (0..measure.parts.len()).collect();
             play_chosen_lines(
@@ -217,3 +223,6 @@ mod tests_sequence_omission;
 #[cfg(test)]
 #[path = "navigation/tests_chosen_lines.rs"]
 mod tests_chosen_lines;
+#[cfg(test)]
+#[path = "navigation/tests_sequence_overrides.rs"]
+mod tests_sequence_overrides;

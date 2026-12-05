@@ -26,6 +26,9 @@ pub struct SequenceSpan {
     /// The entry's `WITH (…)` choices as written, for the "Sequence: ..."
     /// summary line.
     pub line_choices_display: Vec<ChosenLine>,
+    /// The entry's `SET { annotation "..." }`: replaces the annotation on
+    /// this occurrence's first measure in the expanded order.
+    pub annotation: Option<String>,
 }
 
 /// A part and the line of it a `sequence` entry plays (`[w] 2`).

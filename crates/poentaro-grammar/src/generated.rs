@@ -469,30 +469,55 @@ pub enum SequenceEntry {
         label: Label,
         lines: LineChoices,
         parts: Spanned<Vec<Result<Abbreviation, DecodeError>>>,
+        overrides: Option<SectionOverrides>,
         span: Span,
     },
     WithOnly {
         label: Label,
         lines: LineChoices,
         parts: Spanned<Vec<Result<Abbreviation, DecodeError>>>,
+        overrides: Option<SectionOverrides>,
         span: Span,
     },
     With {
         label: Label,
         lines: LineChoices,
+        overrides: Option<SectionOverrides>,
         span: Span,
     },
     Without {
         label: Label,
         parts: Spanned<Vec<Result<Abbreviation, DecodeError>>>,
+        overrides: Option<SectionOverrides>,
         span: Span,
     },
     Only {
         label: Label,
         parts: Spanned<Vec<Result<Abbreviation, DecodeError>>>,
+        overrides: Option<SectionOverrides>,
+        span: Span,
+    },
+    Set {
+        label: Label,
+        overrides: SectionOverrides,
         span: Span,
     },
     Label(Label),
+}
+
+#[derive(Clone, Debug, PartialEq)]
+pub struct SectionOverrides {
+    pub section_override: Vec<Result<SectionOverride, DecodeError>>,
+    pub span: Span,
+}
+
+#[derive(Clone, Debug, PartialEq)]
+pub enum SectionOverride {
+    Annotation {
+        key: Span,
+        text: Spanned<StringLiteral>,
+        span: Span,
+    },
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -699,8 +724,17 @@ impl SequenceEntry {
             | SequenceEntry::WithOnly { span, .. }
             | SequenceEntry::With { span, .. }
             | SequenceEntry::Without { span, .. }
-            | SequenceEntry::Only { span, .. } => *span,
+            | SequenceEntry::Only { span, .. }
+            | SequenceEntry::Set { span, .. } => *span,
             SequenceEntry::Label(value) => value.span(),
+        }
+    }
+}
+
+impl SectionOverride {
+    pub fn span(&self) -> Span {
+        match self {
+            SectionOverride::Annotation { span, .. } => *span,
         }
     }
 }
@@ -1219,35 +1253,80 @@ impl support::Errors for SequenceEntry {
                 label,
                 lines,
                 parts,
+                overrides,
                 ..
             } => {
                 support::Errors::errors(label, found);
                 support::Errors::errors(lines, found);
                 support::Errors::errors(parts, found);
+                support::Errors::errors(overrides, found);
             }
             SequenceEntry::WithOnly {
                 label,
                 lines,
                 parts,
+                overrides,
                 ..
             } => {
                 support::Errors::errors(label, found);
                 support::Errors::errors(lines, found);
                 support::Errors::errors(parts, found);
+                support::Errors::errors(overrides, found);
             }
-            SequenceEntry::With { label, lines, .. } => {
+            SequenceEntry::With {
+                label,
+                lines,
+                overrides,
+                ..
+            } => {
                 support::Errors::errors(label, found);
                 support::Errors::errors(lines, found);
+                support::Errors::errors(overrides, found);
             }
-            SequenceEntry::Without { label, parts, .. } => {
+            SequenceEntry::Without {
+                label,
+                parts,
+                overrides,
+                ..
+            } => {
                 support::Errors::errors(label, found);
                 support::Errors::errors(parts, found);
+                support::Errors::errors(overrides, found);
             }
-            SequenceEntry::Only { label, parts, .. } => {
+            SequenceEntry::Only {
+                label,
+                parts,
+                overrides,
+                ..
+            } => {
                 support::Errors::errors(label, found);
                 support::Errors::errors(parts, found);
+                support::Errors::errors(overrides, found);
+            }
+            SequenceEntry::Set {
+                label, overrides, ..
+            } => {
+                support::Errors::errors(label, found);
+                support::Errors::errors(overrides, found);
             }
             SequenceEntry::Label(value) => support::Errors::errors(value, found),
+        }
+    }
+}
+
+impl support::Errors for SectionOverrides {
+    fn errors<'a>(&'a self, found: &mut std::vec::Vec<&'a support::DecodeError>) {
+        support::Errors::errors(&self.section_override, found);
+    }
+}
+
+impl support::Errors for SectionOverride {
+    fn errors<'a>(&'a self, found: &mut std::vec::Vec<&'a support::DecodeError>) {
+        match self {
+            SectionOverride::Annotation { key, text, .. } => {
+                support::Errors::errors(key, found);
+                support::Errors::errors(text, found);
+            }
         }
     }
 }
@@ -2349,6 +2428,7 @@ pub fn decode_sequence_entry(node: &Node) -> Result<SequenceEntry, DecodeError> 
         .or_else(|error| error.or(decode_sequence_entry_with(node)))
         .or_else(|error| error.or(decode_sequence_entry_without(node)))
         .or_else(|error| error.or(decode_sequence_entry_only(node)))
+        .or_else(|error| error.or(decode_sequence_entry_set(node)))
         .or_else(|error| error.or(decode_label(node).map(SequenceEntry::Label)))
 }
 
@@ -2362,6 +2442,18 @@ fn decode_sequence_entry_with_without(node: &Node) -> Result<SequenceEntry, Deco
         parts: parts
             .word("WITHOUT")?
             .one(decode_sequence_entry_with_without_parts, "`[...]`")?,
+        overrides: if parts
+            .choose(&["SET"], false, true, &["the word `SET`"])?
+            .is_some()
+        {
+            Some(
+                parts
+                    .word("SET")?
+                    .one(decode_section_overrides, "section overrides")?,
+            )
+        } else {
+            None
+        },
         span: node.span,
     };
     parts.finish()?;
@@ -2390,6 +2482,18 @@ fn decode_sequence_entry_with_only(node: &Node) -> Result<SequenceEntry, DecodeE
         parts: parts
             .word("ONLY")?
             .one(decode_sequence_entry_with_only_parts, "`[...]`")?,
+        overrides: if parts
+            .choose(&["SET"], false, true, &["the word `SET`"])?
+            .is_some()
+        {
+            Some(
+                parts
+                    .word("SET")?
+                    .one(decode_section_overrides, "section overrides")?,
+            )
+        } else {
+            None
+        },
         span: node.span,
     };
     parts.finish()?;
@@ -2415,6 +2519,18 @@ fn decode_sequence_entry_with(node: &Node) -> Result<SequenceEntry, DecodeError>
         lines: parts
             .word("WITH")?
             .one(decode_line_choices, "line choices")?,
+        overrides: if parts
+            .choose(&["SET"], false, true, &["the word `SET`"])?
+            .is_some()
+        {
+            Some(
+                parts
+                    .word("SET")?
+                    .one(decode_section_overrides, "section overrides")?,
+            )
+        } else {
+            None
+        },
         span: node.span,
     };
     parts.finish()?;
@@ -2428,6 +2544,18 @@ fn decode_sequence_entry_without(node: &Node) -> Result<SequenceEntry, DecodeErr
         parts: parts
             .word("WITHOUT")?
             .one(decode_sequence_entry_without_parts, "`[...]`")?,
+        overrides: if parts
+            .choose(&["SET"], false, true, &["the word `SET`"])?
+            .is_some()
+        {
+            Some(
+                parts
+                    .word("SET")?
+                    .one(decode_section_overrides, "section overrides")?,
+            )
+        } else {
+            None
+        },
         span: node.span,
     };
     parts.finish()?;
@@ -2453,6 +2581,18 @@ fn decode_sequence_entry_only(node: &Node) -> Result<SequenceEntry, DecodeError>
         parts: parts
             .word("ONLY")?
             .one(decode_sequence_entry_only_parts, "`[...]`")?,
+        overrides: if parts
+            .choose(&["SET"], false, true, &["the word `SET`"])?
+            .is_some()
+        {
+            Some(
+                parts
+                    .word("SET")?
+                    .one(decode_section_overrides, "section overrides")?,
+            )
+        } else {
+            None
+        },
         span: node.span,
     };
     parts.finish()?;
@@ -2469,6 +2609,47 @@ fn decode_sequence_entry_only_parts(
         value,
         span: node.span,
     })
+}
+
+fn decode_sequence_entry_set(node: &Node) -> Result<SequenceEntry, DecodeError> {
+    let mut parts = support::call(node, "the call `_ SET _`")?;
+    let decoded = SequenceEntry::Set {
+        label: parts.one(decode_label, "a label")?,
+        overrides: parts
+            .word("SET")?
+            .one(decode_section_overrides, "section overrides")?,
+        span: node.span,
+    };
+    parts.finish()?;
+    Ok(decoded)
+}
+
+pub fn decode_section_overrides(node: &Node) -> Result<SectionOverrides, DecodeError> {
+    let mut elements = support::curly_brace(node)?;
+    let decoded = SectionOverrides {
+        section_override: elements.each(decode_section_override),
+        span: node.span,
+    };
+    elements.finish()?;
+    Ok(decoded)
+}
+
+pub fn decode_section_override(node: &Node) -> Result<SectionOverride, DecodeError> {
+    decode_section_override_annotation(node)
+}
+
+fn decode_section_override_annotation(node: &Node) -> Result<SectionOverride, DecodeError> {
+    let mut parts = support::call(node, "the call `annotation _`")?;
+    let decoded = SectionOverride::Annotation {
+        key: parts.word_span("annotation")?,
+        text: parts.one(
+            |node| support::string(node, |_| true, "a string"),
+            "a string",
+        )?,
+        span: node.span,
+    };
+    parts.finish()?;
+    Ok(decoded)
 }
 
 pub fn decode_label(node: &Node) -> Result<Label, DecodeError> {

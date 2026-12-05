@@ -90,6 +90,7 @@ fn build_spans(label_starts: &[(String, usize)], measure_count: usize) -> Vec<Se
                 part_filter_display: None,
                 chosen_lines: Vec::new(),
                 line_choices_display: Vec::new(),
+                annotation: None,
             }
         })
         .collect()
@@ -126,6 +127,7 @@ fn resolve_entries(
                         part_filter_display: resolved.display,
                         chosen_lines: lines.chosen,
                         line_choices_display: lines.display,
+                        annotation: entry.overrides.annotation,
                     })
                 }
                 None => {

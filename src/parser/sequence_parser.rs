@@ -47,7 +47,17 @@ pub struct SequenceEntry {
     pub part_filter: Option<PartFilter>,
     /// The `WITH (...)` lines this occurrence plays.
     pub line_choices: Vec<LineChoice>,
+    /// The `SET { ... }` section properties this occurrence changes.
+    pub overrides: SectionOverrides,
     pub span: Span,
+}
+
+/// A `sequence` entry's `SET { annotation "..." }`: the section properties
+/// that one occurrence changes. Every field is `None` when not set.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct SectionOverrides {
+    /// Replaces the annotation on the section's first measure.
+    pub annotation: Option<String>,
 }
 
 /// The parsed `sequence` section: an ordered list of section-label

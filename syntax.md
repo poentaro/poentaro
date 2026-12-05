@@ -299,7 +299,9 @@ abbreviation : string | ? words, numbers and symbols, joined without spaces ?,
 
 # ── sequence ────────────────────────────────────────────────────────────
 sequence   : "sequence" "[" { entry "," } "]",
-entry      : label [ "WITH" lines ] [ ( "WITHOUT" | "ONLY" ) "[" { abbreviation "," } "]" ],
+entry      : label [ "WITH" lines ] [ ( "WITHOUT" | "ONLY" ) "[" { abbreviation "," } "]" ]
+             [ "SET" "{" { override "," } "}" ],
+override   : "annotation" string,           # the section's first measure, in this occurrence
 lines      : line | "(" { line "," } ")",
 line       : "[" abbreviation "]" number,   # the part's Nth line, from 1
 label      : string | word,                 # a word that is not all caps
@@ -551,6 +553,16 @@ sequence [Verse, Verse WITH ([w] 2, [A] 2) WITHOUT [S], Verse WITH [w] 3],
 - In a measure that doesn't write the chosen line, the part plays its line 1 there.
 - A line the part writes in no measure at all is a warning, and the part plays its line 1. An unknown part is an error and is dropped.
 - The summary line shows the choices after the label: `Sequence: Verse › Verse (w 2, A 2, -S)`, with any `WITHOUT` / `ONLY` parts in the same brackets.
+
+An entry may end with `SET { ... }`, changing the section's properties for that occurrence, e.g. a different annotation on the last chorus:
+
+```text
+sequence [Verse, Chorus, Verse, Chorus WITHOUT [A2] SET { annotation "Key change, watch the conductor" }],
+```
+
+- `annotation "..."` replaces the annotation on the section's first measure (the one with `label=`), or adds one there if the score has none. The section's other measures keep theirs.
+- It shows only where the section is laid out once per occurrence, in the Expanded view. The written order renders the score's own annotation, and playback and the summary line are unchanged.
+- An unknown field is an error and is dropped. So are a field set twice (the first wins) and an empty annotation. The rest of the entry still resolves.
 
 ### Alternative lines
 
