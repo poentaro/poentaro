@@ -1,6 +1,8 @@
 mod anyx_edit;
 mod anyx_part_edit;
+mod measure_annotation;
 mod metadata_edit;
+pub use measure_annotation::{measure_annotation, set_measure_annotation};
 mod notation_mark;
 mod octave_shift;
 mod pitch_keyboard;
