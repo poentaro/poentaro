@@ -1,3 +1,4 @@
+@smoke
 Feature: Undo/redo scoping across a file switch
 
   Scenario: An unsaved edit in file A survives switching to file B and back, and undo/redo only ever touch A's own edit

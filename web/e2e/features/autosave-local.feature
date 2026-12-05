@@ -1,3 +1,4 @@
+@smoke
 Feature: Autosave on the local storage backend
 
   Scenario: Editing a file persists to local storage without waiting out the autosave debounce

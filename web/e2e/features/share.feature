@@ -1,3 +1,4 @@
+@smoke
 Feature: Share links
 
   Scenario: Opens a shared score preview without saving it, then imports on demand

@@ -1,3 +1,4 @@
+@smoke
 Feature: Note range-select highlight
 
   Scenario: Note range-select highlight stays visible after mouseup and the subsequent Monaco-triggered re-render

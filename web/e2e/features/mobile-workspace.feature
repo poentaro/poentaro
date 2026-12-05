@@ -1,3 +1,4 @@
+@smoke
 Feature: Mobile workspace layout
 
   Background:
