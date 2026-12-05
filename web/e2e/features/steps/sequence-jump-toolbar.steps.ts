@@ -1,4 +1,5 @@
 import { expect } from '@playwright/test'
+import { waitForAssetLoadingBannerGone } from '../../assetLoadingHelpers'
 import { stableBoundingBox } from '../../rangeSelectHelpers'
 import { Given, Then, When } from './fixtures'
 
@@ -132,6 +133,7 @@ Then(
 When(
   'I drag from sequence toolbar button {int} to sequence toolbar button {int}',
   async ({ page }, fromIndex: number, toIndex: number) => {
+    await waitForAssetLoadingBannerGone(page)
     const buttons = sequenceToolbarButtons(page)
     const from = buttons.nth(fromIndex)
     const to = buttons.nth(toIndex)
@@ -178,6 +180,7 @@ When('I release the mouse button on the sequence toolbar', async ({ page }) => {
 When(
   'I touch-drag from sequence toolbar button {int} to sequence toolbar button {int}',
   async ({ page }, fromIndex: number, toIndex: number) => {
+    await waitForAssetLoadingBannerGone(page)
     const buttons = sequenceToolbarButtons(page)
     const buttonFrom = buttons.nth(fromIndex)
     const buttonTo = buttons.nth(toIndex)

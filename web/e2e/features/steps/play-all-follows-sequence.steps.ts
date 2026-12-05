@@ -122,8 +122,6 @@ Given('an "A, B, A" score is open in Expanded View', async ({ page }) => {
     )
   }, expandedSource)
   await page.goto('/')
-  await page.getByRole('button', { name: 'Score order: Written' }).click()
-  await page.getByRole('menuitem', { name: 'Expanded', exact: true }).click()
   await expect(
     page.locator(rectVariantSelector('playback-cursor-rect')),
   ).toHaveCount(3)

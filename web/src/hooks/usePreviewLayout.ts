@@ -37,7 +37,7 @@ export function usePreviewLayout(): PreviewLayout {
   const [preferredView, setViewState] = useState<PreviewView>(storedView)
   const [fullscreen, setFullscreen] = useState(false)
   const view = fullscreen ? 'max' : preferredView
-  const [scoreOrder, setScoreOrder] = useState<ScoreOrder>('written')
+  const [scoreOrder, setScoreOrder] = useState<ScoreOrder>('expanded')
   const [containerWidth, setContainerWidthState] = useState(0)
   const setView = useCallback((next: PreviewView) => {
     setViewState(next)
