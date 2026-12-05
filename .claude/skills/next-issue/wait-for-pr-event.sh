@@ -19,13 +19,23 @@ repo=poentaro/poentaro
 marker='<!-- agent -->'
 seen_file="${TMPDIR:-/tmp}/next-issue-pr-$pr-seen"
 
+# Inline comments come from the REST API: GitHub wraps each one, even a reply
+# in a thread, in a review with an empty body, so reviews alone can't tell
+# who wrote it. Reviews count only when they say something on their own.
 events() {
-  gh pr view "$pr" --repo "$repo" --json state,comments,reviews --jq "
+  local pr_json inline_json
+  pr_json=$(gh pr view "$pr" --repo "$repo" --json state,comments,reviews)
+  inline_json=$(gh api --paginate "repos/$repo/pulls/$pr/comments" --jq '.[]' | jq -s .)
+  jq --argjson inline "$inline_json" --arg marker "$marker" '
     {state, events: [
-      (.comments[] | {kind: \"comment\", id, author: .author.login, body, url}),
-      (.reviews[] | {kind: \"review\", id, author: .author.login, state, body})
-      | select(.body | contains(\"$marker\") | not)
-    ]}"
+      (.comments[] | {kind: "comment", id, author: .author.login, body, url}),
+      (.reviews[] | select(.body != "" or .state != "COMMENTED")
+        | {kind: "review", id, author: .author.login, state, body}),
+      ($inline[] | {kind: "inline-comment", id: (.id | tostring),
+        reply_to: (.in_reply_to_id // .id), author: .user.login,
+        path, line, body, url: .html_url})
+      | select(.body | contains($marker) | not)
+    ]}' <<<"$pr_json"
 }
 
 initial=$(events)

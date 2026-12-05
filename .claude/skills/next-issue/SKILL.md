@@ -26,10 +26,14 @@ JSON. Keep waiting until the cleanup below is done.
 - **Mark your own posts.** You post from the user's GitHub account, so every
   PR comment or review you write must contain `<!-- agent -->`; the script
   skips those. Without it, your replies would wake you.
-- **Comment or review:** read it (for a review, also its inline comments via
-  `gh api repos/poentaro/poentaro/pulls/<n>/comments`) and act on it: answer
-  a question, or change the code, push, and refresh the screenshots or local
-  fixture when they no longer match. Reply on the PR with what you did.
+- **Comment, review or inline comment:** act on it: answer a question, or
+  change the code, push, and refresh the screenshots or local fixture when
+  they no longer match. Then reply where it was asked:
+  - comment or review: `gh pr comment <n> --repo poentaro/poentaro --body ...`
+  - inline comment: in its thread, with
+    `gh api repos/poentaro/poentaro/pulls/<n>/comments/<reply_to>/replies -f body=...`
+    (`reply_to` is in the event)
+
   An approval there ("approved", "lgtm", "ship it", or an approving review)
   starts "Once the user approves the PR".
 - **Merged:** go to step 3 of "Once the user approves the PR", even if the
