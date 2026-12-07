@@ -19,11 +19,14 @@ import {
 } from './exportMessageHandlers'
 import { handleImportFromFile } from './importMessageHandlers'
 import type { WorkerRequest, WorkerResponse } from './messages'
-import { noteLabelsFor } from './noteLabels'
 import {
   handlePreviewInstrument,
   handlePreviewPercussion,
 } from './previewMessageHandlers'
+import {
+  renderLatest,
+  renderWithHighlightRangeLatest,
+} from './renderMessageHandlers'
 import { staffClefFor } from './staffClef'
 import {
   handleGenerateSplitStaffPdf,
@@ -240,31 +243,7 @@ self.onmessage = async (event: MessageEvent<WorkerRequest>) => {
   }
 
   if (msg.type === 'renderWithHighlightRange') {
-    const result = poentaroWasm().renderSvgWithHighlightRange(
-      msg.source,
-      msg.ranges,
-      msg.sequenceEntries,
-      msg.visibility,
-      GM_INSTRUMENTS,
-      {
-        noteLabels: noteLabelsFor(msg.notation),
-        pageLayout: msg.pageLayout,
-        scoreOrder: msg.scoreOrder,
-      },
-    )
-    if (result.tag === 'ok') {
-      postMessage({
-        type: 'highlightRangeOk',
-        id: msg.id,
-        documents: result.val.documents,
-      } satisfies WorkerResponse)
-      return
-    }
-    postMessage({
-      type: 'highlightRangeErr',
-      id: msg.id,
-      diagnostics: result.val.diagnostics,
-    } satisfies WorkerResponse)
+    renderWithHighlightRangeLatest(msg)
     return
   }
 
@@ -321,33 +300,5 @@ self.onmessage = async (event: MessageEvent<WorkerRequest>) => {
     return
   }
 
-  if (msg.type !== 'render') return
-
-  const result = poentaroWasm().renderSvg(
-    msg.source,
-    msg.visibility,
-    GM_INSTRUMENTS,
-    {
-      noteLabels: noteLabelsFor(msg.notation),
-      pageLayout: msg.pageLayout,
-      scoreOrder: msg.scoreOrder,
-    },
-  )
-  if (result.tag === 'ok') {
-    postMessage({
-      type: 'ok',
-      id: msg.id,
-      documents: result.val.documents,
-      diagnostics: result.val.diagnostics,
-      diagnosticViewZones: result.val.diagnosticViewZones,
-    } satisfies WorkerResponse)
-    return
-  }
-
-  postMessage({
-    type: 'err',
-    id: msg.id,
-    diagnostics: result.val.diagnostics,
-    diagnosticViewZones: result.val.diagnosticViewZones,
-  } satisfies WorkerResponse)
+  if (msg.type === 'render') renderLatest(msg)
 }

@@ -34,8 +34,19 @@ export function PreviewPages({ documents, staffScore }: PreviewPagesProps) {
   }
   return documents.map((doc, i) => (
     // biome-ignore lint/suspicious/noArrayIndexKey: pages have no stable identifier
-    <div key={i} className="preview-page">
-      {renderSvgDocument(doc, i)}
-    </div>
+    <NumberedPage key={i} doc={doc} index={i} />
   ))
 }
+
+/** One numbered-notation page. A render returns every page anew, but most
+ * edits change only a few of them: skipping the pages whose fingerprint
+ * (a hash of the page's content, from Rust) is unchanged keeps React from
+ * rebuilding and diffing thousands of SVG elements per keystroke. */
+const NumberedPage = memo(
+  function NumberedPage({ doc, index }: { doc: SvgDocument; index: number }) {
+    return <div className="preview-page">{renderSvgDocument(doc, index)}</div>
+  },
+  (previous, next) =>
+    previous.index === next.index &&
+    previous.doc.fingerprint === next.doc.fingerprint,
+)

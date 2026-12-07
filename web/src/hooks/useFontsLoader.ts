@@ -1,3 +1,4 @@
+import { useMemo } from 'react'
 import fontsManifest from '../../../fonts/fonts.json'
 import type { FontBytesByFamily } from '../poentaroWasm'
 import type { AssetLoaderState, AssetStatus } from './useAssetLoader'
@@ -35,14 +36,21 @@ export function useFontsLoader(): FontsLoaderState {
       ? 'ready'
       : 'loading'
 
-  const fonts: FontBytesByFamily | null =
-    serif.bytes && sansSerif.bytes && monospace.bytes
-      ? {
-          serif: serif.bytes,
-          sansSerif: sansSerif.bytes,
-          monospace: monospace.bytes,
-        }
-      : null
+  // Memoized so its identity changes only when a font's bytes do: the
+  // worker hook re-sends `fonts` (~26 MB, copied into the worker and
+  // reloaded into wasm) whenever the object changes, and a fresh object on
+  // every render sent it on every keystroke.
+  const fonts: FontBytesByFamily | null = useMemo(
+    () =>
+      serif.bytes && sansSerif.bytes && monospace.bytes
+        ? {
+            serif: serif.bytes,
+            sansSerif: sansSerif.bytes,
+            monospace: monospace.bytes,
+          }
+        : null,
+    [serif.bytes, sansSerif.bytes, monospace.bytes],
+  )
 
   return {
     fonts,
