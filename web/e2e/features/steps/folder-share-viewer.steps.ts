@@ -275,6 +275,12 @@ Then("the viewer's file list offers no editing actions", async () => {
   ).toHaveCount(0)
 })
 
+Then("the viewer's folder picker shows {string}", async ({}, name: string) => {
+  await expect(
+    viewer().getByTestId('shared-folder-switcher').getByRole('button'),
+  ).toHaveText(name)
+})
+
 Then('the viewer has no editor', async () => {
   await expect(viewer().locator('.monaco-editor')).toHaveCount(0)
 })
