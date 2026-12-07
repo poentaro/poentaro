@@ -354,11 +354,16 @@ world poentaro-wasm {
     // `root-element-indices` holds the indices, into `elements`, of the
     // document's direct (top-level) children — this is what
     // `SvgDocumentOut.elements` held directly before flattening.
+    //
+    // `fingerprint` is a hash of the page's whole content: two pages with
+    // the same fingerprint draw the same thing, so the preview can keep an
+    // unchanged page's DOM instead of rebuilding it on every render.
     record svg-document {
         width-pt: f32,
         height-pt: f32,
         elements: list<svg-element>,
         root-element-indices: list<u32>,
+        fingerprint: u64,
     }
 
     // ==================== types.rs ====================

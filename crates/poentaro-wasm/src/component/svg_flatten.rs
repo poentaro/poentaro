@@ -167,5 +167,17 @@ pub(super) fn svg_document_to_wit(document: &crate::svg_types::SvgDocumentOut) -
         height_pt: document.height_pt,
         elements,
         root_element_indices,
+        fingerprint: fingerprint_of(document),
     }
+}
+
+/// Hashes everything the page draws. `SvgDocumentOut` holds `f32`s, so it
+/// can't derive `Hash`; its `Debug` text spells out every field instead.
+/// `DefaultHasher::new()` uses fixed keys, so one worker gives equal pages
+/// equal fingerprints across renders.
+fn fingerprint_of(document: &crate::svg_types::SvgDocumentOut) -> u64 {
+    use std::hash::{Hash, Hasher};
+    let mut hasher = std::collections::hash_map::DefaultHasher::new();
+    format!("{document:?}").hash(&mut hasher);
+    hasher.finish()
 }
