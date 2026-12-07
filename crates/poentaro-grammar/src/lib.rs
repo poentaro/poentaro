@@ -101,7 +101,8 @@ keyed!(NumberField {
 keyed!(FlagField {
     MergeDuplicateMeasuresAcrossParts,
     HideRestingParts,
-    HideSystemDividers
+    HideSystemDividers,
+    ShowPinyin
 });
 keyed!(PresetField { VisibleParts, SoloedParts, Notation } nested { Metadata });
 keyed!(StyleField {
@@ -138,7 +139,7 @@ value!(NumberField {
     PartLabelWidthPt, PageMarginPt,
     DynamicsFontSize,
 } . number: Positive);
-value!(FlagField { MergeDuplicateMeasuresAcrossParts, HideRestingParts, HideSystemDividers } . flag: Flag);
+value!(FlagField { MergeDuplicateMeasuresAcrossParts, HideRestingParts, HideSystemDividers, ShowPinyin } . flag: Flag);
 
 impl Flag {
     pub fn is_yes(&self) -> bool {

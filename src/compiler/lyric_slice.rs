@@ -3,7 +3,7 @@ use crate::ast::grouped::LyricsSlice;
 use crate::chord_lyric_placement::{place_chord_syllables, SyllableAnchor};
 use crate::compiler::types::{ColumnElement, ElementContent, PlaybackNote};
 use crate::lyric_slots::measure_lyric_slots;
-use crate::pinyin::PinyinSyllable;
+use crate::pinyin::lyric_reading;
 
 /// Compiles a lyric part's row: a `Lyric` element at the column of each of its
 /// target's notes that takes a syllable, then the bar line. It has no arcs,
@@ -36,7 +36,7 @@ pub(super) fn compile_lyrics_slice(
                         } else {
                             syllable.text.clone()
                         },
-                        ruby: syllable.pinyin.as_ref().map(PinyinSyllable::marked),
+                        ruby: lyric_reading(syllable, input.show_pinyin),
                         note_id: placed.note_id(input.next_note_id),
                         playback_note: match placed.anchor {
                             SyllableAnchor::Chord { event_index } => playback_note_at(event_index),
@@ -56,7 +56,7 @@ pub(super) fn compile_lyrics_slice(
                 column: slot.column,
                 content: ElementContent::Lyric {
                     text: syllable.text.clone(),
-                    ruby: syllable.pinyin.as_ref().map(PinyinSyllable::marked),
+                    ruby: lyric_reading(syllable, input.show_pinyin),
                     note_id: input.next_note_id + slot.event_index,
                     playback_note: input.lyric_playback_note.map(|note| PlaybackNote {
                         note_id: note.note_id + slot.event_index,

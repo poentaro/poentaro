@@ -185,8 +185,8 @@ score """
     """,
 "#,
     );
-    assert!(mei.contains(r#"<verse n="1"><syl>你</syl></verse>"#));
-    assert!(mei.contains(r#"<verse n="1"><syl>好</syl></verse>"#));
+    assert!(mei.contains(r#"<verse n="1"><syl>你(nǐ)</syl></verse>"#));
+    assert!(mei.contains(r#"<verse n="1"><syl>好(hǎo)</syl></verse>"#));
 }
 
 #[test]
@@ -260,16 +260,16 @@ score """
     assert!(mei.contains("<label>Sustain</label>"), "{mei}");
     assert!(!mei.contains("<label>Bass</label>"), "{mei}");
     assert!(
-        mei.contains(r#"<verse n="1"><syl>你</syl></verse>"#),
+        mei.contains(r#"<verse n="1"><syl>你(nǐ)</syl></verse>"#),
         "{mei}"
     );
     assert!(
-        mei.contains(r#"<verse n="1"><syl>好</syl></verse>"#),
+        mei.contains(r#"<verse n="1"><syl>好(hǎo)</syl></verse>"#),
         "{mei}"
     );
     assert!(mei.contains(r#"lines.visible="false""#), "{mei}");
     assert!(
-        mei.contains(r#"stem.visible="false" dur="4"><verse n="1"><syl>你</syl>"#),
+        mei.contains(r#"stem.visible="false" dur="4"><verse n="1"><syl>你(nǐ)</syl>"#),
         "{mei}"
     );
 }

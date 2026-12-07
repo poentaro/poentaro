@@ -90,6 +90,7 @@ fn metadata_flag_key_from_wit(key: MetadataFlagKey) -> parsed::MetadataFlagKey {
         }
         MetadataFlagKey::HideRestingParts => parsed::MetadataFlagKey::HideRestingParts,
         MetadataFlagKey::HideSystemDividers => parsed::MetadataFlagKey::HideSystemDividers,
+        MetadataFlagKey::ShowPinyin => parsed::MetadataFlagKey::ShowPinyin,
     }
 }
 
@@ -168,9 +169,6 @@ fn metadata_defaults_to_wit(defaults: &grouped::Metadata) -> MetadataDefaults {
         parts_list_columns: defaults.parts_list_columns,
         part_label_width_pt: defaults.part_label_width_pt,
         page_margin_pt: defaults.page_margin_pt,
-        merge_duplicate_measures_across_parts: defaults.merge_duplicate_measures_across_parts,
-        hide_resting_parts: defaults.hide_resting_parts,
-        hide_system_dividers: defaults.hide_system_dividers,
         directive_row_offset: defaults.directive_row_offset.to_string(),
     }
 }
@@ -202,6 +200,28 @@ pub(super) fn metadata_fields_to_wit(fields: source_edit::MetadataFields) -> Met
                 font_size_default: font_size_default_to_wit(kind.font_size_default()),
             })
             .collect(),
+        flag_entries: [
+            (
+                MetadataFlagKey::MergeDuplicateMeasuresAcrossParts,
+                defaults.merge_duplicate_measures_across_parts,
+            ),
+            (
+                MetadataFlagKey::HideRestingParts,
+                defaults.hide_resting_parts,
+            ),
+            (
+                MetadataFlagKey::HideSystemDividers,
+                defaults.hide_system_dividers,
+            ),
+            (MetadataFlagKey::ShowPinyin, defaults.show_pinyin),
+        ]
+        .into_iter()
+        .map(|(key, default_value)| MetadataFlagEntry {
+            key,
+            value: metadata.flag(metadata_flag_key_from_wit(key)),
+            default_value,
+        })
+        .collect(),
         defaults: metadata_defaults_to_wit(&defaults),
         title: metadata.title,
         subtitle: metadata.subtitle,
@@ -212,9 +232,6 @@ pub(super) fn metadata_fields_to_wit(fields: source_edit::MetadataFields) -> Met
         parts_list_columns: metadata.parts_list_columns,
         part_label_width_pt: metadata.part_label_width_pt,
         page_margin_pt: metadata.page_margin_pt,
-        merge_duplicate_measures_across_parts: metadata.merge_duplicate_measures_across_parts,
-        hide_resting_parts: metadata.hide_resting_parts,
-        hide_system_dividers: metadata.hide_system_dividers,
         directive_row_offset,
     }
 }

@@ -125,6 +125,24 @@ fn the_reading_is_drawn_above_its_character_in_tone_mark_form() {
     assert!(!svg.contains("hang2"));
 }
 
+#[test]
+fn metadata_hides_automatic_and_explicit_readings() {
+    let source = source("你 好 行(hang2) hi");
+    for (metadata, show) in [("", true), ("metadata { show pinyin: no },", false)] {
+        let svg =
+            crate::render_svgs_from_source(&format!("{metadata}\n{source}"), "t.poentaro", &[])
+                .expect("renders")
+                .svgs
+                .join("");
+        for reading in ["nǐ", "hǎo", "háng"] {
+            assert_eq!(svg.contains(&format!(">{reading}<")), show, "{reading}");
+        }
+        for text in ["你", "好", "行", "hi"] {
+            assert!(svg.contains(&format!(">{text}<")), "{text}");
+        }
+    }
+}
+
 #[cfg(feature = "midi")]
 #[test]
 fn the_singer_reads_the_character_with_the_given_reading() {

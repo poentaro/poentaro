@@ -86,6 +86,7 @@ number field: ONE OF [
 flag field: ONE OF [
   merge duplicate measures across parts: ANYFIX CALL [key: WORDS "merge duplicate measures across parts", flag],
   hide resting parts: ANYFIX CALL [key: WORDS "hide resting parts", flag],
+  show pinyin: ANYFIX CALL [key: WORDS "show pinyin", flag],
   hide system dividers: ANYFIX CALL [key: WORDS "hide system dividers", flag],
 ],
 
