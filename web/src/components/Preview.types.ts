@@ -9,8 +9,8 @@ export interface PreviewProps {
   documents: SvgDocument[]
   /** Verovio's staff notation (`useStaffNotation`); replaces `documents`. */
   staffScore?: StaffScore | null
-  /** Controls floated over the pages' top-right corner (`NotationToggle`). */
-  floatingControls?: ReactNode
+  /** Playback and view controls above the scrollable pages. */
+  toolbar?: ReactNode
   /** Max view: one edge-to-edge page instead of A4 pages on a backdrop. */
   maxView?: boolean
   /** Hears the pages area's content width, which max view lays out to. */

@@ -39,9 +39,6 @@ Given(
     }, source)
 
     await page.goto('/')
-    // The play-from-current-measure button only renders once a sequence
-    // toolbar entry is selected, so wait on a button that's always present
-    // to confirm the app has finished loading.
     await page.waitForSelector('[data-testid="play-measure-button"]', {
       timeout: 15_000,
     })
@@ -50,8 +47,7 @@ Given(
 
 When('I select the first sequence toolbar entry', async ({ page }) => {
   const buttons = page
-    .locator('[role="toolbar"]')
-    .nth(1)
+    .getByRole('toolbar', { name: 'Sequence' })
     .locator('button.section-jump-btn')
   await expect(buttons).toHaveCount(3, { timeout: 15_000 })
   await buttons.nth(0).click()
@@ -104,3 +100,47 @@ Then(
     })
   },
 )
+
+Given('a 320px viewport for preview playback', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 700 })
+})
+
+When('I enter fullscreen preview', async ({ page }) => {
+  const toolbar = page.getByRole('toolbar', { name: 'Preview' })
+  await toolbar.getByRole('button', { name: 'Fullscreen preview' }).click()
+  await expect(page.locator('.app-header')).toBeHidden()
+})
+
+Then('all playback controls fit in the preview toolbar', async ({ page }) => {
+  const toolbar = page.getByRole('toolbar', { name: 'Preview' })
+  for (const id of [
+    'metronome-toggle',
+    'play-measure-button',
+    'play-from-current-measure-button',
+    'play-all-button',
+  ]) {
+    const button = toolbar.getByTestId(id)
+    await expect(button).toBeInViewport({ ratio: 1 })
+    await expect(page.locator('.app-header').getByTestId(id)).toHaveCount(0)
+  }
+  expect(
+    await toolbar.evaluate((element) => element.scrollWidth),
+  ).toBeLessThanOrEqual(
+    await toolbar.evaluate((element) => element.clientWidth),
+  )
+})
+
+When('I toggle the metronome in the preview toolbar', async ({ page }) => {
+  await page
+    .getByRole('toolbar', { name: 'Preview' })
+    .getByTestId('metronome-toggle')
+    .click({ timeout: 30_000 })
+})
+
+Then('the metronome is enabled in the preview toolbar', async ({ page }) => {
+  await expect(
+    page
+      .getByRole('toolbar', { name: 'Preview' })
+      .getByTestId('metronome-toggle'),
+  ).toHaveAttribute('aria-pressed', 'true')
+})

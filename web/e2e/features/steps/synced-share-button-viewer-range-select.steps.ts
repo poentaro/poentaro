@@ -264,7 +264,7 @@ Then(
   "the viewer's play-measure button reads {string}",
   async ({}, label: string) => {
     if (!state.viewerPage) throw new Error('viewerPage was not opened yet')
-    // The play-current-measure button lives in AppHeader (not gated on the
+    // The play-current-measure button lives in the preview toolbar (not gated on the
     // editor pane), so its label must also pick up the selected range — this
     // reflects `selectedMeasureRange` becoming non-null, independent of
     // whether the (separately-loaded) soundfont asset is ready yet. Unlike the

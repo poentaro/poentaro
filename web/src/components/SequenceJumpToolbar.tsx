@@ -52,6 +52,7 @@ export function SequenceJumpToolbar({
       {collapsed ? null : (
         <div
           role="toolbar"
+          aria-label="Sequence"
           className="workspace-toolbar-sections toolbar-scroll-list"
           style={{
             userSelect: dragStartIndex !== null ? 'none' : undefined,

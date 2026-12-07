@@ -3,6 +3,31 @@
  * App.tsx). The account chip's own styles live in
  * `components/ProfileControl.css` instead of here. */
 
+.preview-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.375rem 0.75rem;
+  padding: 0.375rem 0.5rem;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  z-index: 10;
+}
+
+.preview-playback-controls,
+.preview-view-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.375rem;
+}
+
+.preview-view-controls {
+  justify-content: flex-end;
+  margin-inline-start: auto;
+}
+
 .preview-export-btn {
   display: inline-flex;
   align-items: center;

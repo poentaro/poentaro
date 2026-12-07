@@ -178,19 +178,7 @@ export default function App() {
       />
       <AppHeader
         audioAvailable={audioAvailable}
-        selectedMeasureRange={selectedMeasureRange}
-        selectedSequenceRange={selectedSequenceRange}
-        measureAudioGenerating={measureAudioGenerating}
         soundfontReady={soundfontReady}
-        measureAudioPlaying={measureAudioPlaying}
-        playSelectedMeasures={playSelectedMeasures}
-        playFromCurrentMeasure={playFromCurrentMeasure}
-        playAll={playAll}
-        metronomeEnabled={metronomeEnabled}
-        onMetronomeEnabledChange={setMetronomeEnabled}
-        notePlaybackSelectionActive={selectedNoteRangePlaybackInfo !== null}
-        playNoteSelection={handlePlayNoteSelection}
-        stopMeasurePlayback={stopMeasurePlayback}
         store={store}
         onSelect={handleSelect}
         onCreate={handleCreate}
@@ -335,6 +323,12 @@ export default function App() {
           setEditPartsOpen={panels.setEditPartsOpen}
           setEditMetadataOpen={panels.setEditMetadataOpen}
           forceSave={forceSave}
+          audioAvailable={audioAvailable}
+          selectedSequenceRange={selectedSequenceRange}
+          playFromCurrentMeasure={playFromCurrentMeasure}
+          playAll={playAll}
+          metronomeEnabled={metronomeEnabled}
+          onMetronomeEnabledChange={setMetronomeEnabled}
           measureAudioPlaying={measureAudioPlaying}
           stopMeasurePlayback={stopMeasurePlayback}
           selectedMeasureRange={selectedMeasureRange}

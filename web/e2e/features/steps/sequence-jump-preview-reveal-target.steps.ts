@@ -30,8 +30,7 @@ const SOURCE = [
 
 function sequenceToolbarButtons(page: import('@playwright/test').Page) {
   return page
-    .locator('[role="toolbar"]')
-    .nth(1)
+    .getByRole('toolbar', { name: 'Sequence' })
     .locator('button.section-jump-btn')
 }
 

@@ -142,3 +142,16 @@
     transform: rotate(360deg);
   }
 }
+
+@media (max-width: 768px) {
+  .play-measure-btn,
+  .play-from-measure-btn,
+  .play-all-btn,
+  .metronome-toggle-btn {
+    min-height: 2rem;
+  }
+
+  .play-measure-tooltip {
+    display: none;
+  }
+}

@@ -22,7 +22,7 @@ export function Preview({
   documents,
   scoreOrder = 'written',
   staffScore = null,
-  floatingControls = null,
+  toolbar = null,
   maxView = false,
   onPagesWidthChange,
   highlightedDocuments = [],
@@ -282,10 +282,8 @@ export function Preview({
           </button>
         </div>
       ) : null}
+      {toolbar}
       <div className="preview-pages-wrapper">
-        {floatingControls ? (
-          <div className="preview-floating-controls">{floatingControls}</div>
-        ) : null}
         {pendingSecondClick ? (
           <div
             className="pending-second-click-banner"

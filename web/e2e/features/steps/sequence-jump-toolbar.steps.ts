@@ -26,15 +26,9 @@ const source = [
   '    """,',
 ].join('\n')
 
-// The section jump toolbar (always present when labels exist) and the
-// sequence jump toolbar (only present when a `sequence [...]` section resolves)
-// both render `button.section-jump-btn` elements inside their own
-// `[role="toolbar"]`. `SequenceJumpToolbar` is mounted after
-// `SectionJumpToolbar` in App.tsx, so it is the second toolbar in the DOM.
 function sequenceToolbarButtons(page: import('@playwright/test').Page) {
   return page
-    .locator('[role="toolbar"]')
-    .nth(1)
+    .getByRole('toolbar', { name: 'Sequence' })
     .locator('button.section-jump-btn')
 }
 
@@ -80,9 +74,9 @@ Then(
   },
 )
 
-Then('the play-from-current-measure button is hidden', async ({ page }) => {
+Then('the play-from-current-measure button is disabled', async ({ page }) => {
   const playBtn = page.getByTestId('play-from-current-measure-button')
-  await expect(playBtn).toHaveCount(0)
+  await expect(playBtn).toBeDisabled()
 })
 
 When(

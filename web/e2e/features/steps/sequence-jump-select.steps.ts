@@ -61,13 +61,9 @@ async function getEditorSelection(page: import('@playwright/test').Page) {
   })
 }
 
-// Both toolbars render `button.section-jump-btn` inside their own
-// `[role="toolbar"]`; SequenceJumpToolbar mounts after SectionJumpToolbar in
-// App.tsx, so it's the second one (see sequence-jump-toolbar.spec.ts).
 function sequenceToolbarButtons(page: import('@playwright/test').Page) {
   return page
-    .locator('[role="toolbar"]')
-    .nth(1)
+    .getByRole('toolbar', { name: 'Sequence' })
     .locator('button.section-jump-btn')
 }
 
