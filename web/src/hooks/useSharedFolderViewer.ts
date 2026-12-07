@@ -7,7 +7,11 @@ import {
   sharedFolderFirstFile,
   sharedFolderView,
 } from '../sharedFolder'
-import { clearShareHash, parseFolderShareFromHash } from '../shareUrl'
+import {
+  clearShareHash,
+  parseFolderShareFromHash,
+  SHARED_FOLDER_FILE_PARAM,
+} from '../shareUrl'
 import type { StorageBackend } from '../storage/types'
 import { ensureWasmInit } from '../wasmInit'
 import { useImportToStorage } from './useImportToStorage'
@@ -45,8 +49,9 @@ export interface SharedFolderViewer {
 /**
  * Viewer state for both kinds of folder link: the static `#share-folder=`
  * snapshot (parsed here on mount) and the synced one handed in by
- * `useSyncedShareViewer`. The file opened first is the first file in tree
- * order (decided in Rust). Also collapses the editor pane, like the
+ * `useSyncedShareViewer`. Restores the file named in the URL when it exists,
+ * otherwise opens the first file in tree order (decided in Rust).
+ * Also collapses the editor pane, like the
  * single-file viewers do.
  */
 export function useSharedFolderViewer(
@@ -62,7 +67,9 @@ export function useSharedFolderViewer(
 ): SharedFolderViewer | null {
   const [staticFolder, setStaticFolder] = useState<FolderSnapshot | null>(null)
   const [wasmReady, setWasmReady] = useState(false)
-  const [selectedPath, setSelectedPath] = useState<string | null>(null)
+  const [selectedPath, setSelectedPath] = useState(() =>
+    new URLSearchParams(window.location.search).get(SHARED_FOLDER_FILE_PARAM),
+  )
   const [expanded, setExpanded] = useState<string[]>([])
   const { importFolder } = useImportToStorage(
     store,
@@ -109,6 +116,13 @@ export function useSharedFolderViewer(
     [snapshot, wasmReady, activePath, expanded],
   )
 
+  const onSelect = useCallback((path: string) => {
+    const url = new URL(window.location.href)
+    url.searchParams.set(SHARED_FOLDER_FILE_PARAM, path)
+    window.history.replaceState(window.history.state, '', url)
+    setSelectedPath(path)
+  }, [])
+
   const onToggleFolder = useCallback((key: string) => {
     setExpanded((previous) =>
       previous.includes(key)
@@ -147,7 +161,7 @@ export function useSharedFolderViewer(
     activeContent:
       snapshot.files.find((file) => file.path === activePath)?.content ?? '',
     fileId: `shared-folder:${snapshot.folder}/${activePath}`,
-    onSelect: setSelectedPath,
+    onSelect,
     onToggleFolder,
     onImport,
     onDiscard: leave,

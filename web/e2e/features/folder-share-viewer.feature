@@ -9,6 +9,7 @@ Feature: Viewing and importing a shared folder
 
   Scenario: A viewer of a synced folder link sees a tree rooted at the folder and can open a nested file
     Given a cloud file named "ViewOne/Advent/o-come.poentaro" titled "O Come Emmanuel" is seeded for the signed-in account
+    And a cloud file named "ViewOne/Advent/silent night & joy.poentaro" titled "Silent Night" is seeded for the signed-in account
     And a cloud file named "ViewOne/amazing.poentaro" titled "Amazing Grace" is seeded for the signed-in account
     And the cloud app is open
     When I open the share dialog of the folder "ViewOne"
@@ -32,6 +33,13 @@ Feature: Viewing and importing a shared folder
     Then the viewer's preview contains "Amazing Grace"
     And the viewer has no editor
     And the viewer's page URL has the synced share param
+    When the viewer opens the file list
+    And the viewer selects the file "silent night & joy"
+    Then the viewer's preview contains "Silent Night"
+    When the viewer reloads the page
+    Then the viewer's preview contains "Silent Night"
+    When the viewer opens the file list
+    Then the viewer's file list shows the file "silent night & joy"
 
   Scenario: Changes by the owner appear after the viewer reloads
     Given a cloud file named "ViewTwo/keep.poentaro" titled "Keep Me" is seeded for the signed-in account
@@ -46,13 +54,16 @@ Feature: Viewing and importing a shared folder
     When a viewer opens the synced link of the share dialog
     And the viewer opens the file list
     Then the viewer's file list shows the file "delete-me"
+    When the viewer selects the file "delete-me"
+    Then the viewer's preview contains "Doomed Song"
     When the owner adds the cloud file "ViewTwo/brand-new.poentaro" titled "Brand New Song"
     And the owner renames the cloud file "ViewTwo/rename-me.poentaro" to "ViewTwo/renamed.poentaro"
     And the owner edits the cloud file "ViewTwo/edit-me.poentaro" to be titled "After Edit"
     And the owner deletes the cloud file "ViewTwo/delete-me.poentaro"
-    Then the viewer's file list shows the file "delete-me"
+    Then the viewer's preview contains "Doomed Song"
     When the viewer reloads the page
-    And the viewer opens the file list
+    Then the viewer's preview contains "Brand New Song"
+    When the viewer opens the file list
     Then the viewer's file list shows the file "brand-new"
     And the viewer's file list shows the file "renamed"
     And the viewer's file list shows no file "rename-me"
@@ -149,6 +160,9 @@ Feature: Viewing and importing a shared folder
     When the viewer opens the file list
     Then the viewer's file list shows the file "b"
     And the viewer's file list offers no editing actions
+    When the viewer selects the file "b"
+    And the viewer reloads the page
+    Then the viewer's folder picker shows "b"
     When the viewer clicks Discard
     Then the viewer's page URL has no share hash
     And the viewer sees no shared folder banner

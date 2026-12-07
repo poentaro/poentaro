@@ -8,6 +8,7 @@ export interface SharePayload {
 }
 
 const SHARE_HASH_PREFIX = '#share='
+export const SHARED_FOLDER_FILE_PARAM = 'shared-file'
 /** Static folder links: `#share-folder=<brotli+base64url snapshot>`, encoded
  * and decoded in Rust (`poentaro-wasm`'s `folder_share_payload.rs`). A separate
  * prefix keeps the single-file `#share=` links decoding exactly as before. */
@@ -106,7 +107,8 @@ export async function parseShareFromHash(
 export function clearShareHash(): void {
   const url = new URL(window.location.href)
   url.hash = ''
-  history.replaceState(null, '', `${url.pathname}${url.search}`)
+  url.searchParams.delete(SHARED_FOLDER_FILE_PARAM)
+  history.replaceState(null, '', url)
 }
 
 /** The static link of a folder from the suffix Rust produced

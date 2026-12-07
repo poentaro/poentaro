@@ -1,6 +1,7 @@
 import { FILE_EXTENSION, stripFileExtension } from './fileExtension'
 import shareIdFormat from './generated/live-share-worker/shareIdFormat.json'
 import { SHARE_QUERY_PARAM } from './shareQueryParam'
+import { SHARED_FOLDER_FILE_PARAM } from './shareUrl'
 
 // Legacy link format (`/#synced=<payload>`), still parsed so links shared
 // before the move to `?s=` keep working. Never generated any more.
@@ -79,6 +80,7 @@ export function clearSyncedShare(): void {
   const url = new URL(window.location.href)
   url.hash = ''
   url.searchParams.delete(SHARE_QUERY_PARAM)
+  url.searchParams.delete(SHARED_FOLDER_FILE_PARAM)
   const search = url.searchParams.toString()
   history.replaceState(null, '', `${url.pathname}${search ? `?${search}` : ''}`)
 }
