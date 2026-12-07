@@ -55,7 +55,7 @@ export function PlayFromCurrentMeasureButton({
       <div className="play-measure-wrapper">
         <button
           type="button"
-          className="play-from-measure-btn play-from-measure-btn--playing"
+          className="preview-export-btn notation-toggle-trigger play-from-measure-btn play-from-measure-btn--playing"
           data-testid="play-from-current-measure-button"
           onClick={onPause}
           aria-label="Pause playback"
@@ -72,7 +72,7 @@ export function PlayFromCurrentMeasureButton({
     <div className="play-measure-wrapper">
       <button
         type="button"
-        className="play-from-measure-btn"
+        className="preview-export-btn notation-toggle-trigger play-from-measure-btn"
         data-testid="play-from-current-measure-button"
         disabled={disabled}
         onClick={onClick}

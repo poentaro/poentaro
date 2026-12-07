@@ -20,7 +20,7 @@ export function PlayAllButton({
       <div className="play-measure-wrapper">
         <button
           type="button"
-          className="play-all-btn play-all-btn--playing"
+          className="preview-export-btn notation-toggle-trigger play-all-btn play-all-btn--playing"
           data-testid="play-all-button"
           onClick={onPause}
           aria-label="Pause playback"
@@ -38,7 +38,7 @@ export function PlayAllButton({
     <div className="play-measure-wrapper">
       <button
         type="button"
-        className="play-all-btn"
+        className="preview-export-btn notation-toggle-trigger play-all-btn"
         data-testid="play-all-button"
         disabled={disabled}
         onClick={onClick}

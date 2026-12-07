@@ -57,6 +57,7 @@ export function PreviewToolbar({
       {audioAvailable && (
         <div className="preview-playback-controls">
           <MetronomeToggleButton
+            className="preview-export-btn notation-toggle-trigger"
             enabled={metronomeEnabled}
             disabled={playbackDisabled || measureAudioPlaying}
             onChange={onMetronomeEnabledChange}

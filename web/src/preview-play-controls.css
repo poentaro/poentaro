@@ -7,10 +7,7 @@
   display: inline-flex;
 }
 
-.play-measure-btn,
-.play-from-measure-btn,
-.play-all-btn,
-.metronome-toggle-btn {
+.metronome-toggle-btn:not(.preview-export-btn) {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -32,23 +29,21 @@
   flex-shrink: 0;
 }
 
-.play-measure-btn:disabled,
-.play-from-measure-btn:disabled,
-.play-all-btn:disabled,
-.metronome-toggle-btn:disabled {
+.metronome-toggle-btn:not(.preview-export-btn):disabled {
   opacity: 0.4;
   cursor: default;
 }
 
-.play-measure-btn:not(:disabled):hover,
-.play-from-measure-btn:not(:disabled):hover,
-.play-all-btn:not(:disabled):hover,
-.metronome-toggle-btn:not(:disabled):hover {
+.metronome-toggle-btn:not(.preview-export-btn, :disabled):hover {
   background: #f0f0f0;
 }
 
-.metronome-toggle-btn--on,
-.metronome-toggle-btn--on:not(:disabled):hover {
+.preview-playback-controls button {
+  white-space: nowrap;
+}
+
+.metronome-toggle-btn.metronome-toggle-btn--on,
+.metronome-toggle-btn.metronome-toggle-btn--on:not(:disabled):hover {
   background: #e6efff;
   border-color: #2f6fe4;
   color: #1b4fb0;
@@ -144,13 +139,6 @@
 }
 
 @media (max-width: 768px) {
-  .play-measure-btn,
-  .play-from-measure-btn,
-  .play-all-btn,
-  .metronome-toggle-btn {
-    min-height: 2rem;
-  }
-
   .play-measure-tooltip {
     display: none;
   }
