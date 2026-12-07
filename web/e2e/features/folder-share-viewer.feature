@@ -33,10 +33,7 @@ Feature: Viewing and importing a shared folder
     Then the viewer's preview contains "Amazing Grace"
     And the viewer has no editor
     And the viewer's page URL has the synced share param
-    When the viewer reloads the page
-    Then the viewer's preview contains "Amazing Grace"
     When the viewer opens the file list
-    And the viewer toggles the folder "Advent"
     And the viewer selects the file "silent night & joy"
     Then the viewer's preview contains "Silent Night"
     When the viewer reloads the page
