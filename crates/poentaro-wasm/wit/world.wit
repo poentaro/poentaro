@@ -972,9 +972,6 @@ world poentaro-wasm {
         parts-list-columns: u32,
         part-label-width-pt: u32,
         page-margin-pt: u32,
-        merge-duplicate-measures-across-parts: bool,
-        hide-resting-parts: bool,
-        hide-system-dividers: bool,
         // Spelled the way `directive_row_offset = x y` writes it.
         directive-row-offset: string,
     }
@@ -1044,9 +1041,7 @@ world poentaro-wasm {
         parts-list-columns: option<u32>,
         part-label-width-pt: option<u32>,
         page-margin-pt: option<u32>,
-        merge-duplicate-measures-across-parts: option<bool>,
-        hide-resting-parts: option<bool>,
-        hide-system-dividers: option<bool>,
+        flag-entries: list<metadata-flag-entry>,
         // Verbatim, even when it doesn't parse (see `MetadataFields`).
         directive-row-offset: option<string>,
         // One entry per `text-style-kind`, in that enum's order.
@@ -1073,6 +1068,13 @@ world poentaro-wasm {
         merge-duplicate-measures-across-parts,
         hide-resting-parts,
         hide-system-dividers,
+        show-pinyin,
+    }
+
+    record metadata-flag-entry {
+        key: metadata-flag-key,
+        value: option<bool>,
+        default-value: bool,
     }
 
     variant text-style-component-value {

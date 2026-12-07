@@ -77,6 +77,7 @@ impl ParsedMetadata {
             }
             MetadataFlagKey::HideRestingParts => &mut self.hide_resting_parts,
             MetadataFlagKey::HideSystemDividers => &mut self.hide_system_dividers,
+            MetadataFlagKey::ShowPinyin => &mut self.show_pinyin,
         }
     }
 
@@ -87,6 +88,7 @@ impl ParsedMetadata {
             }
             MetadataFlagKey::HideRestingParts => self.hide_resting_parts,
             MetadataFlagKey::HideSystemDividers => self.hide_system_dividers,
+            MetadataFlagKey::ShowPinyin => self.show_pinyin,
         }
     }
 

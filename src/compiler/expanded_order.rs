@@ -89,6 +89,7 @@ impl ExpandedOrder<'_> {
         Some(MeasureSource {
             part_indices: Some(&origin.part_written_indices),
             sequence_entry_index: origin.sequence_entry_index,
+            ..MeasureSource::default()
         })
     }
 }

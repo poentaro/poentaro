@@ -89,6 +89,7 @@ mp3 = ["wav", "dep:rusty_mp3"]
 sing = ["mp3", "poentaro-singer/render"]
 
 [dependencies]
+flate2 = "1"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 ariadne = "0.6"

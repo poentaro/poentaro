@@ -58,6 +58,7 @@ fn default_test_metadata() -> Metadata {
         merge_duplicate_measures_across_parts: true,
         hide_resting_parts: true,
         hide_system_dividers: false,
+        show_pinyin: true,
         directive_row_offset: Offset::default(),
     }
 }

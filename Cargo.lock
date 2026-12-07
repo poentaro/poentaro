@@ -1970,6 +1970,7 @@ dependencies = [
  "base64",
  "clap",
  "cucumber",
+ "flate2",
  "hound",
  "itertools 0.13.0",
  "midly",

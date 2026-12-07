@@ -2,7 +2,8 @@
 
 use super::escape;
 use crate::ast::grouped::{LyricsSlice, Score};
-use crate::ast::parsed::{PartKind, Syllable};
+use crate::ast::parsed::PartKind;
+use crate::pinyin::lyric_reading;
 use itertools::Itertools;
 use std::collections::HashMap;
 
@@ -14,7 +15,7 @@ pub(super) struct Verse {
 /// One measure of a verse: syllables keyed by the target event they sit on.
 #[derive(Clone, Default)]
 pub(super) struct MeasureSyllables {
-    by_event_index: HashMap<usize, Syllable>,
+    by_event_index: HashMap<usize, String>,
 }
 
 /// Verses per target part abbreviation, in lyric part declaration order.
@@ -73,7 +74,9 @@ fn verses_of(score: &Score, lyric_name: &str) -> Vec<TargetedVerse> {
             let measures = slices
                 .iter()
                 .map(|lyrics| match lyrics {
-                    Some(lyrics) if lyrics.target_name == target => measure_syllables_of(lyrics),
+                    Some(lyrics) if lyrics.target_name == target => {
+                        measure_syllables_of(lyrics, score.metadata.show_pinyin)
+                    }
                     _ => MeasureSyllables::default(),
                 })
                 .collect();
@@ -85,14 +88,25 @@ fn verses_of(score: &Score, lyric_name: &str) -> Vec<TargetedVerse> {
         .collect()
 }
 
-fn measure_syllables_of(lyrics: &LyricsSlice) -> MeasureSyllables {
+fn measure_syllables_of(lyrics: &LyricsSlice, show_pinyin: bool) -> MeasureSyllables {
     let slots =
         crate::lyric_slots::measure_lyric_slots(&lyrics.target_events, lyrics.entering_tied);
     let by_event_index = slots
         .slots
         .iter()
         .zip(lyrics.syllables.iter())
-        .map(|(slot, syllable)| (slot.event_index, syllable.clone()))
+        .filter_map(|(slot, syllable)| {
+            let text = syllable.text.trim();
+            if text.is_empty() || matches!(text, "-" | "_") {
+                return None;
+            }
+            // Staff notation puts the reading after the character, e.g. 行(háng).
+            let text = match lyric_reading(syllable, show_pinyin) {
+                Some(reading) => format!("{text}({reading})"),
+                None => text.to_owned(),
+            };
+            Some((slot.event_index, text))
+        })
         .collect();
     MeasureSyllables { by_event_index }
 }
@@ -117,23 +131,12 @@ pub(super) fn verses_xml(verses: &[MeasureSyllables], event_index: usize) -> Str
         .iter()
         .enumerate()
         .filter_map(|(verse_index, verse)| {
-            let syllable = verse.by_event_index.get(&event_index)?;
-            let text = syllable.text.trim();
-            // Staff notation has no ruby: a character's given reading
-            // follows it, `行(háng)`.
-            let reading = syllable
-                .pinyin
-                .as_ref()
-                .map(|pinyin| format!("({})", pinyin.marked()))
-                .unwrap_or_default();
-            (!text.is_empty() && text != "-" && text != "_").then(|| {
-                format!(
-                    "<verse n=\"{}\"><syl>{}{}</syl></verse>",
-                    verse_index + 1,
-                    escape(text),
-                    escape(&reading)
-                )
-            })
+            let text = verse.by_event_index.get(&event_index)?;
+            Some(format!(
+                "<verse n=\"{}\"><syl>{}</syl></verse>",
+                verse_index + 1,
+                escape(text)
+            ))
         })
         .join("")
 }

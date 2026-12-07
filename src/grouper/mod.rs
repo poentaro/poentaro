@@ -323,6 +323,7 @@ fn resolve_metadata(metadata: ParsedMetadata) -> Metadata {
         hide_resting_parts: metadata
             .hide_resting_parts
             .unwrap_or(DEFAULT_HIDE_RESTING_PARTS),
+        show_pinyin: metadata.show_pinyin.unwrap_or(true),
         hide_system_dividers: metadata
             .hide_system_dividers
             .unwrap_or(DEFAULT_HIDE_SYSTEM_DIVIDERS),

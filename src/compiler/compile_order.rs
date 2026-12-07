@@ -1,6 +1,6 @@
 use super::{
     compile_measure, expanded_order::ExpandedOrder, lyric_links, rest_runs::merge_rest_runs,
-    CompileResult, MeasureBlock, PartCrossState, SlurSpan, TupletSpan,
+    CompileResult, MeasureBlock, MeasureSource, PartCrossState, SlurSpan, TupletSpan,
 };
 use crate::ast::grouped::Score;
 
@@ -42,7 +42,10 @@ pub(super) fn compile_in_order(
                 &mut cross_states,
                 &mut slur_spans,
                 &mut tuplet_spans,
-                source,
+                MeasureSource {
+                    show_pinyin: score.metadata.show_pinyin,
+                    ..source
+                },
             )
         })
         .collect();

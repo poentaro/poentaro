@@ -36,13 +36,12 @@ pub fn count_lyric_slots_in_events(
 /// Returns true if `c` is a CJK or Japanese/Korean character.
 /// Covers Hiragana, Katakana, CJK Extension A, CJK Unified Ideographs, Hangul.
 pub fn is_cjk_char(c: char) -> bool {
-    matches!(c as u32,
-        0x3040..=0x309F |  // Hiragana
-        0x30A0..=0x30FF |  // Katakana
-        0x3400..=0x4DBF |  // CJK Extension A
-        0x4E00..=0x9FFF |  // CJK Unified Ideographs
-        0xAC00..=0xD7AF    // Hangul
-    )
+    is_han_char(c)
+        || matches!(c as u32,
+            0x3040..=0x309F |  // Hiragana
+            0x30A0..=0x30FF |  // Katakana
+            0xAC00..=0xD7AF    // Hangul
+        )
 }
 
 /// A lyric line's syllables, and the mistakes in its `字(pinyin)` overrides.
@@ -91,7 +90,10 @@ pub fn tokenize_lyrics_with_errors(content: &str, base_offset: usize) -> LyricTo
 
 /// Whether `c` is a Chinese character, the only kind a `(pinyin)` attaches to.
 pub(crate) fn is_han_char(c: char) -> bool {
-    matches!(c as u32, 0x3400..=0x4DBF | 0x4E00..=0x9FFF)
+    matches!(c as u32,
+        0x3400..=0x4DBF | 0x4E00..=0x9FFF | 0xF900..=0xFAFF |
+        0x20000..=0x2EE5F | 0x2F800..=0x2FA1F | 0x30000..=0x323AF
+    )
 }
 
 /// The `(pinyin)` / `（pinyin）` written right after a Chinese character.

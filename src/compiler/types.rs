@@ -236,8 +236,7 @@ pub enum ElementContent {
     Lyric {
         text: String,
         playback_note: Option<PlaybackNote>,
-        /// The pinyin printed above `text`, tone-marked (`háng`), when the
-        /// lyric line gave the character's reading: `行(hang2)`.
+        /// The tone-marked pinyin printed above `text` when pinyin is enabled.
         ruby: Option<String>,
         /// Identity of the note this syllable is sung on — the same id its
         /// note's own `ColumnElement::note_id` carries (not stored on this

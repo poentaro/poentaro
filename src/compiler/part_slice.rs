@@ -20,6 +20,7 @@ pub(super) struct PartSliceInput {
     pub(super) next_note_id: usize,
     pub(super) measure_index: usize,
     pub(super) part_index: usize,
+    pub(super) show_pinyin: bool,
     pub(super) lyric_playback_note: Option<PlaybackNote>,
 }
 

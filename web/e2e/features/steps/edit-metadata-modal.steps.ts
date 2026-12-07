@@ -184,7 +184,9 @@ When(
   'I uncheck the merge_duplicate_measures_across_parts checkbox',
   async ({ page }) => {
     const modal = editMetadataModal(page)
-    const mergeCheckbox = modal.locator('input[type="checkbox"]').first()
+    const mergeCheckbox = modal.getByRole('checkbox', {
+      name: 'Merge Duplicate Measures Across Parts',
+    })
     await expect(mergeCheckbox).toBeChecked()
     await mergeCheckbox.uncheck()
   },
@@ -194,7 +196,9 @@ When(
   'I uncheck then re-check the merge_duplicate_measures_across_parts checkbox',
   async ({ page }) => {
     const modal = editMetadataModal(page)
-    const mergeCheckbox = modal.locator('input[type="checkbox"]').first()
+    const mergeCheckbox = modal.getByRole('checkbox', {
+      name: 'Merge Duplicate Measures Across Parts',
+    })
     await mergeCheckbox.uncheck()
     await mergeCheckbox.check()
   },
@@ -202,7 +206,9 @@ When(
 
 When('I uncheck the hide_resting_parts checkbox', async ({ page }) => {
   const modal = editMetadataModal(page)
-  const hideRestingCheckbox = modal.locator('input[type="checkbox"]').nth(1)
+  const hideRestingCheckbox = modal.getByRole('checkbox', {
+    name: 'Hide Resting Parts',
+  })
   await expect(hideRestingCheckbox).toBeChecked()
   await hideRestingCheckbox.uncheck()
 })
@@ -211,15 +217,26 @@ When(
   'I uncheck then re-check the hide_resting_parts checkbox',
   async ({ page }) => {
     const modal = editMetadataModal(page)
-    const hideRestingCheckbox = modal.locator('input[type="checkbox"]').nth(1)
+    const hideRestingCheckbox = modal.getByRole('checkbox', {
+      name: 'Hide Resting Parts',
+    })
     await hideRestingCheckbox.uncheck()
     await hideRestingCheckbox.check()
   },
 )
 
+When('I uncheck the Show Pinyin checkbox', async ({ page }) => {
+  const modal = page.getByTestId('edit-metadata-modal')
+  const checkbox = modal.getByRole('checkbox', { name: 'Show Pinyin' })
+  await expect(checkbox).toBeChecked()
+  await checkbox.uncheck()
+})
+
 When('I uncheck the hide_system_dividers checkbox', async ({ page }) => {
   const modal = editMetadataModal(page)
-  const hideDividersCheckbox = modal.locator('input[type="checkbox"]').last()
+  const hideDividersCheckbox = modal.getByRole('checkbox', {
+    name: 'Hide System Dividers',
+  })
   await expect(hideDividersCheckbox).toBeChecked()
   await hideDividersCheckbox.uncheck()
 })
@@ -228,7 +245,9 @@ When(
   'I uncheck then re-check the hide_system_dividers checkbox',
   async ({ page }) => {
     const modal = editMetadataModal(page)
-    const hideDividersCheckbox = modal.locator('input[type="checkbox"]').last()
+    const hideDividersCheckbox = modal.getByRole('checkbox', {
+      name: 'Hide System Dividers',
+    })
     await hideDividersCheckbox.uncheck()
     await hideDividersCheckbox.check()
   },

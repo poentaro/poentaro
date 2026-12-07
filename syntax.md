@@ -96,6 +96,7 @@ A single `#` outside a string starts a line string, which a document doesn't acc
 | `merge duplicate measures across parts` | no | `yes` | Score-wide default for whether identical measures from different parts are merged into a single row (`yes`/`no`); can be overridden from a given measure onward with the `merge_duplicate_measures_across_parts=` directive line; see [Directive lines](#directive-lines) |
 | `hide resting parts` | no | `yes` | Score-wide default for whether an all-rest part is omitted from a measure where other parts have content (`yes`/`no`); can be overridden from a given measure onward with the `hide_resting_parts=` directive line; see [Directive lines](#directive-lines) |
 | `hide system dividers` | no | `yes` | Whether the horizontal divider line between systems is omitted (`yes`/`no`); set `no` to draw it |
+| `show pinyin` | no | `yes` | Whether to display pinyin on Chinese lyrics, including explicit readings (`yes`/`no`) |
 | `directive row offset` | no | `(0, 0)` | Translation `(x, y)` (points) applied to every rendered directive row (bar number, section label, key, bpm, time signature), moving that row's text without affecting the layout of anything else. Not applied to the `sequence` summary header. |
 
 ### Text styles
@@ -978,6 +979,12 @@ Mismatch is a non-fatal **warning** (rendering continues, with empty-string syll
 
 ### Pinyin for a polyphonic character (`字(pinyin)`)
 
+By default, Chinese lyric characters with a dictionary reading get tone-marked
+pinyin above them in numbered notation. Set `show pinyin: no` in `metadata`
+or uncheck **Show Pinyin** in **Edit Metadata** to hide all lyric readings.
+This setting affects display and exports. Singing still uses explicit
+readings.
+
 A pinyin syllable in parentheses right after a Chinese character, with no space between, says which reading of a polyphonic character (多音字) to use:
 
 ```poentaro
@@ -992,7 +999,7 @@ score """
 
 - Tone marks (`háng`), a tone number (`hang2`) or no tone (`hang`, the neutral tone) are all accepted; `ü` may be written `v` (`lv4`). Full-width `（ ）` work too.
 - The character and its parentheses are **one syllable**, so the lyrics–notes tally is unchanged.
-- The pinyin is printed above the character in a smaller font, always with tone marks (`hang2` prints `háng`). A lyric row grows to fit it only in the systems where it has one. In staff notation, which has no room above the words, it follows the character: `行(háng)`.
+- The pinyin is printed above the character in a smaller font, always with tone marks (`hang2` prints `háng`). A lyric row grows to fit it only in the systems where it has one. In staff notation, which has no room above the words, readings follow the character when enabled: `行(háng)`.
 - A singing part sings the character with this reading instead of guessing from the words around it.
 - Text inside that isn't one pinyin syllable (`行(hello)`) is an error, and the reading is ignored.
 - Parentheses not attached to a Chinese character (`(la)`, `oh(hang)`, `行 (háng)`) stay ordinary lyric text. Under a chord part they are bracketed items as before, and so is an attached bracket that doesn't hold pinyin (`我(陪)`).

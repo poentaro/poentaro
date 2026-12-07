@@ -104,6 +104,7 @@ pub struct Metadata {
     /// When `true`, the horizontal divider line drawn between systems is omitted (see
     /// `grid_layout::layout`). Default: `false`.
     pub hide_system_dividers: bool,
+    pub show_pinyin: bool,
     /// Translation in points applied to every rendered directive row (bar number, section
     /// label, key, bpm, time signature, nav markers), after layout (see
     /// `renderer::new_renderer::render_directive_line`). Not applied to the `sequence`

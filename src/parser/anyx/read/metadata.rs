@@ -108,6 +108,7 @@ fn flag_key(field: &FlagField) -> MetadataFlagKey {
         }
         FlagField::HideRestingParts { .. } => MetadataFlagKey::HideRestingParts,
         FlagField::HideSystemDividers { .. } => MetadataFlagKey::HideSystemDividers,
+        FlagField::ShowPinyin { .. } => MetadataFlagKey::ShowPinyin,
     }
 }
 

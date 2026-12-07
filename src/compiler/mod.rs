@@ -178,6 +178,7 @@ fn update_cross_state(cs: &mut PartCrossState, result: &mut PartSliceResult) {
 
 #[derive(Clone, Copy, Default)]
 struct MeasureSource<'a> {
+    show_pinyin: bool,
     part_indices: Option<&'a [usize]>,
     sequence_entry_index: Option<usize>,
 }
@@ -261,6 +262,7 @@ fn compile_measure(
         let mut slice_result = compile_part_slice(
             part_row.slice(),
             PartSliceInput {
+                show_pinyin: source.show_pinyin,
                 pending_opens: init_pending_opens,
                 prev_tie: init_tie,
                 prev_tie_column: init_tie_column,

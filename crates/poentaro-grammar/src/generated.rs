@@ -231,6 +231,7 @@ pub enum NumberField {
 pub enum FlagField {
     MergeDuplicateMeasuresAcrossParts { key: Span, flag: Flag, span: Span },
     HideRestingParts { key: Span, flag: Flag, span: Span },
+    ShowPinyin { key: Span, flag: Flag, span: Span },
     HideSystemDividers { key: Span, flag: Flag, span: Span },
 }
 
@@ -656,6 +657,7 @@ impl FlagField {
         match self {
             FlagField::MergeDuplicateMeasuresAcrossParts { span, .. }
             | FlagField::HideRestingParts { span, .. }
+            | FlagField::ShowPinyin { span, .. }
             | FlagField::HideSystemDividers { span, .. } => *span,
         }
     }
@@ -1052,6 +1054,10 @@ impl support::Errors for FlagField {
                 support::Errors::errors(flag, found);
             }
             FlagField::HideRestingParts { key, flag, .. } => {
+                support::Errors::errors(key, found);
+                support::Errors::errors(flag, found);
+            }
+            FlagField::ShowPinyin { key, flag, .. } => {
                 support::Errors::errors(key, found);
                 support::Errors::errors(flag, found);
             }
@@ -1990,6 +1996,7 @@ fn decode_number_field_dynamics_font_size(node: &Node) -> Result<NumberField, De
 pub fn decode_flag_field(node: &Node) -> Result<FlagField, DecodeError> {
     decode_flag_field_merge_duplicate_measures_across_parts(node)
         .or_else(|error| error.or(decode_flag_field_hide_resting_parts(node)))
+        .or_else(|error| error.or(decode_flag_field_show_pinyin(node)))
         .or_else(|error| error.or(decode_flag_field_hide_system_dividers(node)))
 }
 
@@ -2010,6 +2017,17 @@ fn decode_flag_field_hide_resting_parts(node: &Node) -> Result<FlagField, Decode
     let mut parts = support::call(node, "the call `hide resting parts _`")?;
     let decoded = FlagField::HideRestingParts {
         key: parts.word_span("hide resting parts")?,
+        flag: parts.one(decode_flag, "a flag")?,
+        span: node.span,
+    };
+    parts.finish()?;
+    Ok(decoded)
+}
+
+fn decode_flag_field_show_pinyin(node: &Node) -> Result<FlagField, DecodeError> {
+    let mut parts = support::call(node, "the call `show pinyin _`")?;
+    let decoded = FlagField::ShowPinyin {
+        key: parts.word_span("show pinyin")?,
         flag: parts.one(decode_flag, "a flag")?,
         span: node.span,
     };

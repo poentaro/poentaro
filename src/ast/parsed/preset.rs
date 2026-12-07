@@ -110,6 +110,7 @@ impl ParsedMetadata {
                 .or(self.merge_duplicate_measures_across_parts),
             hide_resting_parts: overrides.hide_resting_parts.or(self.hide_resting_parts),
             hide_system_dividers: overrides.hide_system_dividers.or(self.hide_system_dividers),
+            show_pinyin: overrides.show_pinyin.or(self.show_pinyin),
             directive_row_offset: overrides.directive_row_offset.or(self.directive_row_offset),
         }
     }

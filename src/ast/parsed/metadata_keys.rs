@@ -59,6 +59,7 @@ keyword_enum! {
         MergeDuplicateMeasuresAcrossParts => "merge_duplicate_measures_across_parts",
         HideRestingParts => "hide_resting_parts",
         HideSystemDividers => "hide_system_dividers",
+        ShowPinyin => "show_pinyin",
     }
 }
 

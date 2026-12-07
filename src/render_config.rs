@@ -346,6 +346,7 @@ mod tests {
             merge_duplicate_measures_across_parts: true,
             hide_resting_parts: true,
             hide_system_dividers: false,
+            show_pinyin: true,
             directive_row_offset: Offset::default(),
             measure_number: text_style(10),
             section_label: crate::ast::grouped::TextStyle {

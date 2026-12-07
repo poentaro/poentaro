@@ -21,11 +21,13 @@ export interface MetadataFieldsTableBodyProps {
   editingPreset: boolean
 }
 
-const flagDefaults = {
-  'merge-duplicate-measures-across-parts': 'mergeDuplicateMeasuresAcrossParts',
-  'hide-resting-parts': 'hideRestingParts',
-  'hide-system-dividers': 'hideSystemDividers',
-} as const satisfies Record<MetadataFlagKey, string>
+const flagLabels: Record<MetadataFlagKey, string> = {
+  'merge-duplicate-measures-across-parts':
+    'Merge Duplicate Measures Across Parts',
+  'hide-resting-parts': 'Hide Resting Parts',
+  'hide-system-dividers': 'Hide System Dividers',
+  'show-pinyin': 'Show Pinyin',
+}
 
 /** An input's text as an optional value: empty clears the field. */
 export function optionalText(value: string): string | undefined {
@@ -63,13 +65,6 @@ export function MetadataFieldsTableBody({
     resetIfSet(value, { tag: 'text', val: { key, value: undefined } })
   const resetNumber = (key: MetadataNumberKey, value: number | undefined) =>
     resetIfSet(value, { tag: 'number', val: { key, value: undefined } })
-  const flagRow = (key: MetadataFlagKey, value: boolean | undefined) => ({
-    checked: value ?? d[flagDefaults[key]],
-    inherited: editingPreset && value == null,
-    onReset: resetIfSet(value, { tag: 'flag', val: { key, value: undefined } }),
-    onChange: setFlag(key),
-  })
-
   return (
     <tbody>
       <TextFieldRow
@@ -156,27 +151,21 @@ export function MetadataFieldsTableBody({
         onReset={resetNumber('page-margin-pt', metadata.pageMarginPt)}
         onChange={setNumber('page-margin-pt')}
       />
-      <CheckboxFieldRow
-        label="Merge Duplicate Measures Across Parts"
-        help={metadataFieldHelp['merge-duplicate-measures-across-parts']}
-        onShowHelp={showHelp}
-        {...flagRow(
-          'merge-duplicate-measures-across-parts',
-          metadata.mergeDuplicateMeasuresAcrossParts,
-        )}
-      />
-      <CheckboxFieldRow
-        label="Hide Resting Parts"
-        help={metadataFieldHelp['hide-resting-parts']}
-        onShowHelp={showHelp}
-        {...flagRow('hide-resting-parts', metadata.hideRestingParts)}
-      />
-      <CheckboxFieldRow
-        label="Hide System Dividers"
-        help={metadataFieldHelp['hide-system-dividers']}
-        onShowHelp={showHelp}
-        {...flagRow('hide-system-dividers', metadata.hideSystemDividers)}
-      />
+      {metadata.flagEntries.map(({ key, value, defaultValue }) => (
+        <CheckboxFieldRow
+          key={key}
+          label={flagLabels[key]}
+          help={metadataFieldHelp[key]}
+          onShowHelp={showHelp}
+          checked={value ?? defaultValue}
+          inherited={editingPreset && value == null}
+          onReset={resetIfSet(value, {
+            tag: 'flag',
+            val: { key, value: undefined },
+          })}
+          onChange={setFlag(key)}
+        />
+      ))}
       <TextFieldRow
         label="Directive Row Offset (x y)"
         help={metadataFieldHelp['directive-row-offset']}

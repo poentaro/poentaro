@@ -82,6 +82,13 @@ Feature: Edit Metadata modal
     And I close the metadata modal with Escape
     Then the editor source and stored source both contain "hide resting parts: yes"
 
+  Scenario: Unchecking Show Pinyin writes no to the score metadata
+    Given the edit-metadata-modal test fixture is loaded
+    When I open the Edit Metadata modal
+    And I uncheck the Show Pinyin checkbox
+    And I close the metadata modal with Escape
+    Then the editor source and stored source both contain "show pinyin: no"
+
   Scenario: Unchecking hide_system_dividers writes = no to the source
     Given the edit-metadata-modal test fixture is loaded
     When I open the Edit Metadata modal

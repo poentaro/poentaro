@@ -2,6 +2,7 @@
 //! "Pinyin for a polyphonic character" in `syntax.md`): tone marks (`háng`),
 //! a tone number (`hang2`) or no tone (`hang`) all name the same reading.
 
+mod dictionary;
 mod syllables;
 
 use itertools::Itertools;
@@ -133,3 +134,20 @@ mod tests;
 
 #[cfg(test)]
 mod lyric_tests;
+
+/// The printed reading of one lyric syllable. An explicit reading takes
+/// precedence over the dictionary's default for the character.
+pub(crate) fn lyric_reading(syllable: &crate::ast::parsed::Syllable, show: bool) -> Option<String> {
+    if !show {
+        return None;
+    }
+    if let Some(reading) = &syllable.pinyin {
+        return Some(reading.marked());
+    }
+    let mut characters = syllable.text.chars();
+    let character = characters.next()?;
+    if characters.next().is_some() || !crate::utils::is_han_char(character) {
+        return None;
+    }
+    dictionary::character_reading(character).map(str::to_owned)
+}

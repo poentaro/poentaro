@@ -1,4 +1,11 @@
-metadata { title "Pinyin for a polyphonic character" },
+metadata {
+    title "Pinyin for Chinese lyrics",
+    show pinyin: yes,
+},
+
+preset "Without pinyin" {
+    show pinyin: no,
+},
 
 parts [
     "Melody" [M]: notes { instrument: soprano },
