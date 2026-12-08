@@ -277,8 +277,8 @@ export function AppWorkspace(props: AppWorkspaceProps) {
         </div>
         {fileSwitchLoading && <FileLoadingIndicator />}
       </section>
-      <div className="pane-divider">
-        {hideEditor ? null : (
+      {!hideEditor && (
+        <div className="pane-divider">
           <div className="pane-divider-toggles">
             <button
               type="button"
@@ -298,8 +298,8 @@ export function AppWorkspace(props: AppWorkspaceProps) {
               </span>
             </button>
           </div>
-        )}
-      </div>
+        </div>
+      )}
       <section
         className={`pane pane--preview pane--collapsible${previewCollapsed ? ' pane--preview-collapsed' : ''}`}
       >

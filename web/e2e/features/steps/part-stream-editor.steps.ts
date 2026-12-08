@@ -1,4 +1,5 @@
 import { expect, type Page } from '@playwright/test'
+import { togglePart } from '../../partMenuHelpers'
 import { Given, Then, When } from './fixtures'
 import {
   CHORD_BOUND_LYRICS_SOURCE,
@@ -117,14 +118,6 @@ function menuItem(page: Page, abbreviation: string) {
   )
 }
 
-function partPill(page: Page, abbreviation: string) {
-  return page.locator('.part-toggle-pill').filter({
-    has: page.locator('.part-toggle-abbr', {
-      hasText: new RegExp(`^${abbreviation}$`),
-    }),
-  })
-}
-
 Given('the part stream editor fixture is loaded', async ({ page }) => {
   await loadSource(page, SOURCE)
 })
@@ -238,18 +231,14 @@ Then('the ghost lines cannot be selected or edited', async ({ page }) => {
 When(
   'I hide part {string} with its toggle',
   async ({ page }, abbreviation: string) => {
-    await partPill(page, abbreviation)
-      .locator('.part-toggle-segment--eye')
-      .click()
+    await togglePart(page, 'Show', abbreviation)
   },
 )
 
 When(
   'I solo part {string} with its toggle',
   async ({ page }, abbreviation: string) => {
-    await partPill(page, abbreviation)
-      .locator('.part-toggle-segment--headphones')
-      .click()
+    await togglePart(page, 'Solo', abbreviation)
   },
 )
 

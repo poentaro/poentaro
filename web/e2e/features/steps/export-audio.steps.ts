@@ -1,4 +1,5 @@
 import { expect } from '@playwright/test'
+import { togglePart } from '../../partMenuHelpers'
 import { Given, Then, test, When } from './fixtures'
 
 const SINGLE_PART_SOURCE = [
@@ -45,15 +46,7 @@ async function toggleEye(
   page: import('@playwright/test').Page,
   abbreviation: string,
 ) {
-  await page
-    .locator('.part-toggle-pill')
-    .filter({
-      has: page.locator('.part-toggle-abbr', {
-        hasText: new RegExp(`^${abbreviation}$`),
-      }),
-    })
-    .locator('.part-toggle-segment--eye')
-    .click()
+  await togglePart(page, 'Show', abbreviation)
 }
 
 function exportMenuButton(page: import('@playwright/test').Page) {

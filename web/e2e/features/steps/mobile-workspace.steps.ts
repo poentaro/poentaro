@@ -1,4 +1,5 @@
 import { expect } from '@playwright/test'
+import { partSetting, partsTrigger } from '../../partMenuHelpers'
 import { Given, Then, When } from './fixtures'
 
 const SOURCE = [
@@ -7,7 +8,7 @@ const SOURCE = [
   'parts ["Melody" [M]: notes],',
   '',
   'score """',
-  '    (bpm=120 key=C4 time=4/4)',
+  '    bpm=120 key=C4 time=4/4 label="Verse"',
   '    1 2 3 4',
   '    """,',
 ].join('\n')
@@ -55,24 +56,34 @@ Then(
 )
 
 Then(
-  'the app header overflows horizontally instead of wrapping to a second row',
+  'the mobile header has a second row of score controls without horizontal overflow',
   async ({ page }) => {
-    const header = page.locator('.app-header')
-
-    const { scrollWidth, clientHeight } = await header.evaluate((el) => ({
-      scrollWidth: el.scrollWidth,
-      clientHeight: el.getBoundingClientRect().height,
-    }))
-
-    // On a 375px-wide viewport the header's content (title,
-    // file switcher, export controls) is wider than the viewport, so it only
-    // fits without wrapping if it overflows horizontally instead.
-    expect(scrollWidth).toBeGreaterThan(375)
-    // A single, non-wrapped row stays well under the height a two-row wrap
-    // would produce.
-    expect(clientHeight).toBeLessThan(60)
+    const header = page.getByRole('banner')
+    const controls = header.locator('.app-header-score')
+    await expect(controls.getByRole('button')).toHaveCount(3)
+    const firstRow = await header.locator('.app-header-actions').boundingBox()
+    const secondRow = await controls.boundingBox()
+    if (!firstRow || !secondRow) throw new Error('Header rows did not render')
+    expect(secondRow.y).toBeGreaterThanOrEqual(firstRow.y + firstRow.height)
+    expect(await controls.evaluate((el) => el.scrollWidth)).toBeLessThanOrEqual(
+      secondRow.width,
+    )
   },
 )
+
+When('I open the Sections drawer and select Verse', async ({ page }) => {
+  await page.getByRole('button', { name: 'Sections', exact: true }).click()
+  await page
+    .getByRole('dialog', { name: 'Sections' })
+    .getByRole('menuitem', { name: 'Verse' })
+    .click()
+})
+
+Then('the section trigger shows Verse', async ({ page }) => {
+  await expect(
+    page.getByRole('button', { name: 'Sections: Verse' }),
+  ).toBeVisible()
+})
 
 When('I click the pane-divider toggle', async ({ page }) => {
   await page.locator('.pane-divider-toggle').click()
@@ -176,11 +187,6 @@ When('I open the Export dropdown menu', async ({ page }) => {
 Then(
   'every export menu item is within the mobile viewport',
   async ({ page }) => {
-    // The header scrolls horizontally on mobile (see previous test), which
-    // would clip a Radix `DropdownMenu`'s vertical overflow too, trapping it
-    // inside the ~48px-tall header strip instead of floating over the page.
-    // Below the mobile breakpoint the menu renders as a full-screen drawer
-    // (role="dialog") instead, sidestepping that entirely.
     const menu = page.getByRole('dialog')
     await expect(menu).toBeVisible()
 
@@ -189,5 +195,21 @@ Then(
     for (const item of items) {
       await expect(item).toBeInViewport()
     }
+  },
+)
+
+Then(
+  'the Parts drawer shows changes to visibility and solo',
+  async ({ page }) => {
+    await partsTrigger(page).click()
+    await expect(page.getByRole('dialog', { name: 'Parts' })).toBeVisible()
+    const show = partSetting(page, 'Show', 'M')
+    const solo = partSetting(page, 'Solo', 'M')
+    await expect(show).toBeChecked()
+    await expect(solo).not.toBeChecked()
+    await show.click()
+    await expect(show).not.toBeChecked()
+    await solo.click()
+    await expect(solo).toBeChecked()
   },
 )

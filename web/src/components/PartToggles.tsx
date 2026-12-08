@@ -1,143 +1,71 @@
-import * as Tooltip from '@radix-ui/react-tooltip'
-import { Headphones } from 'lucide-react'
+import { Eye, EyeOff, Headphones, Layers } from 'lucide-react'
 import type { PartInfo } from '../types'
+import { ResponsiveMenu } from './ResponsiveMenu'
 import './PartToggles.css'
 
 interface PartTogglesProps {
   parts: PartInfo[]
   hiddenParts: ReadonlySet<string>
-  /** Rendered between the "Parts" label and the pills. */
-  presetMenu?: React.ReactNode
   soloedParts: ReadonlySet<string>
   onPartToggle: (abbreviation: string, enabled: boolean) => void
   onSoloToggle: (abbreviation: string, soloed: boolean) => void
 }
 
-function TooltipLabel({
-  tooltip,
-  children,
-}: {
-  tooltip: React.ReactNode
-  children: React.ReactNode
-}) {
-  return (
-    <Tooltip.Root>
-      <Tooltip.Trigger asChild>{children}</Tooltip.Trigger>
-      <Tooltip.Portal>
-        <Tooltip.Content className="part-toggle-tooltip-content" sideOffset={4}>
-          {tooltip}
-        </Tooltip.Content>
-      </Tooltip.Portal>
-    </Tooltip.Root>
-  )
-}
-
-interface TogglePillProps {
-  label: string
-  displayName: string
-  /** Lyric parts only sing along to their target; they get a distinct label. */
-  lyric: boolean
-  visible: boolean
-  soloed: boolean
-  anySoloed: boolean
-  onVisibleChange: (visible: boolean) => void
-  onSoloChange: (soloed: boolean) => void
-}
-
-/** One pill with two buttons: the label shows/hides the part, the headphones
- * solo it. */
-function TogglePill({
-  label,
-  displayName,
-  lyric,
-  visible,
-  soloed,
-  anySoloed,
-  onVisibleChange,
-  onSoloChange,
-}: TogglePillProps) {
-  return (
-    <div
-      className={[
-        'part-toggle-pill',
-        lyric ? 'part-toggle-pill--lyric' : '',
-        anySoloed && !soloed ? 'part-toggle-pill--silenced' : '',
-      ].join(' ')}
-    >
-      <TooltipLabel
-        tooltip={
-          <>
-            <span>{displayName}</span>
-            <span className="part-toggle-tooltip-hint">
-              {visible ? 'Click to hide' : 'Click to show'}
-            </span>
-          </>
-        }
-      >
-        <label className="part-toggle-segment part-toggle-segment--eye part-toggle-abbr">
-          <input
-            type="checkbox"
-            checked={visible}
-            onChange={(event) => onVisibleChange(event.target.checked)}
-          />
-          {label}
-        </label>
-      </TooltipLabel>
-      <TooltipLabel tooltip="Solo">
-        <label className="part-toggle-segment part-toggle-segment--headphones">
-          <input
-            type="checkbox"
-            checked={soloed}
-            onChange={(event) => onSoloChange(event.target.checked)}
-          />
-          <Headphones size={14} aria-hidden="true" />
-        </label>
-      </TooltipLabel>
-    </div>
-  )
-}
-
 export function PartToggles({
   parts,
   hiddenParts,
-  presetMenu,
   soloedParts,
   onPartToggle,
   onSoloToggle,
 }: PartTogglesProps) {
-  if (parts.length === 0) {
-    return null
-  }
+  if (parts.length === 0) return null
 
   return (
-    <Tooltip.Provider delayDuration={400}>
-      <fieldset className="part-toggles">
-        <legend className="visually-hidden">Parts</legend>
-        <span className="workspace-toolbar-label" aria-hidden="true">
+    <ResponsiveMenu.Root>
+      <ResponsiveMenu.Trigger asChild>
+        <button type="button" className="preview-export-btn">
+          <Layers size={16} aria-hidden="true" />
           Parts
-        </span>
-        {presetMenu}
-        <ul className="part-toggles-list toolbar-scroll-list">
-          {parts.map((part) => (
-            <li key={part.abbreviation}>
-              <TogglePill
-                label={part.abbreviation}
-                displayName={part.displayName}
-                lyric={!part.sounds}
-                visible={!hiddenParts.has(part.abbreviation)}
-                soloed={soloedParts.has(part.abbreviation)}
-                anySoloed={soloedParts.size > 0}
-                onVisibleChange={(visible) =>
-                  onPartToggle(part.abbreviation, visible)
+        </button>
+      </ResponsiveMenu.Trigger>
+      <ResponsiveMenu.Content
+        className="export-menu-list part-toggles"
+        align="start"
+        sideOffset={4}
+        title="Parts"
+      >
+        {parts.map(({ abbreviation, displayName }) => {
+          const visible = !hiddenParts.has(abbreviation)
+          const soloed = soloedParts.has(abbreviation)
+          const VisibilityIcon = visible ? Eye : EyeOff
+          return (
+            <div className="part-toggle-row" key={abbreviation}>
+              <span className="part-toggle-name">{displayName}</span>
+              <span className="part-toggle-abbr">{abbreviation}</span>
+              <ResponsiveMenu.CheckboxItem
+                className="export-menu-item part-toggle-button"
+                label={`Show ${abbreviation}`}
+                checked={visible}
+                onCheckedChange={(checked) =>
+                  onPartToggle(abbreviation, checked)
                 }
-                onSoloChange={(soloed) =>
-                  onSoloToggle(part.abbreviation, soloed)
+              >
+                <VisibilityIcon size={16} aria-hidden="true" />
+              </ResponsiveMenu.CheckboxItem>
+              <ResponsiveMenu.CheckboxItem
+                className="export-menu-item part-toggle-button"
+                label={`Solo ${abbreviation}`}
+                checked={soloed}
+                onCheckedChange={(checked) =>
+                  onSoloToggle(abbreviation, checked)
                 }
-              />
-            </li>
-          ))}
-        </ul>
-      </fieldset>
-    </Tooltip.Provider>
+              >
+                <Headphones size={16} aria-hidden="true" />
+              </ResponsiveMenu.CheckboxItem>
+            </div>
+          )
+        })}
+      </ResponsiveMenu.Content>
+    </ResponsiveMenu.Root>
   )
 }

@@ -6,9 +6,7 @@ import { Given, Then, When } from './fixtures'
 /**
  * Source with a `sequence [...]` section that replays "B" twice
  * (`A, B, B`), so the resolved playback order (A, B, B) diverges from
- * written order (A, B) — this is what distinguishes the sequence jump
- * toolbar (SequenceJumpToolbar) from the plain section jump toolbar
- * (SectionJumpToolbar), which only ever shows one button per written label.
+ * written order (A, B).
  */
 const source = [
   'metadata { title "test" },',
@@ -28,6 +26,7 @@ const source = [
 
 function sequenceToolbarButtons(page: import('@playwright/test').Page) {
   return page
+    .getByRole('banner')
     .getByRole('toolbar', { name: 'Sequence' })
     .locator('button.section-jump-btn')
 }
@@ -66,6 +65,8 @@ Given(
 Then(
   'the sequence toolbar shows buttons {string} in order',
   async ({ page }, labels: string) => {
+    await expect(page.getByRole('toolbar', { name: 'Sections' })).toHaveCount(0)
+    await expect(page.getByRole('toolbar', { name: 'Sections' })).toHaveCount(0)
     const buttons = sequenceToolbarButtons(page)
     const expected = labels.split(',').map((label) => label.trim())
     for (const [i, label] of expected.entries()) {
@@ -168,7 +169,7 @@ When('I release the mouse button on the sequence toolbar', async ({ page }) => {
 
 // Touch equivalent of the drag test above. Real touchmove events (unlike
 // mouse) keep their `target` pinned to whatever element the touch started on,
-// so SequenceJumpToolbar resolves the button under the finger via
+// so the navigation resolves the button under the finger via
 // `document.elementFromPoint` instead of relying on onMouseEnter — dispatch
 // actual touch events (via CDP) to exercise that path directly.
 When(
@@ -225,3 +226,20 @@ When(
     })
   },
 )
+
+When(
+  'I open the Sequence drawer and select the last entry',
+  async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 })
+    await page.getByRole('button', { name: 'Sequence', exact: true }).click()
+    await page
+      .getByRole('dialog', { name: 'Sequence' })
+      .getByRole('menuitem', { name: 'B', exact: true })
+      .last()
+      .click()
+  },
+)
+
+Then('the sequence trigger shows B', async ({ page }) => {
+  await expect(page.getByRole('button', { name: 'Sequence: B' })).toBeVisible()
+})

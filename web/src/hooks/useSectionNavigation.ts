@@ -143,13 +143,13 @@ export function useSectionNavigation(
     setSelectedLineRange,
     handleSectionJump,
     sectionJumpToolbarProps: {
-      sectionLabels,
-      dragStartLabel,
-      setDragStartLabel,
-      setDragCurrentLabel,
-      activeHighlightedLabels,
-      handleSectionJump,
-      handleSectionRangeSelect,
+      entries: sectionLabels.map((label) => ({ key: label, label })),
+      dragStart: dragStartLabel,
+      setDragStart: setDragStartLabel,
+      setDragCurrent: setDragCurrentLabel,
+      highlighted: activeHighlightedLabels,
+      onJump: handleSectionJump,
+      onRange: handleSectionRangeSelect,
     },
   }
 }

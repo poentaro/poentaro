@@ -48,17 +48,17 @@ Feature: Part hide/solo toggles
     And the preview contains "Harmony" "notes"
     And the preview contains the chord content
 
-  Scenario: A lyric part gets a pill like every other part
+  Scenario: The Parts menu includes lyric parts
     Given the two-part melody-chords fixture is loaded
-    Then the part toggles list contains a "Melody" part pill
-    And the part toggles list contains a "Melody lyrics" part pill
-    And the part toggles list contains a "Chords" part pill
+    Then the Parts menu lists the "Melody" part
+    And the Parts menu lists the "Melody lyrics" part
+    And the Parts menu lists the "Chords" part
 
-  Scenario: Every pill has exactly a show/hide and a solo button
+  Scenario: Each part has a show and a solo toggle
     Given the two-part melody-chords fixture is loaded
-    Then the "Melody" part pill has exactly a show/hide button and a solo button
-    And the "Melody lyrics" part pill has exactly a show/hide button and a solo button
-    And the "Chords" part pill has exactly a show/hide button and a solo button
+    Then the "Melody" part has a show toggle and a solo toggle
+    And the "Melody lyrics" part has a show toggle and a solo toggle
+    And the "Chords" part has a show toggle and a solo toggle
 
   Scenario: Hiding the lyric row keeps the notes visible
     Given the two-part melody-chords fixture is loaded

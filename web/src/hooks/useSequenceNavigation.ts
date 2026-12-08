@@ -310,13 +310,13 @@ export function useSequenceNavigation(
   return {
     selectedSequenceRange,
     sequenceJumpToolbarProps: {
-      sequenceEntries,
-      dragStartIndex,
-      setDragStartIndex,
-      setDragCurrentIndex,
-      activeHighlightedIndices,
-      handleSequenceEntryClick,
-      handleSequenceEntryRangeSelect,
+      entries: sequenceEntries.map(({ label }, key) => ({ key, label })),
+      dragStart: dragStartIndex,
+      setDragStart: setDragStartIndex,
+      setDragCurrent: setDragCurrentIndex,
+      highlighted: activeHighlightedIndices,
+      onJump: handleSequenceEntryClick,
+      onRange: handleSequenceEntryRangeSelect,
     },
   }
 }

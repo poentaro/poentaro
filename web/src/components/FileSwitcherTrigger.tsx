@@ -23,16 +23,16 @@ export const FileSwitcherTrigger = forwardRef<
       {...buttonProps}
       ref={ref}
       type="button"
-      className="preview-export-btn"
+      className="preview-export-btn file-switcher-trigger"
     >
-      {activeLabel.folderNames.length > 0 ? (
-        <>
+      <span className="file-switcher-trigger-label">
+        {activeLabel.folderNames.length > 0 && (
           <span className="file-switcher-folder-prefix">
-            {`${activeLabel.folderNames.join(' / ')} /`}
-          </span>{' '}
-        </>
-      ) : null}
-      {displayFileName(activeLabel.fileName)}
+            {`${activeLabel.folderNames.join(' / ')} / `}
+          </span>
+        )}
+        {displayFileName(activeLabel.fileName)}
+      </span>
       {isLoadingCloud ? (
         <span className="file-tab-bar-spinner" aria-hidden="true" />
       ) : (

@@ -7,8 +7,8 @@ Feature: Mobile workspace layout
   Scenario: Shows only the preview by default below the mobile breakpoint
     Then the editor pane is collapsed and the preview pane fills the mobile viewport
 
-  Scenario: Header scrolls horizontally instead of wrapping to a new row
-    Then the app header overflows horizontally instead of wrapping to a second row
+  Scenario: Score controls fit on a second row
+    Then the mobile header has a second row of score controls without horizontal overflow
 
   Scenario: Toggling swaps to the editor and hides the preview
     When I click the pane-divider toggle
@@ -25,3 +25,10 @@ Feature: Mobile workspace layout
     When I scroll the page with the pointer over the toolbars
     Then the page itself does not scroll
     And the toolbars stay pinned at the top of the viewport
+
+  Scenario: A section can be selected from the mobile drawer
+    When I open the Sections drawer and select Verse
+    Then the section trigger shows Verse
+
+  Scenario: The Parts drawer stays open while changing settings
+    Then the Parts drawer shows changes to visibility and solo

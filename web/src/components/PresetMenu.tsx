@@ -1,4 +1,5 @@
-import { CheckIcon, ChevronDownIcon } from '@radix-ui/react-icons'
+import { CheckIcon } from '@radix-ui/react-icons'
+import { Bookmark } from 'lucide-react'
 import { useState } from 'react'
 import type { PresetSummary } from '../poentaroWasm'
 import { NewPresetDialog } from './NewPresetDialog'
@@ -17,9 +18,7 @@ export interface PresetMenuProps {
   nameError: (name: string) => string | undefined
 }
 
-/** Chooses which `preset` the preview, playback and exports follow. Sits
- * in the Parts row, since the pills then edit that preset. Hidden while the
- * file has no presets and can't gain one. */
+/** Chooses which preset the preview, playback and exports follow. */
 export function PresetMenu({
   presets,
   presetInForce,
@@ -28,7 +27,6 @@ export function PresetMenu({
   nameError,
 }: PresetMenuProps) {
   const [naming, setNaming] = useState(false)
-  if (presets.length === 0 && !onCreatePreset) return null
   const entries: Array<string | null> = [
     null,
     ...presets.map((preset) => preset.name),
@@ -39,12 +37,15 @@ export function PresetMenu({
         <ResponsiveMenu.Trigger asChild>
           <button
             type="button"
-            className="preset-menu-trigger"
+            className="preview-export-btn score-preset-trigger"
             aria-label={`Preset: ${presetInForce ?? DEFAULT_LABEL}`}
             data-testid="preset-menu"
           >
-            {presetInForce ?? DEFAULT_LABEL}
-            <ChevronDownIcon className="export-menu-caret" aria-hidden="true" />
+            <Bookmark size={16} aria-hidden="true" />
+            <span className="score-preset-name">
+              {presetInForce ?? DEFAULT_LABEL}
+            </span>
+            <span className="score-preset-mobile-label">Preset</span>
           </button>
         </ResponsiveMenu.Trigger>
         <ResponsiveMenu.Content

@@ -216,6 +216,51 @@ function Item({
   )
 }
 
+interface CheckboxItemProps {
+  className?: string
+  label: string
+  checked: boolean
+  onCheckedChange: (checked: boolean) => void
+  children: ReactNode
+}
+
+/** An independent setting that keeps the menu open for further changes. */
+function CheckboxItem({
+  className,
+  label,
+  checked,
+  onCheckedChange,
+  children,
+}: CheckboxItemProps) {
+  const { isMobile } = useResponsiveMenuContext('CheckboxItem')
+  if (isMobile) {
+    return (
+      <button
+        type="button"
+        role="menuitemcheckbox"
+        aria-label={label}
+        aria-checked={checked}
+        className={className}
+        onClick={() => onCheckedChange(!checked)}
+      >
+        {children}
+      </button>
+    )
+  }
+
+  return (
+    <DropdownMenu.CheckboxItem
+      aria-label={label}
+      className={className}
+      checked={checked}
+      onCheckedChange={onCheckedChange}
+      onSelect={(event) => event.preventDefault()}
+    >
+      {children}
+    </DropdownMenu.CheckboxItem>
+  )
+}
+
 interface LabelProps {
   className?: string
   children: ReactNode
@@ -230,4 +275,11 @@ function Label({ className, children }: LabelProps) {
   )
 }
 
-export const ResponsiveMenu = { Root, Trigger, Content, Item, Label }
+export const ResponsiveMenu = {
+  Root,
+  Trigger,
+  Content,
+  Item,
+  CheckboxItem,
+  Label,
+}

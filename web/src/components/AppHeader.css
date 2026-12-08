@@ -1,0 +1,143 @@
+.app-header {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  gap: 0.75rem;
+  padding: 0.6rem 1rem;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.app-header-score,
+.app-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.app-header-score {
+  flex: 1;
+}
+
+.app-header-score > button {
+  flex-shrink: 0;
+}
+
+.app-header-actions {
+  margin-inline-start: auto;
+}
+
+.app-header-actions .file-tab-bar,
+.app-header-actions .file-switcher-menu,
+.app-header-actions .file-switcher-trigger {
+  min-width: 0;
+}
+
+.app-header-actions > :not(.file-tab-bar),
+.app-header-actions .file-tab-bar > :not(.file-switcher-menu) {
+  flex-shrink: 0;
+}
+
+.app-header-actions .header-action-label {
+  white-space: nowrap;
+}
+
+.app-header-actions .account-chip .header-action-label {
+  max-width: 10rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.app-header-actions .file-switcher-trigger-label,
+.score-preset-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.file-switcher-trigger svg,
+.score-navigation-trigger svg {
+  flex-shrink: 0;
+}
+
+.score-preset-name {
+  max-width: 9rem;
+}
+
+.score-preset-mobile-label {
+  display: none;
+}
+
+.workspace-toolbar-sections {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  min-width: 0;
+  overflow-x: auto;
+  user-select: none;
+  touch-action: none;
+}
+
+.workspace-toolbar-sections + .score-preset-trigger {
+  margin-inline-start: 0.5rem;
+  position: relative;
+}
+
+.workspace-toolbar-sections + .score-preset-trigger::before {
+  content: "";
+  position: absolute;
+  inset-block: 0.2rem;
+  inset-inline-start: calc(-0.5rem - 1px);
+  border-inline-start: 1px solid var(--border);
+}
+
+@media (max-width: 768px) {
+  .app-header {
+    flex-wrap: wrap;
+    column-gap: 0.4rem;
+    row-gap: 0;
+    padding-inline: 0.5rem;
+  }
+
+  .app-header-score {
+    order: 2;
+    flex: 0 0 100%;
+    padding-top: 0.45rem;
+  }
+
+  .app-header-score:empty {
+    display: none;
+  }
+
+  .app-header-actions {
+    gap: 0.4rem;
+    max-width: 100%;
+  }
+
+  .app-header--share .app-header-actions {
+    flex-shrink: 0;
+  }
+
+  .app-header--share .app-header-actions .header-action-label,
+  .app-header--share .export-menu-caret,
+  .score-preset-name {
+    display: none;
+  }
+
+  .score-preset-mobile-label {
+    display: inline;
+  }
+
+  .app-header-score > .score-navigation-trigger {
+    order: 1;
+    min-width: 0;
+    flex-shrink: 1;
+  }
+
+  .score-navigation-trigger span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}

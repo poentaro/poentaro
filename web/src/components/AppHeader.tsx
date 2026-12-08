@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import type { FileStoreState } from '../fileStore'
 import { sortedBinNames } from '../fileStore'
 import type { CloudLoadFailure } from '../hooks/useCloudStoreLoader'
@@ -14,6 +15,7 @@ import { ProfileControl } from './ProfileControl'
 import { ShareBanner } from './ShareBanner'
 import { SharedFolderSwitcher } from './SharedFolderSwitcher'
 import { SyncedShareErrorDialog } from './SyncedShareErrorDialog'
+import './AppHeader.css'
 
 export interface SyncedShareHeaderProps {
   sharedPreview: SharePayload | null
@@ -58,6 +60,7 @@ export interface SyncedShareHeaderProps {
 }
 
 interface AppHeaderProps {
+  scoreControls: ReactNode
   audioAvailable?: boolean
   soundfontReady: boolean
   store: FileStoreState
@@ -125,6 +128,7 @@ interface AppHeaderProps {
 }
 
 export function AppHeader({
+  scoreControls,
   audioAvailable,
   soundfontReady,
   store,
@@ -189,8 +193,14 @@ export function AppHeader({
     sharedFolder,
     viewerActive: syncedShareViewerActive,
   } = syncedShare
+  const viewingShare = Boolean(
+    sharedPreview || syncedShareViewerActive || sharedFolder,
+  )
   return (
-    <header className="app-header">
+    <header
+      className={viewingShare ? 'app-header app-header--share' : 'app-header'}
+    >
+      <div className="app-header-score">{scoreControls}</div>
       <ShareBanner syncedShare={syncedShare} importDisabled={isLoadingCloud} />
       <div className="app-header-actions">
         {sharedFolder && <SharedFolderSwitcher viewer={sharedFolder} />}

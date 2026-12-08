@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test'
 import { rectVariantSelector } from '../../../src/dataAttributes'
+import { togglePart } from '../../partMenuHelpers'
 import { previewTarget } from '../../previewTargets'
 import { stableBoundingBox } from '../../rangeSelectHelpers'
 import { Given, Then, When } from './fixtures'
@@ -91,10 +92,7 @@ Given(
 When(
   'I hide the Harmony part, as seen in playback cursor rest collapse',
   async ({ page }) => {
-    const harmonyPill = page.locator('.part-toggle-pill').filter({
-      has: page.locator('.part-toggle-abbr', { hasText: /^H$/ }),
-    })
-    await harmonyPill.locator('.part-toggle-segment--eye').click()
+    await togglePart(page, 'Show', 'H')
     // Give the debounced render round-trip time to catch up with the new
     // enabledTracks (and re-collapse the now-all-rest measures) before
     // asserting on the merged bar.

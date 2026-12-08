@@ -39,10 +39,11 @@ export function ExportMenuButton({
           <button
             type="button"
             className="preview-export-btn"
+            aria-label={label}
             disabled={disabled}
           >
             {icon}
-            {label}
+            <span className="header-action-label">{label}</span>
             <ChevronDownIcon className="export-menu-caret" aria-hidden="true" />
           </button>
         </ResponsiveMenu.Trigger>
