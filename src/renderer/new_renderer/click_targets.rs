@@ -198,37 +198,37 @@ fn render_lyric_label_click_target(
 }
 
 /// Playback uses the same rectangle as lyric selection, drawn under the glyph.
-pub(super) fn render_lyric_playback_target(elem: &AbsoluteElement) -> Option<SvgElement> {
-    let AbsoluteContent::LyricClickTarget {
-        width,
-        height,
-        playback_note: Some(note),
-        ..
-    } = &elem.content
-    else {
-        return None;
+pub(super) fn render_lyric_playback_targets(
+    elem: &AbsoluteElement,
+) -> impl Iterator<Item = SvgElement> + '_ {
+    let target = match &elem.content {
+        AbsoluteContent::LyricClickTarget {
+            width,
+            height,
+            playback_notes,
+            ..
+        } => Some((*width, *height, playback_notes)),
+        _ => None,
     };
-    let child = SvgElement {
-        x: elem.x,
-        y: elem.y,
-        variant: Some(SvgVariant::Lyric),
-        kind: SvgKind::PlaybackCursorRect {
-            width: *width,
-            height: *height,
-        },
-    };
-    Some(SvgElement {
-        x: elem.x,
-        y: elem.y,
-        variant: None,
-        kind: SvgKind::Group {
-            children: vec![child],
-            tag: Some(Tag::PlaybackLyric {
-                source_part_index: note.source_part_index,
-                note_id: note.note_id,
-                sequence_entry_index: note.sequence_entry_index,
-            }),
-        },
+    target.into_iter().flat_map(move |(width, height, notes)| {
+        notes.iter().map(move |note| SvgElement {
+            x: elem.x,
+            y: elem.y,
+            variant: None,
+            kind: SvgKind::Group {
+                children: vec![SvgElement {
+                    x: elem.x,
+                    y: elem.y,
+                    variant: Some(SvgVariant::Lyric),
+                    kind: SvgKind::PlaybackCursorRect { width, height },
+                }],
+                tag: Some(Tag::PlaybackLyric {
+                    source_part_index: note.source_part_index,
+                    note_id: note.note_id,
+                    sequence_entry_index: note.sequence_entry_index,
+                }),
+            },
+        })
     })
 }
 

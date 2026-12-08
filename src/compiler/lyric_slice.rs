@@ -38,10 +38,12 @@ pub(super) fn compile_lyrics_slice(
                         },
                         ruby: lyric_reading(syllable, input.show_pinyin),
                         note_id: placed.note_id(input.next_note_id),
-                        playback_note: match placed.anchor {
+                        playback_notes: match placed.anchor {
                             SyllableAnchor::Chord { event_index } => playback_note_at(event_index),
                             SyllableAnchor::Floating { .. } => None,
-                        },
+                        }
+                        .into_iter()
+                        .collect(),
                     },
                     note_id: None,
                 })
@@ -58,10 +60,7 @@ pub(super) fn compile_lyrics_slice(
                     text: syllable.text.clone(),
                     ruby: lyric_reading(syllable, input.show_pinyin),
                     note_id: input.next_note_id + slot.event_index,
-                    playback_note: input.lyric_playback_note.map(|note| PlaybackNote {
-                        note_id: note.note_id + slot.event_index,
-                        ..note
-                    }),
+                    playback_notes: playback_note_at(slot.event_index).into_iter().collect(),
                 },
                 note_id: None,
             })

@@ -123,7 +123,7 @@ fn lyric_verse_row() -> MeasureRow {
             ColumnElement {
                 column: 0,
                 content: ElementContent::Lyric {
-                    playback_note: None,
+                    playback_notes: Vec::new(),
                     text: "Hoo".to_string(),
                     ruby: None,
                     note_id: 0,
@@ -133,7 +133,7 @@ fn lyric_verse_row() -> MeasureRow {
             ColumnElement {
                 column: 2,
                 content: ElementContent::Lyric {
-                    playback_note: None,
+                    playback_notes: Vec::new(),
                     text: "ray".to_string(),
                     ruby: None,
                     note_id: 1,

@@ -237,7 +237,7 @@ pub(super) fn resolve_lyric_click_target(
         x: target_x,
         y: *target_y,
         content: AbsoluteContent::LyricClickTarget {
-            playback_note: target.playback_note,
+            playback_notes: target.playback_notes.clone(),
             width: target_width,
             height: row.height_pt,
             source_part_index: target.source_part_index,
