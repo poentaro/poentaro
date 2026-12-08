@@ -13,7 +13,8 @@ Feature: Sequence jump toolbar play
   Scenario: Playback controls stay reachable in a narrow fullscreen preview
     Given a 320px viewport for preview playback
     And a sequence-test source "A, B, B" is loaded with the disk cache workaround
-    When I select the first sequence toolbar entry
+    When I expand the sequence toolbar if collapsed
+    And I select the first sequence toolbar entry
     And I enter fullscreen preview
     Then all playback controls fit in the preview toolbar
     When I toggle the metronome in the preview toolbar
