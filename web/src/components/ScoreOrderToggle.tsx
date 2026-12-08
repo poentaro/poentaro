@@ -17,7 +17,7 @@ function ScoreOrderLabel({ label, icon }: (typeof ORDERS)[ScoreOrder]) {
       <span className="notation-toggle-icon" aria-hidden="true">
         {icon}
       </span>
-      {label}
+      <span className="preview-toolbar-label">{label}</span>
     </>
   )
 }

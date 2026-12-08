@@ -25,7 +25,7 @@ function OptionLabel({ icon, label }: { icon: ReactNode; label: string }) {
       <span className="notation-toggle-icon" aria-hidden="true">
         {icon}
       </span>
-      {label}
+      <span className="preview-toolbar-label">{label}</span>
     </>
   )
 }

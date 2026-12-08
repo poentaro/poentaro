@@ -181,3 +181,38 @@
   opacity: 0.5;
   pointer-events: none;
 }
+
+.preview-export-btn .preview-toolbar-mobile-icon {
+  display: none;
+}
+
+@media (max-width: 768px) {
+  .preview-toolbar,
+  .preview-playback-controls,
+  .preview-view-controls {
+    flex-wrap: nowrap;
+    gap: 0.25rem;
+  }
+
+  .preview-toolbar {
+    padding-inline: 0.25rem;
+  }
+
+  .preview-toolbar .preview-export-btn {
+    justify-content: center;
+    gap: 0.125rem;
+    width: 2.125rem;
+    height: 2.25rem;
+    padding: 0;
+  }
+
+  .preview-toolbar .preview-toolbar-label,
+  .preview-toolbar .preview-toolbar-desktop-icon,
+  .preview-toolbar .export-menu-caret {
+    display: none;
+  }
+
+  .preview-toolbar .preview-toolbar-mobile-icon {
+    display: block;
+  }
+}

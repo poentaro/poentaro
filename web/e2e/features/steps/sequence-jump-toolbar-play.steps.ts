@@ -123,6 +123,20 @@ Then('all playback controls fit in the preview toolbar', async ({ page }) => {
     await expect(button).toBeInViewport({ ratio: 1 })
     await expect(page.locator('.app-header').getByTestId(id)).toHaveCount(0)
   }
+  const buttons = toolbar.getByRole('button')
+  await expect(buttons).toHaveCount(8)
+  for (const button of await buttons.all()) {
+    await expect(button).toBeInViewport({ ratio: 1 })
+  }
+  const rows = await buttons.evaluateAll((elements) =>
+    Array.from(
+      new Set(elements.map((element) => element.getBoundingClientRect().top)),
+    ),
+  )
+  expect(rows).toHaveLength(1)
+  for (const label of await toolbar.locator('.preview-toolbar-label').all()) {
+    await expect(label).toBeHidden()
+  }
   expect(
     await toolbar.evaluate((element) => element.scrollWidth),
   ).toBeLessThanOrEqual(

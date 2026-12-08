@@ -77,7 +77,7 @@ export function PlayMeasureButton({
           aria-label={label ? `Pause ${label}` : 'Pause playback'}
         >
           <PauseIcon className="play-btn-icon" />
-          {label ? ` ${label}` : null}
+          {label && <span className="preview-toolbar-label">{label}</span>}
         </button>
         <Tooltip shortcutLabel={shortcutLabel} text="Pause playback" />
       </div>
@@ -105,7 +105,7 @@ export function PlayMeasureButton({
         ) : (
           <>
             <PlayIcon className="play-btn-icon" />
-            {label !== null ? ` ${label}` : null}
+            {label && <span className="preview-toolbar-label">{label}</span>}
           </>
         )}
       </button>
