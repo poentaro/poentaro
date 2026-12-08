@@ -139,7 +139,7 @@ export function useAppController() {
     measureSpans,
     noteSpans,
     lyricSpans,
-    measureAudioPlaying,
+    measurePlaybackMode,
     measureAudioGenerating,
     selectedMeasureRange,
     playSelectedMeasures,
@@ -252,7 +252,7 @@ export function useAppController() {
   )
 
   useKeyboardShortcuts({
-    measureAudioPlaying,
+    measureAudioPlaying: measurePlaybackMode !== null,
     measureAudioGenerating,
     soundfontReady,
     selectedMeasureRange,
@@ -273,7 +273,7 @@ export function useAppController() {
     measureSpans,
     noteSpans,
     lyricSpans,
-    measureAudioPlaying,
+    measurePlaybackMode,
     measureAudioGenerating,
     selectedMeasureRange,
     playSelectedMeasures,

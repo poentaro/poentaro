@@ -6,6 +6,8 @@ import type { NoteCell } from '../utils/noteSpanSelection'
 import type { WorkerRequest } from '../worker/poentaro.worker'
 import type { SelectedSequenceRange } from './useSequenceNavigation'
 
+export type MeasurePlaybackMode = 'selection' | 'sequence' | 'all'
+
 interface UseMeasureAudioPlaybackParams {
   workerRef: RefObject<Worker | null>
   sourceRef: RefObject<string>
@@ -48,7 +50,9 @@ export function useMeasureAudioPlayback({
   sequenceEntryCount,
 }: UseMeasureAudioPlaybackParams) {
   const [measureAudioGenerating, setMeasureAudioGenerating] = useState(false)
-  const [measureAudioPlaying, setMeasureAudioPlaying] = useState(false)
+  const [measurePlaybackMode, setMeasurePlaybackMode] =
+    useState<MeasurePlaybackMode | null>(null)
+  const requestedPlaybackModeRef = useRef<MeasurePlaybackMode>('selection')
   const [measureAudioNoteTimings, setMeasureAudioNoteTimings] = useState<
     NoteTiming[]
   >([])
@@ -83,7 +87,9 @@ export function useMeasureAudioPlayback({
       setMeasureAudioNoteTimings(playingDraftRef.current ? [] : nextNoteTimings)
       setMeasureAudioCountIn(countInSeconds)
       setPitchInputPlayback(undefined)
+      setMeasurePlaybackMode(null)
       if (next) {
+        const mode = requestedPlaybackModeRef.current
         const audio = new Audio(next)
         currentMeasureAudioRef.current = audio
         setMeasureAudioElement(audio)
@@ -94,16 +100,16 @@ export function useMeasureAudioPlayback({
           currentMeasureAudioRef.current = null
           setMeasureAudioElement(null)
           setPitchInputPlayback(undefined)
-          setMeasureAudioPlaying(false)
+          setMeasurePlaybackMode(null)
         }
         audio.addEventListener('play', () => {
           if (currentMeasureAudioRef.current === audio)
-            setMeasureAudioPlaying(true)
+            setMeasurePlaybackMode(mode)
         })
         audio.addEventListener('ended', finish)
         audio.addEventListener('pause', () => {
           if (currentMeasureAudioRef.current === audio)
-            setMeasureAudioPlaying(false)
+            setMeasurePlaybackMode(null)
         })
         audio.play().catch(finish)
       } else {
@@ -122,12 +128,13 @@ export function useMeasureAudioPlayback({
       currentMeasureAudioRef.current = null
     }
     setMeasureAudioElement(null)
-    setMeasureAudioPlaying(false)
+    setMeasurePlaybackMode(null)
   }, [])
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: workerRef/sourceRef/enabledTracksRef are stable refs passed in as params
   const playMeasureRange = useCallback(
     (
+      mode: MeasurePlaybackMode,
       startMeasureIndex: number,
       endMeasureIndex: number,
       extendToLastOccurrence: boolean,
@@ -152,6 +159,7 @@ export function useMeasureAudioPlayback({
       if (!worker) return
       const id = ++measureAudioRequestIdRef.current
       latestMeasureAudioIdRef.current = id
+      requestedPlaybackModeRef.current = mode
       setMeasureAudioGenerating(true)
       playingDraftRef.current = draft !== undefined
       worker.postMessage({
@@ -195,6 +203,7 @@ export function useMeasureAudioPlayback({
       )
         return false
       playMeasureRange(
+        'selection',
         entry.start,
         entry.end,
         false,
@@ -227,6 +236,7 @@ export function useMeasureAudioPlayback({
     // `measureRangeSelectedPartNames`'s doc comment in
     // `useMeasureRangeSelection.ts`).
     playMeasureRange(
+      'selection',
       selectedMeasureRange.start,
       selectedMeasureRange.end,
       false,
@@ -251,6 +261,7 @@ export function useMeasureAudioPlayback({
     // always resolves to the first occurrence regardless of which one was
     // actually selected.
     playMeasureRange(
+      'sequence',
       range.start,
       range.end,
       false,
@@ -270,6 +281,7 @@ export function useMeasureAudioPlayback({
   const playAll = useCallback(() => {
     if (totalMeasures === 0) return
     playMeasureRange(
+      'all',
       0,
       totalMeasures - 1,
       true,
@@ -302,6 +314,7 @@ export function useMeasureAudioPlayback({
       )
         return
       playMeasureRange(
+        'selection',
         minMeasureIndex,
         maxMeasureIndex,
         false,
@@ -322,6 +335,7 @@ export function useMeasureAudioPlayback({
       const tracks =
         draft && visible ? [...new Set([...visible, draft.part])] : visible
       playMeasureRange(
+        'selection',
         start,
         end,
         false,
@@ -343,13 +357,12 @@ export function useMeasureAudioPlayback({
     measureAudioCountIn,
     measureAudioGenerating,
     setMeasureAudioGenerating,
-    measureAudioPlaying,
+    measurePlaybackMode,
     measureAudioNoteTimings,
     pitchInputPlayback,
     measureAudioElement,
     setNextMeasureWavUrl,
     stopMeasurePlayback,
-    playMeasureRange,
     playSelectedMeasures,
     playFromCurrentMeasure,
     playNoteSelection,

@@ -7,4 +7,5 @@ Feature: Play measure audio playback
     And the play-measure button becomes enabled once the soundfont loads
     When I click the play-measure button
     Then the play-measure button shows the playing state
+    And the preview toolbar shows exactly one pause button
     And the play-measure button eventually stops showing the playing state

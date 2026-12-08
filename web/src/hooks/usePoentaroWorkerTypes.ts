@@ -22,6 +22,7 @@ import type {
 } from '../types'
 import type { NoteCell } from '../utils/noteSpanSelection'
 import type { StaffRenderResult } from '../worker/messages'
+import type { MeasurePlaybackMode } from './useMeasureAudioPlayback'
 import type { PreviewLayout } from './usePreviewLayout'
 import type { StaffNotation } from './useStaffNotation'
 
@@ -137,7 +138,7 @@ export interface PoentaroWorkerState {
   generateFullAudio: () => void
   selectedMeasureRange: MeasureSelection | null
   measureAudioGenerating: boolean
-  measureAudioPlaying: boolean
+  measurePlaybackMode: MeasurePlaybackMode | null
   /** Elapsed-seconds start/end of every sounding note/rest for the selected range's audio, keyed by `(source_part_index, note_id)`. */
   measureAudioNoteTimings: NoteTiming[]
   pitchInputPlayback: PitchInputPlayback | undefined

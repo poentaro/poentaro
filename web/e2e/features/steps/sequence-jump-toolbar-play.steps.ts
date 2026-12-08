@@ -45,6 +45,14 @@ Given(
   },
 )
 
+When('I expand the sequence toolbar if collapsed', async ({ page }) => {
+  const toggle = page.getByRole('button', { name: 'Sequence', exact: true })
+  await expect(toggle).toBeVisible()
+  if ((await toggle.getAttribute('aria-expanded')) === 'false') {
+    await toggle.click()
+  }
+})
+
 When('I select the first sequence toolbar entry', async ({ page }) => {
   const buttons = page
     .getByRole('toolbar', { name: 'Sequence' })

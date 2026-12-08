@@ -43,7 +43,7 @@ export function AppWorkspace(props: AppWorkspaceProps) {
     setEditPartsOpen,
     setEditMetadataOpen,
     forceSave,
-    measureAudioPlaying,
+    measurePlaybackMode,
     stopMeasurePlayback,
     selectedMeasureRange,
     measureAudioGenerating,
@@ -219,7 +219,7 @@ export function AppWorkspace(props: AppWorkspaceProps) {
                   onEditMetadataClick={() => setEditMetadataOpen(true)}
                   onForceSave={forceSave}
                   onPlayMeasure={
-                    measureAudioPlaying
+                    measurePlaybackMode !== null
                       ? stopMeasurePlayback
                       : !measureAudioGenerating && soundfontReady
                         ? notePlaybackSelectionActive
