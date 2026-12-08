@@ -182,6 +182,29 @@
   pointer-events: none;
 }
 
+/* Keep the score stationary when selecting notes changes the label or
+   starting playback swaps a button's contents for a spinner. */
+.preview-playback-controls .play-measure-btn {
+  width: 8rem;
+}
+
+.preview-playback-controls .play-from-measure-btn {
+  width: 2.125rem;
+}
+
+.preview-playback-controls .play-all-btn {
+  width: 3.75rem;
+}
+
+.preview-playback-controls .preview-export-btn {
+  justify-content: center;
+}
+
+.play-measure-btn .preview-toolbar-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 .preview-export-btn .preview-toolbar-mobile-icon {
   display: none;
 }
