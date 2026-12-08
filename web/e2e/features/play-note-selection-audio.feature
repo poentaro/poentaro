@@ -9,4 +9,5 @@ Feature: Play note-selection audio playback
     And the play-selection button becomes enabled once the soundfont loads
     When I click the play-selection button
     Then the play-selection button shows the playing state while still labeled Selection
+    And the preview toolbar shows exactly one pause button
     And the play-selection button eventually stops showing the playing state

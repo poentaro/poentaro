@@ -7,4 +7,5 @@ Feature: Play All audio playback
     And the Play All button becomes enabled once the soundfont loads
     When I click the Play All button
     Then the Play All button shows the playing state
+    And the preview toolbar shows exactly one pause button
     And the Play All button eventually stops showing the playing state

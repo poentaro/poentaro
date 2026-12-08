@@ -20,7 +20,7 @@ type PreviewToolbarProps = Pick<
   | 'playAll'
   | 'metronomeEnabled'
   | 'onMetronomeEnabledChange'
-  | 'measureAudioPlaying'
+  | 'measurePlaybackMode'
   | 'stopMeasurePlayback'
   | 'selectedMeasureRange'
   | 'measureAudioGenerating'
@@ -39,7 +39,7 @@ export function PreviewToolbar({
   playAll,
   metronomeEnabled,
   onMetronomeEnabledChange,
-  measureAudioPlaying,
+  measurePlaybackMode,
   stopMeasurePlayback,
   selectedMeasureRange,
   measureAudioGenerating,
@@ -51,7 +51,8 @@ export function PreviewToolbar({
   previewLayout,
 }: PreviewToolbarProps) {
   const { fullscreen, setFullscreen } = previewLayout
-  const playbackDisabled = measureAudioGenerating || !soundfontReady
+  const playbackDisabled =
+    measureAudioGenerating || !soundfontReady || measurePlaybackMode !== null
   return (
     <div role="toolbar" aria-label="Preview" className="preview-toolbar">
       {audioAvailable && (
@@ -59,7 +60,7 @@ export function PreviewToolbar({
           <MetronomeToggleButton
             className="preview-export-btn notation-toggle-trigger"
             enabled={metronomeEnabled}
-            disabled={playbackDisabled || measureAudioPlaying}
+            disabled={playbackDisabled}
             onChange={onMetronomeEnabledChange}
           />
           <PlayMeasureButton
@@ -68,7 +69,7 @@ export function PreviewToolbar({
               playbackDisabled
             }
             loading={measureAudioGenerating}
-            playing={measureAudioPlaying}
+            playing={measurePlaybackMode === 'selection'}
             measureRange={selectedMeasureRange}
             noteSelectionActive={notePlaybackSelectionActive}
             onClick={
@@ -82,7 +83,7 @@ export function PreviewToolbar({
           <PlayFromCurrentMeasureButton
             disabled={selectedSequenceRange === null || playbackDisabled}
             loading={measureAudioGenerating}
-            playing={measureAudioPlaying}
+            playing={measurePlaybackMode === 'sequence'}
             currentMeasure={selectedSequenceRange?.start ?? null}
             onClick={playFromCurrentMeasure}
             onPause={stopMeasurePlayback}
@@ -91,7 +92,7 @@ export function PreviewToolbar({
           <PlayAllButton
             disabled={playbackDisabled}
             loading={measureAudioGenerating}
-            playing={measureAudioPlaying}
+            playing={measurePlaybackMode === 'all'}
             onClick={playAll}
             onPause={stopMeasurePlayback}
           />

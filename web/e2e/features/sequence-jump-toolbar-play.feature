@@ -7,6 +7,7 @@ Feature: Sequence jump toolbar play
     And the play-from-current-measure button becomes enabled once the soundfont loads
     When I click the play-from-current-measure button
     Then the play-from-current-measure button shows the playing state
+    And the preview toolbar shows exactly one pause button
     And the play-from-current-measure button eventually stops showing the playing state
 
   Scenario: Playback controls stay reachable in a narrow fullscreen preview
@@ -20,3 +21,4 @@ Feature: Sequence jump toolbar play
     And the play-from-current-measure button becomes enabled once the soundfont loads
     When I click the play-from-current-measure button
     Then the play-from-current-measure button shows the playing state
+    And the preview toolbar shows exactly one pause button

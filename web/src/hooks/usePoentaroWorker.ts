@@ -133,7 +133,7 @@ export function usePoentaroWorker(
     generateFullAudio: actions.generateFullAudio,
     selectedMeasureRange,
     measureAudioGenerating: actions.measureAudioGenerating,
-    measureAudioPlaying: actions.measureAudioPlaying,
+    measurePlaybackMode: actions.measurePlaybackMode,
     measureAudioNoteTimings: actions.measureAudioNoteTimings,
     pitchInputPlayback: actions.pitchInputPlayback,
     measureAudioElement: actions.measureAudioElement,

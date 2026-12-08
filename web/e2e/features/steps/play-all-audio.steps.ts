@@ -84,3 +84,8 @@ Then(
     })
   },
 )
+
+Then('the preview toolbar shows exactly one pause button', async ({ page }) => {
+  const toolbar = page.getByRole('toolbar', { name: 'Preview', exact: true })
+  await expect(toolbar.getByRole('button', { name: /^Pause / })).toHaveCount(1)
+})
