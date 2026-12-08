@@ -1,5 +1,6 @@
 import { expect } from '@playwright/test'
-import { rectVariantSelector, tagSelector } from '../../../src/dataAttributes'
+import { tagSelector } from '../../../src/dataAttributes'
+import { previewTarget } from '../../previewTargets'
 import { clickThenStableClick } from '../../rangeSelectHelpers'
 import { Given, Then, When } from './fixtures'
 
@@ -56,11 +57,9 @@ const source = [
 // note — filter to the click-target rect's own group, mirroring
 // `note-range-select-crosses-part.steps.ts`'s `noteGroup` convention.
 function noteInPart(page: import('@playwright/test').Page, partIndex: number) {
-  return page
-    .locator(tagSelector('note', { sourcePartIndex: partIndex }))
-    .filter({
-      has: page.locator(rectVariantSelector('note-click-target')),
-    })
+  return previewTarget(page, 'note-click-target', {
+    sourcePartIndex: partIndex,
+  })
 }
 
 function partLabelInSystem(
@@ -68,12 +67,10 @@ function partLabelInSystem(
   partIndex: number,
   measureIndexStart: number,
 ) {
-  return page.locator(
-    tagSelector('part-label', {
-      sourcePartIndex: partIndex,
-      measureIndexStart,
-    }),
-  )
+  return previewTarget(page, 'part-label-click-target', {
+    sourcePartIndex: partIndex,
+    measureIndexStart,
+  })
 }
 
 function lyricLabelInSystem(
@@ -81,12 +78,10 @@ function lyricLabelInSystem(
   partIndex: number,
   measureIndexStart: number,
 ) {
-  return page.locator(
-    tagSelector('lyric-label', {
-      sourcePartIndex: partIndex,
-      measureIndexStart,
-    }),
-  )
+  return previewTarget(page, 'lyric-label-click-target', {
+    sourcePartIndex: partIndex,
+    measureIndexStart,
+  })
 }
 
 Given(
@@ -111,19 +106,16 @@ Given(
     await page.waitForSelector('[data-testid="play-measure-button"]', {
       timeout: 15_000,
     })
-    await expect(noteInPart(page, 0)).toHaveCount(3, { timeout: 10_000 })
-    await expect(noteInPart(page, 1)).toHaveCount(3, { timeout: 10_000 })
-    await page.waitForSelector(
-      tagSelector('part-label', { sourcePartIndex: 0, measureIndexStart: 0 }),
-      { timeout: 10_000 },
-    )
-    await page.waitForSelector(
-      tagSelector('lyric-label', {
-        sourcePartIndex: 2,
-        measureIndexStart: 1,
-      }),
-      { timeout: 10_000 },
-    )
+    await noteInPart(page, 0).toHaveCount(3, { timeout: 10_000 })
+    await noteInPart(page, 1).toHaveCount(3, { timeout: 10_000 })
+    await previewTarget(page, 'part-label-click-target', {
+      sourcePartIndex: 0,
+      measureIndexStart: 0,
+    }).waitFor({ timeout: 10_000 })
+    await previewTarget(page, 'lyric-label-click-target', {
+      sourcePartIndex: 2,
+      measureIndexStart: 1,
+    }).waitFor({ timeout: 10_000 })
     await page.evaluate(() => document.fonts.ready)
     await page.waitForTimeout(200)
   },
@@ -134,8 +126,8 @@ When(
   async ({ page }) => {
     const fromLabel = partLabelInSystem(page, 0, 0)
     const toLabel = lyricLabelInSystem(page, 2, 1)
-    await expect(fromLabel).toBeVisible({ timeout: 5_000 })
-    await expect(toLabel).toBeVisible({ timeout: 5_000 })
+    await fromLabel.waitFor({ timeout: 5_000 })
+    await toLabel.waitFor({ timeout: 5_000 })
 
     await clickThenStableClick(page, fromLabel, toLabel)
   },
@@ -171,10 +163,9 @@ Then(
   'no note in measure 2 is range-selected, as seen in partlabel lyriclabel range select',
   async ({ page }) => {
     for (const partIndex of [0, 1]) {
-      await expect(noteInPart(page, partIndex).nth(2)).not.toHaveAttribute(
-        'data-note-range-selected',
-        '',
-      )
+      await noteInPart(page, partIndex)
+        .nth(2)
+        .expectLit('data-note-range-selected', false)
     }
   },
 )

@@ -1,5 +1,6 @@
 import { expect } from '@playwright/test'
 import { tagSelector } from '../../../src/dataAttributes'
+import { previewTarget } from '../../previewTargets'
 import {
   clickAndClickSelect,
   stableBoundingBox,
@@ -43,9 +44,10 @@ function partLabelInSystem(
   page: import('@playwright/test').Page,
   measureIndexStart: number,
 ) {
-  return page.locator(
-    tagSelector('part-label', { sourcePartIndex: 0, measureIndexStart }),
-  )
+  return previewTarget(page, 'part-label-click-target', {
+    sourcePartIndex: 0,
+    measureIndexStart,
+  })
 }
 
 Given(
@@ -72,14 +74,14 @@ Given(
     })
     // System 0's Melody label sits at measure-index-start 0, system 1's at
     // measure-index-start 1 — see `partLabelInSystem`.
-    await page.waitForSelector(
-      tagSelector('part-label', { sourcePartIndex: 0, measureIndexStart: 0 }),
-      { timeout: 10_000 },
-    )
-    await page.waitForSelector(
-      tagSelector('part-label', { sourcePartIndex: 0, measureIndexStart: 1 }),
-      { timeout: 10_000 },
-    )
+    await previewTarget(page, 'part-label-click-target', {
+      sourcePartIndex: 0,
+      measureIndexStart: 0,
+    }).waitFor({ timeout: 10_000 })
+    await previewTarget(page, 'part-label-click-target', {
+      sourcePartIndex: 0,
+      measureIndexStart: 1,
+    }).waitFor({ timeout: 10_000 })
   },
 )
 
@@ -88,8 +90,8 @@ When(
   async ({ page }) => {
     const fromLabel = partLabelInSystem(page, 0)
     const toLabel = partLabelInSystem(page, 1)
-    await expect(fromLabel).toBeVisible({ timeout: 5_000 })
-    await expect(toLabel).toBeVisible({ timeout: 5_000 })
+    await fromLabel.waitFor({ timeout: 5_000 })
+    await toLabel.waitFor({ timeout: 5_000 })
 
     const fromBox = await stableBoundingBox(fromLabel)
     const toBox = await stableBoundingBox(toLabel)

@@ -1,6 +1,10 @@
 import { expect } from '@playwright/test'
-import { rectVariantSelector, tagSelector } from '../../../src/dataAttributes'
+import {
+  DATA_RANGE_ACTIVE_FLAG,
+  tagSelector,
+} from '../../../src/dataAttributes'
 import { focusEditor } from '../../fileSwitcherHelpers'
+import { previewTarget } from '../../previewTargets'
 import {
   clickAndClickSelect,
   stableBoundingBox,
@@ -61,11 +65,15 @@ async function primeMeasureSpans(page: import('@playwright/test').Page) {
 }
 
 function melodyLabel(page: import('@playwright/test').Page) {
-  return page.locator(tagSelector('part-label', { sourcePartIndex: 0 })).first()
+  return previewTarget(page, 'part-label-click-target', {
+    sourcePartIndex: 0,
+  }).first()
 }
 
 function harmonyLabel(page: import('@playwright/test').Page) {
-  return page.locator(tagSelector('part-label', { sourcePartIndex: 1 })).first()
+  return previewTarget(page, 'part-label-click-target', {
+    sourcePartIndex: 1,
+  }).first()
 }
 
 Given('the two-part click-test fixture is loaded', async ({ page }) => {
@@ -169,7 +177,7 @@ Given(
 
 When('I plain-click the Melody part label', async ({ page }) => {
   const label = melodyLabel(page)
-  await expect(label).toBeVisible({ timeout: 5_000 })
+  await label.waitFor({ timeout: 5_000 })
   const box = await stableBoundingBox(label)
   if (!box) throw new Error('Could not get bounding box for the Melody label.')
 
@@ -184,8 +192,8 @@ When(
   async ({ page }) => {
     const melody = melodyLabel(page)
     const harmony = harmonyLabel(page)
-    await expect(melody).toBeVisible({ timeout: 5_000 })
-    await expect(harmony).toBeVisible({ timeout: 5_000 })
+    await melody.waitFor({ timeout: 5_000 })
+    await harmony.waitFor({ timeout: 5_000 })
 
     const melodyBox = await stableBoundingBox(melody)
     const harmonyBox = await stableBoundingBox(harmony)
@@ -295,56 +303,40 @@ Then('the play button shows {string}', async ({ page }, text: string) => {
 Then(
   "the Melody label's click-target rect is marked range-active",
   async ({ page }) => {
-    await expect(
-      melodyLabel(page).locator(rectVariantSelector('part-label-click-target')),
-    ).toHaveAttribute('data-part-label-range-active', '')
+    await melodyLabel(page).expectLit('data-part-label-range-active')
   },
 )
 
 Then(
   "the Melody label's click-target rect is not marked range-active",
   async ({ page }) => {
-    await expect(
-      melodyLabel(page).locator(rectVariantSelector('part-label-click-target')),
-    ).not.toHaveAttribute('data-part-label-range-active', '')
+    await melodyLabel(page).expectLit('data-part-label-range-active', false)
   },
 )
 
 Then(
   "the Harmony label's click-target rect is marked range-active",
   async ({ page }) => {
-    await expect(
-      harmonyLabel(page).locator(
-        rectVariantSelector('part-label-click-target'),
-      ),
-    ).toHaveAttribute('data-part-label-range-active', '')
+    await harmonyLabel(page).expectLit('data-part-label-range-active')
   },
 )
 
 Then(
   "the Harmony label's click-target rect is not marked range-active",
   async ({ page }) => {
-    await expect(
-      harmonyLabel(page).locator(
-        rectVariantSelector('part-label-click-target'),
-      ),
-    ).not.toHaveAttribute('data-part-label-range-active', '')
+    await harmonyLabel(page).expectLit('data-part-label-range-active', false)
   },
 )
 
 Then(
   "the part label's click-target rect does not vertically overlap the lyric label's click-target rect",
   async ({ page }) => {
-    const partLabelRect = page
-      .locator(
-        `${tagSelector('part-label', { sourcePartIndex: 0 })} ${rectVariantSelector('part-label-click-target')}`,
-      )
-      .first()
-    const lyricLabelRect = page
-      .locator(
-        `${tagSelector('lyric-label', { sourcePartIndex: 1 })} ${rectVariantSelector('lyric-label-click-target')}`,
-      )
-      .first()
+    const partLabelRect = previewTarget(page, 'part-label-click-target', {
+      sourcePartIndex: 0,
+    }).first()
+    const lyricLabelRect = previewTarget(page, 'lyric-label-click-target', {
+      sourcePartIndex: 1,
+    }).first()
     const partBox = await stableBoundingBox(partLabelRect)
     const lyricBox = await stableBoundingBox(lyricLabelRect)
     if (!partBox || !lyricBox) {
@@ -361,9 +353,7 @@ let hoveredFill = ''
 Then(
   "the Melody label's click-target rect has a visible hover fill",
   async ({ page }) => {
-    const melodyRect = melodyLabel(page).locator(
-      rectVariantSelector('part-label-click-target'),
-    )
+    const melodyRect = melodyLabel(page).lit('data-hovered')
     hoveredFill = await melodyRect.evaluate((el) => getComputedStyle(el).fill)
     expect(hoveredFill).not.toBe('none')
     expect(hoveredFill).not.toMatch(/^rgba\(0, ?0, ?0, ?0\)$/)
@@ -373,9 +363,12 @@ Then(
 Then(
   "the Melody label's click-target rect keeps the same hover fill while the second click is pending",
   async ({ page }) => {
-    const melodyRect = melodyLabel(page).locator(
-      rectVariantSelector('part-label-click-target'),
-    )
+    // While the second click is pending the anchored label is drawn as
+    // range-active, in the same fill as hover.
+    const melodyRect = melodyLabel(page)
+      .lit('data-hovered')
+      .or(melodyLabel(page).lit(DATA_RANGE_ACTIVE_FLAG.partLabel))
+      .first()
     const fillWhilePending = await melodyRect.evaluate(
       (el) => getComputedStyle(el).fill,
     )

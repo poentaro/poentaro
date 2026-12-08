@@ -1,6 +1,6 @@
 import { expect } from '@playwright/test'
-import { tagSelector } from '../../../src/dataAttributes'
 import { focusEditor } from '../../fileSwitcherHelpers'
+import { previewTarget } from '../../previewTargets'
 import { stableBoundingBox } from '../../rangeSelectHelpers'
 import { Given, Then, When } from './fixtures'
 
@@ -63,12 +63,10 @@ function partLabel(
   partIndex: number,
   measureIndexStart: number,
 ) {
-  return page.locator(
-    tagSelector('part-label', {
-      sourcePartIndex: partIndex,
-      measureIndexStart,
-    }),
-  )
+  return previewTarget(page, 'part-label-click-target', {
+    sourcePartIndex: partIndex,
+    measureIndexStart,
+  })
 }
 
 async function clickLabel(
@@ -77,7 +75,7 @@ async function clickLabel(
   measureIndexStart: number,
 ) {
   const label = partLabel(page, partIndex, measureIndexStart)
-  await expect(label).toBeVisible({ timeout: 5_000 })
+  await label.waitFor({ timeout: 5_000 })
   const box = await stableBoundingBox(label)
   if (!box) throw new Error('Could not get bounding box for the part label.')
 
@@ -107,12 +105,11 @@ Given('the part-label copy-paste fixture is loaded', async ({ page }) => {
   await page.waitForSelector('[data-testid="play-measure-button"]', {
     timeout: 15_000,
   })
-  await page.waitForSelector(
-    tagSelector('part-label', { sourcePartIndex: 0 }),
-    {
-      timeout: 10_000,
-    },
-  )
+  await previewTarget(page, 'part-label-click-target', {
+    sourcePartIndex: 0,
+  }).waitFor({
+    timeout: 10_000,
+  })
   await primeMeasureSpans(page)
 })
 

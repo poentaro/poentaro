@@ -1,6 +1,6 @@
 import { expect } from '@playwright/test'
-import { tagSelector } from '../../../src/dataAttributes'
 import { waitForAssetLoadingBannerGone } from '../../assetLoadingHelpers'
+import { previewTarget } from '../../previewTargets'
 import { Given, Then, When } from './fixtures'
 
 // Padded with filler measures so "Intro" and "C" can't both fit in one
@@ -36,7 +36,7 @@ function sequenceToolbarButtons(page: import('@playwright/test').Page) {
 }
 
 function lastMeasure(page: import('@playwright/test').Page) {
-  return page.locator(tagSelector('measure')).last()
+  return previewTarget(page, 'measure-click-target').last()
 }
 
 Given(
@@ -70,14 +70,14 @@ When(
     await page.getByRole('menuitem', { name: 'Written', exact: true }).click()
     // "C" is the last written measure (index 61): "Intro" (index 0) plus 60
     // filler measures (indices 1-60).
-    await expect(page.locator(tagSelector('measure'))).toHaveCount(62, {
+    await previewTarget(page, 'measure-click-target').toHaveCount(62, {
       timeout: 15_000,
     })
   },
 )
 
 Then('the last measure is not in the preview viewport', async ({ page }) => {
-  await expect(lastMeasure(page)).not.toBeInViewport()
+  await lastMeasure(page).expectInViewport(false)
 })
 
 When(
@@ -100,5 +100,5 @@ When(
 )
 
 Then('the last measure scrolls into the preview viewport', async ({ page }) => {
-  await expect(lastMeasure(page)).toBeInViewport({ timeout: 3_000 })
+  await lastMeasure(page).expectInViewport(true, { timeout: 3_000 })
 })

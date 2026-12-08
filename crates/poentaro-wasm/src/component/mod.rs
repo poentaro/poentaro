@@ -89,6 +89,7 @@ mod render_and_generate_conversion;
 mod selection_span_conversion;
 mod svg_conversion;
 mod svg_flatten;
+mod svg_hit_targets;
 
 use diagnostics_conversion::*;
 use guest_file_selection::*;
@@ -120,6 +121,8 @@ use svg_flatten::*;
 
 export!(Component);
 
+#[cfg(test)]
+mod tests_hit_targets;
 #[cfg(test)]
 mod tests_outbox;
 #[cfg(test)]

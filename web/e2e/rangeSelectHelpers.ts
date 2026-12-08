@@ -1,4 +1,8 @@
-import type { Locator, Page } from '@playwright/test'
+import type { Page } from '@playwright/test'
+import type { Box } from './previewTargets'
+
+/** Anything with a box: a `Locator`, or a `PreviewTarget`. */
+type Boxed = { boundingBox(): Promise<Box | null> }
 
 /**
  * Drives the preview's click-and-click range-selection gesture (see
@@ -37,7 +41,7 @@ export async function clickAndClickSelect(
  * step measuring a *second* endpoint's box needs the same guard, not just
  * that file's scroll-across-pages case.
  */
-export async function stableBoundingBox(locator: Locator) {
+export async function stableBoundingBox(locator: Boxed) {
   let previous = await locator.boundingBox()
   let matches = 0
   for (let i = 0; i < 30; i++) {
@@ -75,8 +79,8 @@ export async function stableBoundingBox(locator: Locator) {
  */
 export async function clickThenStableClick(
   page: Page,
-  from: Locator,
-  to: Locator,
+  from: Boxed,
+  to: Boxed,
 ): Promise<void> {
   const fromBox = await stableBoundingBox(from)
   if (!fromBox)

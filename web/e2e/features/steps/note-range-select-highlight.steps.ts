@@ -1,5 +1,6 @@
 import { expect } from '@playwright/test'
-import { rectVariantSelector, tagSelector } from '../../../src/dataAttributes'
+import { tagSelector } from '../../../src/dataAttributes'
+import { previewTarget } from '../../previewTargets'
 import {
   clickAndClickSelect,
   stableBoundingBox,
@@ -30,7 +31,7 @@ const rangeTestSource = [
 ].join('\n')
 
 function noteRects(page: import('@playwright/test').Page) {
-  return page.locator(rectVariantSelector('note-click-target'))
+  return previewTarget(page, 'note-click-target')
 }
 
 function highlightedNotes(page: import('@playwright/test').Page) {
@@ -58,10 +59,7 @@ Given(
     })
 
     // Wait for the SVG preview to render note click targets for measure 0.
-    await page.waitForSelector(tagSelector('measure', { index: 0 }), {
-      timeout: 10_000,
-    })
-    await expect(noteRects(page)).toHaveCount(4, { timeout: 10_000 })
+    await noteRects(page).toHaveCount(4, { timeout: 10_000 })
   },
 )
 

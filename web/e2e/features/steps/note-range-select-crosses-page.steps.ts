@@ -1,5 +1,5 @@
 import { expect } from '@playwright/test'
-import { rectVariantSelector, tagSelector } from '../../../src/dataAttributes'
+import { previewTarget } from '../../previewTargets'
 import { stableBoundingBox } from '../../rangeSelectHelpers'
 import { Given, Then, When } from './fixtures'
 
@@ -42,11 +42,10 @@ function pages(page: import('@playwright/test').Page) {
 // `data-note-id`/`data-part-index`, so this narrows to the one that actually
 // carries the click-target rect and gets the `noteRangeSelected` flag.
 function notesOnPage(page: import('@playwright/test').Page, pageIndex: number) {
-  return pages(page)
-    .nth(pageIndex)
-    .locator(
-      `${tagSelector('note')}:has(${rectVariantSelector('note-click-target')})`,
-    )
+  return previewTarget(page, 'note-click-target').within(
+    '.preview-page',
+    pageIndex,
+  )
 }
 
 Given(
@@ -70,7 +69,7 @@ Given(
     await page.waitForSelector('[data-testid="play-measure-button"]', {
       timeout: 15_000,
     })
-    await page.waitForSelector(tagSelector('measure', { index: 0 }), {
+    await previewTarget(page, 'measure-click-target', { index: 0 }).waitFor({
       timeout: 10_000,
     })
     await expect
@@ -120,15 +119,9 @@ When(
 )
 
 Then('the first note on page 1 is still range-selected', async ({ page }) => {
-  await expect(notesOnPage(page, 0).first()).toHaveAttribute(
-    'data-note-range-selected',
-    '',
-  )
+  await notesOnPage(page, 0).first().expectLit('data-note-range-selected')
 })
 
 Then('the third note on page 2 is range-selected', async ({ page }) => {
-  await expect(notesOnPage(page, 1).nth(2)).toHaveAttribute(
-    'data-note-range-selected',
-    '',
-  )
+  await notesOnPage(page, 1).nth(2).expectLit('data-note-range-selected')
 })

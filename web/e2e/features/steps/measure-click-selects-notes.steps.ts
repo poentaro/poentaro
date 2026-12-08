@@ -1,6 +1,7 @@
 import { expect } from '@playwright/test'
 import { tagSelector } from '../../../src/dataAttributes'
 import { focusEditor } from '../../fileSwitcherHelpers'
+import { previewTarget } from '../../previewTargets'
 import {
   clickAndClickSelect,
   stableBoundingBox,
@@ -78,15 +79,17 @@ Given('the measure-click test fixture is loaded', async ({ page }) => {
   await page.waitForSelector('[data-testid="play-measure-button"]', {
     timeout: 15_000,
   })
-  await page.waitForSelector(tagSelector('measure', { index: 1 }), {
+  await previewTarget(page, 'measure-click-target', { index: 1 }).waitFor({
     timeout: 10_000,
   })
   await primeMeasureSpans(page)
 })
 
 When('I plain-click the center of measure 1', async ({ page }) => {
-  const measure1 = page.locator(tagSelector('measure', { index: 1 })).first()
-  await expect(measure1).toBeVisible({ timeout: 5_000 })
+  const measure1 = previewTarget(page, 'measure-click-target', {
+    index: 1,
+  }).first()
+  await measure1.waitFor({ timeout: 5_000 })
   const box = await stableBoundingBox(measure1)
   if (!box) throw new Error('Could not get bounding box for measure 1.')
 
@@ -100,8 +103,10 @@ When('I plain-click the center of measure 1', async ({ page }) => {
 })
 
 When('I Cmd\\/Ctrl-click the center of measure 1', async ({ page }) => {
-  const measure1 = page.locator(tagSelector('measure', { index: 1 })).first()
-  await expect(measure1).toBeVisible({ timeout: 5_000 })
+  const measure1 = previewTarget(page, 'measure-click-target', {
+    index: 1,
+  }).first()
+  await measure1.waitFor({ timeout: 5_000 })
   const box = await stableBoundingBox(measure1)
   if (!box) throw new Error('Could not get bounding box for measure 1.')
 
@@ -116,8 +121,10 @@ When('I Cmd\\/Ctrl-click the center of measure 1', async ({ page }) => {
 })
 
 When("I Cmd\\/Ctrl-click measure 1's own left edge pixel", async ({ page }) => {
-  const measure1 = page.locator(tagSelector('measure', { index: 1 })).first()
-  await expect(measure1).toBeVisible({ timeout: 5_000 })
+  const measure1 = previewTarget(page, 'measure-click-target', {
+    index: 1,
+  }).first()
+  await measure1.waitFor({ timeout: 5_000 })
   const box = await stableBoundingBox(measure1)
   if (!box) throw new Error('Could not get bounding box for measure 1.')
 
@@ -140,14 +147,18 @@ When("I Cmd\\/Ctrl-click measure 1's own left edge pixel", async ({ page }) => {
 When(
   'I click corner-to-corner from measure 0 to measure 2',
   async ({ page }) => {
-    await page.waitForSelector(tagSelector('measure', { index: 2 }), {
+    await previewTarget(page, 'measure-click-target', { index: 2 }).waitFor({
       timeout: 10_000,
     })
 
-    const measure0 = page.locator(tagSelector('measure', { index: 0 })).first()
-    const measure2 = page.locator(tagSelector('measure', { index: 2 })).first()
-    await expect(measure0).toBeVisible({ timeout: 5_000 })
-    await expect(measure2).toBeVisible({ timeout: 5_000 })
+    const measure0 = previewTarget(page, 'measure-click-target', {
+      index: 0,
+    }).first()
+    const measure2 = previewTarget(page, 'measure-click-target', {
+      index: 2,
+    }).first()
+    await measure0.waitFor({ timeout: 5_000 })
+    await measure2.waitFor({ timeout: 5_000 })
 
     const box0 = await stableBoundingBox(measure0)
     const box2 = await stableBoundingBox(measure2)
@@ -285,15 +296,21 @@ Given('the merged-rest test fixture is loaded', async ({ page }) => {
   // The merged run (measures 1-3) renders as a single bar whose click target
   // carries measure_index=1 (the run's first source measure) and
   // measure_index_end=3 (the run's last source measure).
-  const mergedBar = page.locator(tagSelector('measure', { index: 1, end: 3 }))
-  await expect(mergedBar.first()).toBeVisible({ timeout: 10_000 })
+  const mergedBar = previewTarget(page, 'measure-click-target', {
+    index: 1,
+    end: 3,
+  })
+  await mergedBar.first().waitFor({ timeout: 10_000 })
   await primeMeasureSpans(page)
 })
 
 When(
   'I plain-click the center of the merged rest bar spanning measures 1 to 3',
   async ({ page }) => {
-    const mergedBar = page.locator(tagSelector('measure', { index: 1, end: 3 }))
+    const mergedBar = previewTarget(page, 'measure-click-target', {
+      index: 1,
+      end: 3,
+    })
     const box = await stableBoundingBox(mergedBar.first())
     if (!box) {
       throw new Error('Could not get bounding box for the merged rest bar.')

@@ -1,6 +1,7 @@
 import { expect } from '@playwright/test'
-import { rectVariantSelector, tagSelector } from '../../../src/dataAttributes'
+import { tagSelector } from '../../../src/dataAttributes'
 import { focusEditor } from '../../fileSwitcherHelpers'
+import { previewTarget } from '../../previewTargets'
 import {
   clickAndClickSelect,
   stableBoundingBox,
@@ -66,12 +67,10 @@ function partLabel(
   partIndex: number,
   measureIndexStart: number,
 ) {
-  return page.locator(
-    tagSelector('part-label', {
-      sourcePartIndex: partIndex,
-      measureIndexStart,
-    }),
-  )
+  return previewTarget(page, 'part-label-click-target', {
+    sourcePartIndex: partIndex,
+    measureIndexStart,
+  })
 }
 
 Given('the cmd-click system fixture is loaded', async ({ page }) => {
@@ -81,16 +80,16 @@ Given('the cmd-click system fixture is loaded', async ({ page }) => {
   await page.waitForSelector('[data-testid="play-measure-button"]', {
     timeout: 15_000,
   })
-  await page.waitForSelector(
-    tagSelector('part-label', { sourcePartIndex: 0, measureIndexStart: 1 }),
-    { timeout: 10_000 },
-  )
+  await previewTarget(page, 'part-label-click-target', {
+    sourcePartIndex: 0,
+    measureIndexStart: 1,
+  }).waitFor({ timeout: 10_000 })
   await primeMeasureSpans(page)
 })
 
 When("I Ctrl-click system 0's Melody part label", async ({ page }) => {
   const system0Melody = partLabel(page, 0, 0)
-  await expect(system0Melody).toBeVisible({ timeout: 5_000 })
+  await system0Melody.waitFor({ timeout: 5_000 })
 
   const box = await stableBoundingBox(system0Melody)
   if (!box) throw new Error('Could not get bounding box for system 0 Melody.')
@@ -107,8 +106,8 @@ When(
   async ({ page }) => {
     const system0Melody = partLabel(page, 0, 0)
     const system1Melody = partLabel(page, 0, 1)
-    await expect(system0Melody).toBeVisible({ timeout: 5_000 })
-    await expect(system1Melody).toBeVisible({ timeout: 5_000 })
+    await system0Melody.waitFor({ timeout: 5_000 })
+    await system1Melody.waitFor({ timeout: 5_000 })
 
     const startBox = await stableBoundingBox(system0Melody)
     const endBox = await stableBoundingBox(system1Melody)
@@ -153,43 +152,27 @@ Then(
 Then(
   "system 0's Melody label's click-target rect is marked range-active",
   async ({ page }) => {
-    await expect(
-      partLabel(page, 0, 0).locator(
-        rectVariantSelector('part-label-click-target'),
-      ),
-    ).toHaveAttribute('data-part-label-range-active', '')
+    await partLabel(page, 0, 0).expectLit('data-part-label-range-active')
   },
 )
 
 Then(
   "system 0's Harmony label's click-target rect is marked range-active",
   async ({ page }) => {
-    await expect(
-      partLabel(page, 1, 0).locator(
-        rectVariantSelector('part-label-click-target'),
-      ),
-    ).toHaveAttribute('data-part-label-range-active', '')
+    await partLabel(page, 1, 0).expectLit('data-part-label-range-active')
   },
 )
 
 Then(
   "system 1's Melody label's click-target rect is marked range-active",
   async ({ page }) => {
-    await expect(
-      partLabel(page, 0, 1).locator(
-        rectVariantSelector('part-label-click-target'),
-      ),
-    ).toHaveAttribute('data-part-label-range-active', '')
+    await partLabel(page, 0, 1).expectLit('data-part-label-range-active')
   },
 )
 
 Then(
   "system 1's Harmony label's click-target rect is marked range-active",
   async ({ page }) => {
-    await expect(
-      partLabel(page, 1, 1).locator(
-        rectVariantSelector('part-label-click-target'),
-      ),
-    ).toHaveAttribute('data-part-label-range-active', '')
+    await partLabel(page, 1, 1).expectLit('data-part-label-range-active')
   },
 )

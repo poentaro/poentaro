@@ -1,6 +1,7 @@
 import { expect } from '@playwright/test'
-import { rectVariantSelector, tagSelector } from '../../../src/dataAttributes'
+import { tagSelector } from '../../../src/dataAttributes'
 import { fileSwitcherTrigger } from '../../fileSwitcherHelpers'
+import { previewTarget } from '../../previewTargets'
 import {
   clickAndClickSelect,
   stableBoundingBox,
@@ -82,10 +83,9 @@ When(
     state.viewerContext = await browser.newContext()
     state.viewerPage = await state.viewerContext.newPage()
     await state.viewerPage.goto(state.syncedShareLink)
-    await state.viewerPage.waitForSelector(
-      tagSelector('measure', { index: 2 }),
-      { timeout: 15_000 },
-    )
+    await previewTarget(state.viewerPage, 'measure-click-target', {
+      index: 2,
+    }).waitFor({ timeout: 15_000 })
   },
 )
 
@@ -113,14 +113,16 @@ When(
   'the viewer clicks-and-clicks from measure {int} to measure {int}',
   async ({}, fromIndex: number, toIndex: number) => {
     if (!state.viewerPage) throw new Error('viewerPage was not opened yet')
-    const measureFrom = state.viewerPage
-      .locator(tagSelector('measure', { index: fromIndex }))
-      .first()
-    const measureTo = state.viewerPage
-      .locator(tagSelector('measure', { index: toIndex }))
-      .first()
-    await expect(measureFrom).toBeVisible()
-    await expect(measureTo).toBeVisible()
+    const measureFrom = previewTarget(
+      state.viewerPage,
+      'measure-click-target',
+      { index: fromIndex },
+    ).first()
+    const measureTo = previewTarget(state.viewerPage, 'measure-click-target', {
+      index: toIndex,
+    }).first()
+    await measureFrom.waitFor()
+    await measureTo.waitFor()
 
     const boxFrom = await stableBoundingBox(measureFrom)
     const boxTo = await stableBoundingBox(measureTo)
@@ -145,10 +147,8 @@ When(
 
 When('the viewer taps the first note', async ({}) => {
   if (!state.viewerPage) throw new Error('viewerPage was not opened yet')
-  const noteRect = state.viewerPage
-    .locator(rectVariantSelector('note-click-target'))
-    .first()
-  await expect(noteRect).toBeVisible()
+  const noteRect = previewTarget(state.viewerPage, 'note-click-target').first()
+  await noteRect.waitFor()
   const box = await stableBoundingBox(noteRect)
   if (!box) throw new Error('Could not get bounding box for the first note.')
   // A single click-and-click at the same point selects just that one note
@@ -167,10 +167,11 @@ When('the viewer taps the first note', async ({}) => {
 
 When('the viewer taps a bar line', async ({}) => {
   if (!state.viewerPage) throw new Error('viewerPage was not opened yet')
-  const barLineRect = state.viewerPage
-    .locator(rectVariantSelector('bar-line-click-target'))
-    .first()
-  await expect(barLineRect).toBeVisible()
+  const barLineRect = previewTarget(
+    state.viewerPage,
+    'bar-line-click-target',
+  ).first()
+  await barLineRect.waitFor()
   const box = await stableBoundingBox(barLineRect)
   if (!box) throw new Error('Could not get bounding box for the bar line.')
   // A bar-line tap always anchors 'measure' mode (see

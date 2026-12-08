@@ -1,5 +1,4 @@
-import { expect } from '@playwright/test'
-import { rectVariantSelector, tagSelector } from '../../../src/dataAttributes'
+import { previewTarget } from '../../previewTargets'
 import {
   clickAndClickSelect,
   stableBoundingBox,
@@ -41,17 +40,17 @@ function noteClickTarget(
   page: import('@playwright/test').Page,
   noteId: number,
 ) {
-  return page
-    .locator(
-      `${tagSelector('note', { sourcePartIndex: 0, noteId })}:has(${rectVariantSelector('note-click-target')})`,
-    )
-    .locator(rectVariantSelector('note-click-target'))
+  return previewTarget(page, 'note-click-target', {
+    sourcePartIndex: 0,
+    noteId,
+  })
 }
 
 function noteAt(page: import('@playwright/test').Page, noteId: number) {
-  return page.locator(
-    `${tagSelector('note', { sourcePartIndex: 0, noteId })}:has(${rectVariantSelector('note-click-target')})`,
-  )
+  return previewTarget(page, 'note-click-target', {
+    sourcePartIndex: 0,
+    noteId,
+  })
 }
 
 function lyricAt(
@@ -59,9 +58,10 @@ function lyricAt(
   verse: number,
   noteId: number,
 ) {
-  return page.locator(
-    tagSelector('lyric', { sourcePartIndex: verse + 1, noteId }),
-  )
+  return previewTarget(page, 'lyric-click-target', {
+    sourcePartIndex: verse + 1,
+    noteId,
+  })
 }
 
 Given(
@@ -86,10 +86,10 @@ Given(
     await page.waitForSelector('[data-testid="play-measure-button"]', {
       timeout: 15_000,
     })
-    await expect(
-      page.locator(rectVariantSelector('note-click-target')),
-    ).toHaveCount(4, { timeout: 10_000 })
-    await expect(page.locator(tagSelector('lyric'))).toHaveCount(8, {
+    await previewTarget(page, 'note-click-target').toHaveCount(4, {
+      timeout: 10_000,
+    })
+    await previewTarget(page, 'lyric-click-target').toHaveCount(8, {
       timeout: 10_000,
     })
     await page.evaluate(() => document.fonts.ready)
@@ -122,10 +122,7 @@ Then(
   "Melody's notes {int} through {int} are range-selected",
   async ({ page }, start: number, end: number) => {
     for (let noteId = start; noteId <= end; noteId++) {
-      await expect(noteAt(page, noteId)).toHaveAttribute(
-        'data-note-range-selected',
-        '',
-      )
+      await noteAt(page, noteId).expectLit('data-note-range-selected')
     }
   },
 )
@@ -134,10 +131,7 @@ Then(
   "verse {int}'s syllables {int} through {int} are range-selected",
   async ({ page }, verse: number, start: number, end: number) => {
     for (let noteId = start; noteId <= end; noteId++) {
-      await expect(lyricAt(page, verse, noteId)).toHaveAttribute(
-        'data-lyric-range-selected',
-        '',
-      )
+      await lyricAt(page, verse, noteId).expectLit('data-lyric-range-selected')
     }
   },
 )
@@ -145,9 +139,9 @@ Then(
 Then(
   "verse {int}'s syllable {int} is not range-selected",
   async ({ page }, verse: number, noteId: number) => {
-    await expect(lyricAt(page, verse, noteId)).not.toHaveAttribute(
+    await lyricAt(page, verse, noteId).expectLit(
       'data-lyric-range-selected',
-      '',
+      false,
     )
   },
 )

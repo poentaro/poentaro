@@ -116,11 +116,10 @@ pub(super) fn render_playback_cursor_target(
 }
 
 /// Sibling group to [`render_playback_cursor_target`] for the same note/rest,
-/// giving it a clickable hit target — `PlaybackCursorRect` is
-/// `pointer-events: none` since its `fill` is owned exclusively by
-/// `usePlaybackCursor.ts`, so a separate transparent rect handles clicks.
-/// Carries the same `Tag::Note` `source_part_index`/`note_id` so a click on
-/// it resolves to the same note as the playback cursor rect underneath.
+/// giving it a clickable hit target: the playback cursor rect spans the
+/// note's whole duration and never takes clicks. Carries the same
+/// `Tag::Note` `source_part_index`/`note_id`. The preview gets both as hit
+/// target data, not elements (`poentaro-wasm`'s `svg_hit_targets`).
 pub(super) fn render_note_click_target(
     elem: &AbsoluteElement,
     width: f32,

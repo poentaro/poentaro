@@ -1,7 +1,8 @@
 import type { Locator, Page } from '@playwright/test'
 import { expect } from '@playwright/test'
-import { rectVariantSelector, tagSelector } from '../../../src/dataAttributes'
+import { tagSelector } from '../../../src/dataAttributes'
 import { focusEditor } from '../../fileSwitcherHelpers'
+import { previewTarget } from '../../previewTargets'
 import {
   clickThenStableClick,
   stableBoundingBox,
@@ -66,9 +67,9 @@ async function loadScore(page: Page, source: string) {
   await page.waitForSelector('[data-testid="play-measure-button"]', {
     timeout: 15_000,
   })
-  await expect(
-    page.locator(rectVariantSelector('note-click-target')).first(),
-  ).toBeVisible({ timeout: 10_000 })
+  await previewTarget(page, 'note-click-target')
+    .first()
+    .waitFor({ timeout: 10_000 })
   const isMobile = (page.viewportSize()?.width ?? 1280) <= 768
   if (isMobile) {
     // The editor pane starts collapsed on a phone, so it can't be focused
@@ -102,18 +103,15 @@ function noteGroup(page: Page, partIndex: number, noteId: number) {
   // Every note renders two `[data-tag="note"]` groups with the same ids (see
   // `pending-second-click-affordance.steps.ts`); `:has()` picks the one
   // holding the click target.
-  return page
-    .locator(
-      `${tagSelector('note', { sourcePartIndex: partIndex, noteId })}:has(${rectVariantSelector('note-click-target')})`,
-    )
-    .first()
+  return previewTarget(page, 'note-click-target', {
+    sourcePartIndex: partIndex,
+    noteId,
+  }).first()
 }
 
 function clickTarget(page: Page, noteId: number) {
   // Every score here has a single part, so it's always part index 0.
-  return noteGroup(page, 0, noteId).locator(
-    rectVariantSelector('note-click-target'),
-  )
+  return noteGroup(page, 0, noteId)
 }
 
 async function selectNotes(page: Page, fromNoteId: number, toNoteId: number) {
@@ -151,9 +149,9 @@ Given(
     await expect(page.getByText('Import this score')).toBeVisible({
       timeout: 15_000,
     })
-    await expect(
-      page.locator(rectVariantSelector('note-click-target')).first(),
-    ).toBeVisible({ timeout: 10_000 })
+    await previewTarget(page, 'note-click-target')
+      .first()
+      .waitFor({ timeout: 10_000 })
     // No editor to prime the worker round-trip through, so just give
     // `listNoteSpans` time to land before hit-testing.
     await page.waitForTimeout(1_000)

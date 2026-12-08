@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test'
-import { rectVariantSelector, tagSelector } from '../../../src/dataAttributes'
+import { tagSelector } from '../../../src/dataAttributes'
 import { focusEditor } from '../../fileSwitcherHelpers'
+import { previewTarget } from '../../previewTargets'
 import { stableBoundingBox } from '../../rangeSelectHelpers'
 import { Given, Then, When } from './fixtures'
 
@@ -98,10 +99,10 @@ Given(
     await page.waitForSelector('[data-testid="play-measure-button"]', {
       timeout: 15_000,
     })
-    await page.waitForSelector(
-      tagSelector('part-label', { sourcePartIndex: 0, measureIndexStart: 0 }),
-      { timeout: 10_000 },
-    )
+    await previewTarget(page, 'part-label-click-target', {
+      sourcePartIndex: 0,
+      measureIndexStart: 0,
+    }).waitFor({ timeout: 10_000 })
   },
 )
 
@@ -115,9 +116,9 @@ When(
     })
     await harmonyPill.locator('.part-toggle-segment--eye').click()
 
-    const noteRects = page.locator(rectVariantSelector('note-click-target'))
+    const noteRects = previewTarget(page, 'note-click-target')
     // Melody (2) + Bass (2), Harmony hidden = 4 rendered notes.
-    await expect(noteRects).toHaveCount(4, { timeout: 10_000 })
+    await noteRects.toHaveCount(4, { timeout: 10_000 })
     // Give the debounced listNoteSpans worker round-trip time to catch up
     // with the new enabledTracks before selecting.
     await page.waitForTimeout(2000)
@@ -127,10 +128,11 @@ When(
 )
 
 When('I Ctrl-click the Melody part label', async ({ page }) => {
-  const melodyLabel = page.locator(
-    tagSelector('part-label', { sourcePartIndex: 0, measureIndexStart: 0 }),
-  )
-  await expect(melodyLabel).toBeVisible({ timeout: 5_000 })
+  const melodyLabel = previewTarget(page, 'part-label-click-target', {
+    sourcePartIndex: 0,
+    measureIndexStart: 0,
+  })
+  await melodyLabel.waitFor({ timeout: 5_000 })
 
   const box = await stableBoundingBox(melodyLabel)
   if (!box) throw new Error('Could not get bounding box for Melody label.')

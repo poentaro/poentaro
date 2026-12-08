@@ -1,4 +1,5 @@
 import type {
+  HitTargetRole,
   SvgKind,
   SvgVariant,
   Tag,
@@ -15,6 +16,7 @@ import type {
 export type DataVariant =
   | SvgVariant
   | TransparentRectRole
+  | HitTargetRole
   | Extract<SvgKind['tag'], 'playback-cursor-rect'>
 
 /** Selects the elements whose `data-variant` is `variant`. */
@@ -219,11 +221,9 @@ function tagTypeFromDataTagValue(value: string | null): Tag['tag'] | undefined {
  * The `Tag` a rendered `<g>` group's own `data-*` attributes encode, or
  * `undefined` if `el` isn't such a group (no recognized `data-tag`) or is
  * missing a field that `type` requires — the reader half of this file's tag
- * ↔ attribute mapping, mirroring `groupAttributesForTag` field-for-field. Replaces
- * every hand-rolled `dataset.partIndex`/`Number(...)` parsing that used to be
- * duplicated per consumer (`clickableElementIdFromElement`,
- * `usePlaybackCursor.ts`, `previewRangeHighlights.ts`,
- * `previewLabelRangeHighlights.ts`).
+ * ↔ attribute mapping, mirroring `groupAttributesForTag` field-for-field.
+ * Only drawn groups carry these attributes; hit targets are data
+ * (`previewHitTargets.ts`) and carry their `Tag` directly.
  */
 export function tagFromElement(el: Element): Tag | undefined {
   const tagType = tagTypeFromDataTagValue(el.getAttribute('data-tag'))
@@ -327,10 +327,4 @@ export function tagFromElement(el: Element): Tag | undefined {
       )
     }
   }
-}
-
-/** A Playwright `xpath=` selector for the nearest ancestor group of `Tag`
- * variant `tagType`. */
-export function ancestorTagXpath(tagType: Tag['tag']): string {
-  return `xpath=ancestor::*[@data-tag="${DATA_TAG[tagType]}"][1]`
 }

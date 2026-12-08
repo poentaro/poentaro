@@ -1,6 +1,6 @@
 import { expect } from '@playwright/test'
-import { tagSelector } from '../../../src/dataAttributes'
 import { focusEditor } from '../../fileSwitcherHelpers'
+import { previewTarget } from '../../previewTargets'
 
 /**
  * Part declaration order used throughout this feature:
@@ -172,9 +172,9 @@ export function partLabelsFor(
   page: import('@playwright/test').Page,
   part: string,
 ) {
-  return page.locator(
-    tagSelector('part-label', { sourcePartIndex: PART_INDEX[part] }),
-  )
+  return previewTarget(page, 'part-label-click-target', {
+    sourcePartIndex: PART_INDEX[part],
+  })
 }
 
 export function partLabelAt(
@@ -182,10 +182,8 @@ export function partLabelAt(
   part: string,
   measureIndexStart: number,
 ) {
-  return page.locator(
-    tagSelector('part-label', {
-      sourcePartIndex: PART_INDEX[part],
-      measureIndexStart,
-    }),
-  )
+  return previewTarget(page, 'part-label-click-target', {
+    sourcePartIndex: PART_INDEX[part],
+    measureIndexStart,
+  })
 }

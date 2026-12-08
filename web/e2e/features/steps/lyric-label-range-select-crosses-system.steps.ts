@@ -1,5 +1,6 @@
 import { expect } from '@playwright/test'
 import { tagSelector } from '../../../src/dataAttributes'
+import { previewTarget } from '../../previewTargets'
 import {
   clickAndClickSelect,
   stableBoundingBox,
@@ -46,12 +47,10 @@ function verseLabelInSystem(
   verse: number,
   measureIndexStart: number,
 ) {
-  return page.locator(
-    tagSelector('lyric-label', {
-      sourcePartIndex: verse + 1,
-      measureIndexStart,
-    }),
-  )
+  return previewTarget(page, 'lyric-label-click-target', {
+    sourcePartIndex: verse + 1,
+    measureIndexStart,
+  })
 }
 
 Given(
@@ -78,20 +77,14 @@ Given(
     })
     // System 0's verse-0 label sits at measure-index-start 0, system 1's at
     // measure-index-start 1 — see `verseLabelInSystem`.
-    await page.waitForSelector(
-      tagSelector('lyric-label', {
-        sourcePartIndex: 1,
-        measureIndexStart: 0,
-      }),
-      { timeout: 10_000 },
-    )
-    await page.waitForSelector(
-      tagSelector('lyric-label', {
-        sourcePartIndex: 1,
-        measureIndexStart: 1,
-      }),
-      { timeout: 10_000 },
-    )
+    await previewTarget(page, 'lyric-label-click-target', {
+      sourcePartIndex: 1,
+      measureIndexStart: 0,
+    }).waitFor({ timeout: 10_000 })
+    await previewTarget(page, 'lyric-label-click-target', {
+      sourcePartIndex: 1,
+      measureIndexStart: 1,
+    }).waitFor({ timeout: 10_000 })
   },
 )
 
@@ -100,8 +93,8 @@ When(
   async ({ page }, fromVerse: number, toVerse: number) => {
     const fromLabel = verseLabelInSystem(page, fromVerse, 0)
     const toLabel = verseLabelInSystem(page, toVerse, 1)
-    await expect(fromLabel).toBeVisible({ timeout: 5_000 })
-    await expect(toLabel).toBeVisible({ timeout: 5_000 })
+    await fromLabel.waitFor({ timeout: 5_000 })
+    await toLabel.waitFor({ timeout: 5_000 })
 
     const fromBox = await stableBoundingBox(fromLabel)
     const toBox = await stableBoundingBox(toLabel)

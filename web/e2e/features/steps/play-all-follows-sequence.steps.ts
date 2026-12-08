@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test'
 import { PLAYBACK_CURSOR_FILL } from '../../../src/components/usePlaybackCursor'
 import { rectVariantSelector, tagSelector } from '../../../src/dataAttributes'
+import { previewTarget } from '../../previewTargets'
 import { Given, Then } from './fixtures'
 
 /**
@@ -122,35 +123,29 @@ Given('an "A, B, A" score is open in Expanded View', async ({ page }) => {
     )
   }, expandedSource)
   await page.goto('/')
-  await expect(
-    page.locator(rectVariantSelector('playback-cursor-rect')),
-  ).toHaveCount(3)
+  await previewTarget(page, 'playback-cursor-rect').toHaveCount(3)
 })
 
 Then(
   'the playback cursor highlights only the first A, then only the repeated A',
   async ({ page }) => {
-    const cursors = page.locator(rectVariantSelector('playback-cursor-rect'))
+    const cursors = previewTarget(page, 'playback-cursor-rect')
     const highlighted = page.locator(
       `${rectVariantSelector('playback-cursor-rect')}[fill="${PLAYBACK_CURSOR_FILL}"]`,
     )
     const highlightedLyrics = page.locator(
-      `${tagSelector('playback-lyric')} ${rectVariantSelector('lyric')}[fill="${PLAYBACK_CURSOR_FILL}"]`,
+      `${tagSelector('playback-lyric')} ${rectVariantSelector('playback-lyric-rect')}[fill="${PLAYBACK_CURSOR_FILL}"]`,
     )
     for (const entry of [0, 2]) {
       await expect(highlighted).toHaveCount(1, { timeout: 15_000 })
-      await expect(cursors.nth(entry)).toHaveAttribute(
-        'fill',
-        PLAYBACK_CURSOR_FILL,
-        {
-          timeout: 15_000,
-        },
-      )
+      await cursors
+        .nth(entry)
+        .expectLit(`fill="${PLAYBACK_CURSOR_FILL}"`, true, { timeout: 15_000 })
       await expect(highlighted).toHaveCount(1)
       await expect(highlightedLyrics).toHaveCount(1)
       await expect(
         page.locator(
-          `${tagSelector('playback-lyric', { sequenceEntryIndex: entry })} ${rectVariantSelector('lyric')}`,
+          `${tagSelector('playback-lyric', { sequenceEntryIndex: entry })} ${rectVariantSelector('playback-lyric-rect')}`,
         ),
       ).toHaveAttribute('fill', PLAYBACK_CURSOR_FILL)
     }

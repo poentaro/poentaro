@@ -1,6 +1,7 @@
 import { expect } from '@playwright/test'
-import { rectVariantSelector, tagSelector } from '../../../src/dataAttributes'
+import { tagSelector } from '../../../src/dataAttributes'
 import { focusEditor } from '../../fileSwitcherHelpers'
+import { previewTarget } from '../../previewTargets'
 import { stableBoundingBox } from '../../rangeSelectHelpers'
 import { Given, Then, When } from './fixtures'
 
@@ -64,20 +65,18 @@ Given('the bar-number-click test fixture is loaded', async ({ page }) => {
   await page.waitForSelector('[data-testid="play-measure-button"]', {
     timeout: 15_000,
   })
-  await page.waitForSelector(tagSelector('bar-number'), { timeout: 10_000 })
+  await previewTarget(page, 'bar-number-click-target').waitFor({
+    timeout: 10_000,
+  })
 })
 
 function barNumberRect(page: import('@playwright/test').Page) {
-  return page
-    .locator(
-      `g${tagSelector('bar-number')} > ${rectVariantSelector('bar-number-click-target')}`,
-    )
-    .first()
+  return previewTarget(page, 'bar-number-click-target').first()
 }
 
 When('I hover the bar number for measure 0', async ({ page }) => {
   const rect = barNumberRect(page)
-  await expect(rect).toBeVisible({ timeout: 5_000 })
+  await rect.waitFor({ timeout: 5_000 })
   const box = await stableBoundingBox(rect)
   if (!box) throw new Error('Could not get bounding box for the bar number.')
 
@@ -85,8 +84,8 @@ When('I hover the bar number for measure 0', async ({ page }) => {
 })
 
 Then('the bar number rect fill is highlighted', async ({ page }) => {
-  const rect = barNumberRect(page)
-  // The :hover rule's paint can lag the mouse-move event by a frame or two
+  const rect = barNumberRect(page).lit('data-hovered').first()
+  // The hover paint can lag the mouse-move event by a frame or two
   // in a headless run, so poll rather than reading getComputedStyle once.
   await expect
     .poll(() => rect.evaluate((el) => getComputedStyle(el).fill), {
@@ -99,7 +98,7 @@ When('I Cmd\\/Ctrl-click the bar number for measure 0', async ({ page }) => {
   await primeMeasureSpans(page)
 
   const rect = barNumberRect(page)
-  await expect(rect).toBeVisible({ timeout: 5_000 })
+  await rect.waitFor({ timeout: 5_000 })
   const box = await stableBoundingBox(rect)
   if (!box) throw new Error('Could not get bounding box for the bar number.')
 
@@ -119,7 +118,7 @@ When('I plain-click the bar number for measure 0', async ({ page }) => {
   await primeMeasureSpans(page)
 
   const rect = barNumberRect(page)
-  await expect(rect).toBeVisible({ timeout: 5_000 })
+  await rect.waitFor({ timeout: 5_000 })
   const box = await stableBoundingBox(rect)
   if (!box) throw new Error('Could not get bounding box for the bar number.')
 

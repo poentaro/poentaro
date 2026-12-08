@@ -1,5 +1,6 @@
 import { expect, type Page } from '@playwright/test'
-import { rectVariantSelector, tagSelector } from '../../../src/dataAttributes'
+import { tagSelector } from '../../../src/dataAttributes'
+import { previewTarget } from '../../previewTargets'
 import { Then, When } from './fixtures'
 
 /**
@@ -64,15 +65,10 @@ async function focusSelections(page: Page) {
 }
 
 async function clickNthNote(page: Page, abbreviation: string, nth: number) {
-  // A note renders as two `note` groups; only one wraps the click target.
-  const clickTarget = rectVariantSelector('note-click-target')
-  const target = page
-    .locator(
-      `${tagSelector('note', { sourcePartIndex: partIndex(abbreviation) })}:has(${clickTarget})`,
-    )
-    .nth(nth - 1)
-    .locator(clickTarget)
-  await expect(target).toBeVisible({ timeout: 5_000 })
+  const target = previewTarget(page, 'note-click-target', {
+    sourcePartIndex: partIndex(abbreviation),
+  }).nth(nth - 1)
+  await target.waitFor({ timeout: 5_000 })
   await target.click()
   await page.mouse.move(0, 0)
 }

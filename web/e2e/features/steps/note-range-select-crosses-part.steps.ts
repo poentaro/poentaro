@@ -1,9 +1,4 @@
-import { expect } from '@playwright/test'
-import {
-  ancestorTagXpath,
-  rectVariantSelector,
-  tagSelector,
-} from '../../../src/dataAttributes'
+import { previewTarget } from '../../previewTargets'
 import { Given, Then } from './fixtures'
 
 /**
@@ -36,7 +31,7 @@ const crossPartSource = [
 ].join('\n')
 
 function noteRects(page: import('@playwright/test').Page) {
-  return page.locator(rectVariantSelector('note-click-target'))
+  return previewTarget(page, 'note-click-target')
 }
 
 // `data-note-id` restarts at 0 within each part (see `noteRects`' two note
@@ -45,7 +40,7 @@ function noteRects(page: import('@playwright/test').Page) {
 // group instead, the same "index" ordering `noteRects(page).nth(...)` already
 // uses to pick the click point.
 function noteGroup(page: import('@playwright/test').Page, index: number) {
-  return noteRects(page).nth(index).locator(ancestorTagXpath('note'))
+  return noteRects(page).nth(index)
 }
 
 Given(
@@ -69,10 +64,10 @@ Given(
     await page.waitForSelector('[data-testid="play-measure-button"]', {
       timeout: 15_000,
     })
-    await page.waitForSelector(tagSelector('measure', { index: 1 }), {
+    await previewTarget(page, 'measure-click-target', { index: 1 }).waitFor({
       timeout: 10_000,
     })
-    await expect(noteRects(page)).toHaveCount(8, { timeout: 10_000 })
+    await noteRects(page).toHaveCount(8, { timeout: 10_000 })
   },
 )
 
@@ -86,10 +81,7 @@ Then(
   'the notes at index {int}, {int}, {int} and {int} are all range-selected',
   async ({ page }, a: number, b: number, c: number, d: number) => {
     for (const noteId of [a, b, c, d]) {
-      await expect(noteGroup(page, noteId)).toHaveAttribute(
-        'data-note-range-selected',
-        '',
-      )
+      await noteGroup(page, noteId).expectLit('data-note-range-selected')
     }
   },
 )
@@ -98,10 +90,7 @@ Then(
   'the notes at index {int}, {int}, {int} and {int} are not range-selected',
   async ({ page }, a: number, b: number, c: number, d: number) => {
     for (const noteId of [a, b, c, d]) {
-      await expect(noteGroup(page, noteId)).not.toHaveAttribute(
-        'data-note-range-selected',
-        '',
-      )
+      await noteGroup(page, noteId).expectLit('data-note-range-selected', false)
     }
   },
 )

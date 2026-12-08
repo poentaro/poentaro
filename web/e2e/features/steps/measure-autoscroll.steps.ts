@@ -1,6 +1,6 @@
 import { expect } from '@playwright/test'
-import { tagSelector } from '../../../src/dataAttributes'
 import { focusEditor } from '../../fileSwitcherHelpers'
+import { previewTarget } from '../../previewTargets'
 import { stableBoundingBox } from '../../rangeSelectHelpers'
 import { Given, Then, When } from './fixtures'
 
@@ -57,10 +57,9 @@ Given('a 60-measure autoscroll test fixture is loaded', async ({ page }) => {
   })
 
   const lastMeasureIndex = measureCount - 1
-  await page.waitForSelector(
-    tagSelector('measure', { index: lastMeasureIndex }),
-    { timeout: 15_000 },
-  )
+  await previewTarget(page, 'measure-click-target', {
+    index: lastMeasureIndex,
+  }).waitFor({ timeout: 15_000 })
 })
 
 When("I jump the caret to the first measure's line", async ({ page }) => {
@@ -116,9 +115,9 @@ Then(
     // confirm it's the last measure's highlight by matching its position
     // against the last measure group's bounding box, then assert it is
     // within the preview viewport.
-    const lastMeasureGroup = page
-      .locator(tagSelector('measure', { index: lastMeasureIndex }))
-      .first()
+    const lastMeasureGroup = previewTarget(page, 'measure-click-target', {
+      index: lastMeasureIndex,
+    }).first()
     const highlightRect = page
       .locator('.preview-page [data-testid="measure-highlight"]')
       .first()

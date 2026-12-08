@@ -1,5 +1,5 @@
 import { expect } from '@playwright/test'
-import { tagSelector } from '../../../src/dataAttributes'
+import { previewTarget } from '../../previewTargets'
 import { Given, Then, When } from './fixtures'
 
 /**
@@ -60,10 +60,9 @@ Given(
     await page.goto('/')
     await page.waitForSelector('button.section-jump-btn', { timeout: 15_000 })
 
-    await page.waitForSelector(
-      tagSelector('measure', { index: LAST_MEASURE_INDEX }),
-      { timeout: 15_000 },
-    )
+    await previewTarget(page, 'measure-click-target', {
+      index: LAST_MEASURE_INDEX,
+    }).waitFor({ timeout: 15_000 })
   },
 )
 
@@ -101,9 +100,9 @@ Then(
       })
       .not.toBe(scrollTopBeforeJump)
 
-    const lastMeasureGroup = page
-      .locator(tagSelector('measure', { index: LAST_MEASURE_INDEX }))
-      .first()
-    await expect(lastMeasureGroup).toBeInViewport({ timeout: 5_000 })
+    const lastMeasureGroup = previewTarget(page, 'measure-click-target', {
+      index: LAST_MEASURE_INDEX,
+    }).first()
+    await lastMeasureGroup.expectInViewport(true, { timeout: 5_000 })
   },
 )

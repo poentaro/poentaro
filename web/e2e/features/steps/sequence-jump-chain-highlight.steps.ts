@@ -1,7 +1,7 @@
 import { expect } from '@playwright/test'
 import { STAFF_MEASURE_HIGHLIGHT_TEST_ID } from '../../../src/components/previewStaffMeasures'
-import { tagSelector } from '../../../src/dataAttributes'
 import { waitForAssetLoadingBannerGone } from '../../assetLoadingHelpers'
+import { previewTarget } from '../../previewTargets'
 import { stableBoundingBox } from '../../rangeSelectHelpers'
 import { Given, Then, When } from './fixtures'
 
@@ -132,7 +132,9 @@ Then(
 
     const measureBox = async (measureIndex: number) =>
       stableBoundingBox(
-        page.locator(tagSelector('measure', { index: measureIndex })).first(),
+        previewTarget(page, 'measure-click-target', {
+          index: measureIndex,
+        }).first(),
       )
 
     const cBox = await measureBox(2)
@@ -172,9 +174,9 @@ When(
         page.locator('[data-testid="staff-page"] g.measure'),
       ).toHaveCount(4, { timeout: 30_000 })
     } else {
-      await expect(
-        page.locator(tagSelector('measure', { index: 0 })),
-      ).toHaveCount(2)
+      await previewTarget(page, 'measure-click-target', {
+        index: 0,
+      }).toHaveCount(2)
     }
   },
 )
@@ -202,9 +204,9 @@ Then(
       return
     }
 
-    const repeatedMeasure = page
-      .locator(tagSelector('measure', { index: 0 }))
-      .last()
+    const repeatedMeasure = previewTarget(page, 'measure-click-target', {
+      index: 0,
+    }).last()
     const highlight = page.getByTestId('measure-highlight')
     await expect(highlight).toHaveCount(1)
     await expect
@@ -222,8 +224,8 @@ When(
   async ({ page }) => {
     await page.getByRole('button', { name: 'Score order: Expanded' }).click()
     await page.getByRole('menuitem', { name: 'Written', exact: true }).click()
-    await expect(
-      page.locator(tagSelector('measure', { index: 0 })),
-    ).toHaveCount(1)
+    await previewTarget(page, 'measure-click-target', { index: 0 }).toHaveCount(
+      1,
+    )
   },
 )

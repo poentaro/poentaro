@@ -1,5 +1,4 @@
-import { expect } from '@playwright/test'
-import { tagSelector } from '../../../src/dataAttributes'
+import { previewTarget } from '../../previewTargets'
 import { Given, When } from './fixtures'
 
 const source = [
@@ -31,7 +30,7 @@ Given(
       )
     }, source)
     await page.goto('/')
-    await expect(page.locator(tagSelector('lyric', { noteId: 0 }))).toHaveCount(
+    await previewTarget(page, 'lyric-click-target', { noteId: 0 }).toHaveCount(
       1,
     )
   },
@@ -44,7 +43,7 @@ When(
     await page
       .getByRole('menuitem', { name: 'All rows', exact: true })
       .press('Enter')
-    await expect(page.locator(tagSelector('lyric', { noteId: 4 }))).toHaveCount(
+    await previewTarget(page, 'lyric-click-target', { noteId: 4 }).toHaveCount(
       1,
     )
 

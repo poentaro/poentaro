@@ -1,5 +1,5 @@
 import { expect } from '@playwright/test'
-import { tagFieldAttribute, tagSelector } from '../../../src/dataAttributes'
+import { previewTarget } from '../../previewTargets'
 import { stableBoundingBox } from '../../rangeSelectHelpers'
 import { Given, Then, When } from './fixtures'
 import {
@@ -140,12 +140,11 @@ When('the score is laid out', async ({ page }) => {
   await page.waitForSelector('[data-testid="play-measure-button"]', {
     timeout: 15_000,
   })
-  await page.waitForSelector(
-    tagSelector('part-label', { sourcePartIndex: 0 }),
-    {
-      timeout: 10_000,
-    },
-  )
+  await previewTarget(page, 'part-label-click-target', {
+    sourcePartIndex: 0,
+  }).waitFor({
+    timeout: 10_000,
+  })
   await primeMeasureSpans(page, firstMeasureLine)
 })
 
@@ -153,11 +152,8 @@ Then(
   "{word}'s part label spans measures {int} to {int} in one system",
   async ({ page }, part: string, from: number, to: number) => {
     const label = partLabelAt(page, part, from)
-    await expect(label).toHaveCount(1, { timeout: 10_000 })
-    await expect(label).toHaveAttribute(
-      tagFieldAttribute('part-label', 'measureIndexEnd'),
-      String(to),
-    )
+    await label.toHaveCount(1, { timeout: 10_000 })
+    await label.expectField('measureIndexEnd', to)
   },
 )
 
@@ -165,11 +161,8 @@ Then(
   "{word}'s part label spans measures {int} to {int} in the same system",
   async ({ page }, part: string, from: number, to: number) => {
     const label = partLabelAt(page, part, from)
-    await expect(label).toHaveCount(1, { timeout: 10_000 })
-    await expect(label).toHaveAttribute(
-      tagFieldAttribute('part-label', 'measureIndexEnd'),
-      String(to),
-    )
+    await label.toHaveCount(1, { timeout: 10_000 })
+    await label.expectField('measureIndexEnd', to)
   },
 )
 
@@ -177,21 +170,17 @@ Then(
   'measure {int} has no clickable {word} note',
   async ({ page }, _index: number, part: string) => {
     // A padded/synthetic full-measure rest carries `note_id: None` and
-    // therefore emits no `[data-tag="note"]` click-target group at all (see
-    // `src/grid_layout/click_targets.rs` / `src/serializer/mod.rs`). So the
-    // absence of an extra group is verified by asserting the *total* count
-    // of clickable notes for this part equals exactly the number of real
-    // (non-padded) note tokens this fixture wrote for it — no more. Every
-    // real note renders *two* `[data-tag="note"]` groups (one wrapping the
-    // playback-cursor rect, one wrapping the click-target rect — see
-    // `render_playback_cursor_target`/`render_note_click_target` in
-    // `src/renderer/new_renderer/click_targets.rs`), hence the `* 2`.
+    // therefore gets no note click target at all (see
+    // `src/grid_layout/click_targets.rs`). So the absence of an extra target
+    // is verified by asserting the *total* count of this part's note click
+    // targets equals exactly the number of real (non-padded) note tokens
+    // this fixture wrote for it — no more.
     const totalReal = state.measures.filter((m) =>
       m.notesFor.includes(part),
     ).length
-    await expect(
-      page.locator(tagSelector('note', { sourcePartIndex: PART_INDEX[part] })),
-    ).toHaveCount(totalReal * NOTE_TOKEN_COUNT * 2, { timeout: 10_000 })
+    await previewTarget(page, 'note-click-target', {
+      sourcePartIndex: PART_INDEX[part],
+    }).toHaveCount(totalReal * NOTE_TOKEN_COUNT, { timeout: 10_000 })
   },
 )
 
@@ -205,19 +194,13 @@ Then(
     bStart: number,
     bEnd: number,
   ) => {
-    await expect(partLabelsFor(page, part)).toHaveCount(2, { timeout: 10_000 })
+    await partLabelsFor(page, part).toHaveCount(2, { timeout: 10_000 })
     const first = partLabelAt(page, part, aStart)
-    await expect(first).toHaveCount(1)
-    await expect(first).toHaveAttribute(
-      tagFieldAttribute('part-label', 'measureIndexEnd'),
-      String(aEnd),
-    )
+    await first.toHaveCount(1)
+    await first.expectField('measureIndexEnd', aEnd)
     const second = partLabelAt(page, part, bStart)
-    await expect(second).toHaveCount(1)
-    await expect(second).toHaveAttribute(
-      tagFieldAttribute('part-label', 'measureIndexEnd'),
-      String(bEnd),
-    )
+    await second.toHaveCount(1)
+    await second.expectField('measureIndexEnd', bEnd)
   },
 )
 
@@ -226,11 +209,8 @@ Then(
   async ({ page }, from: number, to: number) => {
     for (const part of ['Melody', 'Harmony', 'Bass']) {
       const label = partLabelAt(page, part, from)
-      await expect(label).toHaveCount(1, { timeout: 10_000 })
-      await expect(label).toHaveAttribute(
-        tagFieldAttribute('part-label', 'measureIndexEnd'),
-        String(to),
-      )
+      await label.toHaveCount(1, { timeout: 10_000 })
+      await label.expectField('measureIndexEnd', to)
     }
   },
 )
@@ -240,8 +220,8 @@ Then(
   async ({ page }, first: string, second: string) => {
     const firstLabel = partLabelsFor(page, first).first()
     const secondLabel = partLabelsFor(page, second).first()
-    await expect(firstLabel).toBeVisible({ timeout: 10_000 })
-    await expect(secondLabel).toBeVisible({ timeout: 10_000 })
+    await firstLabel.waitFor({ timeout: 10_000 })
+    await secondLabel.waitFor({ timeout: 10_000 })
     const firstBox = await stableBoundingBox(firstLabel)
     const secondBox = await stableBoundingBox(secondLabel)
     if (!firstBox || !secondBox) {
@@ -258,7 +238,7 @@ Then(
   async ({ page }, first: string, second: string, third: string) => {
     const labelY = async (part: string): Promise<number> => {
       const label = partLabelsFor(page, part).first()
-      await expect(label).toBeVisible({ timeout: 10_000 })
+      await label.waitFor({ timeout: 10_000 })
       const box = await stableBoundingBox(label)
       if (!box) {
         throw new Error(`Could not get bounding box for ${part} label.`)
@@ -276,60 +256,43 @@ Then(
 Then(
   "Bass's part label spans only measure {int} in a second system",
   async ({ page }, index: number) => {
-    await expect(partLabelsFor(page, 'Bass')).toHaveCount(1, {
+    await partLabelsFor(page, 'Bass').toHaveCount(1, {
       timeout: 10_000,
     })
     const label = partLabelAt(page, 'Bass', index)
-    await expect(label).toHaveCount(1, { timeout: 10_000 })
-    await expect(label).toHaveAttribute(
-      tagFieldAttribute('part-label', 'measureIndexEnd'),
-      String(index),
-    )
+    await label.toHaveCount(1, { timeout: 10_000 })
+    await label.expectField('measureIndexEnd', index)
   },
 )
 
 Then('the first system has no Bass row', async ({ page }) => {
-  await expect(
-    page.locator(
-      tagSelector('part-label', {
-        sourcePartIndex: PART_INDEX.Bass,
-        measureIndexStart: 0,
-      }),
-    ),
-  ).toHaveCount(0, { timeout: 10_000 })
+  await previewTarget(page, 'part-label-click-target', {
+    sourcePartIndex: PART_INDEX.Bass,
+    measureIndexStart: 0,
+  }).toHaveCount(0, { timeout: 10_000 })
 })
 
 Then(
   "Melody's verse-{int} lyric label spans measures {int} to {int} in one system",
   async ({ page }, verse: number, from: number, to: number) => {
-    const label = page.locator(
-      tagSelector('lyric-label', {
-        sourcePartIndex: verse + 1,
-        measureIndexStart: from,
-      }),
-    )
-    await expect(label).toHaveCount(1, { timeout: 10_000 })
-    await expect(label).toHaveAttribute(
-      tagFieldAttribute('lyric-label', 'measureIndexEnd'),
-      String(to),
-    )
+    const label = previewTarget(page, 'lyric-label-click-target', {
+      sourcePartIndex: verse + 1,
+      measureIndexStart: from,
+    })
+    await label.toHaveCount(1, { timeout: 10_000 })
+    await label.expectField('measureIndexEnd', to)
   },
 )
 
 Then(
   "Melody's verse-{int} lyric label spans measures {int} to {int} in the same system",
   async ({ page }, verse: number, from: number, to: number) => {
-    const label = page.locator(
-      tagSelector('lyric-label', {
-        sourcePartIndex: verse + 1,
-        measureIndexStart: from,
-      }),
-    )
-    await expect(label).toHaveCount(1, { timeout: 10_000 })
-    await expect(label).toHaveAttribute(
-      tagFieldAttribute('lyric-label', 'measureIndexEnd'),
-      String(to),
-    )
+    const label = previewTarget(page, 'lyric-label-click-target', {
+      sourcePartIndex: verse + 1,
+      measureIndexStart: from,
+    })
+    await label.toHaveCount(1, { timeout: 10_000 })
+    await label.expectField('measureIndexEnd', to)
   },
 )
 
@@ -349,14 +312,14 @@ Then(
     const totalRealSyllables = state.measures.filter(
       (m) => m.melodyVerses && m.melodyVerses.length > verse,
     ).length
-    await expect(
-      page.locator(tagSelector('lyric', { sourcePartIndex: verse + 1 })),
-    ).toHaveCount(totalRealSyllables * NOTE_TOKEN_COUNT, { timeout: 10_000 })
+    await previewTarget(page, 'lyric-click-target', {
+      sourcePartIndex: verse + 1,
+    }).toHaveCount(totalRealSyllables * NOTE_TOKEN_COUNT, { timeout: 10_000 })
   },
 )
 
 Then("Melody's part label appears twice, once per system", async ({ page }) => {
-  await expect(partLabelsFor(page, 'Melody')).toHaveCount(2, {
+  await partLabelsFor(page, 'Melody').toHaveCount(2, {
     timeout: 10_000,
   })
 })

@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test'
-import { rectVariantSelector, tagSelector } from '../../../src/dataAttributes'
+import { tagSelector } from '../../../src/dataAttributes'
+import { previewTarget } from '../../previewTargets'
 import {
   clickAndClickSelect,
   stableBoundingBox,
@@ -77,7 +78,7 @@ Given(
     await page.waitForSelector('[data-testid="play-measure-button"]', {
       timeout: 15_000,
     })
-    await page.waitForSelector(tagSelector('measure', { index: 0 }), {
+    await previewTarget(page, 'measure-click-target', { index: 0 }).waitFor({
       timeout: 10_000,
     })
   },
@@ -96,9 +97,9 @@ When(
 )
 
 Then('{int} notes render with Harmony hidden', async ({ page }, count) => {
-  const noteRects = page.locator(rectVariantSelector('note-click-target'))
+  const noteRects = previewTarget(page, 'note-click-target')
   // Melody (2) + Bass (2), Harmony hidden = 4 rendered notes.
-  await expect(noteRects).toHaveCount(count, { timeout: 10_000 })
+  await noteRects.toHaveCount(count, { timeout: 10_000 })
   // Give the debounced listNoteSpans worker round-trip time to catch up
   // with the new enabledTracks before selecting.
   await page.waitForTimeout(2000)
@@ -109,10 +110,10 @@ When(
   async ({ page }) => {
     // Click-and-click select only Bass's two notes (rendered/compacted
     // part-index 1), never touching Melody's row above.
-    const bassNotes = page.locator(
-      `${tagSelector('note', { sourcePartIndex: 1 })} ${rectVariantSelector('note-click-target')}`,
-    )
-    await expect(bassNotes).toHaveCount(2)
+    const bassNotes = previewTarget(page, 'note-click-target', {
+      sourcePartIndex: 1,
+    })
+    await bassNotes.toHaveCount(2)
     const firstBox = await stableBoundingBox(bassNotes.nth(0))
     const secondBox = await stableBoundingBox(bassNotes.nth(1))
     if (!firstBox || !secondBox) {
@@ -171,10 +172,9 @@ Then(
     // highlight at the rendered (compacted) part-index 1 — before the fix,
     // the highlight was looked up at the stale written index 2, which no
     // rendered element has, so this never happened.
-    await expect(
-      page.locator(
-        `${tagSelector('note', { sourcePartIndex: 1, noteId: 0 })} ${rectVariantSelector('playback-cursor-rect')}`,
-      ),
-    ).toHaveAttribute('fill', 'rgba(220,38,38,0.25)', { timeout: 20_000 })
+    await previewTarget(page, 'playback-cursor-rect', {
+      sourcePartIndex: 1,
+      noteId: 0,
+    }).expectLit(`fill="${'rgba(220,38,38,0.25)'}"`, true, { timeout: 20_000 })
   },
 )

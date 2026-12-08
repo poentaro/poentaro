@@ -1,7 +1,7 @@
-import { tagSelector } from '../dataAttributes'
 import type { ScoreOrder } from '../poentaroWasm'
 import type { MeasureSelection } from '../types'
 import type { StaffScore } from '../worker/messages'
+import { hitTargetsIn, paintLayer, tagMatches } from './previewHitTargets'
 import { staffMeasureElement } from './previewStaffMeasures'
 
 /** The element the preview scrolls into view for a measure selection.
@@ -33,21 +33,32 @@ export function findRevealTarget(
     )
   }
   if (sequenceEntryIndex !== undefined) {
-    return container.querySelector(
-      tagSelector('measure', {
-        index: selection.revealMeasureIndex,
-        sequenceEntryIndex,
-      }),
-    )
+    return measureElement(container, selection.revealMeasureIndex, {
+      sequenceEntryIndex,
+    })
   }
   const highlightRect =
     selection.highlightRanges === undefined
       ? container.querySelector('[data-testid="measure-highlight"]')
       : null
   return (
-    highlightRect ??
-    container.querySelector(
-      tagSelector('measure', { index: selection.revealMeasureIndex }),
-    )
+    highlightRect ?? measureElement(container, selection.revealMeasureIndex, {})
   )
+}
+
+/** An element over the first measure target starting at `index`, to scroll
+ * into view: measure targets are data, so one is painted (invisibly) for
+ * it. */
+function measureElement(
+  container: HTMLElement,
+  index: number,
+  { sequenceEntryIndex }: { sequenceEntryIndex?: number },
+): Element | null {
+  const measure = hitTargetsIn(container, 'measure-click-target').find(
+    ({ target }) =>
+      tagMatches(target.tag, 'measure', { index, sequenceEntryIndex }),
+  )
+  return measure
+    ? (paintLayer(container, 'reveal', [{ placed: measure }])[0] ?? null)
+    : null
 }

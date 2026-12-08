@@ -1,9 +1,6 @@
 import { expect } from '@playwright/test'
-import {
-  rectVariantSelector,
-  tagFieldAttribute,
-  tagSelector,
-} from '../../../src/dataAttributes'
+import { rectVariantSelector, tagSelector } from '../../../src/dataAttributes'
+import { previewTarget } from '../../previewTargets'
 import { stableBoundingBox } from '../../rangeSelectHelpers'
 import { Then, When } from './fixtures'
 import { partLabelsFor } from './system-part-union-packing.fixture'
@@ -31,9 +28,9 @@ Then('all notes in the first system are highlighted', async ({ page }) => {
   // all, so nothing at that glyph's position can ever carry
   // `data-note-range-selected` — asserting over *every* glyph in the system
   // catches that regardless of which part/measure it lands on.
-  const firstSystemLabels = page.locator(
-    tagSelector('part-label', { measureIndexStart: 0 }),
-  )
+  const firstSystemLabels = previewTarget(page, 'part-label-click-target', {
+    measureIndexStart: 0,
+  })
   const labelCount = await firstSystemLabels.count()
   if (labelCount === 0) {
     throw new Error('No part labels found for the first system.')
@@ -45,16 +42,16 @@ Then('all notes in the first system are highlighted', async ({ page }) => {
     const box = await stableBoundingBox(label)
     if (!box) continue
     rowBoxes.push(box)
-    const end = await label.getAttribute(
-      tagFieldAttribute('part-label', 'measureIndexEnd'),
-    )
-    systemEnd = Math.max(systemEnd, Number.parseInt(end ?? '0', 10))
+    const [tag] = await label.tags()
+    if (tag?.tag === 'part-label') {
+      systemEnd = Math.max(systemEnd, tag.val.measureIndexEnd)
+    }
   }
 
   const measureBoxes: { x: number; width: number }[] = []
   for (let m = 0; m <= systemEnd; m++) {
     const box = await stableBoundingBox(
-      page.locator(tagSelector('measure', { index: m })),
+      previewTarget(page, 'measure-click-target', { index: m }),
     )
     if (box) measureBoxes.push(box)
   }
@@ -108,7 +105,7 @@ Then(
     // center fall inside the intersection of this measure's column and this
     // part's row?
     const measureBox = await stableBoundingBox(
-      page.locator(tagSelector('measure', { index })),
+      previewTarget(page, 'measure-click-target', { index }),
     )
     const rowBox = await stableBoundingBox(partLabelsFor(page, part).first())
     if (!measureBox || !rowBox) {
@@ -154,7 +151,7 @@ Then(
     // `[data-tag="measure"]` click-target rect) and this part's row
     // (y-range, from its part-label click-target rect)?
     const measureBox = await stableBoundingBox(
-      page.locator(tagSelector('measure', { index })),
+      previewTarget(page, 'measure-click-target', { index }),
     )
     const rowBox = await stableBoundingBox(partLabelsFor(page, part).first())
     if (!measureBox || !rowBox) {

@@ -1,5 +1,5 @@
-import { expect, type Page } from '@playwright/test'
-import { rectVariantSelector, tagSelector } from '../../../src/dataAttributes'
+import type { Page } from '@playwright/test'
+import { previewTarget } from '../../previewTargets'
 import { stableBoundingBox } from '../../rangeSelectHelpers'
 import { Given, Then, When } from './fixtures'
 
@@ -23,24 +23,23 @@ function ordinals(list: string): number[] {
 // A note renders two sibling `[data-tag="note"]` groups (click target and
 // playback cursor); only the click-target one is marked range-selected.
 function noteGroup(page: Page, abbreviation: string, nth: number) {
-  return page.locator(
-    `${tagSelector('note', { sourcePartIndex: partIndex(abbreviation), noteId: nth - 1 })}:has(${rectVariantSelector('note-click-target')})`,
-  )
+  return previewTarget(page, 'note-click-target', {
+    sourcePartIndex: partIndex(abbreviation),
+    noteId: nth - 1,
+  })
 }
 
 // A syllable's `noteId` is the id of the note it is sung on.
 function syllableGroup(page: Page, abbreviation: string, nth: number) {
-  return page.locator(
-    tagSelector('lyric', {
-      sourcePartIndex: partIndex(abbreviation),
-      noteId: nth - 1,
-    }),
-  )
+  return previewTarget(page, 'lyric-click-target', {
+    sourcePartIndex: partIndex(abbreviation),
+    noteId: nth - 1,
+  })
 }
 
 async function clickCenterOf(
   page: Page,
-  target: ReturnType<Page['locator']>,
+  target: Parameters<typeof stableBoundingBox>[0],
 ): Promise<void> {
   const box = await stableBoundingBox(target)
   if (!box) throw new Error('Could not get a bounding box for the click.')
@@ -80,21 +79,16 @@ Given('the score:', async ({ page }, body: string) => {
   await page.waitForSelector('[data-testid="play-measure-button"]', {
     timeout: 15_000,
   })
-  await expect(
-    page.locator(rectVariantSelector('note-click-target')).first(),
-  ).toBeVisible({ timeout: 10_000 })
+  await previewTarget(page, 'note-click-target')
+    .first()
+    .waitFor({ timeout: 10_000 })
   await page.evaluate(() => document.fonts.ready)
 })
 
 When(
   'I click note {int} of part {word}',
   async ({ page }, nth: number, abbreviation: string) => {
-    await clickCenterOf(
-      page,
-      noteGroup(page, abbreviation, nth).locator(
-        rectVariantSelector('note-click-target'),
-      ),
-    )
+    await clickCenterOf(page, noteGroup(page, abbreviation, nth))
   },
 )
 
@@ -109,10 +103,9 @@ Then(
   /^notes? ([\d, and]+) of part (\w+) (?:is|are) (not )?range-selected$/,
   async ({ page }, list: string, abbreviation: string, not?: string) => {
     for (const nth of ordinals(list)) {
-      const group = expect(noteGroup(page, abbreviation, nth))
-      await (not ? group.not : group).toHaveAttribute(
+      await noteGroup(page, abbreviation, nth).expectLit(
         'data-note-range-selected',
-        '',
+        !not,
       )
     }
   },
@@ -122,10 +115,9 @@ Then(
   /^syllables? ([\d, and]+) of part (\w+) (?:is|are) (not )?range-selected$/,
   async ({ page }, list: string, abbreviation: string, not?: string) => {
     for (const nth of ordinals(list)) {
-      const group = expect(syllableGroup(page, abbreviation, nth))
-      await (not ? group.not : group).toHaveAttribute(
+      await syllableGroup(page, abbreviation, nth).expectLit(
         'data-lyric-range-selected',
-        '',
+        !not,
       )
     }
   },

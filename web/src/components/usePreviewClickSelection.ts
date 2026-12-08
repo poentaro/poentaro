@@ -1,11 +1,13 @@
 import type { RefObject } from 'react'
 import { useEffect, useRef, useState } from 'react'
-import type { ClickableElementId, ScoreOrder } from '../poentaroWasm'
+import type { ScoreOrder } from '../poentaroWasm'
 import type { LyricSpan, MeasureSelection, NoteSpan } from '../types'
 import type { StaffScore } from '../worker/messages'
-import { clickableElementIdFromElement } from './clickableElementId'
+import { clickableElementIdFromTag } from './clickableElementId'
 import type { PreviewAnchorState } from './previewAnchorState'
 import { cancelAnchor } from './previewGestureSteps'
+import type { PlacedHitTarget } from './previewHitTargets'
+import { trackPreviewHover } from './previewHover'
 import {
   getMeasureAtPoint,
   type LyricCell,
@@ -21,21 +23,6 @@ import { useStaffMeasureHighlights } from './useStaffMeasureHighlights'
 
 export type { PreviewAnchorState } from './previewAnchorState'
 
-/** The `ClickableElementId` for a `mouseover`'s own target, if any — the
- * delegated-event counterpart of `previewSelection.ts`'s point-based
- * hit-tests, used by `usePreviewClickSelection`'s hover listener below.
- * `target` need not be the `[data-tag]` group itself (unlike
- * `clickableElementIdFromElement`'s own contract): this walks up to the
- * nearest one via `closest`, mirroring how every point-based hit-test walks
- * up from `elementFromPoint`'s raw result. */
-function hoveredElementId(
-  target: EventTarget | null,
-): ClickableElementId | undefined {
-  if (!(target instanceof Element)) return undefined
-  const group = target.closest('[data-tag]')
-  return group ? clickableElementIdFromElement(group) : undefined
-}
-
 /** Owns the note/measure/part-label click-and-click selection gesture for
  * `Preview`: a first click (handled by `Preview` itself via
  * `handlePreviewClick`, which writes the anchored mode into the returned
@@ -46,21 +33,14 @@ function hoveredElementId(
  * `handlePreviewClick` — resolves and commits it.
  *
  * Delegates through `resolveSelection` (`previewSelectionResolver.ts`) on
- * every tick, the same resolver the commit path already uses, rather than a
- * separate hand-rolled per-mode index computation: `mouseover`'s
- * `event.target.closest('[data-tag]')` identifies the hovered element
- * directly off its own `data-*` attributes (`clickableElementIdFromElement`),
- * with no `elementFromPoint`/`elementsFromPoint` pixel scan — except for
- * 'measure' and 'bar-number-system' modes, the documented exceptions (see
- * `PLAN-clickable-element-id-selection.md`'s hover-migration entry and
- * `clickableElementIdFromElement`'s own doc comment for why a note/lyric's
- * click-target rect, being a DOM *sibling* of the measure/bar-line group
- * rather than its ancestor, can't be reached by `closest()` alone).
- * `mouseout` only resolves on a genuine boundary-leave (the pointer leaving
- * the container entirely) — every element-to-element transition inside it
- * is already handled by the corresponding `mouseover`. The staff view
- * (`staffScore` set) previews on `mousemove` instead, measure-only
- * (`hoverStaffMeasure`), and its selection highlight is painted here too.
+ * every hover change, the same resolver the commit path uses.
+ * `trackPreviewHover` reports the topmost hit target whenever the targets
+ * under the pointer change; 'measure' and 'bar-number-system' modes read the
+ * measure anywhere under the point instead (`getMeasureAtPoint`), since note
+ * and lyric targets are painted over the measure's. Leaving the container
+ * resolves too. The staff view (`staffScore` set) previews on `mousemove`
+ * instead, measure-only (`hoverStaffMeasure`), and its selection highlight
+ * is painted here too.
  *
  * A document-level `keydown` listener cancels the anchored gesture back to
  * idle on Escape, the click-click model's equivalent of releasing a held
@@ -168,25 +148,26 @@ export function usePreviewClickSelection(
       onMeasureRangeSelect: onMeasureRangeSelectRef.current,
     })
 
-    const handleMouseOver = (e: MouseEvent) => {
+    const handleHoverChange = (
+      e: MouseEvent,
+      top: PlacedHitTarget | undefined,
+    ) => {
       const anchorState = anchorStateRef.current
       if (!anchorState) return
       // The staff view previews on `mousemove` instead (see below).
       if (staffMeasuresRef.current) return
       const point = { x: e.clientX, y: e.clientY }
+      if (e.type === 'mouseleave') {
+        resolveSelection(anchorState, point, undefined, argsForHover())
+        return
+      }
 
       if (
         anchorState.mode === 'measure' ||
         anchorState.mode === 'bar-number-system'
       ) {
-        // The one exception to pure element delegation (see this hook's own
-        // doc comment) — keeps the point-based `getMeasureAtPoint` lookup
-        // `resolveSelection` itself would otherwise fall back to anyway, so
-        // `anchorState.current` (its own miss-fallback) stays fresh across
-        // hover ticks the same way the old `mousemove` listener kept it.
-        // 'bar-number-system' shares this: it resolves off the same
-        // point→measure lookup before expanding to a system range, so it
-        // needs the identical hover-side priming.
+        // Keeps `anchorState.current` (the miss-fallback) on the last
+        // measure the pointer was over.
         const range = getMeasureAtPoint(e.clientX, e.clientY)
         if (range !== undefined) anchorState.current = range
         resolveSelection(anchorState, point, undefined, argsForHover())
@@ -198,7 +179,7 @@ export function usePreviewClickSelection(
       anchorState.currentId = resolveCurrentId(
         anchorState,
         point,
-        hoveredElementId(e.target),
+        top && clickableElementIdFromTag(top.target.tag),
       )
       resolveSelection(
         anchorState,
@@ -225,22 +206,6 @@ export function usePreviewClickSelection(
       )
     }
 
-    const handleMouseOut = (e: MouseEvent) => {
-      const anchorState = anchorStateRef.current
-      // The staff view keeps the last hovered measure instead.
-      if (!anchorState || staffMeasuresRef.current) return
-      // Every element-to-element transition inside the container is already
-      // handled by `handleMouseOver` above — only a genuine boundary-leave
-      // (the pointer leaving the container entirely) needs to resolve here.
-      if (
-        e.relatedTarget instanceof Node &&
-        container.contains(e.relatedTarget)
-      )
-        return
-      const point = { x: e.clientX, y: e.clientY }
-      resolveSelection(anchorState, point, undefined, argsForHover())
-    }
-
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key !== 'Escape') return
       const anchorState = anchorStateRef.current
@@ -260,8 +225,7 @@ export function usePreviewClickSelection(
       cancelAnchor(anchorStateRef, anchorState, argsForHover())
     }
 
-    container.addEventListener('mouseover', handleMouseOver)
-    container.addEventListener('mouseout', handleMouseOut)
+    const stopTrackingHover = trackPreviewHover(container, handleHoverChange)
     container.addEventListener('mousemove', handleMouseMove)
     // Capture phase, not bubble: a preview click never blurs Monaco (its
     // `mousedown` handler calls `preventDefault()` — see
@@ -274,8 +238,7 @@ export function usePreviewClickSelection(
     // page focus sits.
     document.addEventListener('keydown', handleKeyDown, true)
     return () => {
-      container.removeEventListener('mouseover', handleMouseOver)
-      container.removeEventListener('mouseout', handleMouseOut)
+      stopTrackingHover()
       container.removeEventListener('mousemove', handleMouseMove)
       document.removeEventListener('keydown', handleKeyDown, true)
     }

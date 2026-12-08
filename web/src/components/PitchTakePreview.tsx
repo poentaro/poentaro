@@ -1,11 +1,11 @@
 import { useEffect, useLayoutEffect, useRef } from 'react'
-import { tagFromElement, tagSelector } from '../dataAttributes'
 import type { NoteCellIn, PitchInputPreview, PitchStep } from '../poentaroWasm'
 import type { PitchInputPlayback } from '../types'
 import { renderSvgDocument } from './PreviewSvgRenderer'
+import { paintLayer, topHitTargetAtPoint } from './previewHitTargets'
 import {
   revealScoreInputNote,
-  scoreInputNoteSelector,
+  scoreInputNoteTargets,
 } from './scoreInputPreviewScroll'
 import { PLAYBACK_CURSOR_FILL, usePlaybackCursor } from './usePlaybackCursor'
 
@@ -40,20 +40,20 @@ export function PitchTakePreview({
           ({ startByte, endByte }) => start < endByte && end > startByte,
         ),
     )
-    const selectors = new Set(notes.map(scoreInputNoteSelector))
-    if (selectors.size === 0) return
-    const targets = container.querySelectorAll<SVGRectElement>(
-      [...selectors].join(','),
+    const targets = scoreInputNoteTargets(container, notes)
+    if (targets.length === 0) return
+    const [first] = paintLayer(
+      container,
+      current ? 'score-input' : 'reveal',
+      targets.map((placed) => ({
+        placed,
+        rectAttributes: current ? { fill: PLAYBACK_CURSOR_FILL } : undefined,
+      })),
     )
-    const target = targets[0]
-    if (target) revealScoreInputNote(container, target)
+    if (first) revealScoreInputNote(container, first)
     if (!current) return
-
-    for (const target of targets) {
-      target.setAttribute('fill', PLAYBACK_CURSOR_FILL)
-    }
     return () => {
-      for (const target of targets) target.setAttribute('fill', 'transparent')
+      paintLayer(container, 'score-input', [])
     }
   }, [preview, current, completedTarget, playback])
 
@@ -61,10 +61,8 @@ export function PitchTakePreview({
     const container = containerRef.current
     if (!container || !onSelect) return
 
-    const select = ({ target }: MouseEvent) => {
-      const group =
-        target instanceof Element ? target.closest(tagSelector('note')) : null
-      const note = group ? tagFromElement(group) : undefined
+    const select = ({ clientX, clientY }: MouseEvent) => {
+      const note = topHitTargetAtPoint(clientX, clientY)?.target.tag
       if (note?.tag === 'note') onSelect(note.val)
     }
     container.addEventListener('click', select)

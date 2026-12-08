@@ -1,5 +1,6 @@
 import { expect } from '@playwright/test'
-import { rectVariantSelector, tagSelector } from '../../../src/dataAttributes'
+import { tagSelector } from '../../../src/dataAttributes'
+import { previewTarget } from '../../previewTargets'
 import { clickThenStableClick } from '../../rangeSelectHelpers'
 import { Given, Then, When } from './fixtures'
 
@@ -49,11 +50,9 @@ const source = [
 // note — filter to the click-target rect's own group, mirroring
 // `note-range-select-crosses-part.steps.ts`'s `noteGroup` convention.
 function noteInPart(page: import('@playwright/test').Page, partIndex: number) {
-  return page
-    .locator(tagSelector('note', { sourcePartIndex: partIndex }))
-    .filter({
-      has: page.locator(rectVariantSelector('note-click-target')),
-    })
+  return previewTarget(page, 'note-click-target', {
+    sourcePartIndex: partIndex,
+  })
 }
 
 function partLabelInSystem(
@@ -61,12 +60,10 @@ function partLabelInSystem(
   partIndex: number,
   measureIndexStart: number,
 ) {
-  return page.locator(
-    tagSelector('part-label', {
-      sourcePartIndex: partIndex,
-      measureIndexStart,
-    }),
-  )
+  return previewTarget(page, 'part-label-click-target', {
+    sourcePartIndex: partIndex,
+    measureIndexStart,
+  })
 }
 
 Given(
@@ -91,12 +88,12 @@ Given(
     await page.waitForSelector('[data-testid="play-measure-button"]', {
       timeout: 15_000,
     })
-    await expect(noteInPart(page, 0)).toHaveCount(3, { timeout: 10_000 })
-    await expect(noteInPart(page, 1)).toHaveCount(3, { timeout: 10_000 })
-    await page.waitForSelector(
-      tagSelector('part-label', { sourcePartIndex: 1, measureIndexStart: 1 }),
-      { timeout: 10_000 },
-    )
+    await noteInPart(page, 0).toHaveCount(3, { timeout: 10_000 })
+    await noteInPart(page, 1).toHaveCount(3, { timeout: 10_000 })
+    await previewTarget(page, 'part-label-click-target', {
+      sourcePartIndex: 1,
+      measureIndexStart: 1,
+    }).waitFor({ timeout: 10_000 })
   },
 )
 
@@ -105,8 +102,8 @@ When(
   async ({ page }) => {
     const fromNote = noteInPart(page, 0).nth(0)
     const toLabel = partLabelInSystem(page, 1, 1)
-    await expect(fromNote).toBeVisible({ timeout: 5_000 })
-    await expect(toLabel).toBeVisible({ timeout: 5_000 })
+    await fromNote.waitFor({ timeout: 5_000 })
+    await toLabel.waitFor({ timeout: 5_000 })
 
     await clickThenStableClick(page, fromNote, toLabel)
   },
@@ -128,10 +125,9 @@ Then(
     // 2's note is the third (index 2) in each part's render order (one note
     // per measure per part).
     for (const partIndex of [0, 1]) {
-      await expect(noteInPart(page, partIndex).nth(2)).not.toHaveAttribute(
-        'data-note-range-selected',
-        '',
-      )
+      await noteInPart(page, partIndex)
+        .nth(2)
+        .expectLit('data-note-range-selected', false)
     }
   },
 )

@@ -1,5 +1,6 @@
 import { expect, type Page } from '@playwright/test'
 import { tagSelector } from '../../../src/dataAttributes'
+import { previewTarget } from '../../previewTargets'
 import { stableBoundingBox } from '../../rangeSelectHelpers'
 import { Given, Then, When } from './fixtures'
 
@@ -54,7 +55,7 @@ Given('the anyx document fixture is loaded', async ({ page }) => {
   }, SOURCE)
   await page.goto('/')
   await page.waitForSelector('.monaco-editor .view-lines', { timeout: 30_000 })
-  await page.waitForSelector(tagSelector('measure', { index: 1 }), {
+  await previewTarget(page, 'measure-click-target', { index: 1 }).waitFor({
     timeout: 15_000,
   })
 })
@@ -62,13 +63,13 @@ Given('the anyx document fixture is loaded', async ({ page }) => {
 Then(
   "the preview shows the anyx document's {int} measures",
   async ({ page }, count: number) => {
-    await expect(page.locator(tagSelector('measure')).first()).toBeVisible()
-    await expect(
-      page.locator(tagSelector('measure', { index: count - 1 })).first(),
-    ).toBeVisible()
-    await expect(
-      page.locator(tagSelector('measure', { index: count })),
-    ).toHaveCount(0)
+    await previewTarget(page, 'measure-click-target').first().waitFor()
+    await previewTarget(page, 'measure-click-target', { index: count - 1 })
+      .first()
+      .waitFor()
+    await previewTarget(page, 'measure-click-target', {
+      index: count,
+    }).toHaveCount(0)
   },
 )
 
@@ -107,7 +108,7 @@ When(
   'I Cmd\\/Ctrl-click measure {int} in the anyx document',
   async ({ page }, measure: number) => {
     const box = await stableBoundingBox(
-      page.locator(tagSelector('measure', { index: measure })).first(),
+      previewTarget(page, 'measure-click-target', { index: measure }).first(),
     )
     if (!box) throw new Error(`Measure ${measure} has no bounding box.`)
     await page.keyboard.down('ControlOrMeta')

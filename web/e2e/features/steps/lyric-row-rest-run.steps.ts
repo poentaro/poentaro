@@ -1,5 +1,5 @@
 import { expect } from '@playwright/test'
-import { tagSelector } from '../../../src/dataAttributes'
+import { previewTarget } from '../../previewTargets'
 import { Given, Then, When } from './fixtures'
 
 type State = {
@@ -80,7 +80,7 @@ When('the lyric-row-rest-run score is laid out', async ({ page }) => {
   await page.waitForSelector('[data-testid="play-measure-button"]', {
     timeout: 15_000,
   })
-  await page.waitForSelector(tagSelector('measure'), { timeout: 10_000 })
+  await previewTarget(page, 'measure-click-target').waitFor({ timeout: 10_000 })
 })
 
 /** The rest bar is identified by shape, as in
