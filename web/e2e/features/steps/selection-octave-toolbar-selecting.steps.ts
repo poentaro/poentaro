@@ -163,6 +163,11 @@ async function selectRangeBetween(
   // for that, so give it a beat, matching the wait
   // `note-range-select-highlight.steps.ts` uses for the same round-trip.
   await page.waitForTimeout(700)
+  // The loading banner above the editor drops a row as each asset arrives,
+  // which moves the editor text up; drag only once it has gone.
+  for (const row of ['Soundfont (choir audio)', 'Fonts (PDF export)']) {
+    await expect(page.getByText(row)).toBeHidden({ timeout: 20_000 })
+  }
   const { start, end } = await findDragCoords(page, startNeedle, endNeedle)
   await page.mouse.move(start.x, start.y)
   await page.mouse.down()
