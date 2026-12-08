@@ -117,7 +117,7 @@ fn lyric_row(id: &str) -> MeasureRow {
         elements: vec![ColumnElement {
             column: 0,
             content: ElementContent::Lyric {
-                playback_note: None,
+                playback_notes: Vec::new(),
                 text: "la".to_string(),
                 ruby: None,
                 note_id: 0,
