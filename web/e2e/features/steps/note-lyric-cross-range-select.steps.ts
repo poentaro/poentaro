@@ -1,9 +1,6 @@
 import { expect } from '@playwright/test'
-import {
-  rectVariantSelector,
-  tagSelector,
-  variantSelector,
-} from '../../../src/dataAttributes'
+import { tagSelector, variantSelector } from '../../../src/dataAttributes'
+import { previewTarget } from '../../previewTargets'
 import {
   clickAndClickSelect,
   stableBoundingBox,
@@ -50,7 +47,7 @@ const rangeTestSource = [
 ].join('\n')
 
 function noteRects(page: import('@playwright/test').Page) {
-  return page.locator(rectVariantSelector('note-click-target'))
+  return previewTarget(page, 'note-click-target')
 }
 
 function lyricTexts(page: import('@playwright/test').Page) {
@@ -82,11 +79,11 @@ Given(
     await page.waitForSelector('[data-testid="play-measure-button"]', {
       timeout: 15_000,
     })
-    await page.waitForSelector(tagSelector('measure', { index: 0 }), {
+    await previewTarget(page, 'measure-click-target', { index: 0 }).waitFor({
       timeout: 10_000,
     })
 
-    await expect(noteRects(page)).toHaveCount(4, { timeout: 10_000 })
+    await noteRects(page).toHaveCount(4, { timeout: 10_000 })
     await expect(lyricTexts(page)).toHaveCount(4, { timeout: 10_000 })
     // Let layout fully settle before reading any bounding boxes below — this
     // range-select crosses the note/lyric row boundary, so it's sensitive to

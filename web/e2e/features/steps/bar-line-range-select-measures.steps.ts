@@ -1,6 +1,7 @@
 import { expect } from '@playwright/test'
-import { rectVariantSelector, tagSelector } from '../../../src/dataAttributes'
+import { tagSelector } from '../../../src/dataAttributes'
 import { focusEditor } from '../../fileSwitcherHelpers'
+import { previewTarget } from '../../previewTargets'
 import {
   clickAndClickSelect,
   stableBoundingBox,
@@ -83,12 +84,14 @@ Given('the bar-line-range-select test fixture is loaded', async ({ page }) => {
 When(
   'I hover the bar line between measure 0 and measure 1',
   async ({ page }) => {
-    await page.waitForSelector(tagSelector('measure', { index: 1 }), {
+    await previewTarget(page, 'measure-click-target', { index: 1 }).waitFor({
       timeout: 10_000,
     })
     await primeMeasureSpans(page)
 
-    const measure1 = page.locator(tagSelector('measure', { index: 1 })).first()
+    const measure1 = previewTarget(page, 'measure-click-target', {
+      index: 1,
+    }).first()
     const box = await stableBoundingBox(measure1)
     if (!box) throw new Error('Could not get bounding box for measure 1.')
 
@@ -101,23 +104,26 @@ When(
 Then(
   'the bar-line click-target shows a col-resize cursor',
   async ({ page }) => {
-    const handle = page
-      .locator(rectVariantSelector('bar-line-click-target'))
-      .first()
-    await expect(handle).toHaveCSS('cursor', 'col-resize')
+    const handle = previewTarget(page, 'bar-line-click-target').first()
+    await handle.hover()
+    await expect.poll(() => handle.cursor()).toBe('col-resize')
   },
 )
 
 When(
   "I Cmd\\/Ctrl-click-and-click from the bar line before measure 1 into measure 2's interior",
   async ({ page }) => {
-    await page.waitForSelector(tagSelector('measure', { index: 2 }), {
+    await previewTarget(page, 'measure-click-target', { index: 2 }).waitFor({
       timeout: 10_000,
     })
     await primeMeasureSpans(page)
 
-    const measure1 = page.locator(tagSelector('measure', { index: 1 })).first()
-    const measure2 = page.locator(tagSelector('measure', { index: 2 })).first()
+    const measure1 = previewTarget(page, 'measure-click-target', {
+      index: 1,
+    }).first()
+    const measure2 = previewTarget(page, 'measure-click-target', {
+      index: 2,
+    }).first()
     const box1 = await stableBoundingBox(measure1)
     const box2 = await stableBoundingBox(measure2)
     if (!box1 || !box2) {
@@ -143,13 +149,17 @@ When(
 When(
   "I plain click-and-click from the bar line before measure 1 into measure 2's interior",
   async ({ page }) => {
-    await page.waitForSelector(tagSelector('measure', { index: 2 }), {
+    await previewTarget(page, 'measure-click-target', { index: 2 }).waitFor({
       timeout: 10_000,
     })
     await primeMeasureSpans(page)
 
-    const measure1 = page.locator(tagSelector('measure', { index: 1 })).first()
-    const measure2 = page.locator(tagSelector('measure', { index: 2 })).first()
+    const measure1 = previewTarget(page, 'measure-click-target', {
+      index: 1,
+    }).first()
+    const measure2 = previewTarget(page, 'measure-click-target', {
+      index: 2,
+    }).first()
     const box1 = await stableBoundingBox(measure1)
     const box2 = await stableBoundingBox(measure2)
     if (!box1 || !box2) {

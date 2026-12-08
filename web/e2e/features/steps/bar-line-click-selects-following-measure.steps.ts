@@ -1,6 +1,7 @@
 import { expect } from '@playwright/test'
 import { tagSelector } from '../../../src/dataAttributes'
 import { focusEditor } from '../../fileSwitcherHelpers'
+import { previewTarget } from '../../previewTargets'
 import { stableBoundingBox } from '../../rangeSelectHelpers'
 import { Given, Then, When } from './fixtures'
 
@@ -87,7 +88,7 @@ Given('the bar-line-click test fixture is loaded', async ({ page }) => {
   await page.waitForSelector('[data-testid="play-measure-button"]', {
     timeout: 15_000,
   })
-  await page.waitForSelector(tagSelector('measure', { index: 1 }), {
+  await previewTarget(page, 'measure-click-target', { index: 1 }).waitFor({
     timeout: 10_000,
   })
   await primeMeasureSpans(page)
@@ -96,11 +97,13 @@ Given('the bar-line-click test fixture is loaded', async ({ page }) => {
 When(
   "I Cmd\\/Ctrl-click a few pixels left of measure 1's left edge",
   async ({ page }) => {
-    await page.waitForSelector(tagSelector('measure', { index: 1 }), {
+    await previewTarget(page, 'measure-click-target', { index: 1 }).waitFor({
       timeout: 10_000,
     })
 
-    const measure1 = page.locator(tagSelector('measure', { index: 1 })).first()
+    const measure1 = previewTarget(page, 'measure-click-target', {
+      index: 1,
+    }).first()
     const box1 = await stableBoundingBox(measure1)
     if (!box1) throw new Error('Could not get bounding box for measure 1.')
 
@@ -119,11 +122,13 @@ When(
 When(
   "I Cmd\\/Ctrl-click measure 1's right edge, which is the last bar line of its system",
   async ({ page }) => {
-    await page.waitForSelector(tagSelector('measure', { index: 2 }), {
+    await previewTarget(page, 'measure-click-target', { index: 2 }).waitFor({
       timeout: 10_000,
     })
 
-    const measure1 = page.locator(tagSelector('measure', { index: 1 })).first()
+    const measure1 = previewTarget(page, 'measure-click-target', {
+      index: 1,
+    }).first()
     const box1 = await stableBoundingBox(measure1)
     if (!box1) throw new Error('Could not get bounding box for measure 1.')
 

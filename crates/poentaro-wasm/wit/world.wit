@@ -355,6 +355,9 @@ world poentaro-wasm {
     // document's direct (top-level) children — this is what
     // `SvgDocumentOut.elements` held directly before flattening.
     //
+    // `hit-targets` holds the page's invisible click/hover/playback areas,
+    // which are not in `elements`.
+    //
     // `fingerprint` is a hash of the page's whole content: two pages with
     // the same fingerprint draw the same thing, so the preview can keep an
     // unchanged page's DOM instead of rebuilding it on every render.
@@ -364,6 +367,34 @@ world poentaro-wasm {
         elements: list<svg-element>,
         root-element-indices: list<u32>,
         fingerprint: u64,
+        hit-targets: list<hit-target>,
+    }
+
+    // What an invisible hit target on a page is for. The preview draws no
+    // element for it until it is lit (hovered, selected, sounding); the lit
+    // element's `data-variant` is this value.
+    enum hit-target-role {
+        playback-cursor-rect,
+        playback-lyric-rect,
+        note-click-target,
+        lyric-click-target,
+        measure-click-target,
+        bar-number-click-target,
+        bar-line-click-target,
+        part-label-click-target,
+        lyric-label-click-target,
+    }
+
+    // A page area that answers clicks, hover or playback, in the page's
+    // own coordinates. A page's `hit-targets` are in paint order: when two
+    // overlap at a point, the later one is on top.
+    record hit-target {
+        x: f32,
+        y: f32,
+        width: f32,
+        height: f32,
+        role: hit-target-role,
+        tag: tag,
     }
 
     // ==================== types.rs ====================

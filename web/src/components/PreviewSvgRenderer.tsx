@@ -6,6 +6,7 @@ import {
 } from '../dataAttributes'
 import { previewFontFamilyCss } from '../fontRoles'
 import type { SvgDocument } from '../poentaroWasm'
+import { OVERLAY_LAYERS, setPageHitTargets } from './previewHitTargets'
 
 /** Renders `doc.elements[index]` — the Rust side flattens the element tree
  * into this arena in pre-order, with each group naming its children by
@@ -190,10 +191,7 @@ function renderSvgElement(doc: SvgDocument, index: number): ReactNode {
           }
           strokeWidth={kind.role === 'section-label-background' ? 1 : undefined}
           rx={2}
-          style={{
-            cursor:
-              kind.role === 'bar-line-click-target' ? 'col-resize' : 'pointer',
-          }}
+          style={{ cursor: 'pointer' }}
         />
       )
     case 'playback-cursor-rect':
@@ -237,10 +235,18 @@ export function renderSvgDocument(doc: SvgDocument, key: number): ReactNode {
       width={`${doc.widthPt}pt`}
       height={`${doc.heightPt}pt`}
       viewBox={`0 0 ${Math.round(doc.widthPt)} ${Math.round(doc.heightPt)}`}
+      ref={(svg) => setPageHitTargets(svg, doc.hitTargets)}
     >
       {Array.from(doc.rootElementIndices, (index) =>
         renderSvgElement(doc, index),
       )}
+      {/* Filled imperatively (`paintLayer`); React renders no children into
+          the layers, so it leaves what is painted there alone. */}
+      <g data-hit-overlay="" style={{ pointerEvents: 'none' }}>
+        {OVERLAY_LAYERS.map((layer) => (
+          <g key={layer} data-hit-overlay-layer={layer} />
+        ))}
+      </g>
     </svg>
   )
 }

@@ -1,5 +1,6 @@
 import { expect } from '@playwright/test'
-import { rectVariantSelector, tagSelector } from '../../../src/dataAttributes'
+import { tagSelector } from '../../../src/dataAttributes'
+import { previewTarget } from '../../previewTargets'
 import {
   clickAndClickSelect,
   stableBoundingBox,
@@ -38,15 +39,13 @@ const source = [
 ].join('\n')
 
 function verseLabel(page: import('@playwright/test').Page, verse: number) {
-  return page
-    .locator(tagSelector('lyric-label', { sourcePartIndex: verse + 1 }))
-    .first()
+  return previewTarget(page, 'lyric-label-click-target', {
+    sourcePartIndex: verse + 1,
+  }).first()
 }
 
 function verseLabelRect(page: import('@playwright/test').Page, verse: number) {
-  return verseLabel(page, verse).locator(
-    rectVariantSelector('lyric-label-click-target'),
-  )
+  return verseLabel(page, verse)
 }
 
 Given(
@@ -70,14 +69,12 @@ Given(
     await page.waitForSelector('[data-testid="play-measure-button"]', {
       timeout: 15_000,
     })
-    await page.waitForSelector(
-      tagSelector('lyric-label', { sourcePartIndex: 1 }),
-      { timeout: 10_000 },
-    )
-    await page.waitForSelector(
-      tagSelector('lyric-label', { sourcePartIndex: 2 }),
-      { timeout: 10_000 },
-    )
+    await previewTarget(page, 'lyric-label-click-target', {
+      sourcePartIndex: 1,
+    }).waitFor({ timeout: 10_000 })
+    await previewTarget(page, 'lyric-label-click-target', {
+      sourcePartIndex: 2,
+    }).waitFor({ timeout: 10_000 })
 
     await focusEditor()
     await page.keyboard.press('Control+g')
@@ -97,7 +94,7 @@ When(
   'I click the verse {int} lyric label without clicking a second time',
   async ({ page }, verse: number) => {
     const label = verseLabel(page, verse)
-    await expect(label).toBeVisible({ timeout: 5_000 })
+    await label.waitFor({ timeout: 5_000 })
     const box = await stableBoundingBox(label)
     if (!box)
       throw new Error(
@@ -116,8 +113,8 @@ When(
   async ({ page }, fromVerse: number, toVerse: number) => {
     const fromLabel = verseLabel(page, fromVerse)
     const toLabel = verseLabel(page, toVerse)
-    await expect(fromLabel).toBeVisible({ timeout: 5_000 })
-    await expect(toLabel).toBeVisible({ timeout: 5_000 })
+    await fromLabel.waitFor({ timeout: 5_000 })
+    await toLabel.waitFor({ timeout: 5_000 })
 
     const fromBox = await stableBoundingBox(fromLabel)
     const toBox = await stableBoundingBox(toLabel)
@@ -162,13 +159,10 @@ Then(
   async ({ page }) => {
     // The clicked label stays visually selected after mouseup; the untouched
     // one never was.
-    await expect(verseLabelRect(page, 0)).toHaveAttribute(
+    await verseLabelRect(page, 0).expectLit('data-lyric-label-range-active')
+    await verseLabelRect(page, 1).expectLit(
       'data-lyric-label-range-active',
-      '',
-    )
-    await expect(verseLabelRect(page, 1)).not.toHaveAttribute(
-      'data-lyric-label-range-active',
-      '',
+      false,
     )
   },
 )
@@ -187,13 +181,7 @@ Then(
 Then(
   'both the verse 0 and verse 1 labels stay visually active',
   async ({ page }) => {
-    await expect(verseLabelRect(page, 0)).toHaveAttribute(
-      'data-lyric-label-range-active',
-      '',
-    )
-    await expect(verseLabelRect(page, 1)).toHaveAttribute(
-      'data-lyric-label-range-active',
-      '',
-    )
+    await verseLabelRect(page, 0).expectLit('data-lyric-label-range-active')
+    await verseLabelRect(page, 1).expectLit('data-lyric-label-range-active')
   },
 )

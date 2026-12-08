@@ -1,5 +1,6 @@
 import { expect } from '@playwright/test'
-import { rectVariantSelector, tagSelector } from '../../../src/dataAttributes'
+import { tagSelector } from '../../../src/dataAttributes'
+import { previewTarget } from '../../previewTargets'
 import {
   clickAndClickSelect,
   stableBoundingBox,
@@ -43,9 +44,10 @@ function lyricRect(
   noteId: number,
   verse: number,
 ) {
-  return page
-    .locator(tagSelector('lyric', { noteId, sourcePartIndex: verse + 1 }))
-    .locator('rect')
+  return previewTarget(page, 'lyric-click-target', {
+    noteId,
+    sourcePartIndex: verse + 1,
+  })
 }
 
 async function monacoSelectionText(page: import('@playwright/test').Page) {
@@ -77,11 +79,11 @@ Given(
     await page.waitForSelector('[data-testid="play-measure-button"]', {
       timeout: 15_000,
     })
-    await page.waitForSelector(tagSelector('measure', { index: 0 }), {
+    await previewTarget(page, 'measure-click-target', { index: 0 }).waitFor({
       timeout: 10_000,
     })
     // Wait for both verses' click targets (4 syllables x 2 verses) to render.
-    await expect(page.locator(tagSelector('lyric'))).toHaveCount(8, {
+    await previewTarget(page, 'lyric-click-target').toHaveCount(8, {
       timeout: 10_000,
     })
     // Let layout fully settle before any bounding-box reads below — under
@@ -130,9 +132,9 @@ When(
     // inside a lyric row once there's more than one verse. Click near the top
     // of the rect instead — solidly inside the note glyph's own zone, above
     // where the lyric rows start.
-    const noteRect = page
-      .locator(tagSelector('note', { noteId }))
-      .locator(rectVariantSelector('note-click-target'))
+    const noteRect = previewTarget(page, 'note-click-target', {
+      noteId,
+    })
     const box = await stableBoundingBox(noteRect)
     if (!box) throw new Error('no box')
     await page.mouse.move(box.x + box.width / 2, box.y + box.height * 0.15)
@@ -151,9 +153,9 @@ When(
     // inside a lyric row once there's more than one verse. Click near the top
     // of the rect instead — solidly inside the note glyph's own zone, above
     // where the lyric rows start.
-    const noteRect = page
-      .locator(tagSelector('note', { noteId }))
-      .locator(rectVariantSelector('note-click-target'))
+    const noteRect = previewTarget(page, 'note-click-target', {
+      noteId,
+    })
     const box = await stableBoundingBox(noteRect)
     if (!box) throw new Error('no box')
     await page.mouse.move(box.x + box.width / 2, box.y + box.height * 0.15)

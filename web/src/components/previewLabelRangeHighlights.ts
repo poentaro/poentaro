@@ -1,11 +1,8 @@
-import {
-  DATA_RANGE_ACTIVE_FLAG,
-  rectVariantSelector,
-  tagSelector,
-} from '../dataAttributes'
+import { DATA_RANGE_ACTIVE_FLAG } from '../dataAttributes'
 import { type ClickableElementId, poentaroWasm } from '../poentaroWasm'
 import type { LyricSpan, NoteSpan } from '../types'
-import { clickableElementIdFromElement } from './clickableElementId'
+import { clickableElementIdFromTag } from './clickableElementId'
+import { hitTargetsIn, paintLayer } from './previewHitTargets'
 import type { LyricCell, NoteCell } from './previewSelection'
 
 /** Marks every `kind` label click-target rect whose notes (part label) or
@@ -22,15 +19,12 @@ function applyLabelHighlights(
     lyricCells: LyricCell[]
   },
 ): void {
-  const labels = Array.from(
-    container.querySelectorAll<SVGRectElement>(
-      rectVariantSelector(`${kind}-click-target`),
-    ),
-  ).flatMap((rect) => {
-    const group = rect.closest(tagSelector(kind))
-    const id = group && clickableElementIdFromElement(group)
-    return id ? [{ rect, id }] : []
-  })
+  const labels = hitTargetsIn(container, `${kind}-click-target`).flatMap(
+    (placed) => {
+      const id = clickableElementIdFromTag(placed.target.tag)
+      return id ? [{ placed, id }] : []
+    },
+  )
   if (labels.length === 0) return
   const fullySelected = poentaroWasm().fullySelectedLabels(
     selected.noteSpans,
@@ -39,13 +33,13 @@ function applyLabelHighlights(
     selected.noteCells,
     selected.lyricCells,
   )
-  labels.forEach(({ rect }, index) => {
-    if (fullySelected[index]) {
-      rect.setAttribute(flag, '')
-    } else {
-      rect.removeAttribute(flag)
-    }
-  })
+  paintLayer(
+    container,
+    `${kind}-range`,
+    labels
+      .filter((_, index) => fullySelected[index])
+      .map(({ placed }) => ({ placed, rectAttributes: { [flag]: '' } })),
+  )
 }
 
 /** Re-applies the lyric-label fill from the given selected lyric cells: a

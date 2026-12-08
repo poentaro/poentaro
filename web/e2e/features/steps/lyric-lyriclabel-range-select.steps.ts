@@ -1,5 +1,6 @@
 import { expect } from '@playwright/test'
 import { tagSelector } from '../../../src/dataAttributes'
+import { previewTarget } from '../../previewTargets'
 import { clickThenStableClick } from '../../rangeSelectHelpers'
 import { Given, Then, When } from './fixtures'
 
@@ -43,7 +44,9 @@ const source = [
 ].join('\n')
 
 function lyricInVerse(page: import('@playwright/test').Page, verse: number) {
-  return page.locator(tagSelector('lyric', { sourcePartIndex: verse + 1 }))
+  return previewTarget(page, 'lyric-click-target', {
+    sourcePartIndex: verse + 1,
+  })
 }
 
 function verseLabelInSystem(
@@ -51,12 +54,10 @@ function verseLabelInSystem(
   verse: number,
   measureIndexStart: number,
 ) {
-  return page.locator(
-    tagSelector('lyric-label', {
-      sourcePartIndex: verse + 1,
-      measureIndexStart,
-    }),
-  )
+  return previewTarget(page, 'lyric-label-click-target', {
+    sourcePartIndex: verse + 1,
+    measureIndexStart,
+  })
 }
 
 Given(
@@ -81,15 +82,12 @@ Given(
     await page.waitForSelector('[data-testid="play-measure-button"]', {
       timeout: 15_000,
     })
-    await expect(lyricInVerse(page, 0)).toHaveCount(3, { timeout: 10_000 })
-    await expect(lyricInVerse(page, 1)).toHaveCount(3, { timeout: 10_000 })
-    await page.waitForSelector(
-      tagSelector('lyric-label', {
-        sourcePartIndex: 2,
-        measureIndexStart: 1,
-      }),
-      { timeout: 10_000 },
-    )
+    await lyricInVerse(page, 0).toHaveCount(3, { timeout: 10_000 })
+    await lyricInVerse(page, 1).toHaveCount(3, { timeout: 10_000 })
+    await previewTarget(page, 'lyric-label-click-target', {
+      sourcePartIndex: 2,
+      measureIndexStart: 1,
+    }).waitFor({ timeout: 10_000 })
     await page.evaluate(() => document.fonts.ready)
     await page.waitForTimeout(200)
   },
@@ -100,8 +98,8 @@ When(
   async ({ page }) => {
     const fromLyric = lyricInVerse(page, 0).nth(0)
     const toLabel = verseLabelInSystem(page, 1, 1)
-    await expect(fromLyric).toBeVisible({ timeout: 5_000 })
-    await expect(toLabel).toBeVisible({ timeout: 5_000 })
+    await fromLyric.waitFor({ timeout: 5_000 })
+    await toLabel.waitFor({ timeout: 5_000 })
 
     await clickThenStableClick(page, fromLyric, toLabel)
   },
@@ -123,10 +121,9 @@ Then(
     // 2's syllable is the third (index 2) in each verse's render order (one
     // syllable per measure per verse).
     for (const verse of [0, 1]) {
-      await expect(lyricInVerse(page, verse).nth(2)).not.toHaveAttribute(
-        'data-lyric-range-selected',
-        '',
-      )
+      await lyricInVerse(page, verse)
+        .nth(2)
+        .expectLit('data-lyric-range-selected', false)
     }
   },
 )

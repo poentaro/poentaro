@@ -1,9 +1,10 @@
 import { useLayoutEffect, useRef } from 'react'
 import type { NoteCellIn, NoteTiming, SvgDocument } from '../poentaroWasm'
 import { renderSvgDocument } from './PreviewSvgRenderer'
+import { paintLayer } from './previewHitTargets'
 import {
   revealScoreInputNote,
-  scoreInputNoteSelector,
+  scoreInputNoteTargets,
 } from './scoreInputPreviewScroll'
 import { usePlaybackCursor } from './usePlaybackCursor'
 
@@ -25,8 +26,12 @@ export function RhythmTakePreview({
   useLayoutEffect(() => {
     const container = containerRef.current
     if (!container || !latestOnset) return
-    const target = container.querySelector<SVGRectElement>(
-      scoreInputNoteSelector(latestOnset),
+    const [target] = paintLayer(
+      container,
+      'reveal',
+      scoreInputNoteTargets(container, [latestOnset])
+        .slice(0, 1)
+        .map((placed) => ({ placed })),
     )
     if (target) revealScoreInputNote(container, target)
   }, [documents, latestOnset])

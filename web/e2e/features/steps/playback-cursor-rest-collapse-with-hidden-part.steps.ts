@@ -1,9 +1,6 @@
 import { expect, test } from '@playwright/test'
-import {
-  rectVariantSelector,
-  tagFieldAttribute,
-  tagSelector,
-} from '../../../src/dataAttributes'
+import { rectVariantSelector } from '../../../src/dataAttributes'
+import { previewTarget } from '../../previewTargets'
 import { stableBoundingBox } from '../../rangeSelectHelpers'
 import { Given, Then, When } from './fixtures'
 
@@ -85,7 +82,7 @@ Given(
     await page.goto('/')
 
     await page.waitForSelector('button.play-all-btn', { timeout: 15_000 })
-    await page.waitForSelector(tagSelector('measure', { index: 2 }), {
+    await previewTarget(page, 'measure-click-target', { index: 2 }).waitFor({
       timeout: 10_000,
     })
   },
@@ -112,15 +109,14 @@ Then(
     // its `data-measure-index` only for a merged multi-measure rest (see
     // `Tag::Measure` in `renderer/new_types.rs`), so this is the DOM's own
     // signal that measures 0-1 collapsed into one bar.
-    await expect(
-      page.locator(tagSelector('measure', { index: 0, end: 1 })),
-    ).toHaveCount(1, { timeout: 10_000 })
+    await previewTarget(page, 'measure-click-target', {
+      index: 0,
+      end: 1,
+    }).toHaveCount(1, { timeout: 10_000 })
     // Melody now has exactly 5 rendered note/rest cells: the merged rest
     // (spanning measures 0-1) plus measure 2's 4 notes — not 6, which would
     // mean the merge never happened.
-    await expect(
-      page.locator(rectVariantSelector('note-click-target')),
-    ).toHaveCount(5)
+    await previewTarget(page, 'note-click-target').toHaveCount(5)
   },
 )
 
@@ -150,12 +146,12 @@ Then(
     // 0-1's merged bar, the same way the later steps locate measure 2's
     // first note by position rather than assuming DOM order.
     const mergedRestBox = await stableBoundingBox(
-      page.locator(tagSelector('measure', { index: 0, end: 1 })).first(),
+      previewTarget(page, 'measure-click-target', { index: 0, end: 1 }).first(),
     )
     if (!mergedRestBox) {
       throw new Error('Could not get bounding box for the merged rest bar.')
     }
-    const noteRects = page.locator(rectVariantSelector('note-click-target'))
+    const noteRects = previewTarget(page, 'note-click-target')
     const rectCount = await noteRects.count()
     let noteId: string | null = null
     let partIndex: string | null = null
@@ -167,11 +163,11 @@ Then(
         box.x >= mergedRestBox.x - 1 &&
         box.x < mergedRestBox.x + mergedRestBox.width
       ) {
-        const group = rect.locator('xpath=..')
-        noteId = await group.getAttribute(tagFieldAttribute('note', 'noteId'))
-        partIndex = await group.getAttribute(
-          tagFieldAttribute('note', 'sourcePartIndex'),
-        )
+        const [tag] = await rect.tags()
+        if (tag?.tag === 'note') {
+          noteId = String(tag.val.noteId)
+          partIndex = String(tag.val.sourcePartIndex)
+        }
         break
       }
     }
@@ -179,11 +175,10 @@ Then(
       throw new Error('Could not find the merged rest note group.')
     }
 
-    await expect(
-      page.locator(
-        `${tagSelector('note', { sourcePartIndex: Number(partIndex), noteId: Number(noteId) })} ${rectVariantSelector('playback-cursor-rect')}`,
-      ),
-    ).toHaveAttribute('fill', PLAYBACK_CURSOR_FILL, { timeout: 5_000 })
+    await previewTarget(page, 'playback-cursor-rect', {
+      sourcePartIndex: Number(partIndex),
+      noteId: Number(noteId),
+    }).expectLit(`fill="${PLAYBACK_CURSOR_FILL}"`, true, { timeout: 5_000 })
     // Nothing else should be highlighted yet — only the merged rest, since
     // we're still at the very start of the 8-second all-rest run.
     await expect(
@@ -198,7 +193,7 @@ Then(
   "Melody's first note in measure 2 shows the playback cursor highlight",
   async ({ page }) => {
     const measure2Box = await stableBoundingBox(
-      page.locator(tagSelector('measure', { index: 2 })).first(),
+      previewTarget(page, 'measure-click-target', { index: 2 }).first(),
     )
     if (!measure2Box)
       throw new Error('Could not get bounding box for measure 2.')
@@ -207,7 +202,7 @@ Then(
     // click-target belongs to Melody — the merged rest (spanning measures
     // 0-1) plus measure 2's four notes. Pick the one whose x falls inside
     // measure 2's own bounds rather than assuming DOM order.
-    const noteRects = page.locator(rectVariantSelector('note-click-target'))
+    const noteRects = previewTarget(page, 'note-click-target')
     const rectCount = await noteRects.count()
     let noteId: string | null = null
     let partIndex: string | null = null
@@ -219,11 +214,11 @@ Then(
         box.x >= measure2Box.x - 1 &&
         box.x < measure2Box.x + measure2Box.width
       ) {
-        const group = rect.locator('xpath=..')
-        noteId = await group.getAttribute(tagFieldAttribute('note', 'noteId'))
-        partIndex = await group.getAttribute(
-          tagFieldAttribute('note', 'sourcePartIndex'),
-        )
+        const [tag] = await rect.tags()
+        if (tag?.tag === 'note') {
+          noteId = String(tag.val.noteId)
+          partIndex = String(tag.val.sourcePartIndex)
+        }
         break
       }
     }
@@ -236,11 +231,10 @@ Then(
     // separate rendered layer from the `note-click-target`'s own group,
     // even though both carry the same `data-tag="note"` attributes — see
     // `usePlaybackCursor.ts`'s own lookup, which does the same thing.
-    await expect(
-      page.locator(
-        `${tagSelector('note', { sourcePartIndex: Number(partIndex), noteId: Number(noteId) })} ${rectVariantSelector('playback-cursor-rect')}`,
-      ),
-    ).toHaveAttribute('fill', PLAYBACK_CURSOR_FILL, { timeout: 20_000 })
+    await previewTarget(page, 'playback-cursor-rect', {
+      sourcePartIndex: Number(partIndex),
+      noteId: Number(noteId),
+    }).expectLit(`fill="${PLAYBACK_CURSOR_FILL}"`, true, { timeout: 20_000 })
   },
 )
 

@@ -1,6 +1,7 @@
 import { expect } from '@playwright/test'
 import { rectVariantSelector, tagSelector } from '../../../src/dataAttributes'
 import { waitForAssetLoadingBannerGone } from '../../assetLoadingHelpers'
+import { previewTarget } from '../../previewTargets'
 import { stableBoundingBox } from '../../rangeSelectHelpers'
 import { Given, Then, When } from './fixtures'
 
@@ -224,10 +225,8 @@ When('I release the mouse button', async ({ page }) => {
 // which renders no individual note click targets — bar lines always get
 // one regardless.)
 When('I click a bar line in the SVG preview', async ({ page }) => {
-  const barLine = page
-    .locator(rectVariantSelector('bar-line-click-target'))
-    .first()
-  await expect(barLine).toHaveCount(1, { timeout: 15_000 })
+  const barLine = previewTarget(page, 'bar-line-click-target').first()
+  await barLine.toHaveCount(1, { timeout: 15_000 })
   await barLine.click()
 })
 
@@ -299,14 +298,9 @@ Then(
       `.preview-pages [data-note-range-selected] > ${rectVariantSelector('note-click-target')}`,
     )
     await expect(selectedNotes).toHaveCount(8)
-    const noteTargets = page.locator(
-      `.preview-pages ${rectVariantSelector('note-click-target')}`,
-    )
+    const noteTargets = previewTarget(page, 'note-click-target')
     for (let index = 8; index < 16; index++) {
-      await expect(noteTargets.nth(index).locator('..')).toHaveAttribute(
-        'data-note-range-selected',
-        '',
-      )
+      await noteTargets.nth(index).expectLit('data-note-range-selected')
     }
   },
 )

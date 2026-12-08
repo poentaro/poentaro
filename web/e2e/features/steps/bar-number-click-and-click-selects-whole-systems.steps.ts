@@ -1,6 +1,7 @@
 import { expect } from '@playwright/test'
-import { rectVariantSelector, tagSelector } from '../../../src/dataAttributes'
+import { tagSelector } from '../../../src/dataAttributes'
 import { focusEditor } from '../../fileSwitcherHelpers'
+import { previewTarget } from '../../previewTargets'
 import { clickThenStableClick } from '../../rangeSelectHelpers'
 import { Given, Then, When } from './fixtures'
 
@@ -81,10 +82,9 @@ function barNumberRect(
   page: import('@playwright/test').Page,
   measureIndex: number,
 ) {
-  return page
-    .locator(tagSelector('bar-number', { index: measureIndex }))
-    .locator(rectVariantSelector('bar-number-click-target'))
-    .first()
+  return previewTarget(page, 'bar-number-click-target', {
+    index: measureIndex,
+  }).first()
 }
 
 // `.first()` on both: the preview renders a plain and a highlighted SVG
@@ -97,9 +97,10 @@ function note(
   partIndex: number,
   noteId: number,
 ) {
-  return page
-    .locator(tagSelector('note', { sourcePartIndex: partIndex, noteId }))
-    .first()
+  return previewTarget(page, 'note-click-target', {
+    sourcePartIndex: partIndex,
+    noteId,
+  }).first()
 }
 
 function lyric(
@@ -107,9 +108,10 @@ function lyric(
   partIndex: number,
   noteId: number,
 ) {
-  return page
-    .locator(tagSelector('lyric', { sourcePartIndex: partIndex, noteId }))
-    .first()
+  return previewTarget(page, 'lyric-click-target', {
+    sourcePartIndex: partIndex,
+    noteId,
+  }).first()
 }
 
 Given(
@@ -121,7 +123,7 @@ Given(
     await page.waitForSelector('[data-testid="play-measure-button"]', {
       timeout: 15_000,
     })
-    await page.waitForSelector(tagSelector('bar-number', { index: 2 }), {
+    await previewTarget(page, 'bar-number-click-target', { index: 2 }).waitFor({
       timeout: 10_000,
     })
     await primeMeasureSpans(page)

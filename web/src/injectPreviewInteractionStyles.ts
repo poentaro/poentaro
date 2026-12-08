@@ -11,6 +11,10 @@ import {
 // helpers instead of being hand-typed in a plain CSS file, where a renamed
 // WIT case would compile clean and silently match nothing.
 
+/** Set on the lit group of the hit target under the pointer
+ * (`usePreviewHover`); hit targets are data, so CSS `:hover` can't see them. */
+export const HOVERED = 'data-hovered'
+
 const HOVER_FILL = 'rgba(100, 160, 255, 0.2)'
 const SELECTED_FILL = 'rgba(37, 99, 235, 0.25)'
 const LABEL_ACTIVE_FILL = 'rgba(37, 99, 235, 0.12)'
@@ -29,25 +33,25 @@ const PREVIEW_INTERACTION_RULES: FillRule[] = [
   },
   {
     selectors: [
-      `.preview-page svg g${tagSelector('note')}:hover > ${rectVariantSelector('note-click-target')}`,
+      `g${tagSelector('note')}[${HOVERED}] > ${rectVariantSelector('note-click-target')}`,
     ],
     fill: HOVER_FILL,
   },
   {
     selectors: [
-      `.preview-page svg g${tagSelector('lyric')}:hover > ${rectVariantSelector('lyric-click-target')}`,
+      `g${tagSelector('lyric')}[${HOVERED}] > ${rectVariantSelector('lyric-click-target')}`,
     ],
     fill: HOVER_FILL,
   },
   {
     selectors: [
-      `.preview-page svg g${tagSelector('bar-number')}:hover > ${rectVariantSelector('bar-number-click-target')}`,
+      `g${tagSelector('bar-number')}[${HOVERED}] > ${rectVariantSelector('bar-number-click-target')}`,
     ],
     fill: HOVER_FILL,
   },
   {
     selectors: [
-      `.preview-page svg g${tagSelector('bar-line')}:hover > ${rectVariantSelector('bar-line-click-target')}`,
+      `g${tagSelector('bar-line')}[${HOVERED}] > ${rectVariantSelector('bar-line-click-target')}`,
     ],
     fill: 'rgba(100, 160, 255, 0.45)',
   },
@@ -84,14 +88,14 @@ const PREVIEW_INTERACTION_RULES: FillRule[] = [
   },
   {
     selectors: [
-      `${rectVariantSelector('part-label-click-target')}:hover`,
+      `[${HOVERED}] > ${rectVariantSelector('part-label-click-target')}`,
       `${rectVariantSelector('part-label-click-target')}[${DATA_RANGE_ACTIVE_FLAG.partLabel}]`,
     ],
     fill: LABEL_ACTIVE_FILL,
   },
   {
     selectors: [
-      `${rectVariantSelector('lyric-label-click-target')}:hover`,
+      `[${HOVERED}] > ${rectVariantSelector('lyric-label-click-target')}`,
       `${rectVariantSelector('lyric-label-click-target')}[${DATA_RANGE_ACTIVE_FLAG.lyricLabel}]`,
     ],
     fill: LABEL_ACTIVE_FILL,

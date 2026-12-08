@@ -1,5 +1,5 @@
 import { expect } from '@playwright/test'
-import { tagSelector } from '../../../src/dataAttributes'
+import { previewTarget } from '../../previewTargets'
 import { stableBoundingBox } from '../../rangeSelectHelpers'
 import { Given, Then, When } from './fixtures'
 import {
@@ -87,19 +87,18 @@ When(
     state.viewerPage = await state.viewerContext.newPage()
     await captureEnabledTracks(state.viewerPage)
     await state.viewerPage.goto(state.syncedShareLink)
-    await state.viewerPage.waitForSelector(
-      tagSelector('measure', { index: 1 }),
-      { timeout: 15_000 },
-    )
+    await previewTarget(state.viewerPage, 'measure-click-target', {
+      index: 1,
+    }).waitFor({ timeout: 15_000 })
   },
 )
 
 When('the viewer plain-clicks the Melody part label', async ({}) => {
   if (!state.viewerPage) throw new Error('viewerPage was not opened yet')
-  const label = state.viewerPage
-    .locator(tagSelector('part-label', { sourcePartIndex: 0 }))
-    .first()
-  await expect(label).toBeVisible({ timeout: 5_000 })
+  const label = previewTarget(state.viewerPage, 'part-label-click-target', {
+    sourcePartIndex: 0,
+  }).first()
+  await label.waitFor({ timeout: 5_000 })
   const box = await stableBoundingBox(label)
   if (!box) throw new Error('Could not get bounding box for the Melody label.')
 

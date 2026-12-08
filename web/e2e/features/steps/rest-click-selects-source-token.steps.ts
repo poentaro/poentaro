@@ -1,6 +1,7 @@
 import { expect } from '@playwright/test'
-import { rectVariantSelector, tagSelector } from '../../../src/dataAttributes'
+import { tagSelector } from '../../../src/dataAttributes'
 import { focusEditor } from '../../fileSwitcherHelpers'
+import { previewTarget } from '../../previewTargets'
 import {
   clickAndClickSelect,
   stableBoundingBox,
@@ -59,11 +60,11 @@ Given('the rest-click test fixture is loaded', async ({ page }) => {
   await page.waitForSelector('[data-testid="play-measure-button"]', {
     timeout: 15_000,
   })
-  await page.waitForSelector(tagSelector('measure', { index: 0 }), {
+  await previewTarget(page, 'measure-click-target', { index: 0 }).waitFor({
     timeout: 10_000,
   })
-  const noteRects = page.locator(rectVariantSelector('note-click-target'))
-  await expect(noteRects).toHaveCount(4, { timeout: 10_000 })
+  const noteRects = previewTarget(page, 'note-click-target')
+  await noteRects.toHaveCount(4, { timeout: 10_000 })
 
   // Prime the editor/worker round-trip the same way the other click-select
   // specs do (see `measure-click-selects-notes.spec.ts`'s
@@ -86,7 +87,7 @@ Given('the rest-click test fixture is loaded', async ({ page }) => {
 When(
   "I click-and-click just past the note-range-select arm threshold inside the rest's own click target",
   async ({ page }) => {
-    const noteRects = page.locator(rectVariantSelector('note-click-target'))
+    const noteRects = previewTarget(page, 'note-click-target')
     // Note index 1 is the rest ("0" in "1 0 3 4").
     const restBox = await stableBoundingBox(noteRects.nth(1))
     if (!restBox) {

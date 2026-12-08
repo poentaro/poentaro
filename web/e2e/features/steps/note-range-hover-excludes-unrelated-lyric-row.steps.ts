@@ -1,5 +1,6 @@
 import { expect } from '@playwright/test'
-import { rectVariantSelector, tagSelector } from '../../../src/dataAttributes'
+import { tagSelector } from '../../../src/dataAttributes'
+import { previewTarget } from '../../previewTargets'
 import { stableBoundingBox } from '../../rangeSelectHelpers'
 import { Given, Then, When } from './fixtures'
 
@@ -37,15 +38,15 @@ const source = [
 // note — filter to the click-target rect's own group, mirroring
 // `note-lyriclabel-range-select.steps.ts`'s `noteInPart` convention.
 function noteInPart(page: import('@playwright/test').Page, partIndex: number) {
-  return page
-    .locator(tagSelector('note', { sourcePartIndex: partIndex }))
-    .filter({
-      has: page.locator(rectVariantSelector('note-click-target')),
-    })
+  return previewTarget(page, 'note-click-target', {
+    sourcePartIndex: partIndex,
+  })
 }
 
 function lyricInPart(page: import('@playwright/test').Page, partIndex: number) {
-  return page.locator(tagSelector('lyric', { sourcePartIndex: partIndex }))
+  return previewTarget(page, 'lyric-click-target', {
+    sourcePartIndex: partIndex,
+  })
 }
 
 Given(
@@ -70,9 +71,9 @@ Given(
     await page.waitForSelector('[data-testid="play-measure-button"]', {
       timeout: 15_000,
     })
-    await expect(noteInPart(page, 0)).toHaveCount(3, { timeout: 10_000 })
-    await expect(noteInPart(page, 1)).toHaveCount(3, { timeout: 10_000 })
-    await expect(lyricInPart(page, 2)).toHaveCount(3, { timeout: 10_000 })
+    await noteInPart(page, 0).toHaveCount(3, { timeout: 10_000 })
+    await noteInPart(page, 1).toHaveCount(3, { timeout: 10_000 })
+    await lyricInPart(page, 2).toHaveCount(3, { timeout: 10_000 })
   },
 )
 

@@ -1,6 +1,7 @@
 import { expect } from '@playwright/test'
 import { tagSelector } from '../../../src/dataAttributes'
 import { focusEditor } from '../../fileSwitcherHelpers'
+import { previewTarget } from '../../previewTargets'
 import { Given, Then, When } from './fixtures'
 
 /**
@@ -54,7 +55,7 @@ Given('the editor-selection test fixture is loaded', async ({ page }) => {
   await page.waitForSelector('[data-testid="play-measure-button"]', {
     timeout: 15_000,
   })
-  await page.waitForSelector(tagSelector('measure', { index: 1 }), {
+  await previewTarget(page, 'measure-click-target', { index: 1 }).waitFor({
     timeout: 10_000,
   })
 })

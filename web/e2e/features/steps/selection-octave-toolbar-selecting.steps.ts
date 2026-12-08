@@ -1,5 +1,5 @@
 import { expect } from '@playwright/test'
-import { rectVariantSelector, tagSelector } from '../../../src/dataAttributes'
+import { previewTarget } from '../../previewTargets'
 import { Given, When } from './fixtures'
 
 const SINGLE_MEASURE_SOURCE = [
@@ -153,7 +153,7 @@ async function selectRangeBetween(
   // SVG highlight from an empty span list, and since it only re-derives on
   // the *next* selection-change event, a selection made before spans load
   // never gets a highlight even after they arrive.
-  await page.waitForSelector(rectVariantSelector('note-click-target'), {
+  await previewTarget(page, 'note-click-target').waitFor({
     timeout: 10_000,
   })
   // The rects existing in the DOM only means the SVG has rendered — it says
@@ -163,6 +163,11 @@ async function selectRangeBetween(
   // for that, so give it a beat, matching the wait
   // `note-range-select-highlight.steps.ts` uses for the same round-trip.
   await page.waitForTimeout(700)
+  // The loading banner above the editor drops a row as each asset arrives,
+  // which moves the editor text up; drag only once it has gone.
+  for (const row of ['Soundfont (choir audio)', 'Fonts (PDF export)']) {
+    await expect(page.getByText(row)).toBeHidden({ timeout: 20_000 })
+  }
   const { start, end } = await findDragCoords(page, startNeedle, endNeedle)
   await page.mouse.move(start.x, start.y)
   await page.mouse.down()
@@ -221,12 +226,11 @@ Given(
     await page.waitForSelector('[data-testid="play-measure-button"]', {
       timeout: 15_000,
     })
-    await page.waitForSelector(
-      tagSelector('part-label', { sourcePartIndex: 1 }),
-      {
-        timeout: 10_000,
-      },
-    )
+    await previewTarget(page, 'part-label-click-target', {
+      sourcePartIndex: 1,
+    }).waitFor({
+      timeout: 10_000,
+    })
     // Primes measureSpans (same priming dance the part-label-click specs
     // use) so the SVG has settled before the click step hit-tests it.
     await focusEditor()

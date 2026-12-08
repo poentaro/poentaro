@@ -1,5 +1,6 @@
 import { expect } from '@playwright/test'
 import { tagSelector } from '../../../src/dataAttributes'
+import { previewTarget } from '../../previewTargets'
 import {
   clickAndClickSelect,
   stableBoundingBox,
@@ -53,7 +54,9 @@ const source = [
 ].join('\n')
 
 function lyricInPart(page: import('@playwright/test').Page, partIndex: number) {
-  return page.locator(tagSelector('lyric', { sourcePartIndex: partIndex }))
+  return previewTarget(page, 'lyric-click-target', {
+    sourcePartIndex: partIndex,
+  })
 }
 
 Given(
@@ -78,8 +81,8 @@ Given(
     await page.waitForSelector('[data-testid="play-measure-button"]', {
       timeout: 15_000,
     })
-    await expect(lyricInPart(page, 1)).toHaveCount(3, { timeout: 10_000 })
-    await expect(lyricInPart(page, 3)).toHaveCount(3, { timeout: 10_000 })
+    await lyricInPart(page, 1).toHaveCount(3, { timeout: 10_000 })
+    await lyricInPart(page, 3).toHaveCount(3, { timeout: 10_000 })
     await page.evaluate(() => document.fonts.ready)
     await page.waitForTimeout(200)
   },
@@ -90,8 +93,8 @@ When(
   async ({ page }, fromIndex: number, toIndex: number) => {
     const fromLyric = lyricInPart(page, 1).nth(fromIndex)
     const toLyric = lyricInPart(page, 3).nth(toIndex)
-    await expect(fromLyric).toBeVisible({ timeout: 5_000 })
-    await expect(toLyric).toBeVisible({ timeout: 5_000 })
+    await fromLyric.waitFor({ timeout: 5_000 })
+    await toLyric.waitFor({ timeout: 5_000 })
 
     const fromBox = await stableBoundingBox(fromLyric)
     const toBox = await stableBoundingBox(toLyric)
@@ -139,9 +142,9 @@ Then(
     // in measure order, so index `measureIndex` picks out that measure's
     // syllable directly.
     for (const partIndex of [1, 3]) {
-      await expect(
-        lyricInPart(page, partIndex).nth(measureIndex),
-      ).not.toHaveAttribute('data-lyric-range-selected', '')
+      await lyricInPart(page, partIndex)
+        .nth(measureIndex)
+        .expectLit('data-lyric-range-selected', false)
     }
   },
 )

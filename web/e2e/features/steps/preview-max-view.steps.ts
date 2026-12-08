@@ -1,4 +1,5 @@
-import { expect } from '@playwright/test'
+import { expect, type Page } from '@playwright/test'
+import { previewTarget } from '../../previewTargets'
 import { Given, Then, When } from './fixtures'
 
 const MEASURE = "    [S] 1_ 2_ 3_ 4_ 5_ 6_ 7_ 1'_"
@@ -15,7 +16,8 @@ const SOURCE = [
 ].join('\n')
 
 /** One part, so one part label per system. */
-const SYSTEMS = '.preview-page [data-tag="part-label"]'
+const systemLabels = (page: Page) =>
+  previewTarget(page, 'part-label-click-target')
 
 Given(
   'a score several A4 pages long is loaded for the max view',
@@ -75,8 +77,8 @@ let countedSystems = 0
 
 When("I count the preview's systems", async ({ page }) => {
   await expect(page.locator('.preview-page')).toHaveCount(1)
-  await expect.poll(() => page.locator(SYSTEMS).count()).toBeGreaterThan(0)
-  countedSystems = await page.locator(SYSTEMS).count()
+  await expect.poll(() => systemLabels(page).count()).toBeGreaterThan(0)
+  countedSystems = await systemLabels(page).count()
 })
 
 When('the window narrows to {int} pixels', async ({ page }, width: number) => {
@@ -85,7 +87,7 @@ When('the window narrows to {int} pixels', async ({ page }, width: number) => {
 
 Then('the preview shows more systems than it counted', async ({ page }) => {
   await expect
-    .poll(() => page.locator(SYSTEMS).count())
+    .poll(() => systemLabels(page).count())
     .toBeGreaterThan(countedSystems)
 })
 

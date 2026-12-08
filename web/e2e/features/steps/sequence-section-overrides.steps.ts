@@ -1,6 +1,6 @@
 import { expect, type Page } from '@playwright/test'
-import { tagSelector } from '../../../src/dataAttributes'
 import { waitForAssetLoadingBannerGone } from '../../assetLoadingHelpers'
+import { previewTarget } from '../../previewTargets'
 import { Given, Then, When } from './fixtures'
 
 const FILE = 'sequence-section-overrides-test.poentaro'
@@ -55,7 +55,7 @@ When('the app loads the section-overrides score', async ({ page }) => {
     page.getByRole('button', { name: 'Score order: Expanded' }),
   ).toBeVisible({ timeout: 15_000 })
   // Expanded order lays out each of the four occurrences.
-  await expect(page.locator(tagSelector('measure', { index: 0 }))).toHaveCount(
+  await previewTarget(page, 'measure-click-target', { index: 0 }).toHaveCount(
     2,
     { timeout: 30_000 },
   )
@@ -66,9 +66,9 @@ When(
   async ({ page }) => {
     await page.getByRole('button', { name: 'Score order: Expanded' }).click()
     await page.getByRole('menuitem', { name: 'Written', exact: true }).click()
-    await expect(
-      page.locator(tagSelector('measure', { index: 0 })),
-    ).toHaveCount(1)
+    await previewTarget(page, 'measure-click-target', { index: 0 }).toHaveCount(
+      1,
+    )
   },
 )
 

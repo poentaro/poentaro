@@ -5,6 +5,7 @@ import {
   tagSelector,
   variantSelector,
 } from '../../../src/dataAttributes'
+import { previewTarget } from '../../previewTargets'
 import { Given, Then, When } from './fixtures'
 
 // D's notes share A's row. The lyric belongs to D even though the
@@ -37,7 +38,7 @@ Given('the playback-cursor export test fixture is loaded', async ({ page }) => {
   }, source)
   await page.goto('/')
   await page.waitForSelector('.monaco-editor .view-lines', { timeout: 15_000 })
-  await page.waitForSelector(tagSelector('measure', { index: 0 }), {
+  await previewTarget(page, 'measure-click-target', { index: 0 }).waitFor({
     timeout: 10_000,
   })
 })
@@ -60,10 +61,10 @@ const sharedCursor = `${tagSelector('note', { noteId: 0 })} ${rectVariantSelecto
 
 Then('the first note shows the playback cursor highlight', async ({ page }) => {
   const cursor = page.locator(sharedCursor)
-  await expect(cursor).toHaveCount(1)
   await expect(cursor).toHaveAttribute('fill', PLAYBACK_CURSOR_FILL, {
     timeout: 20_000,
   })
+  await expect(cursor).toHaveCount(1)
 })
 
 const firstLyricGroup = tagSelector('playback-lyric', {
@@ -71,7 +72,7 @@ const firstLyricGroup = tagSelector('playback-lyric', {
   noteId: 0,
 })
 const lyricGlyphs = `text${variantSelector('lyric')}`
-const firstLyricBackground = `${firstLyricGroup} ${rectVariantSelector('lyric')}`
+const firstLyricBackground = `${firstLyricGroup} ${rectVariantSelector('playback-lyric-rect')}`
 
 Then('its lyric shows a red background behind black text', async ({ page }) => {
   const lyric = page.locator(lyricGlyphs).filter({ hasText: '濁' })
@@ -100,9 +101,10 @@ Then('its lyric shows a red background behind black text', async ({ page }) => {
   await expect(
     page.locator(lyricGlyphs).filter({ hasText: '浪' }),
   ).toBeVisible()
+  // Only a sounding syllable's background is drawn.
   await expect(
-    page.locator(`${nextLyric} ${rectVariantSelector('lyric')}`),
-  ).toHaveAttribute('fill', 'transparent')
+    page.locator(`${nextLyric} ${rectVariantSelector('playback-lyric-rect')}`),
+  ).toHaveCount(0)
 })
 
 When('I pause the inline audio player', async ({ page }) => {
@@ -112,10 +114,8 @@ When('I pause the inline audio player', async ({ page }) => {
 })
 
 Then('the lyric background clears', async ({ page }) => {
-  await expect(page.locator(firstLyricBackground)).toHaveAttribute(
-    'fill',
-    'transparent',
-  )
+  // Only a sounding syllable's background is drawn.
+  await expect(page.locator(firstLyricBackground)).toHaveCount(0)
   await expect(page.locator(lyricGlyphs).filter({ hasText: '濁' })).toHaveCSS(
     'fill',
     'rgb(0, 0, 0)',

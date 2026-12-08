@@ -1,5 +1,6 @@
 import { expect } from '@playwright/test'
 import { tagSelector } from '../../../src/dataAttributes'
+import { previewTarget } from '../../previewTargets'
 import {
   clickAndClickSelect,
   stableBoundingBox,
@@ -49,9 +50,10 @@ function lyricInVerse(
   verse: number,
   noteId: number,
 ) {
-  return page.locator(
-    tagSelector('lyric', { sourcePartIndex: verse + 1, noteId }),
-  )
+  return previewTarget(page, 'lyric-click-target', {
+    sourcePartIndex: verse + 1,
+    noteId,
+  })
 }
 
 Given(
@@ -76,7 +78,7 @@ Given(
     await page.waitForSelector('[data-testid="play-measure-button"]', {
       timeout: 15_000,
     })
-    await expect(page.locator(tagSelector('lyric'))).toHaveCount(12, {
+    await previewTarget(page, 'lyric-click-target').toHaveCount(12, {
       timeout: 10_000,
     })
     await page.evaluate(() => document.fonts.ready)
@@ -95,8 +97,8 @@ When(
   ) => {
     const fromLyric = lyricInVerse(page, fromVerse, fromNoteId)
     const toLyric = lyricInVerse(page, toVerse, toNoteId)
-    await expect(fromLyric).toBeVisible({ timeout: 5_000 })
-    await expect(toLyric).toBeVisible({ timeout: 5_000 })
+    await fromLyric.waitFor({ timeout: 5_000 })
+    await toLyric.waitFor({ timeout: 5_000 })
 
     const fromBox = await stableBoundingBox(fromLyric)
     const toBox = await stableBoundingBox(toLyric)

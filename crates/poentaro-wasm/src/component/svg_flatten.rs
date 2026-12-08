@@ -156,10 +156,11 @@ pub(super) fn flatten_svg_element(
 }
 
 pub(super) fn svg_document_to_wit(document: &crate::svg_types::SvgDocumentOut) -> SvgDocument {
+    let page = super::svg_hit_targets::split_hit_targets(&document.elements);
     let mut elements = Vec::new();
-    let root_element_indices = document
-        .elements
-        .iter()
+    let root_element_indices = page
+        .drawn
+        .into_iter()
         .map(|element| flatten_svg_element(element, &mut elements))
         .collect();
     SvgDocument {
@@ -168,6 +169,7 @@ pub(super) fn svg_document_to_wit(document: &crate::svg_types::SvgDocumentOut) -
         elements,
         root_element_indices,
         fingerprint: fingerprint_of(document),
+        hit_targets: page.hit_targets,
     }
 }
 

@@ -1,5 +1,5 @@
 import { expect } from '@playwright/test'
-import { tagSelector } from '../../../src/dataAttributes'
+import { previewTarget } from '../../previewTargets'
 import { stableBoundingBox } from '../../rangeSelectHelpers'
 import { Given, Then, When } from './fixtures'
 
@@ -93,7 +93,7 @@ When('the merged-rest-run-column-width score is laid out', async ({ page }) => {
   await page.waitForSelector('[data-testid="play-measure-button"]', {
     timeout: 15_000,
   })
-  await page.waitForSelector(tagSelector('measure'), { timeout: 10_000 })
+  await previewTarget(page, 'measure-click-target').waitFor({ timeout: 10_000 })
 })
 
 /** The count label is the only text node in this fixture with this exact
@@ -180,7 +180,7 @@ Then(
 async function mergedRestMeasureBox(page: import('@playwright/test').Page) {
   const { start, end } = mergedRestMeasureIndexRange()
   const measureBox = await stableBoundingBox(
-    page.locator(tagSelector('measure', { index: start, end })).first(),
+    previewTarget(page, 'measure-click-target', { index: start, end }).first(),
   )
   if (!measureBox) {
     throw new Error('Could not get bounding box for the merged rest measure.')

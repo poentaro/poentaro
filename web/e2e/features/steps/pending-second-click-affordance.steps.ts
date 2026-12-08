@@ -1,6 +1,7 @@
 import { expect } from '@playwright/test'
 import { rectVariantSelector, tagSelector } from '../../../src/dataAttributes'
 import { focusEditor } from '../../fileSwitcherHelpers'
+import { previewTarget } from '../../previewTargets'
 import {
   clickThenStableClick,
   stableBoundingBox,
@@ -73,12 +74,10 @@ function noteClickTargetRect(
   page: import('@playwright/test').Page,
   noteId: number,
 ) {
-  return page
-    .locator(
-      `${tagSelector('note', { sourcePartIndex: 0, noteId })}:has(${rectVariantSelector('note-click-target')})`,
-    )
-    .locator(rectVariantSelector('note-click-target'))
-    .first()
+  return previewTarget(page, 'note-click-target', {
+    sourcePartIndex: 0,
+    noteId,
+  }).first()
 }
 
 Given('the pending-second-click fixture is loaded', async ({ page }) => {
@@ -88,7 +87,7 @@ Given('the pending-second-click fixture is loaded', async ({ page }) => {
   await page.waitForSelector('[data-testid="play-measure-button"]', {
     timeout: 15_000,
   })
-  await page.waitForSelector(tagSelector('note', { noteId: 0 }), {
+  await previewTarget(page, 'note-click-target', { noteId: 0 }).waitFor({
     timeout: 10_000,
   })
   await primeMeasureSpans(page)
@@ -110,7 +109,7 @@ async function clickNote(
   noteId: number,
 ) {
   const rect = noteClickTargetRect(page, noteId)
-  await expect(rect).toBeVisible({ timeout: 5_000 })
+  await rect.waitFor({ timeout: 5_000 })
   const box = await stableBoundingBox(rect)
   if (!box) throw new Error(`Could not get a bounding box for note ${noteId}.`)
   await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
@@ -159,6 +158,8 @@ Then(
   'that note is highlighted in the pending-selection color',
   async ({ page }) => {
     const rect = noteClickTargetRect(page, 0)
+      .lit('data-note-range-selected')
+      .first()
     await expect
       .poll(() => rect.evaluate((el) => getComputedStyle(el).fill), {
         timeout: 3_000,
@@ -171,6 +172,8 @@ Then(
   'that note is highlighted in the committed-selection color',
   async ({ page }) => {
     const rect = noteClickTargetRect(page, 0)
+      .lit('data-note-range-selected')
+      .first()
     await expect
       .poll(() => rect.evaluate((el) => getComputedStyle(el).fill), {
         timeout: 3_000,

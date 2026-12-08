@@ -1,11 +1,20 @@
-import { rectVariantSelector, tagSelector } from '../dataAttributes'
 import type { NoteCellIn } from '../poentaroWasm'
+import {
+  hitTargetsIn,
+  type PlacedHitTarget,
+  tagMatches,
+} from './previewHitTargets'
 
-export function scoreInputNoteSelector({
-  sourcePartIndex,
-  noteId,
-}: NoteCellIn) {
-  return `${tagSelector('note', { sourcePartIndex, noteId })} ${rectVariantSelector('playback-cursor-rect')}`
+/** The cursor-rect targets of the given notes, in page order. */
+export function scoreInputNoteTargets(
+  container: HTMLElement,
+  notes: NoteCellIn[],
+): PlacedHitTarget[] {
+  return hitTargetsIn(container, 'playback-cursor-rect').filter(({ target }) =>
+    notes.some(({ sourcePartIndex, noteId }) =>
+      tagMatches(target.tag, 'note', { sourcePartIndex, noteId }),
+    ),
+  )
 }
 
 export function revealScoreInputNote(

@@ -1,6 +1,7 @@
 import { expect } from '@playwright/test'
-import { rectVariantSelector, tagSelector } from '../../../src/dataAttributes'
+import { tagSelector } from '../../../src/dataAttributes'
 import { fileSwitcherTrigger, openFileActions } from '../../fileSwitcherHelpers'
+import { previewTarget } from '../../previewTargets'
 import {
   clickAndClickSelect,
   stableBoundingBox,
@@ -209,13 +210,11 @@ When(
 )
 
 When('I tap the first note, as seen in share', async ({ page }) => {
-  await page.waitForSelector(tagSelector('measure', { index: 0 }), {
+  await previewTarget(page, 'measure-click-target', { index: 0 }).waitFor({
     timeout: 15_000,
   })
-  const noteRect = page
-    .locator(rectVariantSelector('note-click-target'))
-    .first()
-  await expect(noteRect).toBeVisible()
+  const noteRect = previewTarget(page, 'note-click-target').first()
+  await noteRect.waitFor()
   const box = await stableBoundingBox(noteRect)
   if (!box) throw new Error('Could not get bounding box for the first note.')
   // A single click-and-click at the same point selects just that one note

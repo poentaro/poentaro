@@ -1,89 +1,50 @@
 import { useEffect } from 'react'
-import {
-  rectVariantSelector,
-  tagFieldAttribute,
-  tagSelector,
-} from '../dataAttributes'
-import type { NoteTiming } from '../poentaroWasm'
+import type { NoteTiming, Tag } from '../poentaroWasm'
 import {
   type ActiveNote,
   groupNoteTimingsByPart,
   resolveActiveNotes,
 } from './playbackCursorPosition'
+import { hitTargetsIn, paintLayer, tagMatches } from './previewHitTargets'
 
 export const PLAYBACK_CURSOR_FILL = 'rgba(220,38,38,0.25)'
 
-const noteHighlight = {
-  tag: 'note',
-  target: ` ${rectVariantSelector('playback-cursor-rect')}`,
-} as const
-
-const lyricHighlight = {
-  tag: 'playback-lyric',
-  target: ` ${rectVariantSelector('lyric')}`,
-} as const
-
-function noteKey(
-  sourcePartIndex: number | string,
-  noteId: number | string,
-  sequenceEntryIndex?: number | string,
-): string {
-  return sequenceEntryIndex === undefined
-    ? `${sourcePartIndex}:${noteId}`
-    : `${sourcePartIndex}:${noteId}:${sequenceEntryIndex}`
+function noteKey(note: ActiveNote): string {
+  return note.sequenceEntryIndex === undefined
+    ? `${note.sourcePartIndex}:${note.noteId}`
+    : `${note.sourcePartIndex}:${note.noteId}:${note.sequenceEntryIndex}`
 }
 
-function cursorSelector(note: ActiveNote): string {
-  return `${tagSelector(noteHighlight.tag, note)}${noteHighlight.target}`
-}
-
-// Minimal DOM surface `clearStaleHighlights` needs — kept narrow (rather
-// than typed against `Element`/`SVGRectElement` directly) so it's testable
-// with plain duck-typed objects, no jsdom required.
-interface CursorGroupLike {
-  getAttribute(name: string): string | null
-}
-interface HighlightElementLike {
-  closest(selector: string): CursorGroupLike | null
-  setAttribute(name: string, value: string): void
-}
-interface CursorContainerLike {
-  querySelectorAll(selector: string): Iterable<HighlightElementLike>
-}
-
-/** Clears highlighted elements whose current DOM keys are no longer active.
- * React can reuse an SVG element for another note after an edit while keeping
- * the fill written by playback, so use the key on the element itself.
- */
-export function clearStaleHighlights(
-  container: CursorContainerLike,
-  keep: Set<string>,
-  matchSequenceEntry = false,
-  highlight: typeof noteHighlight | typeof lyricHighlight = noteHighlight,
-): void {
-  const { tag, target } = highlight
-  const groupSelector = tagSelector(tag)
-  const highlighted = container.querySelectorAll(
-    `${groupSelector}${target}[fill="${PLAYBACK_CURSOR_FILL}"]`,
-  )
-  for (const element of highlighted) {
-    const group = element.closest(groupSelector)
-    const partIndex = group?.getAttribute(
-      tagFieldAttribute(tag, 'sourcePartIndex'),
+/** Paints the sounding notes' cursor rects, and their syllables', and
+ * returns the first note's rect. */
+function paintActiveNotes(
+  container: HTMLElement,
+  active: ActiveNote[],
+): SVGRectElement | undefined {
+  const fill = { rectAttributes: { fill: PLAYBACK_CURSOR_FILL } }
+  const sounding = (kind: 'note' | 'playback-lyric') => (tag: Tag) =>
+    active.some((note) =>
+      tagMatches(tag, kind, {
+        sourcePartIndex: note.sourcePartIndex,
+        noteId: note.noteId,
+        sequenceEntryIndex: note.sequenceEntryIndex,
+      }),
     )
-    const noteId = group?.getAttribute(tagFieldAttribute(tag, 'noteId'))
-    const sequenceEntryIndex = matchSequenceEntry
-      ? (group?.getAttribute(tagFieldAttribute(tag, 'sequenceEntryIndex')) ??
-        undefined)
-      : undefined
-    const key =
-      partIndex && noteId
-        ? noteKey(partIndex, noteId, sequenceEntryIndex)
-        : null
-    if (!key || !keep.has(key)) {
-      element.setAttribute('fill', 'transparent')
-    }
-  }
+  const notes = paintLayer(
+    container,
+    'playback-note',
+    hitTargetsIn(container, 'playback-cursor-rect')
+      .filter(({ target }) => sounding('note')(target.tag))
+      .map((placed) => ({ placed, ...fill })),
+  )
+  paintLayer(
+    container,
+    'playback-lyric',
+    hitTargetsIn(container, 'playback-lyric-rect')
+      .filter(({ target }) => sounding('playback-lyric')(target.tag))
+      .map((placed) => ({ placed, ...fill })),
+  )
+  return notes[0]
 }
 
 /**
@@ -109,26 +70,11 @@ export function usePlaybackCursor(
       expanded &&
       noteTimings.some((timing) => timing.sequenceEntryIndex !== undefined)
     const timingsByPart = groupNoteTimingsByPart(noteTimings)
-    let activeKeys = new Set<string>()
+    let activeKey = ''
+    let painted: SVGRectElement | undefined
     let rafId: number | null = null
 
-    const setHighlight = (note: ActiveNote) => {
-      const rects = container.querySelectorAll<SVGRectElement>(
-        cursorSelector(note),
-      )
-      for (const rect of rects) {
-        rect.setAttribute('fill', PLAYBACK_CURSOR_FILL)
-      }
-      for (const lyric of container.querySelectorAll(
-        `${tagSelector(lyricHighlight.tag, note)}${lyricHighlight.target}`,
-      )) {
-        lyric.setAttribute('fill', PLAYBACK_CURSOR_FILL)
-      }
-    }
-
-    const scrollIntoViewIfNeeded = (note: ActiveNote) => {
-      const rect = container.querySelector<SVGRectElement>(cursorSelector(note))
-      if (!rect) return
+    const reveal = (rect: SVGRectElement) => {
       if (revealNote) {
         revealNote(container, rect)
         return
@@ -143,14 +89,10 @@ export function usePlaybackCursor(
       }
     }
 
-    const clearHighlights = (keep: Set<string>) => {
-      clearStaleHighlights(container, keep, matchSequenceEntry)
-      clearStaleHighlights(container, keep, matchSequenceEntry, lyricHighlight)
-    }
-
     const clearActive = () => {
-      clearHighlights(new Set())
-      activeKeys = new Set()
+      paintActiveNotes(container, [])
+      activeKey = ''
+      painted = undefined
     }
 
     const updatePosition = () => {
@@ -160,24 +102,13 @@ export function usePlaybackCursor(
             ? note
             : { ...note, sequenceEntryIndex: undefined },
       )
-      const nextKeys = new Set(
-        active.map((a) =>
-          noteKey(a.sourcePartIndex, a.noteId, a.sequenceEntryIndex),
-        ),
-      )
-      clearHighlights(nextKeys)
-      let newlyActive: ActiveNote | null = null
-      for (const a of active) {
-        const key = noteKey(a.sourcePartIndex, a.noteId, a.sequenceEntryIndex)
-        if (!activeKeys.has(key)) {
-          setHighlight(a)
-          newlyActive ??= a
-        }
-      }
-      activeKeys = nextKeys
-      if (newlyActive) {
-        scrollIntoViewIfNeeded(newlyActive)
-      }
+      const key = active.map(noteKey).join(',')
+      // Repaints when a re-render replaced the page under the cursor too.
+      if (key === activeKey && (painted?.isConnected ?? true)) return
+      const changed = key !== activeKey
+      activeKey = key
+      painted = paintActiveNotes(container, active)
+      if (changed && painted) reveal(painted)
     }
 
     const tick = () => {

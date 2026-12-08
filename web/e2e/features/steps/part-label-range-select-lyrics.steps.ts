@@ -1,6 +1,7 @@
 import { expect } from '@playwright/test'
 import { tagSelector } from '../../../src/dataAttributes'
 import { focusEditor } from '../../fileSwitcherHelpers'
+import { previewTarget } from '../../previewTargets'
 import {
   clickAndClickSelect,
   stableBoundingBox,
@@ -71,12 +72,11 @@ Given(
     await page.waitForSelector('[data-testid="play-measure-button"]', {
       timeout: 15_000,
     })
-    await page.waitForSelector(
-      tagSelector('part-label', { sourcePartIndex: 2 }),
-      {
-        timeout: 10_000,
-      },
-    )
+    await previewTarget(page, 'part-label-click-target', {
+      sourcePartIndex: 2,
+    }).waitFor({
+      timeout: 10_000,
+    })
     await primeMeasureSpans(page)
   },
 )
@@ -84,14 +84,14 @@ Given(
 When(
   'I click-and-click select from the Melody part label to the Harmony part label, as seen in part label click selects lyrics',
   async ({ page }) => {
-    const melodyLabel = page
-      .locator(tagSelector('part-label', { sourcePartIndex: 0 }))
-      .first()
-    const harmonyLabel = page
-      .locator(tagSelector('part-label', { sourcePartIndex: 2 }))
-      .first()
-    await expect(melodyLabel).toBeVisible({ timeout: 5_000 })
-    await expect(harmonyLabel).toBeVisible({ timeout: 5_000 })
+    const melodyLabel = previewTarget(page, 'part-label-click-target', {
+      sourcePartIndex: 0,
+    }).first()
+    const harmonyLabel = previewTarget(page, 'part-label-click-target', {
+      sourcePartIndex: 2,
+    }).first()
+    await melodyLabel.waitFor({ timeout: 5_000 })
+    await harmonyLabel.waitFor({ timeout: 5_000 })
 
     const melodyBox = await stableBoundingBox(melodyLabel)
     const harmonyBox = await stableBoundingBox(harmonyLabel)

@@ -1,5 +1,5 @@
 import { expect } from '@playwright/test'
-import { rectVariantSelector, tagSelector } from '../../../src/dataAttributes'
+import { previewTarget } from '../../previewTargets'
 import { stableBoundingBox } from '../../rangeSelectHelpers'
 import { Given, Then } from './fixtures'
 
@@ -37,10 +37,10 @@ Given(
     await page.waitForSelector('[data-testid="play-measure-button"]', {
       timeout: 15_000,
     })
-    await page.waitForSelector(tagSelector('measure', { index: 0 }), {
+    await previewTarget(page, 'measure-click-target', { index: 0 }).waitFor({
       timeout: 10_000,
     })
-    await expect(page.locator(tagSelector('lyric'))).toHaveCount(4, {
+    await previewTarget(page, 'lyric-click-target').toHaveCount(4, {
       timeout: 10_000,
     })
   },
@@ -49,12 +49,12 @@ Given(
 Then(
   "note 0's click-target rect ends at or above its lyric row's top edge",
   async ({ page }) => {
-    const noteClickRect = page
-      .locator(tagSelector('note', { noteId: 0 }))
-      .locator(rectVariantSelector('note-click-target'))
-    const lyricRect = page
-      .locator(tagSelector('lyric', { noteId: 0 }))
-      .locator('rect')
+    const noteClickRect = previewTarget(page, 'note-click-target', {
+      noteId: 0,
+    })
+    const lyricRect = previewTarget(page, 'lyric-click-target', {
+      noteId: 0,
+    })
 
     const noteBox = await stableBoundingBox(noteClickRect)
     const lyricBox = await stableBoundingBox(lyricRect)

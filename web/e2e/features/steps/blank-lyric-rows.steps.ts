@@ -1,6 +1,6 @@
 import type { Locator, Page } from '@playwright/test'
 import { expect } from '@playwright/test'
-import { tagFieldAttribute, tagSelector } from '../../../src/dataAttributes'
+import { previewTarget } from '../../previewTargets'
 import { Given, Then, When } from './fixtures'
 
 /** `source_part_index` of each declared part, in declaration order. */
@@ -109,16 +109,14 @@ function buildSource(): string {
  * `data-part-index`: that is a rendered index which shifts when the notes
  * part is hidden.) */
 async function verse1SyllableXs(page: Page): Promise<Record<string, number>> {
-  const syllables = page.locator(tagSelector('lyric'))
-  const noteIdAttr = tagFieldAttribute('lyric', 'noteId')
-  const count = await syllables.count()
+  const syllables = previewTarget(page, 'lyric-click-target')
+  const tags = await syllables.tags()
+  const boxes = await syllables.boxes()
   const xs: Record<string, number> = {}
-  for (let i = 0; i < count; i++) {
-    const syllable = syllables.nth(i)
-    const noteId = await syllable.getAttribute(noteIdAttr)
-    const box = await syllable.boundingBox()
-    if (noteId !== null && box) xs[noteId] = box.x
-  }
+  tags.forEach((tag, i) => {
+    const box = boxes[i]
+    if (tag.tag === 'lyric' && box) xs[String(tag.val.noteId)] = box.x
+  })
   return xs
 }
 
@@ -142,7 +140,7 @@ When('the blank-lyric-rows score is laid out', async ({ page }) => {
   await page.waitForSelector('[data-testid="play-measure-button"]', {
     timeout: 15_000,
   })
-  await page.waitForSelector(tagSelector('measure'), { timeout: 10_000 })
+  await previewTarget(page, 'measure-click-target').waitFor({ timeout: 10_000 })
   state.verse1XBeforeHiding = await verse1SyllableXs(page)
 })
 
@@ -182,57 +180,55 @@ When('the Melody part is hidden', async ({ page }) => {
 })
 
 /** The rows drawn for measure `index`, top to bottom, as the label text
- * printed beside each row (the part's abbreviation). A row's label is a
- * transparent click-target `<g>` (tag `part-label` for a notes/chords row,
- * `lyric-label` for a lyric row) whose `data-part-index` is a rendered
- * index that shifts when parts are hidden, so rows are identified by the
- * printed `<text>` that sits inside that click-target's box instead. */
+ * printed beside each row (the part's abbreviation). A row's label target
+ * (`part-label` for a notes/chords row, `lyric-label` for a lyric row)
+ * carries a rendered part index that shifts when parts are hidden, so rows
+ * are identified by the printed `<text>` inside the target's box instead. */
 async function rowLabels(page: Page, index: number): Promise<string[]> {
-  return page.evaluate(
-    ({ index, selectors }) => {
-      const labelTexts = Array.from(document.querySelectorAll('svg text'))
-        .map((el) => ({
-          text: (el.textContent ?? '').trim(),
-          box: el.getBoundingClientRect(),
-        }))
-        .filter((t) => t.text.length > 0)
-      return selectors
-        .flatMap((selector) =>
-          Array.from(document.querySelectorAll(selector.css)).map((el) => ({
-            el,
-            selector,
-          })),
-        )
-        .filter(({ el, selector }) => {
-          const start = Number(el.getAttribute(selector.startAttr))
-          const end = Number(el.getAttribute(selector.endAttr))
-          return start <= index && index <= end
-        })
-        .map(({ el }) => el.getBoundingClientRect())
-        .sort((a, b) => a.y - b.y)
-        .map((rect) => {
-          const printed = labelTexts.find((t) => {
-            const cx = t.box.x + t.box.width / 2
-            const cy = t.box.y + t.box.height / 2
+  const rows = (
+    await Promise.all(
+      (['part-label-click-target', 'lyric-label-click-target'] as const).map(
+        async (role) => {
+          const labels = previewTarget(page, role)
+          const [tags, boxes] = await Promise.all([
+            labels.tags(),
+            labels.boxes(),
+          ])
+          return boxes.filter((_, i) => {
+            const tag = tags[i]
             return (
-              cx >= rect.x &&
-              cx <= rect.x + rect.width &&
-              cy >= rect.y &&
-              cy <= rect.y + rect.height
+              (tag?.tag === 'part-label' || tag?.tag === 'lyric-label') &&
+              tag.val.measureIndexStart <= index &&
+              index <= tag.val.measureIndexEnd
             )
           })
-          return printed?.text ?? '?'
-        })
-    },
-    {
-      index,
-      selectors: (['part-label', 'lyric-label'] as const).map((tag) => ({
-        css: tagSelector(tag),
-        startAttr: tagFieldAttribute(tag, 'measureIndexStart'),
-        endAttr: tagFieldAttribute(tag, 'measureIndexEnd'),
-      })),
-    },
+        },
+      ),
+    )
   )
+    .flat()
+    .sort((a, b) => a.y - b.y)
+  return page.evaluate((rows) => {
+    const labelTexts = Array.from(document.querySelectorAll('svg text'))
+      .map((el) => ({
+        text: (el.textContent ?? '').trim(),
+        box: el.getBoundingClientRect(),
+      }))
+      .filter((t) => t.text.length > 0)
+    return rows.map((rect) => {
+      const printed = labelTexts.find((t) => {
+        const cx = t.box.x + t.box.width / 2
+        const cy = t.box.y + t.box.height / 2
+        return (
+          cx >= rect.x &&
+          cx <= rect.x + rect.width &&
+          cy >= rect.y &&
+          cy <= rect.y + rect.height
+        )
+      })
+      return printed?.text ?? '?'
+    })
+  }, rows)
 }
 
 Then(
@@ -248,9 +244,9 @@ Then(
   async ({ page }, index: number) => {
     expect(await rowLabels(page, index)).toContain('V1')
     // No part is hidden or soloed here, so rendered index == source index.
-    await expect(
-      page.locator(tagSelector('lyric', { sourcePartIndex: PART_INDEX.V1 })),
-    ).toHaveCount(0)
+    await previewTarget(page, 'lyric-click-target', {
+      sourcePartIndex: PART_INDEX.V1,
+    }).toHaveCount(0)
   },
 )
 
@@ -260,7 +256,7 @@ Then(
     const before = state.verse1XBeforeHiding
     expect(Object.keys(before).length).toBeGreaterThan(0)
     // Hiding Melody removes its row; poll until the preview re-renders.
-    await expect(page.locator(tagSelector('note'))).toHaveCount(0)
+    await previewTarget(page, 'note-click-target').toHaveCount(0)
     // Column rods come from every visible row, so hiding the Melody row
     // shifts the columns by ~1px (slack is shared out differently). The
     // lyrics still sit at the notes' columns: same note ids, same
