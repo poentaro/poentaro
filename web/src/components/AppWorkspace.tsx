@@ -13,14 +13,11 @@ import { EditorToolbarButton } from './EditorToolbarButton'
 import { EditPartsModal } from './EditPartsModal'
 import { FileLoadingIndicator } from './FileLoadingIndicator'
 import { MeasureRemarkButton } from './MeasureRemarkButton'
-import { NotationToggle } from './NotationToggle'
-import { PageViewToggle } from './PageViewToggle'
 import { PitchDrawer } from './PitchDrawer'
 import { Preview } from './Preview'
-import { PreviewFullscreenButton } from './PreviewFullscreenButton'
+import { PreviewToolbar } from './PreviewToolbar'
 import { PartFocusEditor } from './partFocus/PartFocusEditor'
 import { type FocusedPart, PartFocusMenu } from './partFocus/PartFocusMenu'
-import { ScoreOrderToggle } from './ScoreOrderToggle'
 import { useScoreInputControls as useScoreInput } from './useScoreInputControls'
 
 export function AppWorkspace(props: AppWorkspaceProps) {
@@ -98,7 +95,7 @@ export function AppWorkspace(props: AppWorkspaceProps) {
     onPartFocusDraftChange,
   } = props
   const staffView = staffClefFor(staffNotation.notation) !== undefined
-  const { fullscreen: previewFullscreen, setFullscreen } = previewLayout
+  const { fullscreen: previewFullscreen } = previewLayout
   const [editorPaneEl, setEditorPaneEl] = useState<HTMLDivElement | null>(null)
   // The editor's current selection, in byte offsets — `null` for a plain
   // caret (nothing to shift), tracked purely to enable/disable the "Octave
@@ -310,24 +307,7 @@ export function AppWorkspace(props: AppWorkspaceProps) {
           <Preview
             documents={documents}
             scoreOrder={previewLayout.scoreOrder}
-            floatingControls={
-              <>
-                <PageViewToggle
-                  view={previewLayout.view}
-                  onChange={previewLayout.setView}
-                  disabled={previewFullscreen}
-                />
-                <NotationToggle
-                  notation={staffNotation.notation}
-                  onChange={staffNotation.setNotation}
-                />
-                <ScoreOrderToggle layout={previewLayout} />
-                <PreviewFullscreenButton
-                  fullscreen={previewFullscreen}
-                  onToggle={() => setFullscreen(!previewFullscreen)}
-                />
-              </>
-            }
+            toolbar={<PreviewToolbar {...props} />}
             maxView={previewLayout.view === 'max'}
             onPagesWidthChange={previewLayout.setContainerWidth}
             staffScore={staffView ? staffNotation.score : null}

@@ -34,8 +34,7 @@ Given(
     await page.goto('/')
     await expect(
       page
-        .locator('[role="toolbar"]')
-        .nth(1)
+        .getByRole('toolbar', { name: 'Sequence' })
         .locator('button.section-jump-btn'),
     ).toHaveCount(2, { timeout: 15_000 })
   },

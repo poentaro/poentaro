@@ -71,13 +71,13 @@ export function PlayMeasureButton({
       <div className="play-measure-wrapper">
         <button
           type="button"
-          className="play-measure-btn play-measure-btn--playing"
+          className="preview-export-btn notation-toggle-trigger play-measure-btn play-measure-btn--playing"
           data-testid="play-measure-button"
           onClick={onPause}
           aria-label={label ? `Pause ${label}` : 'Pause playback'}
         >
           <PauseIcon className="play-btn-icon" />
-          {label ? ` ${label}` : null}
+          {label && <span className="preview-toolbar-label">{label}</span>}
         </button>
         <Tooltip shortcutLabel={shortcutLabel} text="Pause playback" />
       </div>
@@ -88,7 +88,7 @@ export function PlayMeasureButton({
     <div className="play-measure-wrapper">
       <button
         type="button"
-        className="play-measure-btn"
+        className="preview-export-btn notation-toggle-trigger play-measure-btn"
         data-testid="play-measure-button"
         disabled={disabled}
         onClick={onClick}
@@ -105,7 +105,7 @@ export function PlayMeasureButton({
         ) : (
           <>
             <PlayIcon className="play-btn-icon" />
-            {label !== null ? ` ${label}` : null}
+            {label && <span className="preview-toolbar-label">{label}</span>}
           </>
         )}
       </button>

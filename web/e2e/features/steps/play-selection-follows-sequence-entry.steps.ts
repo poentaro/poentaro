@@ -74,8 +74,7 @@ Given(
 
 When('I select sequence toolbar entry {int}', async ({ page }, n: number) => {
   const entries = page
-    .locator('[role="toolbar"]')
-    .nth(1)
+    .getByRole('toolbar', { name: 'Sequence' })
     .locator('button.section-jump-btn')
   await expect(entries).toHaveCount(2, { timeout: 15_000 })
   await entries.nth(n - 1).click()

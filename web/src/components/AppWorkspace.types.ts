@@ -82,6 +82,12 @@ export interface AppWorkspaceProps {
   setEditPartsOpen: (open: boolean) => void
   setEditMetadataOpen: (open: boolean) => void
   forceSave: () => void
+  audioAvailable: boolean
+  selectedSequenceRange: { start: number } | null
+  playFromCurrentMeasure: () => void
+  playAll: () => void
+  metronomeEnabled: boolean
+  onMetronomeEnabledChange: (enabled: boolean) => void
   measureAudioPlaying: boolean
   stopMeasurePlayback: () => void
   selectedMeasureRange: MeasureSelection | null

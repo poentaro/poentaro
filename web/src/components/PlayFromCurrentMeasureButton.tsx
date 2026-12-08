@@ -1,4 +1,5 @@
-import { PauseIcon, PlayIcon, TrackNextIcon } from './icons/PlaybackIcons'
+import { ListStart } from 'lucide-react'
+import { PauseIcon } from './icons/PlaybackIcons'
 
 interface PlayFromCurrentMeasureButtonProps {
   disabled: boolean
@@ -55,13 +56,12 @@ export function PlayFromCurrentMeasureButton({
       <div className="play-measure-wrapper">
         <button
           type="button"
-          className="play-from-measure-btn play-from-measure-btn--playing"
+          className="preview-export-btn notation-toggle-trigger play-from-measure-btn play-from-measure-btn--playing"
           data-testid="play-from-current-measure-button"
           onClick={onPause}
           aria-label="Pause playback"
         >
           <PauseIcon className="play-btn-icon" />
-          <TrackNextIcon className="play-btn-icon" />
         </button>
         <Tooltip shortcutLabel={shortcutLabel} text="Pause playback" />
       </div>
@@ -72,7 +72,7 @@ export function PlayFromCurrentMeasureButton({
     <div className="play-measure-wrapper">
       <button
         type="button"
-        className="play-from-measure-btn"
+        className="preview-export-btn notation-toggle-trigger play-from-measure-btn"
         data-testid="play-from-current-measure-button"
         disabled={disabled}
         onClick={onClick}
@@ -83,10 +83,7 @@ export function PlayFromCurrentMeasureButton({
         {loading ? (
           <span className="play-measure-spinner" aria-hidden="true" />
         ) : (
-          <>
-            <PlayIcon className="play-btn-icon" />
-            <TrackNextIcon className="play-btn-icon" />
-          </>
+          <ListStart className="play-btn-icon" aria-hidden="true" />
         )}
       </button>
       <Tooltip

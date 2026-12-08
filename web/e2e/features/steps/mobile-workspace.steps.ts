@@ -64,7 +64,7 @@ Then(
       clientHeight: el.getBoundingClientRect().height,
     }))
 
-    // On a 375px-wide viewport the header's content (title, playback buttons,
+    // On a 375px-wide viewport the header's content (title,
     // file switcher, export controls) is wider than the viewport, so it only
     // fits without wrapping if it overflows horizontally instead.
     expect(scrollWidth).toBeGreaterThan(375)

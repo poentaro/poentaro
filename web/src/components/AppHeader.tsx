@@ -8,25 +8,12 @@ import type { SyncedShareViewerStatus } from '../hooks/useSyncedShareViewer'
 import type { SelectionMove, SelectionUnit } from '../poentaroWasm'
 import type { SharePayload } from '../shareUrl'
 import type { SyncedShareFailure } from '../syncedShare/errors'
-import {
-  playFromCurrentMeasureShortcutLabel,
-  shortcutLabel,
-} from '../utils/shortcutLabels'
 import { ExportControls } from './ExportControls'
 import { FileSwitcher } from './FileSwitcher'
-import { MetronomeToggleButton } from './MetronomeToggleButton'
-import { PlayAllButton } from './PlayAllButton'
-import { PlayFromCurrentMeasureButton } from './PlayFromCurrentMeasureButton'
-import { PlayMeasureButton } from './PlayMeasureButton'
 import { ProfileControl } from './ProfileControl'
 import { ShareBanner } from './ShareBanner'
 import { SharedFolderSwitcher } from './SharedFolderSwitcher'
 import { SyncedShareErrorDialog } from './SyncedShareErrorDialog'
-
-interface MeasureRange {
-  start: number
-  end: number
-}
 
 export interface SyncedShareHeaderProps {
   sharedPreview: SharePayload | null
@@ -72,23 +59,7 @@ export interface SyncedShareHeaderProps {
 
 interface AppHeaderProps {
   audioAvailable?: boolean
-  selectedMeasureRange: MeasureRange | null
-  selectedSequenceRange: MeasureRange | null
-  measureAudioGenerating: boolean
   soundfontReady: boolean
-  measureAudioPlaying: boolean
-  playSelectedMeasures: () => void
-  playFromCurrentMeasure: () => void
-  playAll: () => void
-  metronomeEnabled: boolean
-  onMetronomeEnabledChange: (enabled: boolean) => void
-  /** True while a note range-select (see `useNoteSelection`) is active; when
-   * set, `PlayMeasureButton` plays only the selected parts, muted elsewhere,
-   * over the selection's measure range instead of the measure(s) under the
-   * cursor. */
-  notePlaybackSelectionActive: boolean
-  playNoteSelection: () => void
-  stopMeasurePlayback: () => void
   store: FileStoreState
   onSelect: (name: string) => void
   onCreate: (folder: string | undefined, name: string) => void
@@ -155,19 +126,7 @@ interface AppHeaderProps {
 
 export function AppHeader({
   audioAvailable,
-  selectedMeasureRange,
-  selectedSequenceRange,
-  measureAudioGenerating,
   soundfontReady,
-  measureAudioPlaying,
-  playSelectedMeasures,
-  playFromCurrentMeasure,
-  playAll,
-  metronomeEnabled,
-  onMetronomeEnabledChange,
-  notePlaybackSelectionActive,
-  playNoteSelection,
-  stopMeasurePlayback,
   store,
   onSelect,
   onCreate,
@@ -233,61 +192,6 @@ export function AppHeader({
   return (
     <header className="app-header">
       <ShareBanner syncedShare={syncedShare} importDisabled={isLoadingCloud} />
-      {audioAvailable && (
-        <MetronomeToggleButton
-          enabled={metronomeEnabled}
-          disabled={
-            measureAudioGenerating || measureAudioPlaying || !soundfontReady
-          }
-          onChange={onMetronomeEnabledChange}
-        />
-      )}
-      {audioAvailable && (
-        <PlayMeasureButton
-          disabled={
-            (notePlaybackSelectionActive
-              ? false
-              : selectedMeasureRange === null) ||
-            measureAudioGenerating ||
-            !soundfontReady
-          }
-          loading={measureAudioGenerating}
-          playing={measureAudioPlaying}
-          measureRange={selectedMeasureRange}
-          noteSelectionActive={notePlaybackSelectionActive}
-          onClick={
-            notePlaybackSelectionActive
-              ? playNoteSelection
-              : playSelectedMeasures
-          }
-          onPause={stopMeasurePlayback}
-          shortcutLabel={shortcutLabel}
-        />
-      )}
-      {audioAvailable && selectedSequenceRange !== null && (
-        <PlayFromCurrentMeasureButton
-          disabled={
-            selectedSequenceRange === null ||
-            measureAudioGenerating ||
-            !soundfontReady
-          }
-          loading={measureAudioGenerating}
-          playing={measureAudioPlaying}
-          currentMeasure={selectedSequenceRange?.start ?? null}
-          onClick={playFromCurrentMeasure}
-          onPause={stopMeasurePlayback}
-          shortcutLabel={playFromCurrentMeasureShortcutLabel}
-        />
-      )}
-      {audioAvailable && (
-        <PlayAllButton
-          disabled={measureAudioGenerating || !soundfontReady}
-          loading={measureAudioGenerating}
-          playing={measureAudioPlaying}
-          onClick={playAll}
-          onPause={stopMeasurePlayback}
-        />
-      )}
       <div className="app-header-actions">
         {sharedFolder && <SharedFolderSwitcher viewer={sharedFolder} />}
         {!sharedPreview && !syncedShareViewerActive && (
