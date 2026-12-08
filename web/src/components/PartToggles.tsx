@@ -1,3 +1,4 @@
+import { ChevronDownIcon } from '@radix-ui/react-icons'
 import { Eye, EyeOff, Headphones, Layers } from 'lucide-react'
 import type { PartInfo } from '../types'
 import { ResponsiveMenu } from './ResponsiveMenu'
@@ -26,6 +27,7 @@ export function PartToggles({
         <button type="button" className="preview-export-btn">
           <Layers size={16} aria-hidden="true" />
           Parts
+          <ChevronDownIcon className="export-menu-caret" aria-hidden="true" />
         </button>
       </ResponsiveMenu.Trigger>
       <ResponsiveMenu.Content

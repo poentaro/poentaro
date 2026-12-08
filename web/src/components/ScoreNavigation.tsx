@@ -1,4 +1,4 @@
-import { CheckIcon } from '@radix-ui/react-icons'
+import { CheckIcon, ChevronDownIcon } from '@radix-ui/react-icons'
 import { ListOrdered } from 'lucide-react'
 import { MOBILE_BREAKPOINT_QUERY, useMediaQuery } from '../hooks/useMediaQuery'
 import { ResponsiveMenu } from './ResponsiveMenu'
@@ -40,6 +40,7 @@ export function ScoreNavigation<Key extends string | number>({
           >
             <ListOrdered size={16} aria-hidden="true" />
             <span>{label}</span>
+            <ChevronDownIcon className="export-menu-caret" aria-hidden="true" />
           </button>
         </ResponsiveMenu.Trigger>
         <ResponsiveMenu.Content className="export-menu-list" title={kind}>

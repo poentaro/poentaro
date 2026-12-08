@@ -1,4 +1,4 @@
-import { CheckIcon } from '@radix-ui/react-icons'
+import { CheckIcon, ChevronDownIcon } from '@radix-ui/react-icons'
 import { Bookmark } from 'lucide-react'
 import { useState } from 'react'
 import type { PresetSummary } from '../poentaroWasm'
@@ -46,6 +46,7 @@ export function PresetMenu({
               {presetInForce ?? DEFAULT_LABEL}
             </span>
             <span className="score-preset-mobile-label">Preset</span>
+            <ChevronDownIcon className="export-menu-caret" aria-hidden="true" />
           </button>
         </ResponsiveMenu.Trigger>
         <ResponsiveMenu.Content

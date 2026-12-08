@@ -120,7 +120,7 @@
   }
 
   .app-header--share .app-header-actions .header-action-label,
-  .app-header--share .export-menu-caret,
+  .app-header--share .app-header-actions .export-menu-caret,
   .score-preset-name {
     display: none;
   }
