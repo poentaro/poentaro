@@ -10,7 +10,8 @@ use worker::{D1Database, Env};
 
 use super::internal;
 use crate::api_error::ApiError;
-use crate::app_log::RequestMeta;
+use crate::app_log::{LogEvent, RequestMeta, ShareEvent, ShareOpened, ShareShown};
+use crate::db;
 use crate::handlers::{auth, origin_migrations, shares};
 use crate::model::{SessionResponse, SyncedDoc};
 
@@ -62,7 +63,17 @@ impl poentaro_protocol::public::Server for PublicServer<'_> {
     }
 
     async fn open_shared_link(&self, share_id: String) -> Outcome<Shared, OpenSharedLinkError> {
-        match shares::read_share(self.d1, &share_id).await {
+        let result = shares::read_share(self.d1, &share_id).await;
+        let shown = match &result {
+            Ok(doc) => Some(ShareShown::from(doc)),
+            Err(ApiError::SharedFolderTooLarge { .. }) => Some(ShareShown::TooLarge),
+            Err(_) => None,
+        };
+        if let Some(shown) = shown {
+            let event = ShareEvent::Opened(ShareOpened { share_id, shown });
+            db::record_app_log(self.d1, &LogEvent::Share(event), None, self.meta).await;
+        }
+        match result {
             Ok(doc) => Ok(Ok(shared(doc))),
             Err(ApiError::SharedFolderTooLarge { message }) => {
                 Ok(Err(OpenSharedLinkError::TooLarge { message }))

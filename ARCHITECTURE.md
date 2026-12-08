@@ -1026,9 +1026,9 @@ is queried with SQL, by agents and the owner, through the saved queries in
 `crates/live-share-worker/queries/observability/` (see "Debugging production"
 in `AGENTS.md` for the run command).
 
-- Columns: `at` (ms since epoch), `flow` (`auth` or `request`), `kind` (the event),
+- Columns: `at` (ms since epoch), `flow` (`auth`, `request`, `agent`, `protocol` or `share`), `kind` (the event),
   `outcome` (`ok`/`rejected`/`unavailable`/`error`), `user_id` (when known),
-  `subject` (`email:<email>` or `token:<token tag>`), `worker_version` (the git SHA `build.rs`
+  `subject` (`email:<email>`, `token:<token tag>`, `key:<prefix>` or `share:<share id>`), `worker_version` (the git SHA `build.rs`
   embeds as `WORKER_GIT_SHA`), `origin`/`user_agent` (request headers, on every
   request-driven row), `detail` (the event payload as JSON), `trace_id` (the
   request's **trace ID**, migration `0009_app_log_trace_id.sql`). Indexed on `at`,
@@ -1037,7 +1037,13 @@ in `AGENTS.md` for the run command).
   `app_log::LogEvent` (one row's event, adjacently tagged
   `{"flow", "event"}`; `LogEvent::Auth(AuthEvent)` or
   `LogEvent::Request(RequestEvent)` or `LogEvent::Agent(AgentEvent)`, see
-  "AI agents") /
+  "AI agents", or `LogEvent::Share(ShareEvent)`) /
+  `app_log::ShareEvent` (`Opened(ShareOpened { share_id, shown })`: one per
+  `open shared link`, written by `handlers::protocols::public`; `shown` is
+  `app_log::ShareShown` — `ended`, `file { revision }`, `folder { files: [{path,
+  revision}] }` or `too_large` — the revision served, never the content, so a
+  viewer's "I still see the old version" can be checked; query it with
+  `queries/observability/share_opens.sql`) /
   `app_log::RequestEvent` (`RequestFailed { route, status, code, message }`:
   one per non-2xx response) /
   `app_log::AuthEvent` (the account and session life cycle, adjacently

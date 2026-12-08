@@ -16,10 +16,12 @@
 mod agent;
 mod protocol;
 mod request;
+mod share;
 
 pub use agent::{AgentEvent, Called, KeyEvent, KeyRejected};
 pub use protocol::{ProtocolCalled, ProtocolEvent, ProtocolRefused};
 pub use request::{RequestEvent, RequestFailed};
+pub use share::{FolderFileRevision, ShareEvent, ShareOpened, ShareShown};
 
 use std::cell::RefCell;
 use std::rc::Rc;
@@ -69,6 +71,7 @@ pub enum LogEvent {
     Request(RequestEvent),
     Agent(AgentEvent),
     Protocol(ProtocolEvent),
+    Share(ShareEvent),
 }
 
 /// An account's life cycle: created, signed in (or refused), locked out,
@@ -334,19 +337,21 @@ impl LogEvent {
             LogEvent::Request(event) => event.outcome(),
             LogEvent::Agent(event) => event.outcome(),
             LogEvent::Protocol(event) => event.outcome(),
+            LogEvent::Share(event) => event.outcome(),
         }
     }
 
-    /// What the row is about, as a typed tag (`email:<email>` or
-    /// `token:<token tag>`), so rows of one account or one session can be
-    /// joined across kinds. A failed request has none: its `user_id` and
-    /// `trace_id` columns say who and which request.
+    /// What the row is about, as a typed tag (`email:<email>`, `token:<tag>`,
+    /// `key:<prefix>` or `share:<id>`), so rows of one account, session, key
+    /// or link can be joined across kinds. A failed request has none: its
+    /// `user_id` and `trace_id` columns say who and which request.
     pub fn subject(&self) -> Option<String> {
         match self {
             LogEvent::Auth(event) => event.subject(),
             LogEvent::Request(_) => None,
             LogEvent::Agent(event) => event.subject(),
             LogEvent::Protocol(_) => None,
+            LogEvent::Share(event) => event.subject(),
         }
     }
 
