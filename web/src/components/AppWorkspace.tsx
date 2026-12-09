@@ -38,6 +38,7 @@ export function AppWorkspace(props: AppWorkspaceProps) {
     diagnostics,
     diagnosticViewZones,
     measureSpans,
+    selectedSectionLabels,
     setSelectedLineRange,
     notifySelection,
     setEditPartsOpen,
@@ -317,6 +318,7 @@ export function AppWorkspace(props: AppWorkspaceProps) {
               (staffView ? staffNotation.loading : rendering)
             }
             onSectionLabelClick={handleSectionJump}
+            selectedSectionLabels={selectedSectionLabels}
             onNoteRangeSelect={handleNoteRangeSelect}
             selectedNoteCells={selectedNoteCells}
             noteSpans={noteSpans}

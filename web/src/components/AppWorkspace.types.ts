@@ -66,6 +66,7 @@ export interface AppWorkspaceProps {
   diagnostics: Diagnostic[]
   diagnosticViewZones: DiagnosticViewZone[]
   measureSpans: MeasureSpan[]
+  selectedSectionLabels: Set<string>
   setSelectedLineRange: (
     range: { firstLine: number; lastLine: number } | null,
   ) => void

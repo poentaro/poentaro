@@ -87,6 +87,8 @@ fn collect_octave_shift_edits<'a>(
     delta: i8,
     span_matches: impl Fn(Span) -> bool,
 ) -> Vec<SourceEdit> {
+    use itertools::Itertools;
+
     tracks
         .flat_map(|track| track.measure_slots.iter())
         .filter_map(|slot| match slot {
@@ -94,6 +96,7 @@ fn collect_octave_shift_edits<'a>(
             ParsedMeasureSlot::EmptyNote { .. } => None,
         })
         .flatten()
+        .unique_by(|spanned| (spanned.span.start, spanned.span.end))
         .filter_map(|spanned| {
             let ScoreEvent::Note(note) = &spanned.value else {
                 return None;

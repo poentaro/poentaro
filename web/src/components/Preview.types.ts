@@ -39,6 +39,7 @@ export interface PreviewProps {
    * see `PendingDownload` in `usePoentaroWorkerTypes.ts`. */
   onRequestAudioDownload?: (url: string, filename: string) => void
   onSectionLabelClick?: (label: string) => void
+  selectedSectionLabels?: Set<string>
   /** Fired on the commit click of a note-level click-and-click select (see
    * `getNoteAtPoint`), with every note/rest cell the gesture resolved to —
    * but only when `onMeasureRangeSelect` isn't supplied (see
