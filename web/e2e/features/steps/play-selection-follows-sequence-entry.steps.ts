@@ -1,7 +1,5 @@
 import { expect, test } from '@playwright/test'
-import {
-  pickScoreNavigationEntry,
-} from '../../scoreNavigationHelpers'
+import { pickScoreNavigationEntry } from '../../scoreNavigationHelpers'
 import { Given, Then, When } from './fixtures'
 
 /** `A` sings line 1 the first time and line 2 (`w.2`) the second time. Play

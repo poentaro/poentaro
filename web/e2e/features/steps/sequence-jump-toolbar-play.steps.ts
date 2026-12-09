@@ -1,7 +1,5 @@
 import { expect, type Page, test } from '@playwright/test'
-import {
-  pickScoreNavigationEntry,
-} from '../../scoreNavigationHelpers'
+import { pickScoreNavigationEntry } from '../../scoreNavigationHelpers'
 import { Given, Then, When } from './fixtures'
 
 /**

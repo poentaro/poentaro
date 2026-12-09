@@ -1,7 +1,5 @@
 import { expect } from '@playwright/test'
-import {
-  scoreNavigationTrigger,
-} from '../../scoreNavigationHelpers'
+import { scoreNavigationTrigger } from '../../scoreNavigationHelpers'
 import { Given } from './fixtures'
 
 /** The second `Verse` sings the second lyric line (`WITH [w] 2`). */
