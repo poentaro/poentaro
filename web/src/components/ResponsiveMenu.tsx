@@ -239,6 +239,7 @@ function CheckboxItem({
         type="button"
         role="menuitemcheckbox"
         aria-label={label}
+        title={label}
         aria-checked={checked}
         className={className}
         onClick={() => onCheckedChange(!checked)}
@@ -251,6 +252,7 @@ function CheckboxItem({
   return (
     <DropdownMenu.CheckboxItem
       aria-label={label}
+      title={label}
       className={className}
       checked={checked}
       onCheckedChange={onCheckedChange}

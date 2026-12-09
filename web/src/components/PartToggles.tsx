@@ -50,7 +50,7 @@ export function PartToggles({
               <span className="part-toggle-name">{displayName}</span>
               <span className="part-toggle-abbr">{abbreviation}</span>
               <ResponsiveMenu.CheckboxItem
-                className="export-menu-item part-toggle-button"
+                className="export-menu-item part-toggle-button part-toggle-button--show"
                 label={`Show ${abbreviation}`}
                 checked={visible}
                 onCheckedChange={(checked) =>
@@ -60,7 +60,7 @@ export function PartToggles({
                 <VisibilityIcon size={16} aria-hidden="true" />
               </ResponsiveMenu.CheckboxItem>
               <ResponsiveMenu.CheckboxItem
-                className="export-menu-item part-toggle-button"
+                className="export-menu-item part-toggle-button part-toggle-button--solo"
                 label={`Solo ${abbreviation}`}
                 checked={soloed}
                 onCheckedChange={(checked) =>
