@@ -46,10 +46,20 @@ fn read_preset(named: NamedPreset, declarations: &[PartDecl]) -> ParsedPresetSec
                 read_metadata_field(&mut fields.overrides, Ok(field), &mut errors);
             }
             Ok(PresetField::VisibleParts { parts, .. }) => {
-                fields.visible_parts = Some(part_list(parts, declarations, &mut errors));
+                fields.visible_parts = Some(part_list(
+                    parts,
+                    declarations,
+                    &mut errors,
+                    &mut fields.abbreviation_references,
+                ));
             }
             Ok(PresetField::SoloedParts { parts, .. }) => {
-                fields.soloed_parts = part_list(parts, declarations, &mut errors);
+                fields.soloed_parts = part_list(
+                    parts,
+                    declarations,
+                    &mut errors,
+                    &mut fields.abbreviation_references,
+                );
             }
             Ok(PresetField::Notation { notation, .. }) => {
                 fields.notation = Some(notation_of(notation));
@@ -78,8 +88,9 @@ fn part_list(
     parts: &PartReferences,
     declarations: &[PartDecl],
     errors: &mut Vec<RecoverableError>,
+    written: &mut Vec<AbbreviationReference>,
 ) -> Vec<AbbreviationReference> {
-    let references = parts
+    let references: Vec<_> = parts
         .abbreviation
         .iter()
         .filter_map(|element| {
@@ -92,5 +103,6 @@ fn part_list(
             reference.map_err(|error| errors.push(error)).ok()
         })
         .collect();
+    written.extend(references.iter().cloned());
     known_parts(references, declarations, errors)
 }

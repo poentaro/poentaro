@@ -57,6 +57,7 @@ pub(crate) struct PresetFields {
     pub overrides: ParsedMetadata,
     pub visible_parts: Option<Vec<AbbreviationReference>>,
     pub soloed_parts: Vec<AbbreviationReference>,
+    pub abbreviation_references: Vec<AbbreviationReference>,
     pub notation: Option<Spanned<Notation>>,
 }
 
@@ -72,6 +73,7 @@ pub(crate) fn finish_preset(
         overrides,
         visible_parts,
         soloed_parts,
+        abbreviation_references,
         notation,
     } = fields;
     let ignored_styles_warning = notation
@@ -91,6 +93,7 @@ pub(crate) fn finish_preset(
             overrides,
             visible_parts,
             soloed_parts,
+            abbreviation_references,
             notation: notation.map(|notation| notation.value),
         },
         diagnostics: errors

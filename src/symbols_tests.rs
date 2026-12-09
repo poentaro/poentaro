@@ -160,3 +160,31 @@ score """
     let edits = rename_edits(&doc, SymbolKind::Abbreviation, "Nope", "X");
     assert!(edits.is_empty());
 }
+
+#[test]
+fn rename_updates_every_preset_reference() {
+    let source = r#"metadata { title "t" },
+parts ["Soprano" [S]: notes, "Alto" [A]: notes],
+preset "Choir" { visible parts [S, A, S], soloed parts [S] },
+preset "Solo" { visible parts [S] },
+score """
+    time=4/4 key=C4 bpm=120
+    [S] 1 2 3 4
+    """,
+"#;
+    let doc = parse(source, "test.poentaro", &[]).unwrap();
+    let mut edits = rename_edits_in_text(source, &doc, SymbolKind::Abbreviation, "S", "Sop");
+    assert_eq!(edits.len(), 6);
+    edits.sort_by_key(|edit| std::cmp::Reverse(edit.span.start));
+    let mut renamed = source.to_string();
+    for edit in edits {
+        renamed.replace_range(edit.span.start..edit.span.end, &edit.replacement);
+    }
+    assert!(renamed.contains("visible parts [Sop, A, Sop], soloed parts [Sop]"));
+    assert!(renamed.contains("preset \"Solo\" { visible parts [Sop] }"));
+    let reparsed = parse(&renamed, "test.poentaro", &[]).unwrap();
+    assert_eq!(
+        reparsed.presets[0].visible_abbreviations().unwrap(),
+        vec!["Sop", "A"]
+    );
+}
