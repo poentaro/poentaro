@@ -1,5 +1,6 @@
 import { expect } from '@playwright/test'
 import { tagSelector } from '../../../src/dataAttributes'
+import { togglePart } from '../../partMenuHelpers'
 import { previewTarget } from '../../previewTargets'
 import {
   clickAndClickSelect,
@@ -103,10 +104,7 @@ Given(
 When('I hide the Harmony part', async ({ page }) => {
   // Hide Harmony — the middle part — so Bass compacts from rendered
   // part-index 2 down to 1.
-  const harmonyPill = page.locator('.part-toggle-pill').filter({
-    has: page.locator('.part-toggle-abbr', { hasText: /^H$/ }),
-  })
-  await harmonyPill.locator('.part-toggle-segment--eye').click()
+  await togglePart(page, 'Show', 'H')
 })
 
 Then('{int} notes render across both measures', async ({ page }, count) => {

@@ -164,3 +164,16 @@ Feature: Synced share button
     When the owner clicks "Sync" again
     Then the synced link is copied
     And the revived sync link is identical to the original link
+
+  Scenario: The synced viewer keeps header actions in view on desktop and mobile
+    Given the owner is signed in as "e2e-test-user@poentaro.test"
+    And the file store is seeded with a synced score with section navigation
+    When the owner loads the app and clicks "Sync"
+    Then the synced link is copied
+    When a separate browser context opens the copied sync link as a viewer
+    Then the synced viewer header keeps its banner and desktop score controls visible
+    When the synced viewer narrows to an 820px desktop viewport
+    Then the synced viewer uses the compact sequence picker on desktop
+    And the synced viewer header fits its actions and score controls on one row
+    When the synced viewer switches to a 390px viewport
+    Then the synced viewer header fits its actions and score controls on one row

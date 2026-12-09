@@ -1,7 +1,9 @@
+import { type ReactNode, useLayoutEffect, useRef } from 'react'
 import type { FileStoreState } from '../fileStore'
 import { sortedBinNames } from '../fileStore'
 import type { CloudLoadFailure } from '../hooks/useCloudStoreLoader'
 import type { FolderShares } from '../hooks/useFolderShares'
+import { MOBILE_BREAKPOINT_QUERY, useMediaQuery } from '../hooks/useMediaQuery'
 import type { SharedFolderViewer } from '../hooks/useSharedFolderViewer'
 import type { DisplaySaveStatus } from '../hooks/useStorageBackend'
 import type { SyncedShareViewerStatus } from '../hooks/useSyncedShareViewer'
@@ -14,6 +16,7 @@ import { ProfileControl } from './ProfileControl'
 import { ShareBanner } from './ShareBanner'
 import { SharedFolderSwitcher } from './SharedFolderSwitcher'
 import { SyncedShareErrorDialog } from './SyncedShareErrorDialog'
+import './AppHeader.css'
 
 export interface SyncedShareHeaderProps {
   sharedPreview: SharePayload | null
@@ -58,6 +61,7 @@ export interface SyncedShareHeaderProps {
 }
 
 interface AppHeaderProps {
+  scoreControls: ReactNode
   audioAvailable?: boolean
   soundfontReady: boolean
   store: FileStoreState
@@ -124,7 +128,20 @@ interface AppHeaderProps {
   onSignOut: () => void
 }
 
+function fitHeader(header: HTMLElement, mobile: boolean) {
+  if (mobile) {
+    header.setAttribute('data-compact', '')
+    return
+  }
+  header.removeAttribute('data-compact')
+  header.toggleAttribute(
+    'data-compact',
+    header.scrollWidth > header.clientWidth,
+  )
+}
+
 export function AppHeader({
+  scoreControls,
   audioAvailable,
   soundfontReady,
   store,
@@ -184,13 +201,27 @@ export function AppHeader({
   syncedShare,
   onSignOut,
 }: AppHeaderProps) {
+  const headerRef = useRef<HTMLElement>(null)
+  const mobile = useMediaQuery(MOBILE_BREAKPOINT_QUERY)
+  useLayoutEffect(() => {
+    if (headerRef.current) fitHeader(headerRef.current, mobile)
+  })
+  useLayoutEffect(() => {
+    const header = headerRef.current
+    if (!header) return
+    const observer = new ResizeObserver(() => fitHeader(header, mobile))
+    observer.observe(header)
+    return () => observer.disconnect()
+  }, [mobile])
+
   const {
     sharedPreview,
     sharedFolder,
     viewerActive: syncedShareViewerActive,
   } = syncedShare
   return (
-    <header className="app-header">
+    <header ref={headerRef} className="app-header">
+      <div className="app-header-score">{scoreControls}</div>
       <ShareBanner syncedShare={syncedShare} importDisabled={isLoadingCloud} />
       <div className="app-header-actions">
         {sharedFolder && <SharedFolderSwitcher viewer={sharedFolder} />}

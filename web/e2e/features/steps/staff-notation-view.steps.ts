@@ -1,4 +1,5 @@
 import { expect, type Page } from '@playwright/test'
+import { partSetting, withPartsMenu } from '../../partMenuHelpers'
 import { Given, Then, When } from './fixtures'
 
 const SOURCE = [
@@ -101,24 +102,13 @@ Then(
 When(
   'I hide the {string} part from the staff view',
   async ({ page }, abbreviation: string) => {
-    const visible = page.getByRole('checkbox', {
-      name: abbreviation,
-      exact: true,
+    await withPartsMenu(page, async () => {
+      const visible = partSetting(page, 'Show', abbreviation)
+      await expect(async () => {
+        if (await visible.isChecked()) await visible.click()
+        await expect(visible).not.toBeChecked({ timeout: 1_000 })
+      }).toPass({ timeout: 15_000 })
     })
-    const eye = page
-      .locator('.part-toggle-pill')
-      .filter({
-        has: page.locator('.part-toggle-abbr', {
-          hasText: new RegExp(`^${abbreviation}$`),
-        }),
-      })
-      .locator('.part-toggle-segment--eye')
-    // The part list can still be settling right after load, which drops an
-    // early click, so retry until the toggle actually turns off.
-    await expect(async () => {
-      if (await visible.isChecked()) await eye.click()
-      await expect(visible).not.toBeChecked({ timeout: 1_000 })
-    }).toPass({ timeout: 15_000 })
   },
 )
 

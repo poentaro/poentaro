@@ -1,4 +1,6 @@
 import { expect } from '@playwright/test'
+import { waitForAssetLoadingBannerGone } from '../../assetLoadingHelpers'
+import { partSetting, partsTrigger } from '../../partMenuHelpers'
 import { Given, Then, When } from './fixtures'
 
 const SOURCE = [
@@ -7,7 +9,7 @@ const SOURCE = [
   'parts ["Melody" [M]: notes],',
   '',
   'score """',
-  '    (bpm=120 key=C4 time=4/4)',
+  '    bpm=120 key=C4 time=4/4 label="Verse"',
   '    1 2 3 4',
   '    """,',
 ].join('\n')
@@ -54,25 +56,36 @@ Then(
   },
 )
 
-Then(
-  'the app header overflows horizontally instead of wrapping to a second row',
-  async ({ page }) => {
-    const header = page.locator('.app-header')
+Then('the mobile header fits all controls on one row', async ({ page }) => {
+  const header = page.getByRole('banner')
+  await expect(
+    header.locator('.app-header-score').getByRole('button'),
+  ).toHaveCount(3)
+  const buttons = header.getByRole('button')
+  await expect(buttons).toHaveCount(7)
+  for (const button of await buttons.all()) {
+    await expect(button).toBeInViewport({ ratio: 1 })
+  }
+  const tops = await buttons.evaluateAll((elements) =>
+    elements.map((element) => element.getBoundingClientRect().top),
+  )
+  expect(Math.max(...tops) - Math.min(...tops)).toBeLessThan(2)
+  expect(await header.evaluate((el) => el.scrollWidth)).toBe(375)
+})
 
-    const { scrollWidth, clientHeight } = await header.evaluate((el) => ({
-      scrollWidth: el.scrollWidth,
-      clientHeight: el.getBoundingClientRect().height,
-    }))
+When('I open the Sections drawer and select Verse', async ({ page }) => {
+  await page.getByRole('button', { name: 'Sections', exact: true }).click()
+  await page
+    .getByRole('dialog', { name: 'Sections' })
+    .getByRole('menuitem', { name: 'Verse' })
+    .click()
+})
 
-    // On a 375px-wide viewport the header's content (title,
-    // file switcher, export controls) is wider than the viewport, so it only
-    // fits without wrapping if it overflows horizontally instead.
-    expect(scrollWidth).toBeGreaterThan(375)
-    // A single, non-wrapped row stays well under the height a two-row wrap
-    // would produce.
-    expect(clientHeight).toBeLessThan(60)
-  },
-)
+Then('the section trigger shows Verse', async ({ page }) => {
+  await expect(
+    page.getByRole('button', { name: 'Sections: Verse' }),
+  ).toBeVisible()
+})
 
 When('I click the pane-divider toggle', async ({ page }) => {
   await page.locator('.pane-divider-toggle').click()
@@ -126,6 +139,7 @@ Given(
     // bar's height. Desktop Chromium's mobile emulation has no URL bar, so
     // `100vh` always equals the visible height there — simulate the gap by
     // making `.app` taller than the viewport the way a phone would.
+    await waitForAssetLoadingBannerGone(page)
     await page.addStyleTag({
       content: '.app { height: calc(100vh + 120px) !important; }',
     })
@@ -153,17 +167,14 @@ Then('the page itself does not scroll', async ({ page }) => {
 Then(
   'the toolbars stay pinned at the top of the viewport',
   async ({ page }) => {
-    // Every rendered bar stacked above the workspace (header, sections
-    // toolbar, part toggles — whichever this score shows).
-    const toolbars = page.locator('.app > :not(.workspace)')
-    for (const toolbar of await toolbars.all()) {
-      const { top, height } = await toolbar.evaluate((el) =>
-        el.getBoundingClientRect(),
-      )
-      if (height === 0) continue
-      expect(top).toBeGreaterThanOrEqual(0)
-      await expect(toolbar).toBeInViewport({ ratio: 1 })
-    }
+    const header = page.getByRole('banner')
+    await expect(header).toBeInViewport({ ratio: 1 })
+    expect(await header.evaluate((el) => el.getBoundingClientRect().top)).toBe(
+      0,
+    )
+    await expect(page.getByRole('toolbar', { name: 'Preview' })).toBeInViewport(
+      { ratio: 1 },
+    )
   },
 )
 
@@ -176,11 +187,6 @@ When('I open the Export dropdown menu', async ({ page }) => {
 Then(
   'every export menu item is within the mobile viewport',
   async ({ page }) => {
-    // The header scrolls horizontally on mobile (see previous test), which
-    // would clip a Radix `DropdownMenu`'s vertical overflow too, trapping it
-    // inside the ~48px-tall header strip instead of floating over the page.
-    // Below the mobile breakpoint the menu renders as a full-screen drawer
-    // (role="dialog") instead, sidestepping that entirely.
     const menu = page.getByRole('dialog')
     await expect(menu).toBeVisible()
 
@@ -189,5 +195,34 @@ Then(
     for (const item of items) {
       await expect(item).toBeInViewport()
     }
+  },
+)
+
+Then(
+  'the Parts drawer shows changes to visibility and solo',
+  async ({ page }) => {
+    await partsTrigger(page).click()
+    await expect(page.getByRole('dialog', { name: 'Parts' })).toBeVisible()
+    const show = partSetting(page, 'Show', 'M')
+    const solo = partSetting(page, 'Solo', 'M')
+    await expect(show).toBeChecked()
+    await expect(solo).not.toBeChecked()
+    await show.click()
+    await expect(show).not.toBeChecked()
+    await solo.click()
+    await expect(solo).toBeChecked()
+  },
+)
+
+Then(
+  'compact header controls show tooltips on hover and keyboard focus',
+  async ({ page }) => {
+    await waitForAssetLoadingBannerGone(page)
+    const header = page.getByRole('banner')
+    const tooltip = page.locator('.editor-toolbar-tooltip-content')
+    await header.getByRole('button', { name: 'Parts', exact: true }).hover()
+    await expect(tooltip.filter({ hasText: 'Parts' })).toBeVisible()
+    await header.getByRole('button', { name: 'Sign in', exact: true }).focus()
+    await expect(tooltip.filter({ hasText: 'Sign in' })).toBeVisible()
   },
 )

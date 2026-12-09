@@ -96,10 +96,12 @@ Then(
     // The Parts toolbar only mounts once the worker reports the score's parts,
     // which can land just after the measures above — wait for it so the page
     // layout has settled before measuring bounding boxes below.
-    await state.viewerPage.locator('.part-toggles').first().waitFor({
-      state: 'visible',
-      timeout: 15_000,
-    })
+    await state.viewerPage
+      .getByRole('button', { name: 'Parts', exact: true })
+      .waitFor({
+        state: 'visible',
+        timeout: 15_000,
+      })
     // `syncedShareViewerActive` (and the `hideEditor` it drives) flips true async,
     // just after the score itself renders — wait for the Editor to actually
     // unmount before selecting, otherwise the click-and-click can race a

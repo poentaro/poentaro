@@ -1,8 +1,10 @@
 import '../shared-preview-banner.css'
+import { ShareBannerActions } from './ShareBannerActions'
 
 interface SharedPreviewBannerProps {
   /** Name of the shared folder, when the link is a static folder link. */
   folderName?: string
+  filename?: string
   /** True while the viewer's own files are still loading: importing then
    * would not see their names and could clash with them. */
   importDisabled: boolean
@@ -12,34 +14,28 @@ interface SharedPreviewBannerProps {
 
 export function SharedPreviewBanner({
   folderName,
+  filename,
   importDisabled,
   onImport,
   onDiscard,
 }: SharedPreviewBannerProps) {
   return (
     <div className="shared-preview-banner">
-      {folderName ? (
-        <p>
-          Shared folder: <strong>{folderName}</strong>
-        </p>
-      ) : null}
-      <div className="shared-preview-actions">
-        <button
-          type="button"
-          className="shared-preview-import-btn"
-          disabled={importDisabled}
-          onClick={onImport}
-        >
-          {folderName ? 'Import this folder' : 'Import this score'}
-        </button>
-        <button
-          type="button"
-          className="shared-preview-discard-btn"
-          onClick={onDiscard}
-        >
-          Discard
-        </button>
-      </div>
+      <p
+        className={folderName ? undefined : 'shared-preview-mobile-label'}
+        title={folderName ?? filename}
+      >
+        {folderName && (
+          <span className="shared-preview-desktop-label">Shared folder: </span>
+        )}
+        <strong>{folderName ?? filename}</strong>
+      </p>
+      <ShareBannerActions
+        importLabel={folderName ? 'Import this folder' : 'Import this score'}
+        importDisabled={importDisabled}
+        onImport={onImport}
+        onDiscard={onDiscard}
+      />
     </div>
   )
 }

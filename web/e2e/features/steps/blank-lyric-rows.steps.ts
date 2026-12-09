@@ -1,5 +1,6 @@
-import type { Locator, Page } from '@playwright/test'
+import type { Page } from '@playwright/test'
 import { expect } from '@playwright/test'
+import { togglePart } from '../../partMenuHelpers'
 import { previewTarget } from '../../previewTargets'
 import { Given, Then, When } from './fixtures'
 
@@ -144,18 +145,8 @@ When('the blank-lyric-rows score is laid out', async ({ page }) => {
   state.verse1XBeforeHiding = await verse1SyllableXs(page)
 })
 
-function partPill(page: Page, abbreviation: string): Locator {
-  return page.locator('.part-toggle-pill').filter({
-    has: page.locator('.part-toggle-abbr', {
-      hasText: new RegExp(`^${abbreviation}$`),
-    }),
-  })
-}
-
 async function toggleSolo(page: Page, abbreviation: Abbreviation) {
-  await partPill(page, abbreviation)
-    .locator('.part-toggle-segment--headphones')
-    .click()
+  await togglePart(page, 'Solo', abbreviation)
 }
 
 const SOLO_FIRST_TWO_THEN_LAST =
@@ -176,7 +167,7 @@ When('Verse 1 and Verse 2 are soloed', async ({ page }) => {
 })
 
 When('the Melody part is hidden', async ({ page }) => {
-  await partPill(page, 'M').locator('.part-toggle-segment--eye').click()
+  await togglePart(page, 'Show', 'M')
 })
 
 /** The rows drawn for measure `index`, top to bottom, as the label text

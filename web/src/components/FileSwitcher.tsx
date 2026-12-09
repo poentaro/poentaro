@@ -143,7 +143,7 @@ export function FileSwitcher({
         onOpen={onOpenSyncPanel}
         autosaveDeadline={autosaveDeadline}
       />
-      <div className="export-menu">
+      <div className="export-menu file-switcher-menu">
         <FileBrowserModal
           open={filesOpen}
           onOpenChange={(open) => {

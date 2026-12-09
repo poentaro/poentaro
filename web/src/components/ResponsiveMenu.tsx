@@ -9,6 +9,7 @@ import {
 } from 'react'
 import { Drawer } from 'vaul'
 import { MOBILE_BREAKPOINT_QUERY, useMediaQuery } from '../hooks/useMediaQuery'
+import { ToolbarTooltip, TooltipButton } from './ToolbarTooltip'
 import './ResponsiveMenu.css'
 
 /**
@@ -216,6 +217,54 @@ function Item({
   )
 }
 
+interface CheckboxItemProps {
+  className?: string
+  label: string
+  checked: boolean
+  onCheckedChange: (checked: boolean) => void
+  children: ReactNode
+}
+
+/** An independent setting that keeps the menu open for further changes. */
+function CheckboxItem({
+  className,
+  label,
+  checked,
+  onCheckedChange,
+  children,
+}: CheckboxItemProps) {
+  const { isMobile } = useResponsiveMenuContext('CheckboxItem')
+  if (isMobile) {
+    return (
+      <TooltipButton
+        type="button"
+        role="menuitemcheckbox"
+        aria-label={label}
+        tooltip={label}
+        aria-checked={checked}
+        className={className}
+        onClick={() => onCheckedChange(!checked)}
+      >
+        {children}
+      </TooltipButton>
+    )
+  }
+
+  return (
+    <ToolbarTooltip label={label}>
+      <DropdownMenu.CheckboxItem
+        aria-label={label}
+        className={className}
+        checked={checked}
+        onCheckedChange={onCheckedChange}
+        onSelect={(event) => event.preventDefault()}
+      >
+        {children}
+      </DropdownMenu.CheckboxItem>
+    </ToolbarTooltip>
+  )
+}
+
 interface LabelProps {
   className?: string
   children: ReactNode
@@ -230,4 +279,11 @@ function Label({ className, children }: LabelProps) {
   )
 }
 
-export const ResponsiveMenu = { Root, Trigger, Content, Item, Label }
+export const ResponsiveMenu = {
+  Root,
+  Trigger,
+  Content,
+  Item,
+  CheckboxItem,
+  Label,
+}

@@ -332,19 +332,20 @@ Then("the viewer's folder picker is fully inside the screen", async () => {
   await expectFullyInsideScreen(viewer().getByTestId('shared-folder-switcher'))
 })
 
-Then("the viewer's import button is after the export button", async () => {
-  const exportBox = await viewer()
-    .getByRole('button', { name: 'Export', exact: true })
-    .boundingBox()
-  const importBox = await viewer()
-    .locator('.shared-preview-import-btn')
-    .boundingBox()
-  expect(exportBox).not.toBeNull()
-  expect(importBox).not.toBeNull()
-  expect(importBox?.x ?? 0).toBeGreaterThan(
-    (exportBox?.x ?? 0) + (exportBox?.width ?? 0),
-  )
-})
+Then(
+  "the viewer's import button is fully inside the screen before Export",
+  async () => {
+    const importButton = viewer().locator('.shared-preview-import-btn')
+    await expectFullyInsideScreen(importButton)
+    const importBox = await importButton.boundingBox()
+    const exportBox = await viewer()
+      .getByRole('button', { name: 'Export', exact: true })
+      .boundingBox()
+    if (!importBox || !exportBox)
+      throw new Error('Viewer header actions did not render')
+    expect(importBox.x + importBox.width).toBeLessThan(exportBox.x)
+  },
+)
 
 Then('the cloud account holds the file {string}', async ({}, name: string) => {
   const client = await appClient(await seedTokenFor(currentSignedInEmail()))

@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, type Page, test } from '@playwright/test'
 import { Given, Then, When } from './fixtures'
 
 /**
@@ -45,20 +45,20 @@ Given(
   },
 )
 
-When('I expand the sequence toolbar if collapsed', async ({ page }) => {
-  const toggle = page.getByRole('button', { name: 'Sequence', exact: true })
-  await expect(toggle).toBeVisible()
-  if ((await toggle.getAttribute('aria-expanded')) === 'false') {
-    await toggle.click()
-  }
-})
-
 When('I select the first sequence toolbar entry', async ({ page }) => {
   const buttons = page
     .getByRole('toolbar', { name: 'Sequence' })
     .locator('button.section-jump-btn')
   await expect(buttons).toHaveCount(3, { timeout: 15_000 })
   await buttons.nth(0).click()
+})
+
+When('I select the first entry in the Sequence drawer', async ({ page }) => {
+  await page.getByRole('button', { name: 'Sequence', exact: true }).click()
+  await page
+    .getByRole('dialog', { name: 'Sequence' })
+    .getByRole('menuitem', { name: 'A', exact: true })
+    .click()
 })
 
 Then(
@@ -166,3 +166,34 @@ Then('the metronome is enabled in the preview toolbar', async ({ page }) => {
       .getByTestId('metronome-toggle'),
   ).toHaveAttribute('aria-pressed', 'true')
 })
+
+Then(
+  'Selection and Sequence have visible playback labels',
+  async ({ page }) => {
+    const toolbar = page.getByRole('toolbar', { name: 'Preview' })
+    await expect(
+      toolbar
+        .getByTestId('play-measure-button')
+        .getByText('Selection', { exact: true }),
+    ).toBeVisible()
+    await expect(
+      toolbar
+        .getByTestId('play-from-current-measure-button')
+        .getByText('Sequence', { exact: true }),
+    ).toBeVisible()
+  },
+)
+
+async function setWideDesktopViewport({ page }: { page: Page }) {
+  await page.setViewportSize({ width: 1800, height: 900 })
+}
+
+Given('a wide desktop viewport for preview playback', setWideDesktopViewport)
+When('I restore the wide desktop viewport', setWideDesktopViewport)
+
+When(
+  'I resize the desktop window to narrow the preview pane',
+  async ({ page }) => {
+    await page.setViewportSize({ width: 1355, height: 900 })
+  },
+)

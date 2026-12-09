@@ -1,4 +1,5 @@
 import { expect, type Page } from '@playwright/test'
+import { partSetting, withPartsMenu } from '../../partMenuHelpers'
 import { Given, Then, When } from './fixtures'
 
 // "the preview contains the chord content" and its negation come from
@@ -84,22 +85,6 @@ function presetMenu(page: Page) {
   return page.getByTestId('preset-menu')
 }
 
-function partPillEye(page: Page, abbreviation: string) {
-  return page.locator('.part-toggle-segment--eye', {
-    hasText: new RegExp(`^${abbreviation}$`),
-  })
-}
-
-function partPillCheckbox(page: Page, abbreviation: string) {
-  return partPillEye(page, abbreviation).locator('input[type="checkbox"]')
-}
-
-function partPillSoloCheckbox(page: Page, abbreviation: string) {
-  return page
-    .locator('.part-toggle-pill', { has: partPillEye(page, abbreviation) })
-    .locator('.part-toggle-segment--headphones input[type="checkbox"]')
-}
-
 function newPresetDialog(page: Page) {
   return page.getByRole('dialog', { name: 'New preset' })
 }
@@ -159,30 +144,35 @@ When(
 )
 
 When(
-  'I turn the {string} part pill off',
+  'I turn the {string} preset part off',
   async ({ page }, abbreviation: string) => {
-    // The checkbox is visually hidden; click its segment like a user would.
-    await expect(partPillCheckbox(page, abbreviation)).toBeChecked()
-    await partPillEye(page, abbreviation).click()
+    await withPartsMenu(page, async () => {
+      const setting = partSetting(page, 'Show', abbreviation)
+      await expect(setting).toBeChecked()
+      await setting.click()
+    })
   },
 )
 
 When(
-  'I solo the {string} part pill',
+  'I solo the {string} preset part',
   async ({ page }, abbreviation: string) => {
-    const solo = partPillSoloCheckbox(page, abbreviation)
-    await expect(solo).not.toBeChecked()
-    // The checkbox is visually hidden; click its segment like a user would.
-    await solo.locator('..').click()
+    await withPartsMenu(page, async () => {
+      const solo = partSetting(page, 'Solo', abbreviation)
+      await expect(solo).not.toBeChecked()
+      await solo.click()
+    })
   },
 )
 
 When(
-  'I unsolo the {string} part pill',
+  'I unsolo the {string} preset part',
   async ({ page }, abbreviation: string) => {
-    const solo = partPillSoloCheckbox(page, abbreviation)
-    await expect(solo).toBeChecked()
-    await solo.locator('..').click()
+    await withPartsMenu(page, async () => {
+      const solo = partSetting(page, 'Solo', abbreviation)
+      await expect(solo).toBeChecked()
+      await solo.click()
+    })
   },
 )
 
@@ -230,31 +220,42 @@ When(
 )
 
 Then('the preset menu shows {string}', async ({ page }, name: string) => {
-  await expect(presetMenu(page)).toHaveText(name)
+  await expect(presetMenu(page)).toHaveAccessibleName(`Preset: ${name}`)
 })
 
 Then(
-  'the {string} part pill is off',
+  'the {string} preset part is off',
   async ({ page }, abbreviation: string) => {
-    await expect(partPillCheckbox(page, abbreviation)).not.toBeChecked()
-  },
-)
-
-Then('the {string} part pill is on', async ({ page }, abbreviation: string) => {
-  await expect(partPillCheckbox(page, abbreviation)).toBeChecked()
-})
-
-Then(
-  'the {string} part pill is soloed',
-  async ({ page }, abbreviation: string) => {
-    await expect(partPillSoloCheckbox(page, abbreviation)).toBeChecked()
+    await withPartsMenu(page, () =>
+      expect(partSetting(page, 'Show', abbreviation)).not.toBeChecked(),
+    )
   },
 )
 
 Then(
-  'the {string} part pill is not soloed',
+  'the {string} preset part is on',
   async ({ page }, abbreviation: string) => {
-    await expect(partPillSoloCheckbox(page, abbreviation)).not.toBeChecked()
+    await withPartsMenu(page, () =>
+      expect(partSetting(page, 'Show', abbreviation)).toBeChecked(),
+    )
+  },
+)
+
+Then(
+  'the {string} preset part is soloed',
+  async ({ page }, abbreviation: string) => {
+    await withPartsMenu(page, () =>
+      expect(partSetting(page, 'Solo', abbreviation)).toBeChecked(),
+    )
+  },
+)
+
+Then(
+  'the {string} preset part is not soloed',
+  async ({ page }, abbreviation: string) => {
+    await withPartsMenu(page, () =>
+      expect(partSetting(page, 'Solo', abbreviation)).not.toBeChecked(),
+    )
   },
 )
 

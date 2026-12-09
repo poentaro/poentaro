@@ -6,8 +6,7 @@ import { AssetLoadingBanner } from './components/AssetLoadingBanner'
 import { ExportAudioToast } from './components/ExportAudioToast'
 import { PartToggles } from './components/PartToggles'
 import { PresetMenu } from './components/PresetMenu'
-import { SectionJumpToolbar } from './components/SectionJumpToolbar'
-import { SequenceJumpToolbar } from './components/SequenceJumpToolbar'
+import { ScoreNavigation } from './components/ScoreNavigation'
 import {
   SharedViewerNotice,
   showsSharedViewerNotice,
@@ -162,7 +161,6 @@ export default function App() {
   }, [syncedShare, preference, switchBackend])
   const cloudOnly = (open: () => void) =>
     backend.kind === 'cloud' ? open : undefined
-
   return (
     <div className="app">
       <AssetLoadingBanner
@@ -177,6 +175,23 @@ export default function App() {
         wasmTotalBytes={wasm.totalBytes}
       />
       <AppHeader
+        scoreControls={
+          <>
+            {sequenceJumpToolbarProps.entries.length > 0 ? (
+              <ScoreNavigation kind="Sequence" {...sequenceJumpToolbarProps} />
+            ) : (
+              <ScoreNavigation kind="Sections" {...sectionJumpToolbarProps} />
+            )}
+            <PresetMenu {...presetMenuProps} />
+            <PartToggles
+              parts={parts}
+              hiddenParts={new Set(hiddenParts)}
+              soloedParts={new Set(soloedParts)}
+              onPartToggle={handlePartPillToggle}
+              onSoloToggle={handleSoloToggle}
+            />
+          </>
+        }
         audioAvailable={audioAvailable}
         soundfontReady={soundfontReady}
         store={store}
@@ -284,16 +299,6 @@ export default function App() {
                 : 'Exporting MP3 (ZIP)…'
         }
       />
-      <SectionJumpToolbar {...sectionJumpToolbarProps} />
-      <SequenceJumpToolbar {...sequenceJumpToolbarProps} />
-      <PartToggles
-        parts={parts}
-        hiddenParts={new Set(hiddenParts)}
-        presetMenu={<PresetMenu {...presetMenuProps} />}
-        soloedParts={new Set(soloedParts)}
-        onPartToggle={handlePartPillToggle}
-        onSoloToggle={handleSoloToggle}
-      />
       {syncedShareViewerActive &&
       showsSharedViewerNotice(syncedShare.viewerStatus) ? (
         <SharedViewerNotice
@@ -318,9 +323,7 @@ export default function App() {
           diagnostics={diagnostics}
           diagnosticViewZones={diagnosticViewZones}
           measureSpans={measureSpans}
-          selectedSectionLabels={
-            sectionJumpToolbarProps.activeHighlightedLabels
-          }
+          selectedSectionLabels={sectionJumpToolbarProps.highlighted}
           setSelectedLineRange={setSelectedLineRange}
           notifySelection={notifySelection}
           setEditPartsOpen={panels.setEditPartsOpen}

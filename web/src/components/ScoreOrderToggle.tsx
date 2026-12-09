@@ -5,6 +5,7 @@ import * as R from 'remeda'
 import type { PreviewLayout } from '../hooks/usePreviewLayout'
 import type { ScoreOrder } from '../poentaroWasm'
 import { ResponsiveMenu } from './ResponsiveMenu'
+import { TooltipButton } from './ToolbarTooltip'
 
 const ORDERS = {
   written: { label: 'Written', icon: <Pencil1Icon /> },
@@ -27,17 +28,19 @@ export function ScoreOrderToggle({
 }: {
   layout: Pick<PreviewLayout, 'scoreOrder' | 'setScoreOrder'>
 }) {
+  const triggerLabel = `Score order: ${ORDERS[scoreOrder].label}`
   return (
     <ResponsiveMenu.Root>
       <ResponsiveMenu.Trigger asChild>
-        <button
+        <TooltipButton
           type="button"
           className="preview-export-btn notation-toggle-trigger"
-          aria-label={`Score order: ${ORDERS[scoreOrder].label}`}
+          aria-label={triggerLabel}
+          tooltip={triggerLabel}
         >
           <ScoreOrderLabel {...ORDERS[scoreOrder]} />
           <ChevronDownIcon className="export-menu-caret" aria-hidden="true" />
-        </button>
+        </TooltipButton>
       </ResponsiveMenu.Trigger>
       <ResponsiveMenu.Content
         className="export-menu-list"

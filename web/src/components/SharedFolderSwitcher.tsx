@@ -1,10 +1,11 @@
-import { ChevronDownIcon } from '@radix-ui/react-icons'
+import { ChevronDownIcon, FileIcon } from '@radix-ui/react-icons'
 import { useState } from 'react'
 import { displayFileName } from '../fileStore'
 import type { SharedFolderViewer } from '../hooks/useSharedFolderViewer'
 import { sharedFolderActiveLabel } from '../sharedFolder'
 import { FileTreeList } from './FileTreeList'
 import { ResponsiveMenu } from './ResponsiveMenu'
+import { TooltipButton } from './ToolbarTooltip'
 
 /**
  * The file picker of a viewer of a shared folder: the same trigger button
@@ -21,25 +22,35 @@ export function SharedFolderSwitcher({
   const label = viewer.activePath
     ? sharedFolderActiveLabel(viewer.activePath)
     : null
+  const filename = label ? displayFileName(label.fileName) : viewer.folderName
   return (
     <div className="file-tab-bar" data-testid="shared-folder-switcher">
-      <div className="export-menu">
+      <div className="export-menu file-switcher-menu">
         <ResponsiveMenu.Root open={open} onOpenChange={setOpen}>
           <ResponsiveMenu.Trigger asChild>
-            <button type="button" className="preview-export-btn">
-              {label && label.folderNames.length > 0 ? (
-                <>
+            <TooltipButton
+              type="button"
+              className="preview-export-btn file-switcher-trigger"
+              aria-label={filename}
+              tooltip={filename}
+            >
+              <FileIcon
+                className="shared-preview-mobile-label"
+                aria-hidden="true"
+              />
+              <span className="header-action-label file-switcher-trigger-label">
+                {label && label.folderNames.length > 0 && (
                   <span className="file-switcher-folder-prefix">
-                    {`${label.folderNames.join(' / ')} /`}
-                  </span>{' '}
-                </>
-              ) : null}
-              {label ? displayFileName(label.fileName) : viewer.folderName}
+                    {`${label.folderNames.join(' / ')} / `}
+                  </span>
+                )}
+                {filename}
+              </span>
               <ChevronDownIcon
                 className="export-menu-caret"
                 aria-hidden="true"
               />
-            </button>
+            </TooltipButton>
           </ResponsiveMenu.Trigger>
           <ResponsiveMenu.Content
             className="export-menu-list file-tab-bar-files-list"

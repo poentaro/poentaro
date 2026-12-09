@@ -66,10 +66,12 @@ Prefer Radix UI primitives over DIY implementations for interactive controls (sl
 Reuse the shared components in `web/src/components/` before building a new control. That folder is flat (shared primitives sit next to feature components), so these are the ones to know:
 
 - **`ResponsiveMenu`**: every dropdown or menu, including pickers like the notation view. It renders a Radix `DropdownMenu` on desktop and a full-screen `vaul` drawer on mobile, so mobile is handled for you. Style the trigger with `.preview-export-btn` and the content with `.export-menu-list` / `.export-menu-item` (`web/src/preview-toolbar.css`). See `ExportMenuButton` and `NotationToggle` for examples. Don't use a native `<select>` or a bare Radix `DropdownMenu` for these.
+- **`ResponsiveMenu.CheckboxItem`**: a keyboard-accessible toggle that keeps its dropdown or drawer open after changing a setting.
 - **`ExportMenuButton`**: a button that opens a sectioned menu of actions (built on `ResponsiveMenu`).
 - **`RadixSelectItem`** (`RadixTableSelect.tsx`): items for a Radix `Select` inside a table cell.
 - **`PoentaroDiffEditor`** / **`DiffLayoutToggle`**: a Monaco diff of two `.poentaro` texts (read-only, or with an editable right side) and its inline / side-by-side switch, whose choice `useDiffLayout` remembers. Used by the History modal.
 - **`EditorToolbarButton`**: an icon button with a tooltip for the editor toolbar.
+- **`ToolbarTooltip` / `TooltipButton`**: visible hover and focus tooltips for compact controls, including buttons used as menu triggers.
 - **`SpinnerLabel`**: a button label with the shared pending spinner.
 - **`accountDialogParts.tsx`**: `AccountDialogFrame`, `Field`, `ErrorBanner` and friends for account modals.
 - **`TraceId`**: the worker's trace ID for a failed request, with a copy button. Show it beside every request error (`ErrorBanner` takes a `traceId`).

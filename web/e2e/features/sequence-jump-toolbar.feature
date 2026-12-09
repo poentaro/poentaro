@@ -32,3 +32,8 @@ Feature: Sequence jump toolbar
     Then the play-from-current-measure button aria-label says "Play sequence from Measure 1"
     And sequence toolbar button 0 is highlighted as active
     And sequence toolbar button 1 is highlighted as active
+
+  Scenario: A repeated sequence entry can be selected from the mobile drawer
+    When I open the Sequence drawer and select the last entry
+    Then the sequence trigger shows B
+    And the play-from-current-measure button aria-label says "Play sequence from Measure 2"

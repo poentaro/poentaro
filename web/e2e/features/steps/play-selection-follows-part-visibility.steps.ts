@@ -1,4 +1,5 @@
 import { expect } from '@playwright/test'
+import { togglePart } from '../../partMenuHelpers'
 import { Given, Then, When } from './fixtures'
 import { primeMeasureSpans } from './part-label-cmd-click-play-selection-with-hidden-part.steps'
 
@@ -14,10 +15,7 @@ Given(
 When(
   'I toggle the visibility of the Harmony part, as seen in play selection follows part visibility',
   async ({ page }) => {
-    const harmonyPill = page.locator('.part-toggle-pill').filter({
-      has: page.locator('.part-toggle-abbr', { hasText: /^H$/ }),
-    })
-    await harmonyPill.locator('.part-toggle-segment--eye').click()
+    await togglePart(page, 'Show', 'H')
   },
 )
 

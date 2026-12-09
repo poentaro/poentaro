@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test'
 import { tagSelector } from '../../../src/dataAttributes'
 import { focusEditor } from '../../fileSwitcherHelpers'
+import { togglePart } from '../../partMenuHelpers'
 import { previewTarget } from '../../previewTargets'
 import { stableBoundingBox } from '../../rangeSelectHelpers'
 import { Given, Then, When } from './fixtures'
@@ -111,10 +112,7 @@ When(
   async ({ page }) => {
     // Hide Harmony — the middle part — so Bass compacts from rendered
     // part-index 2 down to 1.
-    const harmonyPill = page.locator('.part-toggle-pill').filter({
-      has: page.locator('.part-toggle-abbr', { hasText: /^H$/ }),
-    })
-    await harmonyPill.locator('.part-toggle-segment--eye').click()
+    await togglePart(page, 'Show', 'H')
 
     const noteRects = previewTarget(page, 'note-click-target')
     // Melody (2) + Bass (2), Harmony hidden = 4 rendered notes.

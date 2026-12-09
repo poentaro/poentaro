@@ -4,6 +4,7 @@ import type { ReactNode } from 'react'
 import type { Notation } from '../hooks/useStaffNotation'
 import { HarmonicaIcon } from './icons/HarmonicaIcon'
 import { ResponsiveMenu } from './ResponsiveMenu'
+import { TooltipButton } from './ToolbarTooltip'
 
 interface NotationToggleProps {
   notation: Notation
@@ -42,18 +43,20 @@ function OptionLabel({ icon, label }: { icon: ReactNode; label: string }) {
  * opens it as a full-screen drawer on mobile. */
 export function NotationToggle({ notation, onChange }: NotationToggleProps) {
   const current = OPTIONS.find((option) => option.value === notation)
+  const triggerLabel = `Notation: ${current?.label ?? notation}`
   return (
     <ResponsiveMenu.Root>
       <ResponsiveMenu.Trigger asChild>
-        <button
+        <TooltipButton
           type="button"
           className="preview-export-btn notation-toggle-trigger"
-          aria-label={`Notation: ${current?.label ?? notation}`}
+          aria-label={triggerLabel}
+          tooltip={triggerLabel}
           data-testid="notation-toggle"
         >
           {current && <OptionLabel icon={current.icon} label={current.label} />}
           <ChevronDownIcon className="export-menu-caret" aria-hidden="true" />
-        </button>
+        </TooltipButton>
       </ResponsiveMenu.Trigger>
       <ResponsiveMenu.Content
         className="export-menu-list"

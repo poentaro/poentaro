@@ -1,8 +1,10 @@
 import { CheckIcon, ChevronDownIcon } from '@radix-ui/react-icons'
+import { Bookmark } from 'lucide-react'
 import { useState } from 'react'
 import type { PresetSummary } from '../poentaroWasm'
 import { NewPresetDialog } from './NewPresetDialog'
 import { ResponsiveMenu } from './ResponsiveMenu'
+import { TooltipButton } from './ToolbarTooltip'
 
 const DEFAULT_LABEL = 'Default'
 
@@ -17,9 +19,7 @@ export interface PresetMenuProps {
   nameError: (name: string) => string | undefined
 }
 
-/** Chooses which `preset` the preview, playback and exports follow. Sits
- * in the Parts row, since the pills then edit that preset. Hidden while the
- * file has no presets and can't gain one. */
+/** Chooses which preset the preview, playback and exports follow. */
 export function PresetMenu({
   presets,
   presetInForce,
@@ -28,7 +28,7 @@ export function PresetMenu({
   nameError,
 }: PresetMenuProps) {
   const [naming, setNaming] = useState(false)
-  if (presets.length === 0 && !onCreatePreset) return null
+  const triggerLabel = `Preset: ${presetInForce ?? DEFAULT_LABEL}`
   const entries: Array<string | null> = [
     null,
     ...presets.map((preset) => preset.name),
@@ -37,15 +37,19 @@ export function PresetMenu({
     <>
       <ResponsiveMenu.Root>
         <ResponsiveMenu.Trigger asChild>
-          <button
+          <TooltipButton
             type="button"
-            className="preset-menu-trigger"
-            aria-label={`Preset: ${presetInForce ?? DEFAULT_LABEL}`}
+            className="preview-export-btn score-preset-trigger"
+            aria-label={triggerLabel}
+            tooltip={triggerLabel}
             data-testid="preset-menu"
           >
-            {presetInForce ?? DEFAULT_LABEL}
+            <Bookmark size={16} aria-hidden="true" />
+            <span className="score-preset-name">
+              {presetInForce ?? DEFAULT_LABEL}
+            </span>
             <ChevronDownIcon className="export-menu-caret" aria-hidden="true" />
-          </button>
+          </TooltipButton>
         </ResponsiveMenu.Trigger>
         <ResponsiveMenu.Content
           className="export-menu-list"

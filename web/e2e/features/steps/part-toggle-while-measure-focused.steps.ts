@@ -1,5 +1,6 @@
 import { expect } from '@playwright/test'
 import { focusEditor } from '../../fileSwitcherHelpers'
+import { withPartsMenu } from '../../partMenuHelpers'
 import { Given, Then, When } from './fixtures'
 
 let svgBefore = ''
@@ -38,13 +39,12 @@ Then(
 )
 
 When('I hide the first part via its eye toggle', async ({ page }) => {
-  // Uncheck the first part toggle (the "Melody" part). The checkbox itself
-  // is visually hidden (opacity: 0, 0x0 box) in favor of its icon label, so
-  // click the label that wraps it instead of the input directly.
-  const firstPartToggle = page
-    .locator('.part-toggles .part-toggle-segment--eye')
-    .first()
-  await firstPartToggle.click()
+  await withPartsMenu(page, () =>
+    page
+      .getByRole('menuitemcheckbox', { name: /^Show / })
+      .first()
+      .click(),
+  )
 
   // Give the worker time to re-render with the updated parts filter.
   await page.waitForTimeout(1_500)

@@ -1,3 +1,5 @@
+import { useLayoutEffect, useRef } from 'react'
+import { MOBILE_BREAKPOINT_QUERY, useMediaQuery } from '../hooks/useMediaQuery'
 import {
   playFromCurrentMeasureShortcutLabel,
   shortcutLabel,
@@ -32,6 +34,28 @@ type PreviewToolbarProps = Pick<
   | 'previewLayout'
 >
 
+function fitToolbar(toolbar: HTMLDivElement, mobile: boolean) {
+  if (mobile) {
+    toolbar.setAttribute('data-compact', '')
+    return
+  }
+
+  // Measure the labeled controls even when the previous layout was compact.
+  // The groups keep their intrinsic width, and tooltips don't enter the sum.
+  toolbar.removeAttribute('data-compact')
+  const style = getComputedStyle(toolbar)
+  const controlsWidth = Array.from(toolbar.children).reduce(
+    (width, group) => width + group.getBoundingClientRect().width,
+    0,
+  )
+  const requiredWidth =
+    controlsWidth +
+    Number.parseFloat(style.columnGap) * (toolbar.childElementCount - 1) +
+    Number.parseFloat(style.paddingLeft) +
+    Number.parseFloat(style.paddingRight)
+  toolbar.toggleAttribute('data-compact', requiredWidth > toolbar.clientWidth)
+}
+
 export function PreviewToolbar({
   audioAvailable,
   selectedSequenceRange,
@@ -50,11 +74,32 @@ export function PreviewToolbar({
   staffNotation,
   previewLayout,
 }: PreviewToolbarProps) {
+  const toolbarRef = useRef<HTMLDivElement>(null)
+  const mobile = useMediaQuery(MOBILE_BREAKPOINT_QUERY)
+
+  // Playback and view changes can change a label without resizing the pane.
+  useLayoutEffect(() => {
+    if (toolbarRef.current) fitToolbar(toolbarRef.current, mobile)
+  })
+
+  useLayoutEffect(() => {
+    const toolbar = toolbarRef.current
+    if (!toolbar) return
+    const observer = new ResizeObserver(() => fitToolbar(toolbar, mobile))
+    observer.observe(toolbar)
+    return () => observer.disconnect()
+  }, [mobile])
+
   const { fullscreen, setFullscreen } = previewLayout
   const playbackDisabled =
     measureAudioGenerating || !soundfontReady || measurePlaybackMode !== null
   return (
-    <div role="toolbar" aria-label="Preview" className="preview-toolbar">
+    <div
+      ref={toolbarRef}
+      role="toolbar"
+      aria-label="Preview"
+      className="preview-toolbar"
+    >
       {audioAvailable && (
         <div className="preview-playback-controls">
           <MetronomeToggleButton

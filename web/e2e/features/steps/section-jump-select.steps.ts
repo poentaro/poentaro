@@ -156,7 +156,10 @@ async function dragBetweenSectionButtonsWithTouch(
 }
 
 function sectionButton(page: import('@playwright/test').Page, label: string) {
-  return page.locator('button.section-jump-btn', { hasText: label })
+  return page
+    .getByRole('banner')
+    .getByRole('toolbar', { name: 'Sections' })
+    .getByRole('button', { name: label, exact: true })
 }
 
 Given(

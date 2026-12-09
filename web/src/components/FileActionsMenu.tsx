@@ -17,6 +17,7 @@ import { DeleteFileDialog } from './DeleteFileDialog'
 import { ImportButton } from './ImportButton'
 import { ResponsiveMenu } from './ResponsiveMenu'
 import { SpinnerLabel } from './SpinnerLabel'
+import { TooltipButton } from './ToolbarTooltip'
 
 export interface FileActionsMenuProps {
   /** Full path of the file the menu acts on. */
@@ -68,13 +69,14 @@ export function FileActionsMenu({
     <div className={toolbar ? 'export-menu' : 'file-row-actions'}>
       <ResponsiveMenu.Root open={actionsOpen} onOpenChange={setActionsOpen}>
         <ResponsiveMenu.Trigger asChild>
-          <button
+          <TooltipButton
             type="button"
             className={
               rowName === undefined
                 ? 'preview-export-btn'
                 : 'folder-row-menu-trigger file-row-menu-trigger'
             }
+            tooltip={rowName === undefined ? 'File actions' : undefined}
             aria-label={
               rowName === undefined
                 ? 'File actions'
@@ -82,7 +84,7 @@ export function FileActionsMenu({
             }
           >
             <DotsHorizontalIcon aria-hidden="true" />
-          </button>
+          </TooltipButton>
         </ResponsiveMenu.Trigger>
         <ResponsiveMenu.Content
           className="export-menu-list"

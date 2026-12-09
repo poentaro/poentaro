@@ -1,5 +1,5 @@
-import * as Tooltip from '@radix-ui/react-tooltip'
 import type { ReactNode } from 'react'
+import { TooltipButton } from './ToolbarTooltip'
 import './EditorToolbarButton.css'
 
 interface EditorToolbarButtonProps {
@@ -19,26 +19,15 @@ export function EditorToolbarButton({
   disabled = false,
 }: EditorToolbarButtonProps) {
   return (
-    <Tooltip.Root>
-      <Tooltip.Trigger asChild>
-        <button
-          type="button"
-          className="editor-toolbar-button"
-          onClick={onClick}
-          disabled={disabled}
-          aria-label={label}
-        >
-          {icon}
-        </button>
-      </Tooltip.Trigger>
-      <Tooltip.Portal>
-        <Tooltip.Content
-          className="editor-toolbar-tooltip-content"
-          sideOffset={4}
-        >
-          {label}
-        </Tooltip.Content>
-      </Tooltip.Portal>
-    </Tooltip.Root>
+    <TooltipButton
+      type="button"
+      className="editor-toolbar-button"
+      onClick={onClick}
+      disabled={disabled}
+      aria-label={label}
+      tooltip={label}
+    >
+      {icon}
+    </TooltipButton>
   )
 }

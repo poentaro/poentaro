@@ -1,5 +1,7 @@
+import { RefreshCw } from 'lucide-react'
 import type { SyncedShareViewerStatus } from '../hooks/useSyncedShareViewer'
 import '../shared-preview-banner.css'
+import { ShareBannerActions } from './ShareBannerActions'
 
 interface SyncedShareBannerProps {
   status: SyncedShareViewerStatus
@@ -24,16 +26,28 @@ export function SyncedShareBanner({
   const canImport = status === 'synced' && (folderName || filename)
   return (
     <div className="shared-preview-banner">
-      <p>
+      {status === 'synced' && (
+        <RefreshCw
+          size={16}
+          role="img"
+          aria-label={folderName ? 'Synced folder' : 'Synced score'}
+          className="shared-preview-mobile-label"
+        />
+      )}
+      <p title={folderName ?? filename ?? undefined}>
         {status === 'loading' && 'Loading synced share…'}
         {status === 'synced' && folderName && (
           <>
-            Synced folder: <strong>{folderName}</strong>
+            <span className="shared-preview-desktop-label">
+              Synced folder:{' '}
+            </span>
+            <strong>{folderName}</strong>
           </>
         )}
         {status === 'synced' && !folderName && (
           <>
-            Synced: <strong>{filename}</strong>
+            <span className="shared-preview-desktop-label">Synced: </span>
+            <strong>{filename}</strong>
           </>
         )}
         {status === 'unreachable' &&
@@ -41,25 +55,18 @@ export function SyncedShareBanner({
         {status === 'too-large' && 'This shared folder is too large to open.'}
         {status === 'ended' && 'This synced share has ended.'}
       </p>
-      <div className="shared-preview-actions">
-        {canImport && (
-          <button
-            type="button"
-            className="shared-preview-import-btn"
-            disabled={importDisabled}
-            onClick={onImport}
-          >
-            {folderName ? 'Import this folder' : 'Import to my scores'}
-          </button>
-        )}
-        <button
-          type="button"
-          className="shared-preview-discard-btn"
-          onClick={onDiscard}
-        >
-          Discard
-        </button>
-      </div>
+      <ShareBannerActions
+        importLabel={
+          canImport
+            ? folderName
+              ? 'Import this folder'
+              : 'Import to my scores'
+            : undefined
+        }
+        importDisabled={importDisabled}
+        onImport={onImport}
+        onDiscard={onDiscard}
+      />
     </div>
   )
 }

@@ -1,4 +1,5 @@
 import { expect } from '@playwright/test'
+import { togglePart } from '../../partMenuHelpers'
 import { previewTarget } from '../../previewTargets'
 import { Given, Then, When } from './fixtures'
 
@@ -114,11 +115,5 @@ Then('the lyric row shows no rest bar', async ({ page }) => {
 })
 
 When('the lyric-row-rest-run Verse part is soloed', async ({ page }) => {
-  await page
-    .locator('.part-toggle-pill')
-    .filter({
-      has: page.locator('.part-toggle-abbr', { hasText: /^V$/ }),
-    })
-    .locator('.part-toggle-segment--headphones')
-    .click()
+  await togglePart(page, 'Solo', 'V')
 })

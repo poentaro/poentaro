@@ -6,6 +6,7 @@ import {
 } from '@radix-ui/react-icons'
 import * as Popover from '@radix-ui/react-popover'
 import { useCallback, useState } from 'react'
+import { TooltipButton } from './ToolbarTooltip'
 import './ProfileControl.css'
 
 /**
@@ -69,28 +70,32 @@ export function ProfileControl({
 
   if (!isSignedIn) {
     return (
-      <button
+      <TooltipButton
         type="button"
         className="preview-export-btn"
+        aria-label="Sign in"
+        tooltip="Sign in"
         data-testid="account-chip-sign-in"
         onClick={onSignIn}
       >
         <PersonIcon aria-hidden="true" />
-        Sign in
-      </button>
+        <span className="header-action-label">Sign in</span>
+      </TooltipButton>
     )
   }
 
   return (
     <Popover.Root open={popoverOpen} onOpenChange={setPopoverOpen}>
       <Popover.Trigger asChild>
-        <button
+        <TooltipButton
           type="button"
           className="account-chip"
+          aria-label={accountEmail ?? 'Account'}
+          tooltip={accountEmail ?? 'Account'}
           data-testid="account-chip"
         >
           <PersonIcon aria-hidden="true" />
-          {accountEmail}
+          <span className="header-action-label">{accountEmail}</span>
           {isSynced && (
             <span
               className="account-chip-live-dot"
@@ -98,7 +103,7 @@ export function ProfileControl({
               data-testid="account-chip-syncing-indicator"
             />
           )}
-        </button>
+        </TooltipButton>
       </Popover.Trigger>
       <Popover.Portal>
         <Popover.Content

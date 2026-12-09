@@ -1,4 +1,5 @@
-import { expect, type Locator, type Page } from '@playwright/test'
+import { expect, type Page } from '@playwright/test'
+import { partSetting, togglePart, withPartsMenu } from '../../partMenuHelpers'
 import { Given, Then, When } from './fixtures'
 
 const SOURCE = [
@@ -71,37 +72,11 @@ async function waitForPreviewReady(page: Page) {
   })
 }
 
-function partPill(page: Page, abbreviation: string) {
-  return page.locator('.part-toggle-pill').filter({
-    has: page.locator('.part-toggle-abbr', {
-      hasText: new RegExp(`^${abbreviation}$`),
-    }),
-  })
-}
-
-async function toggleEye(page: Page, abbreviation: string) {
-  await partPill(page, abbreviation)
-    .locator('.part-toggle-segment--eye')
-    .click()
-}
-
-async function toggleSolo(page: Page, abbreviation: string) {
-  await partPill(page, abbreviation)
-    .locator('.part-toggle-segment--headphones')
-    .click()
-}
-
 function firstLyricLocator(page: Page) {
   return page.locator('.preview-pages text', { hasText: MELODY_LYRICS }).first()
 }
 
 let recordedLyricX: number | null = null
-
-async function expectTwoButtons(pill: Locator) {
-  await expect(pill.locator('input[type="checkbox"]')).toHaveCount(2)
-  await expect(pill.locator('.part-toggle-segment--eye')).toHaveCount(1)
-  await expect(pill.locator('.part-toggle-segment--headphones')).toHaveCount(1)
-}
 
 const PART_ABBREVIATIONS: Record<string, string> = {
   Melody: 'M',
@@ -152,12 +127,20 @@ Given(
 When(
   'I hide the {string} part via its eye toggle, as seen in part toggles',
   async ({ page }, partName: string) => {
-    await toggleEye(page, lookup(PART_ABBREVIATIONS, partName, 'part name'))
+    await togglePart(
+      page,
+      'Show',
+      lookup(PART_ABBREVIATIONS, partName, 'part name'),
+    )
   },
 )
 
 When('I solo the {string} part', async ({ page }, partName: string) => {
-  await toggleSolo(page, lookup(PART_ABBREVIATIONS, partName, 'part name'))
+  await togglePart(
+    page,
+    'Solo',
+    lookup(PART_ABBREVIATIONS, partName, 'part name'),
+  )
 })
 
 When('I reload the part toggles page', async ({ page }) => {
@@ -189,20 +172,27 @@ Then(
 )
 
 Then(
-  'the part toggles list contains a {string} part pill',
+  'the Parts menu lists the {string} part',
   async ({ page }, partName: string) => {
-    await expect(
-      partPill(page, lookup(PART_ABBREVIATIONS, partName, 'part name')),
-    ).toHaveCount(1)
+    await withPartsMenu(page, async () => {
+      const row = page.locator('.part-toggle-row').filter({
+        has: page.getByText(partName, { exact: true }),
+      })
+      await expect(row).toContainText(
+        lookup(PART_ABBREVIATIONS, partName, 'part name'),
+      )
+    })
   },
 )
 
 Then(
-  'the {string} part pill has exactly a show\\/hide button and a solo button',
+  'the {string} part has a show toggle and a solo toggle',
   async ({ page }, partName: string) => {
-    await expectTwoButtons(
-      partPill(page, lookup(PART_ABBREVIATIONS, partName, 'part name')),
-    )
+    const abbreviation = lookup(PART_ABBREVIATIONS, partName, 'part name')
+    await withPartsMenu(page, async () => {
+      await expect(partSetting(page, 'Show', abbreviation)).toBeChecked()
+      await expect(partSetting(page, 'Solo', abbreviation)).not.toBeChecked()
+    })
   },
 )
 

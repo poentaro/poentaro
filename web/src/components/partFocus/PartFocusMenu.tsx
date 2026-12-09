@@ -1,9 +1,9 @@
-import * as Tooltip from '@radix-ui/react-tooltip'
 import { ListMusic } from 'lucide-react'
 import { useState } from 'react'
 import { poentaroWasm, type StreamablePart } from '../../poentaroWasm'
 import { ensureWasmInit } from '../../wasmInit'
 import { ResponsiveMenu } from '../ResponsiveMenu'
+import { TooltipButton } from '../ToolbarTooltip'
 import './PartFocusEditor.css'
 
 const LABEL = 'Edit part as stream'
@@ -55,27 +55,16 @@ export function PartFocusMenu({
 
   return (
     <ResponsiveMenu.Root onOpenChange={loadParts}>
-      <Tooltip.Root>
-        <Tooltip.Trigger asChild>
-          <ResponsiveMenu.Trigger asChild>
-            <button
-              type="button"
-              className="editor-toolbar-button"
-              aria-label={LABEL}
-            >
-              <ListMusic size={14} aria-hidden="true" />
-            </button>
-          </ResponsiveMenu.Trigger>
-        </Tooltip.Trigger>
-        <Tooltip.Portal>
-          <Tooltip.Content
-            className="editor-toolbar-tooltip-content"
-            sideOffset={4}
-          >
-            {LABEL}
-          </Tooltip.Content>
-        </Tooltip.Portal>
-      </Tooltip.Root>
+      <ResponsiveMenu.Trigger asChild>
+        <TooltipButton
+          type="button"
+          className="editor-toolbar-button"
+          aria-label={LABEL}
+          tooltip={LABEL}
+        >
+          <ListMusic size={14} aria-hidden="true" />
+        </TooltipButton>
+      </ResponsiveMenu.Trigger>
       <ResponsiveMenu.Content
         className="export-menu-list"
         align="start"

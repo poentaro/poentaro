@@ -1,4 +1,3 @@
-import * as Tooltip from '@radix-ui/react-tooltip'
 import { AlignLeft } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { MOBILE_BREAKPOINT_QUERY, useMediaQuery } from '../hooks/useMediaQuery'
@@ -18,6 +17,7 @@ import { Preview } from './Preview'
 import { PreviewToolbar } from './PreviewToolbar'
 import { PartFocusEditor } from './partFocus/PartFocusEditor'
 import { type FocusedPart, PartFocusMenu } from './partFocus/PartFocusMenu'
+import { TooltipButton } from './ToolbarTooltip'
 import { useScoreInputControls as useScoreInput } from './useScoreInputControls'
 
 export function AppWorkspace(props: AppWorkspaceProps) {
@@ -180,7 +180,7 @@ export function AppWorkspace(props: AppWorkspaceProps) {
                   value={source}
                   onChange={handleSourceChange}
                   toolbar={
-                    <Tooltip.Provider delayDuration={0}>
+                    <>
                       <EditorToolbarButton
                         label="Format score"
                         icon={<AlignLeft size={14} aria-hidden="true" />}
@@ -208,7 +208,7 @@ export function AppWorkspace(props: AppWorkspaceProps) {
                           />
                         }
                       />
-                    </Tooltip.Provider>
+                    </>
                   }
                   readOnly={readOnly}
                   diagnostics={diagnostics}
@@ -278,14 +278,14 @@ export function AppWorkspace(props: AppWorkspaceProps) {
         </div>
         {fileSwitchLoading && <FileLoadingIndicator />}
       </section>
-      <div className="pane-divider">
-        {hideEditor ? null : (
+      {!hideEditor && (
+        <div className="pane-divider">
           <div className="pane-divider-toggles">
-            <button
+            <TooltipButton
               type="button"
               className="pane-divider-toggle"
               onClick={() => setEditorCollapsed((collapsed) => !collapsed)}
-              title={editorCollapsed ? 'Show editor' : 'Hide editor'}
+              tooltip={editorCollapsed ? 'Show editor' : 'Hide editor'}
               aria-label={editorCollapsed ? 'Show editor' : 'Hide editor'}
             >
               <span
@@ -297,10 +297,10 @@ export function AppWorkspace(props: AppWorkspaceProps) {
               >
                 ‹
               </span>
-            </button>
+            </TooltipButton>
           </div>
-        )}
-      </div>
+        </div>
+      )}
       <section
         className={`pane pane--preview pane--collapsible${previewCollapsed ? ' pane--preview-collapsed' : ''}`}
       >

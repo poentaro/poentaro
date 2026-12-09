@@ -10,48 +10,48 @@ Feature: Presets
     And the preview contains the chord content
     When I choose the "Melody only" preset
     Then the preset menu shows "Melody only"
-    And the "C" part pill is off
-    And the "M" part pill is on
+    And the "C" preset part is off
+    And the "M" preset part is on
     And the preview does not contain the chord content
 
-  Scenario: Turning a pill off under a preset rewrites visible parts, and undo restores it
+  Scenario: Turning a part off under a preset rewrites visible parts, and undo restores it
     Given the presets fixture is loaded
     When I choose the "Melody only" preset
-    And I turn the "Mv1" part pill off
+    And I turn the "Mv1" preset part off
     Then the "Melody only" preset has "visible parts [M]"
     And the stored file's "Melody only" preset has "visible parts [M]"
-    And the "Mv1" part pill is off
+    And the "Mv1" preset part is off
     When I press undo in the main editor
     Then the "Melody only" preset has "visible parts [M, Mv1]"
-    And the "Mv1" part pill is on
+    And the "Mv1" preset part is on
 
   Scenario: Soloing a part under a preset rewrites soloed parts, and undo restores it
     Given the presets fixture is loaded
     When I choose the "Melody only" preset
-    And I solo the "C" part pill
+    And I solo the "C" preset part
     Then the "Melody only" preset has "soloed parts [C]"
     And the stored file's "Melody only" preset has "soloed parts [C]"
-    And the "C" part pill is soloed
+    And the "C" preset part is soloed
     And the preview contains the chord content
-    When I unsolo the "C" part pill
+    When I unsolo the "C" preset part
     Then the "Melody only" preset has no "soloed parts"
-    And the "C" part pill is not soloed
+    And the "C" preset part is not soloed
     And the preview does not contain the chord content
     When I press undo in the main editor
     Then the "Melody only" preset has "soloed parts [C]"
-    And the "C" part pill is soloed
+    And the "C" preset part is soloed
 
   Scenario: On Default, soloing stays in this browser and the file doesn't change
     Given the presets fixture is loaded
-    When I solo the "M" part pill
-    Then the "M" part pill is soloed
+    When I solo the "M" preset part
+    Then the "M" preset part is soloed
     And the preview does not contain the chord content
     And the stored source is the presets fixture
 
-  Scenario: On Default, pills stay in this browser and the file doesn't change
+  Scenario: On Default, part visibility settings stay in this browser and the file doesn't change
     Given the presets fixture is loaded
-    When I turn the "C" part pill off
-    Then the "C" part pill is off
+    When I turn the "C" preset part off
+    Then the "C" preset part is off
     And the preview does not contain the chord content
     And the stored source is the presets fixture
 
@@ -60,24 +60,24 @@ Feature: Presets
     When I choose the "Melody only" preset
     And I reload the presets page
     Then the preset menu shows "Melody only"
-    And the "C" part pill is off
+    And the "C" preset part is off
 
   Scenario: Renaming the chosen preset in the editor keeps it chosen
     Given the presets fixture is loaded
     When I choose the "Melody only" preset
     And I replace "Melody only" with "Tune" in the editor
     Then the preset menu shows "Tune"
-    And the "C" part pill is off
+    And the "C" preset part is off
     And the preview does not contain the chord content
 
   Scenario: New preset adds a section with the parts shown now and chooses it
     Given the presets fixture is loaded
-    When I turn the "Mv1" part pill off
+    When I turn the "Mv1" preset part off
     And I create a new preset called "No lyrics"
     Then the "No lyrics" preset has "visible parts [M, C]"
     And the "No lyrics" preset has "notation: numbered"
     And the preset menu shows "No lyrics"
-    And the "Mv1" part pill is off
+    And the "Mv1" preset part is off
 
   Scenario: A new preset can't take a name already in use
     Given the presets fixture is loaded

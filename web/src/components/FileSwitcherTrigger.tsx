@@ -1,7 +1,8 @@
-import { ChevronDownIcon } from '@radix-ui/react-icons'
+import { ChevronDownIcon, FileIcon } from '@radix-ui/react-icons'
 import { forwardRef } from 'react'
 import { displayFileName } from '../fileStore'
 import type { FileActiveLabel } from '../poentaroWasm'
+import { TooltipButton } from './ToolbarTooltip'
 
 interface FileSwitcherTriggerProps {
   activeLabel: FileActiveLabel
@@ -19,25 +20,30 @@ export const FileSwitcherTrigger = forwardRef<
   ref,
 ) {
   return (
-    <button
+    <TooltipButton
       {...buttonProps}
       ref={ref}
       type="button"
-      className="preview-export-btn"
+      className="preview-export-btn file-switcher-trigger"
+      tooltip={[
+        ...activeLabel.folderNames,
+        displayFileName(activeLabel.fileName),
+      ].join(' / ')}
     >
-      {activeLabel.folderNames.length > 0 ? (
-        <>
+      <FileIcon className="file-switcher-compact-icon" aria-hidden="true" />
+      <span className="file-switcher-trigger-label">
+        {activeLabel.folderNames.length > 0 && (
           <span className="file-switcher-folder-prefix">
-            {`${activeLabel.folderNames.join(' / ')} /`}
-          </span>{' '}
-        </>
-      ) : null}
-      {displayFileName(activeLabel.fileName)}
+            {`${activeLabel.folderNames.join(' / ')} / `}
+          </span>
+        )}
+        {displayFileName(activeLabel.fileName)}
+      </span>
       {isLoadingCloud ? (
         <span className="file-tab-bar-spinner" aria-hidden="true" />
       ) : (
         <ChevronDownIcon className="export-menu-caret" aria-hidden="true" />
       )}
-    </button>
+    </TooltipButton>
   )
 })

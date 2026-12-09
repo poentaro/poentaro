@@ -26,6 +26,7 @@ export function ShareBanner({ syncedShare, importDisabled }: ShareBannerProps) {
     return (
       <SharedPreviewBanner
         importDisabled={importDisabled}
+        filename={sharedPreview.filename}
         onImport={syncedShare.onImportShared}
         onDiscard={syncedShare.onDismissShared}
       />

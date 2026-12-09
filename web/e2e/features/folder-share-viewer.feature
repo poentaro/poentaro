@@ -176,7 +176,7 @@ Feature: Viewing and importing a shared folder
     Then the viewer's page URL has no share hash
     And the viewer's folder list has the folder "Static"
 
-  Scenario: On a phone the folder picker and export stay on screen, ahead of the banner's Import button
+  Scenario: On a phone the folder picker, import and export fit on screen
     Given a cloud file named "ViewEight/song.poentaro" titled "Phone Song" is seeded for the signed-in account
     And the cloud app is open
     When I open the share dialog of the folder "ViewEight"
@@ -186,9 +186,9 @@ Feature: Viewing and importing a shared folder
     When a viewer opens the synced link of the share dialog on a phone
     Then the viewer's folder picker is fully inside the screen
     And the viewer's export button is fully inside the screen
-    And the viewer's import button is after the export button
+    And the viewer's import button is fully inside the screen before Export
 
-  Scenario: On a phone a single synced file's export stays on screen, ahead of the banner's Import button
+  Scenario: On a phone a synced file's import and export fit on screen
     Given the owner is signed in as "e2e-test-user@poentaro.test"
     And the file store is seeded with the synced score
     When the owner loads the app and clicks "Sync"
@@ -196,4 +196,4 @@ Feature: Viewing and importing a shared folder
     When a viewer opens the copied sync link in a new page
     And the viewer resizes to a phone screen
     Then the viewer's export button is fully inside the screen
-    And the viewer's import button is after the export button
+    And the viewer's import button is fully inside the screen before Export
