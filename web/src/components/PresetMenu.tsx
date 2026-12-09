@@ -4,6 +4,7 @@ import { useState } from 'react'
 import type { PresetSummary } from '../poentaroWasm'
 import { NewPresetDialog } from './NewPresetDialog'
 import { ResponsiveMenu } from './ResponsiveMenu'
+import { TooltipButton } from './ToolbarTooltip'
 
 const DEFAULT_LABEL = 'Default'
 
@@ -36,11 +37,11 @@ export function PresetMenu({
     <>
       <ResponsiveMenu.Root>
         <ResponsiveMenu.Trigger asChild>
-          <button
+          <TooltipButton
             type="button"
             className="preview-export-btn score-preset-trigger"
             aria-label={triggerLabel}
-            title={triggerLabel}
+            tooltip={triggerLabel}
             data-testid="preset-menu"
           >
             <Bookmark size={16} aria-hidden="true" />
@@ -48,7 +49,7 @@ export function PresetMenu({
               {presetInForce ?? DEFAULT_LABEL}
             </span>
             <ChevronDownIcon className="export-menu-caret" aria-hidden="true" />
-          </button>
+          </TooltipButton>
         </ResponsiveMenu.Trigger>
         <ResponsiveMenu.Content
           className="export-menu-list"

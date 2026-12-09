@@ -1,6 +1,7 @@
 import { ChevronDownIcon } from '@radix-ui/react-icons'
 import type { ReactNode } from 'react'
 import { ResponsiveMenu } from './ResponsiveMenu'
+import { TooltipButton } from './ToolbarTooltip'
 
 export interface ExportMenuItem {
   key: string
@@ -36,17 +37,17 @@ export function ExportMenuButton({
     <div className="export-menu">
       <ResponsiveMenu.Root>
         <ResponsiveMenu.Trigger asChild>
-          <button
+          <TooltipButton
             type="button"
             className="preview-export-btn"
             aria-label={label}
-            title={label}
+            tooltip={label}
             disabled={disabled}
           >
             {icon}
             <span className="header-action-label">{label}</span>
             <ChevronDownIcon className="export-menu-caret" aria-hidden="true" />
-          </button>
+          </TooltipButton>
         </ResponsiveMenu.Trigger>
         <ResponsiveMenu.Content
           className="export-menu-list"

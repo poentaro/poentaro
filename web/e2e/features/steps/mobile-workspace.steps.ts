@@ -1,4 +1,5 @@
 import { expect } from '@playwright/test'
+import { waitForAssetLoadingBannerGone } from '../../assetLoadingHelpers'
 import { partSetting, partsTrigger } from '../../partMenuHelpers'
 import { Given, Then, When } from './fixtures'
 
@@ -138,6 +139,7 @@ Given(
     // bar's height. Desktop Chromium's mobile emulation has no URL bar, so
     // `100vh` always equals the visible height there — simulate the gap by
     // making `.app` taller than the viewport the way a phone would.
+    await waitForAssetLoadingBannerGone(page)
     await page.addStyleTag({
       content: '.app { height: calc(100vh + 120px) !important; }',
     })
@@ -209,5 +211,18 @@ Then(
     await expect(show).not.toBeChecked()
     await solo.click()
     await expect(solo).toBeChecked()
+  },
+)
+
+Then(
+  'compact header controls show tooltips on hover and keyboard focus',
+  async ({ page }) => {
+    await waitForAssetLoadingBannerGone(page)
+    const header = page.getByRole('banner')
+    const tooltip = page.locator('.editor-toolbar-tooltip-content')
+    await header.getByRole('button', { name: 'Parts', exact: true }).hover()
+    await expect(tooltip.filter({ hasText: 'Parts' })).toBeVisible()
+    await header.getByRole('button', { name: 'Sign in', exact: true }).focus()
+    await expect(tooltip.filter({ hasText: 'Sign in' })).toBeVisible()
   },
 )

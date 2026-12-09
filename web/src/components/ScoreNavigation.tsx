@@ -1,6 +1,7 @@
 import { CheckIcon, ChevronDownIcon } from '@radix-ui/react-icons'
 import { ListOrdered } from 'lucide-react'
 import { ResponsiveMenu } from './ResponsiveMenu'
+import { TooltipButton } from './ToolbarTooltip'
 
 interface NavigationProps<Key extends string | number> {
   kind: 'Sections' | 'Sequence'
@@ -31,16 +32,16 @@ export function ScoreNavigation<Key extends string | number>({
   const menu = (
     <ResponsiveMenu.Root>
       <ResponsiveMenu.Trigger asChild>
-        <button
+        <TooltipButton
           type="button"
           className="preview-export-btn score-navigation-trigger"
           aria-label={triggerLabel}
-          title={triggerLabel}
+          tooltip={triggerLabel}
         >
           <ListOrdered size={16} aria-hidden="true" />
           <span>{label}</span>
           <ChevronDownIcon className="export-menu-caret" aria-hidden="true" />
-        </button>
+        </TooltipButton>
       </ResponsiveMenu.Trigger>
       <ResponsiveMenu.Content className="export-menu-list" title={kind}>
         {entries.map(({ key, label }) => (

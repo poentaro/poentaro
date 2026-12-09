@@ -2,6 +2,7 @@ import { ChevronDownIcon, FileIcon } from '@radix-ui/react-icons'
 import { forwardRef } from 'react'
 import { displayFileName } from '../fileStore'
 import type { FileActiveLabel } from '../poentaroWasm'
+import { TooltipButton } from './ToolbarTooltip'
 
 interface FileSwitcherTriggerProps {
   activeLabel: FileActiveLabel
@@ -19,12 +20,12 @@ export const FileSwitcherTrigger = forwardRef<
   ref,
 ) {
   return (
-    <button
+    <TooltipButton
       {...buttonProps}
       ref={ref}
       type="button"
       className="preview-export-btn file-switcher-trigger"
-      title={[
+      tooltip={[
         ...activeLabel.folderNames,
         displayFileName(activeLabel.fileName),
       ].join(' / ')}
@@ -43,6 +44,6 @@ export const FileSwitcherTrigger = forwardRef<
       ) : (
         <ChevronDownIcon className="export-menu-caret" aria-hidden="true" />
       )}
-    </button>
+    </TooltipButton>
   )
 })

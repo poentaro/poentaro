@@ -5,6 +5,7 @@ import type { SharedFolderViewer } from '../hooks/useSharedFolderViewer'
 import { sharedFolderActiveLabel } from '../sharedFolder'
 import { FileTreeList } from './FileTreeList'
 import { ResponsiveMenu } from './ResponsiveMenu'
+import { TooltipButton } from './ToolbarTooltip'
 
 /**
  * The file picker of a viewer of a shared folder: the same trigger button
@@ -27,11 +28,11 @@ export function SharedFolderSwitcher({
       <div className="export-menu file-switcher-menu">
         <ResponsiveMenu.Root open={open} onOpenChange={setOpen}>
           <ResponsiveMenu.Trigger asChild>
-            <button
+            <TooltipButton
               type="button"
               className="preview-export-btn file-switcher-trigger"
               aria-label={filename}
-              title={filename}
+              tooltip={filename}
             >
               <FileIcon
                 className="shared-preview-mobile-label"
@@ -49,7 +50,7 @@ export function SharedFolderSwitcher({
                 className="export-menu-caret"
                 aria-hidden="true"
               />
-            </button>
+            </TooltipButton>
           </ResponsiveMenu.Trigger>
           <ResponsiveMenu.Content
             className="export-menu-list file-tab-bar-files-list"

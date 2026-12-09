@@ -9,6 +9,7 @@ import {
 } from 'react'
 import { Drawer } from 'vaul'
 import { MOBILE_BREAKPOINT_QUERY, useMediaQuery } from '../hooks/useMediaQuery'
+import { ToolbarTooltip, TooltipButton } from './ToolbarTooltip'
 import './ResponsiveMenu.css'
 
 /**
@@ -235,31 +236,32 @@ function CheckboxItem({
   const { isMobile } = useResponsiveMenuContext('CheckboxItem')
   if (isMobile) {
     return (
-      <button
+      <TooltipButton
         type="button"
         role="menuitemcheckbox"
         aria-label={label}
-        title={label}
+        tooltip={label}
         aria-checked={checked}
         className={className}
         onClick={() => onCheckedChange(!checked)}
       >
         {children}
-      </button>
+      </TooltipButton>
     )
   }
 
   return (
-    <DropdownMenu.CheckboxItem
-      aria-label={label}
-      title={label}
-      className={className}
-      checked={checked}
-      onCheckedChange={onCheckedChange}
-      onSelect={(event) => event.preventDefault()}
-    >
-      {children}
-    </DropdownMenu.CheckboxItem>
+    <ToolbarTooltip label={label}>
+      <DropdownMenu.CheckboxItem
+        aria-label={label}
+        className={className}
+        checked={checked}
+        onCheckedChange={onCheckedChange}
+        onSelect={(event) => event.preventDefault()}
+      >
+        {children}
+      </DropdownMenu.CheckboxItem>
+    </ToolbarTooltip>
   )
 }
 

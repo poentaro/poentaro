@@ -129,10 +129,14 @@ interface AppHeaderProps {
 }
 
 function fitHeader(header: HTMLElement, mobile: boolean) {
+  if (mobile) {
+    header.setAttribute('data-compact', '')
+    return
+  }
   header.removeAttribute('data-compact')
   header.toggleAttribute(
     'data-compact',
-    mobile || header.scrollWidth > header.clientWidth,
+    header.scrollWidth > header.clientWidth,
   )
 }
 

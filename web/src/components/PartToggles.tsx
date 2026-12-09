@@ -2,6 +2,7 @@ import { ChevronDownIcon } from '@radix-ui/react-icons'
 import { Eye, EyeOff, Headphones, Layers } from 'lucide-react'
 import type { PartInfo } from '../types'
 import { ResponsiveMenu } from './ResponsiveMenu'
+import { TooltipButton } from './ToolbarTooltip'
 import './PartToggles.css'
 
 interface PartTogglesProps {
@@ -24,16 +25,16 @@ export function PartToggles({
   return (
     <ResponsiveMenu.Root>
       <ResponsiveMenu.Trigger asChild>
-        <button
+        <TooltipButton
           type="button"
           className="preview-export-btn"
           aria-label="Parts"
-          title="Parts"
+          tooltip="Parts"
         >
           <Layers size={16} aria-hidden="true" />
           <span>Parts</span>
           <ChevronDownIcon className="export-menu-caret" aria-hidden="true" />
-        </button>
+        </TooltipButton>
       </ResponsiveMenu.Trigger>
       <ResponsiveMenu.Content
         className="export-menu-list part-toggles"

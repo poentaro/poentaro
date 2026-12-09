@@ -32,3 +32,6 @@ Feature: Mobile workspace layout
 
   Scenario: The Parts drawer stays open while changing settings
     Then the Parts drawer shows changes to visibility and solo
+
+  Scenario: Compact controls show a tooltip on hover and keyboard focus
+    Then compact header controls show tooltips on hover and keyboard focus

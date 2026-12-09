@@ -60,7 +60,7 @@
   padding: 5px 8px;
   white-space: nowrap;
   font-size: 11px;
-  display: flex;
+  display: none;
   flex-direction: column;
   align-items: center;
   gap: 5px;
@@ -84,9 +84,23 @@
 
 .play-measure-wrapper:hover .play-measure-tooltip,
 .play-measure-wrapper:has(button:focus-visible) .play-measure-tooltip {
+  display: flex;
   opacity: 1;
   transform: translateY(-50%) translateX(0);
   pointer-events: none;
+}
+
+.preview-toolbar[data-compact] .play-measure-tooltip {
+  top: calc(100% + 6px);
+  left: 0;
+  max-width: 42vw;
+  width: max-content;
+  white-space: normal;
+  transform: none;
+}
+
+.preview-toolbar[data-compact] .play-measure-tooltip::after {
+  display: none;
 }
 
 .play-measure-tooltip-text {
@@ -136,11 +150,5 @@
 @keyframes play-measure-spin {
   to {
     transform: rotate(360deg);
-  }
-}
-
-@media (hover: none) {
-  .play-measure-tooltip {
-    display: none;
   }
 }

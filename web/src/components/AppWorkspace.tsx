@@ -18,6 +18,7 @@ import { Preview } from './Preview'
 import { PreviewToolbar } from './PreviewToolbar'
 import { PartFocusEditor } from './partFocus/PartFocusEditor'
 import { type FocusedPart, PartFocusMenu } from './partFocus/PartFocusMenu'
+import { TooltipButton } from './ToolbarTooltip'
 import { useScoreInputControls as useScoreInput } from './useScoreInputControls'
 
 export function AppWorkspace(props: AppWorkspaceProps) {
@@ -280,11 +281,11 @@ export function AppWorkspace(props: AppWorkspaceProps) {
       {!hideEditor && (
         <div className="pane-divider">
           <div className="pane-divider-toggles">
-            <button
+            <TooltipButton
               type="button"
               className="pane-divider-toggle"
               onClick={() => setEditorCollapsed((collapsed) => !collapsed)}
-              title={editorCollapsed ? 'Show editor' : 'Hide editor'}
+              tooltip={editorCollapsed ? 'Show editor' : 'Hide editor'}
               aria-label={editorCollapsed ? 'Show editor' : 'Hide editor'}
             >
               <span
@@ -296,7 +297,7 @@ export function AppWorkspace(props: AppWorkspaceProps) {
               >
                 ‹
               </span>
-            </button>
+            </TooltipButton>
           </div>
         </div>
       )}

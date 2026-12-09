@@ -1,4 +1,5 @@
 import { Cross2Icon } from '@radix-ui/react-icons'
+import { TooltipButton } from './ToolbarTooltip'
 
 interface ShareBannerActionsProps {
   importLabel?: string
@@ -16,23 +17,23 @@ export function ShareBannerActions({
   return (
     <div className="shared-preview-actions">
       {importLabel && (
-        <button
+        <TooltipButton
           type="button"
           className="shared-preview-import-btn"
           aria-label={importLabel}
-          title={importLabel}
+          tooltip={importLabel}
           disabled={importDisabled}
           onClick={onImport}
         >
           <span className="shared-preview-desktop-label">{importLabel}</span>
           <span className="shared-preview-mobile-label">Import</span>
-        </button>
+        </TooltipButton>
       )}
-      <button
+      <TooltipButton
         type="button"
         className="shared-preview-discard-btn"
         aria-label="Discard"
-        title="Discard"
+        tooltip="Discard"
         onClick={onDiscard}
       >
         <span className="shared-preview-desktop-label">Discard</span>
@@ -40,7 +41,7 @@ export function ShareBannerActions({
           className="shared-preview-mobile-label"
           aria-hidden="true"
         />
-      </button>
+      </TooltipButton>
     </div>
   )
 }

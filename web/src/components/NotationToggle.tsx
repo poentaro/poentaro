@@ -4,6 +4,7 @@ import type { ReactNode } from 'react'
 import type { Notation } from '../hooks/useStaffNotation'
 import { HarmonicaIcon } from './icons/HarmonicaIcon'
 import { ResponsiveMenu } from './ResponsiveMenu'
+import { TooltipButton } from './ToolbarTooltip'
 
 interface NotationToggleProps {
   notation: Notation
@@ -46,16 +47,16 @@ export function NotationToggle({ notation, onChange }: NotationToggleProps) {
   return (
     <ResponsiveMenu.Root>
       <ResponsiveMenu.Trigger asChild>
-        <button
+        <TooltipButton
           type="button"
           className="preview-export-btn notation-toggle-trigger"
           aria-label={triggerLabel}
-          title={triggerLabel}
+          tooltip={triggerLabel}
           data-testid="notation-toggle"
         >
           {current && <OptionLabel icon={current.icon} label={current.label} />}
           <ChevronDownIcon className="export-menu-caret" aria-hidden="true" />
-        </button>
+        </TooltipButton>
       </ResponsiveMenu.Trigger>
       <ResponsiveMenu.Content
         className="export-menu-list"

@@ -7,6 +7,7 @@ import {
 import type { ReactNode } from 'react'
 import type { PreviewView } from '../hooks/usePreviewLayout'
 import { ResponsiveMenu } from './ResponsiveMenu'
+import { TooltipButton } from './ToolbarTooltip'
 
 interface PageViewToggleProps {
   view: PreviewView
@@ -42,17 +43,17 @@ export function PageViewToggle({
   return (
     <ResponsiveMenu.Root>
       <ResponsiveMenu.Trigger asChild>
-        <button
+        <TooltipButton
           type="button"
           disabled={disabled}
           className="preview-export-btn notation-toggle-trigger"
           aria-label={triggerLabel}
-          title={triggerLabel}
+          tooltip={triggerLabel}
           data-testid="page-view-toggle"
         >
           {current && <OptionLabel icon={current.icon} label={current.label} />}
           <ChevronDownIcon className="export-menu-caret" aria-hidden="true" />
-        </button>
+        </TooltipButton>
       </ResponsiveMenu.Trigger>
       <ResponsiveMenu.Content
         className="export-menu-list"
