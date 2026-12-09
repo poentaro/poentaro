@@ -7,9 +7,9 @@
 
 **Never commit directly to `master`.** Always work on a feature branch and open a pull request. The e2e suite is too large to run in the pre-commit hook, so it runs in CI (`.github/workflows/ci.yml`) instead:
 
-- **On the PR:** the features tagged `@smoke` plus every `.feature` file the PR touches. A PR that changes the e2e harness (steps, helpers, Playwright config, dependencies, the CI workflow) runs the whole suite. `scripts/select-e2e.py` decides.
-- **In the merge queue:** the whole suite, so nothing reaches `master` without it.
-- The ruleset requires only the `ci-passed` job, which fails if any other job failed. Add a new CI job to its `needs`.
+- **On PRs and in the merge queue:** run the features tagged `@smoke` and any changed `.feature` files. `scripts/select-e2e.py` selects the features.
+- **After a push to `master`:** the Full e2e workflow runs the entire suite independently of deployment. It can also run on demand.
+- The ruleset requires `ci-passed` on PRs and merge groups. Add new required CI jobs to its `needs`.
 
 ## Committing
 
