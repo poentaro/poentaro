@@ -297,14 +297,29 @@ input.file-tab-name:focus {
   border-top: 1px solid var(--border);
 }
 
-.file-switcher-folder-prefix {
-  display: inline-block;
-  max-width: 12rem;
+/* The trigger shows the whole path when it fits. When it doesn't, the
+ * folders give way first, then the file name. */
+.file-switcher-trigger-label {
+  display: flex;
+  min-width: 0;
+}
+
+.file-switcher-folder-prefix,
+.file-switcher-file-name {
+  min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
-  white-space: nowrap;
-  vertical-align: bottom;
+  white-space: pre;
+}
+
+.file-switcher-folder-prefix {
+  flex: 0 1 auto;
   color: var(--muted);
+}
+
+.file-switcher-file-name {
+  flex: none;
+  max-width: 100%;
 }
 
 .file-tab-bar-bin-items {

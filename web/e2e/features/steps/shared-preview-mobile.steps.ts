@@ -37,30 +37,15 @@ Then(
   },
 )
 
-Then(
-  'the app header only scrolls horizontally, not vertically',
-  async ({ page }) => {
-    const header = page.locator('.app-header')
-
-    const { scrollWidth, clientHeight, overflowY } = await header.evaluate(
-      (el) => ({
-        scrollWidth: el.scrollWidth,
-        clientHeight: el.getBoundingClientRect().height,
-        overflowY: getComputedStyle(el).overflowY,
-      }),
-    )
-
-    // On a 375px-wide viewport the header's content (shared-preview banner,
-    // playback buttons, export controls) is wider than the viewport,
-    // so it only fits without wrapping if it overflows horizontally instead.
-    expect(scrollWidth).toBeGreaterThan(375)
-    // A single, non-wrapped row stays well under the height a two-row wrap
-    // would produce.
-    expect(clientHeight).toBeLessThan(60)
-    // The header must scroll horizontally only. `overflow-x: auto` alone
-    // implicitly computes `overflow-y` to `auto` too (per the CSS overflow
-    // spec), so any sub-pixel content/box height mismatch makes it vertically
-    // scrollable as well unless `overflow-y` is pinned to `hidden`.
-    expect(overflowY).toBe('hidden')
-  },
-)
+Then('the app header fits on one row', async ({ page }) => {
+  const header = page.locator('.app-header')
+  const { scrollWidth, clientWidth, height } = await header.evaluate((el) => ({
+    scrollWidth: el.scrollWidth,
+    clientWidth: el.clientWidth,
+    height: el.getBoundingClientRect().height,
+  }))
+  // The file switcher shrinks before anything else, so the banner's actions
+  // fit a 375px viewport without wrapping or scrolling.
+  expect(scrollWidth).toBeLessThanOrEqual(clientWidth)
+  expect(height).toBeLessThan(60)
+})

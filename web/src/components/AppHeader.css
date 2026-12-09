@@ -20,14 +20,24 @@
   margin-inline-start: auto;
 }
 
-.app-header-actions .file-tab-bar,
-.app-header-actions .file-switcher-menu,
-.app-header-actions .file-switcher-trigger {
+/* The file switcher sits at the far left and takes the spare width, so a
+ * long path shows in full. */
+.app-header-file {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex: 1 1 auto;
   min-width: 0;
 }
 
-.app-header-actions > :not(.file-tab-bar),
-.app-header-actions .file-tab-bar > :not(.file-switcher-menu) {
+.app-header-file .file-tab-bar,
+.app-header-file .file-switcher-menu,
+.app-header-file .file-switcher-trigger {
+  min-width: 0;
+}
+
+.app-header-file > :not(.file-tab-bar),
+.app-header-file .file-tab-bar > :not(.file-switcher-menu) {
   flex-shrink: 0;
 }
 
@@ -41,7 +51,6 @@
   text-overflow: ellipsis;
 }
 
-.app-header-actions .file-switcher-trigger-label,
 .score-preset-name {
   overflow: hidden;
   text-overflow: ellipsis;
@@ -67,16 +76,15 @@
 
 .app-header[data-compact] .app-header-actions {
   gap: 0.25rem;
-  flex: 0 1 auto;
 }
 
-.app-header[data-compact] .app-header-actions .file-tab-bar {
+.app-header[data-compact] .app-header-file,
+.app-header[data-compact] .app-header-file .file-tab-bar {
   gap: 0.25rem;
 }
 
 .app-header[data-compact] .header-action-label,
-.app-header[data-compact] .export-menu-caret,
-.app-header[data-compact] .file-switcher-folder-prefix {
+.app-header[data-compact] .export-menu-caret {
   display: none;
 }
 

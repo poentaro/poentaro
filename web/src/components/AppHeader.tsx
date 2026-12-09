@@ -220,7 +220,7 @@ export function AppHeader({
   return (
     <header ref={headerRef} className="app-header">
       <ShareBanner syncedShare={syncedShare} importDisabled={isLoadingCloud} />
-      <div className="app-header-actions">
+      <div className="app-header-file">
         {sharedFolder && <SharedFolderSwitcher viewer={sharedFolder} />}
         {!sharedPreview && !syncedShareViewerActive && (
           <FileSwitcher
@@ -266,6 +266,8 @@ export function AppHeader({
             folderShares={syncedShare.folderShares}
           />
         )}
+      </div>
+      <div className="app-header-actions">
         <SyncedShareErrorDialog
           failure={syncedShare.syncFailure}
           onDismiss={syncedShare.onDismissSyncFailure}

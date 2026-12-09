@@ -37,7 +37,9 @@ export const FileSwitcherTrigger = forwardRef<
             {`${activeLabel.folderNames.join(' / ')} / `}
           </span>
         )}
-        {displayFileName(activeLabel.fileName)}
+        <span className="file-switcher-file-name">
+          {displayFileName(activeLabel.fileName)}
+        </span>
       </span>
       {isLoadingCloud ? (
         <span className="file-tab-bar-spinner" aria-hidden="true" />
