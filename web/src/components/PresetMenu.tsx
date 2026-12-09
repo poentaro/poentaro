@@ -9,6 +9,7 @@ import { TooltipButton } from './ToolbarTooltip'
 const DEFAULT_LABEL = 'Default'
 
 export interface PresetMenuProps {
+  alwaysShow?: boolean
   presets: PresetSummary[]
   /** The preset in force; `null` is Default. */
   presetInForce: string | null
@@ -21,6 +22,7 @@ export interface PresetMenuProps {
 
 /** Chooses which preset the preview, playback and exports follow. */
 export function PresetMenu({
+  alwaysShow = false,
   presets,
   presetInForce,
   onChoose,
@@ -28,6 +30,7 @@ export function PresetMenu({
   nameError,
 }: PresetMenuProps) {
   const [naming, setNaming] = useState(false)
+  if (presets.length === 0 && !onCreatePreset && !alwaysShow) return null
   const triggerLabel = `Preset: ${presetInForce ?? DEFAULT_LABEL}`
   const entries: Array<string | null> = [
     null,

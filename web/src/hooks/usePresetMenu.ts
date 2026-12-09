@@ -118,6 +118,7 @@ export function usePresetMenu({
   )
 
   const presetMenuProps: PresetMenuProps = {
+    alwaysShow: readOnly,
     presets,
     presetInForce,
     onChoose: setChosenPreset,
