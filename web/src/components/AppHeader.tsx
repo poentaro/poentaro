@@ -16,6 +16,7 @@ import { ProfileControl } from './ProfileControl'
 import { ShareBanner } from './ShareBanner'
 import { SharedFolderSwitcher } from './SharedFolderSwitcher'
 import { SyncedShareErrorDialog } from './SyncedShareErrorDialog'
+import { SyncedShareImportButton } from './SyncedShareImportButton'
 import './AppHeader.css'
 
 export interface SyncedShareHeaderProps {
@@ -219,6 +220,13 @@ export function AppHeader({
     sharedFolder,
     viewerActive: syncedShareViewerActive,
   } = syncedShare
+  const canImportSyncedShare =
+    syncedShareViewerActive &&
+    !sharedPreview &&
+    sharedFolder?.kind !== 'static' &&
+    syncedShare.viewerStatus === 'synced' &&
+    (sharedFolder?.folderName || syncedShare.viewerFilename)
+
   return (
     <header ref={headerRef} className="app-header">
       <div className="app-header-score">{scoreControls}</div>
@@ -273,6 +281,13 @@ export function AppHeader({
           failure={syncedShare.syncFailure}
           onDismiss={syncedShare.onDismissSyncFailure}
         />
+        {canImportSyncedShare && (
+          <SyncedShareImportButton
+            item={sharedFolder ? 'folder' : 'score'}
+            disabled={isLoadingCloud}
+            onImport={sharedFolder?.onImport ?? syncedShare.onImportSyncedShare}
+          />
+        )}
         <ExportControls
           hasDocuments={hasDocuments}
           rendering={rendering}

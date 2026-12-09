@@ -45,6 +45,24 @@ Then(
     ).toHaveCount(3)
     await expect(header.getByRole('button', { name: /^Preset:/ })).toBeVisible()
     await expect(header.getByRole('button', { name: 'Parts' })).toBeVisible()
+    const importButton = header.getByRole('button', { name: 'Import a copy' })
+    const exportButton = header.getByRole('button', {
+      name: 'Export',
+      exact: true,
+    })
+    await expect(importButton.getByText('Import a copy')).toBeVisible()
+    for (const property of [
+      'color',
+      'font-size',
+      'height',
+      'background-color',
+    ]) {
+      const exportStyle = await exportButton.evaluate(
+        (button, key) => getComputedStyle(button).getPropertyValue(key),
+        property,
+      )
+      await expect(importButton).toHaveCSS(property, exportStyle)
+    }
     for (const name of ['Import a copy', 'Discard']) {
       await expect(
         header.getByRole('button', { name, exact: true }),
@@ -68,6 +86,9 @@ Then(
     await expect(
       header.getByText(/A concert score with a long filename/),
     ).toBeVisible()
+    const importButton = header.getByRole('button', { name: 'Import a copy' })
+    await expect(importButton.getByText('Import a copy')).toBeHidden()
+    await expect(importButton.locator('svg')).toBeVisible()
     const scoreControls = header.locator('.app-header-score')
     await expect(scoreControls.getByRole('button')).toHaveCount(3)
     const scoreBounds = await scoreControls.boundingBox()
