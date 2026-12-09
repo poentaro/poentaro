@@ -1,5 +1,6 @@
 import '../shared-preview-banner.css'
 import { ShareBannerActions } from './ShareBannerActions'
+import { TooltipButton } from './ToolbarTooltip'
 
 interface SharedPreviewBannerProps {
   /** Name of the shared folder, when the link is a static folder link. */
@@ -19,6 +20,7 @@ export function SharedPreviewBanner({
   onImport,
   onDiscard,
 }: SharedPreviewBannerProps) {
+  const importLabel = folderName ? 'Import this folder' : 'Import this score'
   return (
     <div className="shared-preview-banner">
       <p
@@ -30,12 +32,19 @@ export function SharedPreviewBanner({
         )}
         <strong>{folderName ?? filename}</strong>
       </p>
-      <ShareBannerActions
-        importLabel={folderName ? 'Import this folder' : 'Import this score'}
-        importDisabled={importDisabled}
-        onImport={onImport}
-        onDiscard={onDiscard}
-      />
+      <ShareBannerActions onDiscard={onDiscard}>
+        <TooltipButton
+          type="button"
+          className="shared-preview-import-btn"
+          aria-label={importLabel}
+          tooltip={importLabel}
+          disabled={importDisabled}
+          onClick={onImport}
+        >
+          <span className="shared-preview-desktop-label">{importLabel}</span>
+          <span className="shared-preview-mobile-label">Import</span>
+        </TooltipButton>
+      </ShareBannerActions>
     </div>
   )
 }

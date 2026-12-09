@@ -48,7 +48,36 @@ Then(
       toolbar.getByRole('button', { name: /^Preset:/ }),
     ).toBeVisible()
     await expect(toolbar.getByRole('button', { name: 'Parts' })).toBeVisible()
-    for (const name of ['Import to my scores', 'Discard']) {
+    const importButton = header.getByRole('button', { name: 'Import a copy' })
+    const exportButton = header.getByRole('button', {
+      name: 'Export',
+      exact: true,
+    })
+    await expect(importButton.getByText('Import a copy')).toBeVisible()
+    for (const property of [
+      'color',
+      'font-size',
+      'height',
+      'background-color',
+    ]) {
+      const exportStyle = await exportButton.evaluate(
+        (button, key) => getComputedStyle(button).getPropertyValue(key),
+        property,
+      )
+      await expect(importButton).toHaveCSS(property, exportStyle)
+    }
+    const discardButton = header.getByRole('button', { name: 'Discard' })
+    const [exportBounds, importBounds, discardBounds] = await Promise.all([
+      exportButton.boundingBox(),
+      importButton.boundingBox(),
+      discardButton.boundingBox(),
+    ])
+    if (!exportBounds || !importBounds || !discardBounds) {
+      throw new Error('The synced viewer actions did not render')
+    }
+    expect(exportBounds.x).toBeLessThan(importBounds.x)
+    expect(importBounds.x).toBeLessThan(discardBounds.x)
+    for (const name of ['Import a copy', 'Discard']) {
       await expect(
         header.getByRole('button', { name, exact: true }),
       ).toBeInViewport({ ratio: 1 })
@@ -70,7 +99,7 @@ Then('the synced viewer header and toolbar each fit on one row', async () => {
   expect(await toolbar.evaluate((el) => el.scrollWidth)).toBe(
     page.viewportSize()?.width,
   )
-  for (const name of ['Import to my scores', 'Discard', 'Export', 'Sign in']) {
+  for (const name of ['Import a copy', 'Discard', 'Export', 'Sign in']) {
     const button = header.getByRole('button', { name, exact: true })
     await expect(button).toBeInViewport({ ratio: 1 })
   }

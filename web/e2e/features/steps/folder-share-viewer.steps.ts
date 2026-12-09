@@ -143,7 +143,7 @@ When(
 
 Then('the viewer cannot import the folder yet', async () => {
   await expect(
-    viewer().getByRole('button', { name: 'Import this folder' }),
+    viewer().getByRole('button', { name: 'Import a copy' }),
   ).toBeDisabled()
 })
 
@@ -151,7 +151,7 @@ When("the viewer's files finish loading", async () => {
   releaseViewerFileList?.()
   releaseViewerFileList = undefined
   await expect(
-    viewer().getByRole('button', { name: 'Import this folder' }),
+    viewer().getByRole('button', { name: 'Import a copy' }),
   ).toBeEnabled()
 })
 
@@ -225,6 +225,14 @@ When('the viewer selects the file {string}', async ({}, name: string) => {
 
 When('the viewer imports the folder', async () => {
   await viewer().getByRole('button', { name: 'Import this folder' }).click()
+})
+
+When('the viewer imports a copy of the synced folder', async () => {
+  await viewer().getByRole('button', { name: 'Import a copy' }).click()
+  const dialog = viewer().getByRole('alertdialog', {
+    name: 'Import a copy of this folder?',
+  })
+  await dialog.getByRole('button', { name: 'Import copy' }).click()
 })
 
 When('the viewer clicks Discard', async () => {
@@ -335,7 +343,7 @@ Then("the viewer's folder picker is fully inside the screen", async () => {
 Then(
   "the viewer's import button is fully inside the screen before Export",
   async () => {
-    const importButton = viewer().locator('.shared-preview-import-btn')
+    const importButton = viewer().getByRole('button', { name: 'Import a copy' })
     await expectFullyInsideScreen(importButton)
     const importBox = await importButton.boundingBox()
     const exportBox = await viewer()
