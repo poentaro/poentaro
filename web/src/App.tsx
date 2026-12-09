@@ -289,6 +289,7 @@ export default function App() {
         <AppWorkspace
           scoreControls={
             <>
+              <PresetMenu {...presetMenuProps} />
               {sequenceJumpToolbarProps.entries.length > 0 ? (
                 <ScoreNavigation
                   kind="Sequence"
@@ -297,7 +298,6 @@ export default function App() {
               ) : (
                 <ScoreNavigation kind="Sections" {...sectionJumpToolbarProps} />
               )}
-              <PresetMenu {...presetMenuProps} />
               <PartToggles {...partTogglesMenuProps} />
             </>
           }

@@ -1,4 +1,7 @@
 import { expect, test } from '@playwright/test'
+import {
+  pickScoreNavigationEntry,
+} from '../../scoreNavigationHelpers'
 import { Given, Then, When } from './fixtures'
 
 /** `A` sings line 1 the first time and line 2 (`w.2`) the second time. Play
@@ -75,11 +78,7 @@ Given(
 )
 
 When('I select sequence toolbar entry {int}', async ({ page }, n: number) => {
-  const entries = page
-    .getByRole('toolbar', { name: 'Sequence' })
-    .locator('button.section-jump-btn')
-  await expect(entries).toHaveCount(2, { timeout: 15_000 })
-  await entries.nth(n - 1).click()
+  await pickScoreNavigationEntry(page, n - 1)
 })
 
 When('I click Play Selection', async ({ page }) => {

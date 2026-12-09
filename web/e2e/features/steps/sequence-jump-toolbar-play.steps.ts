@@ -1,4 +1,7 @@
 import { expect, type Page, test } from '@playwright/test'
+import {
+  pickScoreNavigationEntry,
+} from '../../scoreNavigationHelpers'
 import { Given, Then, When } from './fixtures'
 
 /**
@@ -46,11 +49,7 @@ Given(
 )
 
 When('I select the first sequence toolbar entry', async ({ page }) => {
-  const buttons = page
-    .getByRole('toolbar', { name: 'Sequence' })
-    .locator('button.section-jump-btn')
-  await expect(buttons).toHaveCount(3, { timeout: 15_000 })
-  await buttons.nth(0).click()
+  await pickScoreNavigationEntry(page, 0)
 })
 
 When('I select the first entry in the Sequence drawer', async ({ page }) => {
@@ -94,8 +93,7 @@ Given('a 320px viewport for preview playback', async ({ page }) => {
 
 When('I enter fullscreen preview', async ({ page }) => {
   const toolbar = page.getByRole('toolbar', { name: 'Preview' })
-  await toolbar.getByRole('button', { name: 'View', exact: true }).click()
-  await page.getByRole('menuitem', { name: 'Enter fullscreen preview' }).click()
+  await toolbar.getByRole('button', { name: 'Fullscreen preview' }).click()
   await expect(page.locator('.app-header')).toBeHidden()
 })
 
@@ -123,6 +121,16 @@ Then('all playback controls fit in the preview toolbar', async ({ page }) => {
     ),
   )
   expect(rows).toHaveLength(1)
+  // Buttons shrink to fit instead of folding into a menu, but never below a
+  // 24px tap target.
+  for (const box of await buttons.evaluateAll((elements) =>
+    elements.map((element) => element.getBoundingClientRect().width),
+  )) {
+    expect(box).toBeGreaterThanOrEqual(24)
+  }
+  await expect(
+    toolbar.getByRole('button', { name: 'Fullscreen preview' }),
+  ).toBeInViewport({ ratio: 1 })
   for (const label of await toolbar.locator('.preview-toolbar-label').all()) {
     await expect(label).toBeHidden()
   }

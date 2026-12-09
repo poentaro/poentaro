@@ -7,29 +7,24 @@ interface NavigationProps<Key extends string | number> {
   kind: 'Sections' | 'Sequence'
   entries: { key: Key; label: string }[]
   highlighted: ReadonlySet<Key>
-  dragStart: Key | null
-  setDragStart: (key: Key | null) => void
-  setDragCurrent: (key: Key | null) => void
   onJump: (key: Key) => void
-  onRange: (start: Key, end: Key) => void
 }
 
+/** The section or sequence picker: one dropdown at every width, showing the
+ * selected entry and its position, e.g. "Chorus 2/3". */
 export function ScoreNavigation<Key extends string | number>({
   kind,
   entries,
   highlighted,
-  dragStart,
-  setDragStart,
-  setDragCurrent,
   onJump,
-  onRange,
 }: NavigationProps<Key>) {
   if (entries.length === 0) return null
 
-  const selected = entries.find((entry) => highlighted.has(entry.key))
+  const selectedIndex = entries.findIndex((entry) => highlighted.has(entry.key))
+  const selected = entries[selectedIndex]
   const label = selected?.label ?? kind
   const triggerLabel = selected ? `${kind}: ${label}` : kind
-  const menu = (
+  return (
     <ResponsiveMenu.Root>
       <ResponsiveMenu.Trigger asChild>
         <TooltipButton
@@ -39,7 +34,12 @@ export function ScoreNavigation<Key extends string | number>({
           tooltip={triggerLabel}
         >
           <ListOrdered size={16} aria-hidden="true" />
-          <span>{label}</span>
+          <span className="preview-toolbar-label">{label}</span>
+          {selected && (
+            <span className="preview-toolbar-label score-navigation-position">
+              {selectedIndex + 1}/{entries.length}
+            </span>
+          )}
           <ChevronDownIcon className="export-menu-caret" aria-hidden="true" />
         </TooltipButton>
       </ResponsiveMenu.Trigger>
@@ -56,74 +56,5 @@ export function ScoreNavigation<Key extends string | number>({
         ))}
       </ResponsiveMenu.Content>
     </ResponsiveMenu.Root>
-  )
-
-  const clearDrag = () => {
-    setDragStart(null)
-    setDragCurrent(null)
-  }
-  const startDrag = (key: Key) => {
-    setDragStart(key)
-    setDragCurrent(key)
-    onJump(key)
-  }
-  const extendDrag = (key: Key) => {
-    if (dragStart === null) return
-    setDragCurrent(key)
-    onRange(dragStart, key)
-  }
-  return (
-    <>
-      {menu}
-      <div
-        role="toolbar"
-        aria-label={kind}
-        className="workspace-toolbar-sections"
-        onMouseDown={(event) => event.preventDefault()}
-        onMouseUp={clearDrag}
-        onMouseLeave={clearDrag}
-        onTouchMove={(event) => {
-          const touch = event.touches[0]
-          if (!touch) return
-          const button = document
-            .elementFromPoint(touch.clientX, touch.clientY)
-            ?.closest<HTMLButtonElement>('.section-jump-btn')
-          if (!button || !event.currentTarget.contains(button)) return
-          const key = entries.find(
-            ({ key }) =>
-              String(key) ===
-              (button.dataset.sequenceIndex ?? button.dataset.sectionLabel),
-          )?.key
-          if (key !== undefined) extendDrag(key)
-        }}
-        onTouchEnd={clearDrag}
-        onTouchCancel={clearDrag}
-      >
-        {entries.map(({ key, label }) => (
-          <button
-            key={key}
-            type="button"
-            data-section-label={kind === 'Sections' ? key : undefined}
-            data-sequence-index={kind === 'Sequence' ? key : undefined}
-            className={
-              highlighted.has(key)
-                ? 'section-jump-btn section-jump-btn--dragging'
-                : 'section-jump-btn'
-            }
-            aria-pressed={highlighted.has(key)}
-            onMouseDown={(event) => {
-              if (event.button === 0) startDrag(key)
-            }}
-            onMouseEnter={() => extendDrag(key)}
-            onTouchStart={() => startDrag(key)}
-            onClick={(event) => {
-              if (event.detail === 0) onJump(key)
-            }}
-          >
-            {label}
-          </button>
-        ))}
-      </div>
-    </>
   )
 }

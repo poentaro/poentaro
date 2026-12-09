@@ -24,11 +24,10 @@ function ScoreOrderLabel({ label, icon }: (typeof ORDERS)[ScoreOrder]) {
 }
 
 export function ScoreOrderToggle({
-  layout,
+  layout: { scoreOrder, setScoreOrder },
 }: {
   layout: Pick<PreviewLayout, 'scoreOrder' | 'setScoreOrder'>
 }) {
-  const { scoreOrder } = layout
   const triggerLabel = `Score order: ${ORDERS[scoreOrder].label}`
   return (
     <ResponsiveMenu.Root>
@@ -49,34 +48,22 @@ export function ScoreOrderToggle({
         sideOffset={4}
         title="Score order"
       >
-        <ScoreOrderItems layout={layout} />
+        {R.entries(ORDERS).map(([value, order]) => (
+          <ResponsiveMenu.Item
+            key={value}
+            className="export-menu-item notation-toggle-item"
+            onSelect={() => setScoreOrder(value)}
+          >
+            <ScoreOrderLabel {...order} />
+            {value === scoreOrder && (
+              <CheckIcon
+                className="notation-toggle-check"
+                aria-label="selected"
+              />
+            )}
+          </ResponsiveMenu.Item>
+        ))}
       </ResponsiveMenu.Content>
     </ResponsiveMenu.Root>
-  )
-}
-
-export function ScoreOrderItems({
-  layout: { scoreOrder, setScoreOrder },
-}: {
-  layout: Pick<PreviewLayout, 'scoreOrder' | 'setScoreOrder'>
-}) {
-  return (
-    <>
-      {R.entries(ORDERS).map(([value, order]) => (
-        <ResponsiveMenu.Item
-          key={value}
-          className="export-menu-item notation-toggle-item"
-          onSelect={() => setScoreOrder(value)}
-        >
-          <ScoreOrderLabel {...order} />
-          {value === scoreOrder && (
-            <CheckIcon
-              className="notation-toggle-check"
-              aria-label="selected"
-            />
-          )}
-        </ResponsiveMenu.Item>
-      ))}
-    </>
   )
 }

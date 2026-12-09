@@ -6,6 +6,8 @@ interface PreviewFullscreenButtonProps {
   onToggle: () => void
 }
 
+/** Always on the toolbar, never in a menu. In fullscreen it fills, so the
+ * way out is easy to spot; the label hides with the others when compact. */
 export function PreviewFullscreenButton({
   fullscreen,
   onToggle,
@@ -14,7 +16,7 @@ export function PreviewFullscreenButton({
   return (
     <TooltipButton
       type="button"
-      className="preview-export-btn notation-toggle-trigger"
+      className={`preview-export-btn notation-toggle-trigger preview-fullscreen-btn${fullscreen ? ' preview-fullscreen-btn--on' : ''}`}
       aria-label="Fullscreen preview"
       aria-pressed={fullscreen}
       tooltip={
@@ -23,6 +25,9 @@ export function PreviewFullscreenButton({
       onClick={onToggle}
     >
       <Icon aria-hidden="true" />
+      <span className="preview-toolbar-label">
+        {fullscreen ? 'Exit' : 'Fullscreen'}
+      </span>
     </TooltipButton>
   )
 }

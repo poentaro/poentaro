@@ -2,7 +2,10 @@ import { expect } from '@playwright/test'
 import { rectVariantSelector, tagSelector } from '../../../src/dataAttributes'
 import { waitForAssetLoadingBannerGone } from '../../assetLoadingHelpers'
 import { previewTarget } from '../../previewTargets'
-import { stableBoundingBox } from '../../rangeSelectHelpers'
+import {
+  pickScoreNavigationLabel,
+  scoreNavigationTrigger,
+} from '../../scoreNavigationHelpers'
 import { Given, Then, When } from './fixtures'
 
 /**
@@ -56,112 +59,6 @@ async function getEditorSelection(page: import('@playwright/test').Page) {
   })
 }
 
-// Drags a mouse (already pressed down) from one section button to another,
-// interpolating through intermediate points so the cursor never technically
-// leaves the toolbar's bounding box mid-transition. A single-jump hover
-// (locator.hover()) can land the cursor exactly on the toolbar's edge for a
-// frame, spuriously firing the container's onMouseLeave and cancelling the
-// drag (App.tsx's toolbar `onMouseLeave` resets dragStartLabel) — this
-// mirrors the multi-step pattern already used in drag-to-select-measures.spec.ts.
-async function dragBetweenSectionButtons(
-  page: import('@playwright/test').Page,
-  from: import('@playwright/test').Locator,
-  to: import('@playwright/test').Locator,
-) {
-  const fromBox = await stableBoundingBox(from)
-  const toBox = await stableBoundingBox(to)
-  if (!fromBox || !toBox) {
-    throw new Error('Could not get bounding boxes for section buttons.')
-  }
-
-  await page.mouse.move(
-    fromBox.x + fromBox.width / 2,
-    fromBox.y + fromBox.height / 2,
-  )
-  await page.mouse.down()
-  // Wait for the mousedown's setDragStartLabel state update to commit
-  // before moving on — otherwise the target button's onMouseEnter can fire
-  // fast enough (under synthetic/automated input) to read the pre-drag
-  // (null) dragStartLabel and skip handleSectionRangeSelect entirely.
-  await expect(from).toHaveClass(/section-jump-btn--dragging/, {
-    timeout: 3_000,
-  })
-  await page.mouse.move(toBox.x + toBox.width / 2, toBox.y + toBox.height / 2, {
-    steps: 10,
-  })
-  // Wait for the target's mouseenter (and the resulting
-  // handleSectionRangeSelect call) to actually land before the caller
-  // releases the mouse — under parallel test load the final synthetic
-  // mousemove can otherwise be processed after mouseup, making the drag a
-  // no-op that only registers the initial mousedown click.
-  await expect(to).toHaveClass(/section-jump-btn--dragging/, {
-    timeout: 3_000,
-  })
-}
-
-// Touch equivalent of dragBetweenSectionButtons above. Real touchmove events
-// (unlike mouse) keep their `target` pinned to whatever element the touch
-// started on, so SectionJumpToolbar resolves the button under the finger via
-// `document.elementFromPoint` instead of relying on onMouseEnter — this drives
-// that path with actual dispatched touch events (via CDP) rather than mouse
-// events, so a regression to the elementFromPoint lookup would still be
-// caught even though mouse-based tests keep passing.
-async function dragBetweenSectionButtonsWithTouch(
-  page: import('@playwright/test').Page,
-  from: import('@playwright/test').Locator,
-  to: import('@playwright/test').Locator,
-) {
-  const fromBox = await stableBoundingBox(from)
-  const toBox = await stableBoundingBox(to)
-  if (!fromBox || !toBox) {
-    throw new Error('Could not get bounding boxes for section buttons.')
-  }
-
-  const fromPoint = {
-    x: fromBox.x + fromBox.width / 2,
-    y: fromBox.y + fromBox.height / 2,
-  }
-  const toPoint = {
-    x: toBox.x + toBox.width / 2,
-    y: toBox.y + toBox.height / 2,
-  }
-
-  const client = await page.context().newCDPSession(page)
-
-  await client.send('Input.dispatchTouchEvent', {
-    type: 'touchStart',
-    touchPoints: [{ x: fromPoint.x, y: fromPoint.y }],
-  })
-  await expect(from).toHaveClass(/section-jump-btn--dragging/, {
-    timeout: 3_000,
-  })
-
-  const steps = 10
-  for (let step = 1; step <= steps; step += 1) {
-    const x = fromPoint.x + ((toPoint.x - fromPoint.x) * step) / steps
-    const y = fromPoint.y + ((toPoint.y - fromPoint.y) * step) / steps
-    await client.send('Input.dispatchTouchEvent', {
-      type: 'touchMove',
-      touchPoints: [{ x, y }],
-    })
-  }
-  await expect(to).toHaveClass(/section-jump-btn--dragging/, {
-    timeout: 3_000,
-  })
-
-  await client.send('Input.dispatchTouchEvent', {
-    type: 'touchEnd',
-    touchPoints: [],
-  })
-}
-
-function sectionButton(page: import('@playwright/test').Page, label: string) {
-  return page
-    .getByRole('banner')
-    .getByRole('toolbar', { name: 'Sections' })
-    .getByRole('button', { name: label, exact: true })
-}
-
 Given(
   'a two-section source with sections {string} and {string} is loaded',
   async ({ page }, _sectionA: string, _sectionB: string) => {
@@ -179,8 +76,8 @@ Given(
 
     await page.goto('/')
 
-    // Section buttons appear once the worker has processed the source and returned measureSpans.
-    await page.waitForSelector('button.section-jump-btn', { timeout: 15_000 })
+    // The Sections picker appears once the worker has processed the source and returned measureSpans.
+    await scoreNavigationTrigger(page).waitFor({ timeout: 15_000 })
     await waitForAssetLoadingBannerGone(page)
   },
 )
@@ -188,35 +85,9 @@ Given(
 When(
   'I click the section jump button labeled {string}',
   async ({ page }, label: string) => {
-    await sectionButton(page, label).click()
+    await pickScoreNavigationLabel(page, label)
   },
 )
-
-When(
-  'I drag from the section jump button labeled {string} to the one labeled {string}',
-  async ({ page }, fromLabel: string, toLabel: string) => {
-    await dragBetweenSectionButtons(
-      page,
-      sectionButton(page, fromLabel),
-      sectionButton(page, toLabel),
-    )
-  },
-)
-
-When(
-  'I touch-drag from the section jump button labeled {string} to the one labeled {string}',
-  async ({ page }, fromLabel: string, toLabel: string) => {
-    await dragBetweenSectionButtonsWithTouch(
-      page,
-      sectionButton(page, fromLabel),
-      sectionButton(page, toLabel),
-    )
-  },
-)
-
-When('I release the mouse button', async ({ page }) => {
-  await page.mouse.up()
-})
 
 // Anchors an ordinary click-and-click 'measure' gesture (see
 // `previewClickHandler.ts`'s `handleAnchorClick`) by clicking a bar line, so
@@ -240,7 +111,7 @@ When(
     // `<g data-tag="section-label" data-section-label="…">` group) and are
     // clickable there via the same onMouseDown -> elementFromPoint lookup
     // that backs the button toolbar. Cover that path separately, since it
-    // goes through a different DOM element than `button.section-jump-btn`.
+    // goes through a different DOM element than the Sections picker.
     const svgLabel = page
       .locator(`.preview-pages g${tagSelector('section-label', { label })}`)
       .first()
@@ -273,24 +144,6 @@ Then(
     await expect
       .poll(() => getEditorSelection(page), { timeout: 3_000 })
       .toEqual({ startLineNumber: startLine, endLineNumber: endLine })
-  },
-)
-
-// While a drag is in progress, every section button between the drag start
-// and the currently-hovered button should get the `--dragging` highlight
-// class (dragHighlightedLabels). The class doubles as the "active
-// selection" indicator (activeHighlightedLabels), so it stays applied after
-// mouseup too — the completed drag leaves the merged A-B range selected,
-// it doesn't merely mark an in-progress drag.
-Then(
-  'the section jump buttons labeled {string} and {string} are both highlighted as dragging',
-  async ({ page }, labelA: string, labelB: string) => {
-    await expect(sectionButton(page, labelA)).toHaveClass(
-      /section-jump-btn--dragging/,
-    )
-    await expect(sectionButton(page, labelB)).toHaveClass(
-      /section-jump-btn--dragging/,
-    )
   },
 )
 

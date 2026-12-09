@@ -1,5 +1,9 @@
 import { expect } from '@playwright/test'
 import { previewTarget } from '../../previewTargets'
+import {
+  pickScoreNavigationLabel,
+  scoreNavigationTrigger,
+} from '../../scoreNavigationHelpers'
 import { Given, Then, When } from './fixtures'
 
 /**
@@ -58,7 +62,7 @@ Given(
     }, source)
 
     await page.goto('/')
-    await page.waitForSelector('button.section-jump-btn', { timeout: 15_000 })
+    await scoreNavigationTrigger(page).waitFor({ timeout: 15_000 })
 
     await previewTarget(page, 'measure-click-target', {
       index: LAST_MEASURE_INDEX,
@@ -72,7 +76,7 @@ When(
     const previewPages = page.locator('.preview-pages')
     scrollTopBeforeJump = await previewPages.evaluate((el) => el.scrollTop)
 
-    await page.locator('button.section-jump-btn', { hasText: label }).click()
+    await pickScoreNavigationLabel(page, label)
   },
 )
 

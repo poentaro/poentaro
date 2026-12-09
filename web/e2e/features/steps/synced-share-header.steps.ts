@@ -42,8 +42,8 @@ Then(
     const header = page.getByRole('banner')
     const toolbar = page.getByRole('toolbar', { name: 'Preview', exact: true })
     await expect(
-      toolbar.getByRole('toolbar', { name: 'Sequence' }).getByRole('button'),
-    ).toHaveCount(3)
+      toolbar.getByRole('button', { name: /^Sequence(:|$)/ }),
+    ).toBeVisible()
     await expect(
       toolbar.getByRole('button', { name: /^Preset:/ }),
     ).toBeVisible()
@@ -133,4 +133,25 @@ Then('the synced viewer uses the compact sequence picker', async () => {
       .getByRole('menuitem', { name: 'Finale' }),
   ).toBeVisible()
   await viewer().mouse.click(5, 5)
+})
+
+Then('the viewer sees the import copy warning', async () => {
+  const dialog = viewer().getByRole('alertdialog', {
+    name: 'Import a copy of this score?',
+  })
+  await expect(dialog).toHaveAccessibleDescription(
+    /Your copy won’t receive updates from the owner/,
+  )
+  await expect(
+    dialog.getByRole('button', { name: 'Keep viewing' }),
+  ).toBeFocused()
+})
+
+Then('the viewer is still viewing the synced score', async () => {
+  const page = viewer()
+  await expect(page.getByRole('alertdialog')).toHaveCount(0)
+  await expect(page).toHaveURL(state.syncedShareLink ?? '')
+  await expect(
+    page.getByRole('banner').getByRole('button', { name: 'Import a copy' }),
+  ).toBeFocused()
 })

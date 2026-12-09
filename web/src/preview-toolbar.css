@@ -209,11 +209,22 @@
   padding-inline: 0.25rem;
 }
 
+/* Compact: every control stays on the toolbar as a square icon. When the
+ * row runs out of room the squares shrink, down to a 24px tap target,
+ * instead of folding into a menu. */
+.preview-toolbar[data-compact] > div {
+  flex: 0 1 auto;
+  min-width: 0;
+}
+
 .preview-toolbar:where([data-compact]) .preview-export-btn {
   justify-content: center;
   gap: 0.125rem;
-  width: 2.125rem;
-  height: 2.25rem;
+  flex: 0 1 2.25rem;
+  width: auto;
+  min-width: 1.5rem;
+  height: auto;
+  aspect-ratio: 1;
   padding: 0;
 }
 
@@ -223,22 +234,8 @@
   display: none;
 }
 
-.preview-toolbar[data-compact] .play-menu-trigger .export-menu-caret {
-  display: block;
-  width: 0.625rem;
-}
-
 .preview-toolbar[data-compact] .preview-toolbar-mobile-icon {
   display: block;
-}
-.workspace-toolbar-sections {
-  display: flex;
-  align-items: center;
-  gap: 0.25rem;
-  min-width: 0;
-  overflow-x: auto;
-  user-select: none;
-  touch-action: none;
 }
 
 .workspace-toolbar {
@@ -258,22 +255,18 @@
 }
 
 .preview-score-controls:empty,
-.preview-toolbar:not([data-compact]) .score-navigation-trigger,
-.preview-toolbar[data-compact] .workspace-toolbar-sections,
 .preview-toolbar[data-compact] .preview-score-controls > button > span {
   display: none;
 }
 
-.preview-view-overflow {
-  display: none;
+.score-navigation-position {
+  color: var(--muted);
+  font-weight: 400;
 }
 
-@container (max-width: 390px) {
-  .preview-view-controls > :not(.preview-view-overflow) {
-    display: none;
-  }
-
-  .preview-view-overflow {
-    display: inline-flex;
-  }
+.preview-fullscreen-btn--on,
+.preview-fullscreen-btn--on:not(:disabled):hover {
+  background: #2f6fe4;
+  border-color: #2f6fe4;
+  color: #fff;
 }

@@ -1,4 +1,4 @@
-import { ChevronDownIcon, MixerHorizontalIcon } from '@radix-ui/react-icons'
+import { ChevronDownIcon } from '@radix-ui/react-icons'
 import { ListStart, ListVideo } from 'lucide-react'
 import { useLayoutEffect, useRef } from 'react'
 import { MOBILE_BREAKPOINT_QUERY, useMediaQuery } from '../hooks/useMediaQuery'
@@ -7,14 +7,14 @@ import {
   shortcutLabel,
 } from '../utils/shortcutLabels'
 import type { AppWorkspaceProps } from './AppWorkspace.types'
-import { PauseIcon, PlayIcon } from './icons/PlaybackIcons'
+import { PauseIcon } from './icons/PlaybackIcons'
 import { MetronomeToggleButton } from './MetronomeToggleButton'
-import { NotationItems, NotationToggle } from './NotationToggle'
-import { PageViewItems, PageViewToggle } from './PageViewToggle'
+import { NotationToggle } from './NotationToggle'
+import { PageViewToggle } from './PageViewToggle'
 import { PlayMeasureButton } from './PlayMeasureButton'
 import { PreviewFullscreenButton } from './PreviewFullscreenButton'
 import { ResponsiveMenu } from './ResponsiveMenu'
-import { ScoreOrderItems, ScoreOrderToggle } from './ScoreOrderToggle'
+import { ScoreOrderToggle } from './ScoreOrderToggle'
 import { TooltipButton } from './ToolbarTooltip'
 
 type PreviewToolbarProps = Pick<
@@ -157,7 +157,7 @@ export function PreviewToolbar({
                   {measureAudioGenerating ? (
                     <span className="play-measure-spinner" aria-hidden="true" />
                   ) : (
-                    <PlayIcon className="play-btn-icon" aria-hidden="true" />
+                    <ListVideo className="play-btn-icon" aria-hidden="true" />
                   )}
                   <span className="preview-toolbar-label">Play</span>
                   <ChevronDownIcon
@@ -209,52 +209,6 @@ export function PreviewToolbar({
           fullscreen={fullscreen}
           onToggle={() => setFullscreen(!fullscreen)}
         />
-        <ResponsiveMenu.Root>
-          <ResponsiveMenu.Trigger asChild>
-            <TooltipButton
-              type="button"
-              className="preview-export-btn preview-view-overflow"
-              aria-label="View"
-              tooltip="View"
-            >
-              <MixerHorizontalIcon aria-hidden="true" />
-            </TooltipButton>
-          </ResponsiveMenu.Trigger>
-          <ResponsiveMenu.Content
-            className="export-menu-list"
-            align="end"
-            sideOffset={4}
-            title="View"
-          >
-            <ResponsiveMenu.Label className="export-menu-section-title">
-              Page view
-            </ResponsiveMenu.Label>
-            <PageViewItems
-              view={previewLayout.view}
-              onChange={previewLayout.setView}
-              disabled={fullscreen}
-            />
-            <ResponsiveMenu.Label className="export-menu-section-title">
-              Notation
-            </ResponsiveMenu.Label>
-            <NotationItems
-              notation={staffNotation.notation}
-              onChange={staffNotation.setNotation}
-            />
-            <ResponsiveMenu.Label className="export-menu-section-title">
-              Score order
-            </ResponsiveMenu.Label>
-            <ScoreOrderItems layout={previewLayout} />
-            <ResponsiveMenu.Item
-              className="export-menu-item"
-              onSelect={() => setFullscreen(!fullscreen)}
-            >
-              {fullscreen
-                ? 'Exit fullscreen preview'
-                : 'Enter fullscreen preview'}
-            </ResponsiveMenu.Item>
-          </ResponsiveMenu.Content>
-        </ResponsiveMenu.Root>
       </div>
     </div>
   )
