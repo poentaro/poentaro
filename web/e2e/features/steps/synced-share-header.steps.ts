@@ -63,7 +63,6 @@ When('the synced viewer switches to a 390px viewport', async () => {
 Then('the synced viewer header and toolbar each fit on one row', async () => {
   const page = viewer()
   const header = page.getByRole('banner')
-  await expect(header.getByRole('img', { name: 'Synced score' })).toBeVisible()
   await expect(
     header.getByText(/A concert score with a long filename/),
   ).toBeVisible()
@@ -86,6 +85,9 @@ When('the synced viewer narrows to an 820px desktop viewport', async () => {
 })
 
 Then('the synced viewer uses the compact sequence picker', async () => {
+  await expect(
+    viewer().getByRole('banner').getByRole('img', { name: 'Synced score' }),
+  ).toBeVisible()
   const toolbar = viewer().getByRole('toolbar', {
     name: 'Preview',
     exact: true,
