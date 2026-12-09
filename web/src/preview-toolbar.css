@@ -5,7 +5,6 @@
 
 .preview-toolbar {
   display: flex;
-  flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
   gap: 0.375rem 0.75rem;
@@ -18,7 +17,7 @@
 .preview-playback-controls,
 .preview-view-controls {
   display: flex;
-  flex-wrap: wrap;
+  flex: none;
   align-items: center;
   gap: 0.375rem;
 }
@@ -205,33 +204,29 @@
   display: none;
 }
 
-@media (max-width: 768px) {
-  .preview-toolbar,
-  .preview-playback-controls,
-  .preview-view-controls {
-    flex-wrap: nowrap;
-    gap: 0.25rem;
-  }
+.preview-toolbar[data-compact],
+.preview-toolbar[data-compact] > div {
+  gap: 0.25rem;
+}
 
-  .preview-toolbar {
-    padding-inline: 0.25rem;
-  }
+.preview-toolbar[data-compact] {
+  padding-inline: 0.25rem;
+}
 
-  .preview-toolbar .preview-export-btn {
-    justify-content: center;
-    gap: 0.125rem;
-    width: 2.125rem;
-    height: 2.25rem;
-    padding: 0;
-  }
+.preview-toolbar:where([data-compact]) .preview-export-btn {
+  justify-content: center;
+  gap: 0.125rem;
+  width: 2.125rem;
+  height: 2.25rem;
+  padding: 0;
+}
 
-  .preview-toolbar .preview-toolbar-label,
-  .preview-toolbar .preview-toolbar-desktop-icon,
-  .preview-toolbar .export-menu-caret {
-    display: none;
-  }
+.preview-toolbar[data-compact] .preview-toolbar-label,
+.preview-toolbar[data-compact] .preview-toolbar-desktop-icon,
+.preview-toolbar[data-compact] .export-menu-caret {
+  display: none;
+}
 
-  .preview-toolbar .preview-toolbar-mobile-icon {
-    display: block;
-  }
+.preview-toolbar[data-compact] .preview-toolbar-mobile-icon {
+  display: block;
 }

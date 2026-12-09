@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, type Page, test } from '@playwright/test'
 import { Given, Then, When } from './fixtures'
 
 /**
@@ -181,5 +181,19 @@ Then(
         .getByTestId('play-from-current-measure-button')
         .getByText('Sequence', { exact: true }),
     ).toBeVisible()
+  },
+)
+
+async function setWideDesktopViewport({ page }: { page: Page }) {
+  await page.setViewportSize({ width: 1800, height: 900 })
+}
+
+Given('a wide desktop viewport for preview playback', setWideDesktopViewport)
+When('I restore the wide desktop viewport', setWideDesktopViewport)
+
+When(
+  'I resize the desktop window to narrow the preview pane',
+  async ({ page }) => {
+    await page.setViewportSize({ width: 1355, height: 900 })
   },
 )
