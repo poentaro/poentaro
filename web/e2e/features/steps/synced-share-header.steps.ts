@@ -45,7 +45,7 @@ Then(
     ).toHaveCount(3)
     await expect(header.getByRole('button', { name: /^Preset:/ })).toBeVisible()
     await expect(header.getByRole('button', { name: 'Parts' })).toBeVisible()
-    for (const name of ['Import to my scores', 'Discard']) {
+    for (const name of ['Import a copy', 'Discard']) {
       await expect(
         header.getByRole('button', { name, exact: true }),
       ).toBeInViewport({ ratio: 1 })
@@ -72,12 +72,7 @@ Then(
     await expect(scoreControls.getByRole('button')).toHaveCount(3)
     const scoreBounds = await scoreControls.boundingBox()
     if (!scoreBounds) throw new Error('Score controls did not render')
-    for (const name of [
-      'Import to my scores',
-      'Discard',
-      'Export',
-      'Sign in',
-    ]) {
+    for (const name of ['Import a copy', 'Discard', 'Export', 'Sign in']) {
       const button = header.getByRole('button', { name, exact: true })
       await expect(button).toBeInViewport({ ratio: 1 })
       const bounds = await button.boundingBox()
@@ -109,9 +104,29 @@ Then(
     })
     await expect(sequence).toBeVisible()
     await sequence.click()
-    await expect(
-      viewer().getByRole('menu').getByRole('menuitem', { name: 'Finale' }),
-    ).toBeVisible()
-    await viewer().keyboard.press('Escape')
+    const menu = viewer().getByRole('menu')
+    await menu.getByRole('menuitem', { name: 'Finale' }).click()
+    await expect(menu).toHaveCount(0)
   },
 )
+
+Then('the viewer sees the import copy warning', async () => {
+  const dialog = viewer().getByRole('alertdialog', {
+    name: 'Import a copy of this score?',
+  })
+  await expect(dialog).toHaveAccessibleDescription(
+    /Your copy won’t receive updates from the owner/,
+  )
+  await expect(
+    dialog.getByRole('button', { name: 'Keep viewing' }),
+  ).toBeFocused()
+})
+
+Then('the viewer is still viewing the synced score', async () => {
+  const page = viewer()
+  await expect(page.getByRole('alertdialog')).toHaveCount(0)
+  await expect(page).toHaveURL(state.syncedShareLink ?? '')
+  await expect(
+    page.getByRole('banner').getByRole('button', { name: 'Import a copy' }),
+  ).toBeFocused()
+})
