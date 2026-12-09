@@ -74,3 +74,7 @@
 .toolbar-tooltip-disabled-trigger > button {
   pointer-events: none;
 }
+
+[data-radix-popper-content-wrapper]:has(> .editor-toolbar-tooltip-content) {
+  pointer-events: none;
+}
