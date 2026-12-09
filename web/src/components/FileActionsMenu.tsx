@@ -75,6 +75,7 @@ export function FileActionsMenu({
                 ? 'preview-export-btn'
                 : 'folder-row-menu-trigger file-row-menu-trigger'
             }
+            title={rowName === undefined ? 'File actions' : undefined}
             aria-label={
               rowName === undefined
                 ? 'File actions'

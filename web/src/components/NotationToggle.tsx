@@ -42,13 +42,15 @@ function OptionLabel({ icon, label }: { icon: ReactNode; label: string }) {
  * opens it as a full-screen drawer on mobile. */
 export function NotationToggle({ notation, onChange }: NotationToggleProps) {
   const current = OPTIONS.find((option) => option.value === notation)
+  const triggerLabel = `Notation: ${current?.label ?? notation}`
   return (
     <ResponsiveMenu.Root>
       <ResponsiveMenu.Trigger asChild>
         <button
           type="button"
           className="preview-export-btn notation-toggle-trigger"
-          aria-label={`Notation: ${current?.label ?? notation}`}
+          aria-label={triggerLabel}
+          title={triggerLabel}
           data-testid="notation-toggle"
         >
           {current && <OptionLabel icon={current.icon} label={current.label} />}

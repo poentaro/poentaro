@@ -27,6 +27,7 @@ export function PresetMenu({
   nameError,
 }: PresetMenuProps) {
   const [naming, setNaming] = useState(false)
+  const triggerLabel = `Preset: ${presetInForce ?? DEFAULT_LABEL}`
   const entries: Array<string | null> = [
     null,
     ...presets.map((preset) => preset.name),
@@ -38,7 +39,8 @@ export function PresetMenu({
           <button
             type="button"
             className="preview-export-btn score-preset-trigger"
-            aria-label={`Preset: ${presetInForce ?? DEFAULT_LABEL}`}
+            aria-label={triggerLabel}
+            title={triggerLabel}
             data-testid="preset-menu"
           >
             <Bookmark size={16} aria-hidden="true" />

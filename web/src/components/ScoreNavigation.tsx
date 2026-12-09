@@ -27,13 +27,15 @@ export function ScoreNavigation<Key extends string | number>({
 
   const selected = entries.find((entry) => highlighted.has(entry.key))
   const label = selected?.label ?? kind
+  const triggerLabel = selected ? `${kind}: ${label}` : kind
   const menu = (
     <ResponsiveMenu.Root>
       <ResponsiveMenu.Trigger asChild>
         <button
           type="button"
           className="preview-export-btn score-navigation-trigger"
-          aria-label={selected ? `${kind}: ${label}` : kind}
+          aria-label={triggerLabel}
+          title={triggerLabel}
         >
           <ListOrdered size={16} aria-hidden="true" />
           <span>{label}</span>

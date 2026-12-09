@@ -20,6 +20,7 @@ export function ShareBannerActions({
           type="button"
           className="shared-preview-import-btn"
           aria-label={importLabel}
+          title={importLabel}
           disabled={importDisabled}
           onClick={onImport}
         >
@@ -31,6 +32,7 @@ export function ShareBannerActions({
         type="button"
         className="shared-preview-discard-btn"
         aria-label="Discard"
+        title="Discard"
         onClick={onDiscard}
       >
         <span className="shared-preview-desktop-label">Discard</span>

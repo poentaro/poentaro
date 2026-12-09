@@ -27,13 +27,15 @@ export function ScoreOrderToggle({
 }: {
   layout: Pick<PreviewLayout, 'scoreOrder' | 'setScoreOrder'>
 }) {
+  const triggerLabel = `Score order: ${ORDERS[scoreOrder].label}`
   return (
     <ResponsiveMenu.Root>
       <ResponsiveMenu.Trigger asChild>
         <button
           type="button"
           className="preview-export-btn notation-toggle-trigger"
-          aria-label={`Score order: ${ORDERS[scoreOrder].label}`}
+          aria-label={triggerLabel}
+          title={triggerLabel}
         >
           <ScoreOrderLabel {...ORDERS[scoreOrder]} />
           <ChevronDownIcon className="export-menu-caret" aria-hidden="true" />

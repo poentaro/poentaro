@@ -82,7 +82,8 @@
   border-right-color: #1a1a1a;
 }
 
-.play-measure-wrapper:hover .play-measure-tooltip {
+.play-measure-wrapper:hover .play-measure-tooltip,
+.play-measure-wrapper:has(button:focus-visible) .play-measure-tooltip {
   opacity: 1;
   transform: translateY(-50%) translateX(0);
   pointer-events: none;
@@ -138,7 +139,7 @@
   }
 }
 
-@media (max-width: 768px) {
+@media (hover: none) {
   .play-measure-tooltip {
     display: none;
   }

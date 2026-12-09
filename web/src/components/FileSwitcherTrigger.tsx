@@ -24,6 +24,10 @@ export const FileSwitcherTrigger = forwardRef<
       ref={ref}
       type="button"
       className="preview-export-btn file-switcher-trigger"
+      title={[
+        ...activeLabel.folderNames,
+        displayFileName(activeLabel.fileName),
+      ].join(' / ')}
     >
       <FileIcon className="file-switcher-compact-icon" aria-hidden="true" />
       <span className="file-switcher-trigger-label">

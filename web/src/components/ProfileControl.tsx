@@ -73,6 +73,7 @@ export function ProfileControl({
         type="button"
         className="preview-export-btn"
         aria-label="Sign in"
+        title="Sign in"
         data-testid="account-chip-sign-in"
         onClick={onSignIn}
       >
@@ -89,6 +90,7 @@ export function ProfileControl({
           type="button"
           className="account-chip"
           aria-label={accountEmail ?? 'Account'}
+          title={accountEmail ?? 'Account'}
           data-testid="account-chip"
         >
           <PersonIcon aria-hidden="true" />

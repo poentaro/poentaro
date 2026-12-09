@@ -31,6 +31,7 @@ export function SharedFolderSwitcher({
               type="button"
               className="preview-export-btn file-switcher-trigger"
               aria-label={filename}
+              title={filename}
             >
               <FileIcon
                 className="shared-preview-mobile-label"

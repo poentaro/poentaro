@@ -40,6 +40,7 @@ export function ExportMenuButton({
             type="button"
             className="preview-export-btn"
             aria-label={label}
+            title={label}
             disabled={disabled}
           >
             {icon}
