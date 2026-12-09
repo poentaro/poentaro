@@ -304,3 +304,20 @@ Then(
     }
   },
 )
+
+Then(
+  'the preview section label {string} is selected',
+  async ({ page }, label: string) => {
+    await page.mouse.move(0, 0)
+    const selected = page
+      .locator(`.preview-pages g${tagSelector('section-label', { label })}`)
+      .first()
+    await expect(selected).toHaveAttribute('data-section-selected', '')
+    const other = page
+      .locator(
+        `.preview-pages g${tagSelector('section-label', { label: 'A' })}`,
+      )
+      .first()
+    await expect(other).not.toHaveAttribute('data-section-selected')
+  },
+)
