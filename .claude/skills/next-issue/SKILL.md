@@ -1,6 +1,6 @@
 ---
 name: next-issue
-description: Work on the next open GitHub issue that no agent has taken yet — claim it with a comment, implement it in a worktree, and open a PR whose description has annotated before/after screenshots, then hand over a local server with production data and a fixture that demonstrates the change, and respond to PR comments until it is merged. Use when asked to "work on the next issue" or when the user approves its PR for CI follow-through and merge.
+description: Work on the next open GitHub issue that no agent has taken yet — claim it with a comment, implement it in a worktree, and open a PR whose description has annotated desktop and mobile before/after screenshots for UI changes, then hand over a local server with production data and a fixture that demonstrates the change, and respond to PR comments until it is merged. Use when asked to "work on the next issue" or when the user approves its PR for CI follow-through and merge.
 ---
 
 # Next issue
@@ -9,8 +9,11 @@ description: Work on the next open GitHub issue that no agent has taken yet — 
    (no "taken" comment, no open PR for it).
 2. Leave a comment on the issue saying it's taken.
 3. Implement it in a git worktree, then open a PR from that worktree.
-4. The PR description must contain annotated before/after screenshots
-   (the changed area marked, e.g. with a red box).
+4. For UI changes, include two annotated before/after screenshot pairs in the
+   PR description, one captured at a desktop viewport and one at a mobile
+   viewport. Label each view and each before/after image. Use the same viewport
+   and comparable app state within each pair, and mark the changed area
+   (e.g. with a red box).
 5. Hand over the local test setup using the steps below.
 6. Wait for PR events using the steps below. The user follows many agent
    sessions at once, so the PR is where they talk to this one.

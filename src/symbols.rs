@@ -83,7 +83,12 @@ fn collect_abbreviation_symbols(document: &ParsedDocument, abbreviations: &mut V
         );
     }
 
-    for reference in &document.abbreviation_references {
+    for reference in document.abbreviation_references.iter().chain(
+        document
+            .presets
+            .iter()
+            .flat_map(|preset| &preset.abbreviation_references),
+    ) {
         push_occurrence(
             abbreviations,
             SymbolKind::Abbreviation,

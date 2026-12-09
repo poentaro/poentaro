@@ -111,7 +111,7 @@ Feature: Viewing and importing a shared folder
     And I start sync in the share dialog
     Then the share dialog shows a synced link
     When a viewer opens the synced link of the share dialog
-    And the viewer imports the folder
+    And the viewer imports a copy of the synced folder
     Then the viewer's page URL has no synced share param
     And the viewer sees no shared folder banner
 
@@ -123,7 +123,7 @@ Feature: Viewing and importing a shared folder
     And I start sync in the share dialog
     Then the share dialog shows a synced link
     When a viewer who already has the local folder "ViewSix" opens the synced link of the share dialog
-    And the viewer imports the folder
+    And the viewer imports a copy of the synced folder
     Then the viewer's page URL has no synced share param
     And the viewer's folder list has the folder "ViewSix 2"
 
@@ -135,7 +135,7 @@ Feature: Viewing and importing a shared folder
     And I start sync in the share dialog
     Then the share dialog shows a synced link
     When a cloud viewer opens the synced link of the share dialog
-    And the viewer imports the folder
+    And the viewer imports a copy of the synced folder
     Then the cloud account holds the file "ViewSeven 2/song.poentaro"
 
   Scenario: A cloud viewer can import the folder only once their own files have loaded
@@ -148,7 +148,7 @@ Feature: Viewing and importing a shared folder
     When a cloud viewer whose files are still loading opens the synced link of the share dialog
     Then the viewer cannot import the folder yet
     When the viewer's files finish loading
-    And the viewer imports the folder
+    And the viewer imports a copy of the synced folder
     Then the cloud account holds the file "ViewTen 2/song.poentaro"
 
   Scenario: A static folder link opens read-only and can be discarded

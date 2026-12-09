@@ -1,4 +1,5 @@
 import { useCallback, useMemo } from 'react'
+import * as R from 'remeda'
 import type { PresetMenuProps } from '../components/PresetMenu'
 import {
   type Notation,
@@ -19,13 +20,15 @@ interface PresetMenuInputs {
   handlePartToggle: (abbreviation: string, enabled: boolean) => void
   handleSoloToggle: (abbreviation: string, soloed: boolean) => void
   handleSourceChange: (value: string) => void
+  handlePartPresetChange: (value: string) => void
+  hasLocalPartPreset: boolean
+  setDisabledParts: (parts: Set<string>) => void
+  setSoloedParts: (parts: Set<string>) => void
 }
 
-/** The preset menu's props, and the part pill handlers: under a preset in a
- * file you can edit, a pill rewrites the preset's `visible_parts` and its
- * solo button the preset's `soloed_parts`; on Default or in a read-only
- * file they only change this browser's toggles. The notation menu works
- * the same way on the preset's `notation` line. */
+/** Part controls use browser toggles in Default and edit the active preset
+ * in editable files. In read-only files, bulk actions create a local preset
+ * copy that subsequent part controls can edit for the current session. */
 export function usePresetMenu({
   source,
   readOnly,
@@ -37,27 +40,35 @@ export function usePresetMenu({
   handlePartToggle,
   handleSoloToggle,
   handleSourceChange,
+  handlePartPresetChange,
+  hasLocalPartPreset,
+  setDisabledParts,
+  setSoloedParts,
 }: PresetMenuInputs) {
   const presets = useMemo<PresetSummary[]>(
     () => (wasmReady ? poentaroWasm().listPresets(source) : []),
     [wasmReady, source],
   )
   const presetInForce = visibility.presetName ?? null
+  const abbreviations = useMemo(
+    () => parts.map(R.prop('abbreviation')),
+    [parts],
+  )
 
   const handlePartPillToggle = useCallback(
     (abbreviation: string, enabled: boolean) => {
-      if (presetInForce == null || readOnly) {
+      if (presetInForce == null || (readOnly && !hasLocalPartPreset)) {
         handlePartToggle(abbreviation, enabled)
         return
       }
       // A part hidden in this browser before the preset was chosen stays
       // off until shown again, so showing it also clears that.
       if (enabled) handlePartToggle(abbreviation, true)
-      handleSourceChange(
+      handlePartPresetChange(
         poentaroWasm().setPresetPartShown(
           source,
           presetInForce,
-          parts.map((part) => part.abbreviation),
+          abbreviations,
           { abbreviation, shown: enabled },
         ),
       )
@@ -66,9 +77,10 @@ export function usePresetMenu({
       presetInForce,
       readOnly,
       source,
-      parts,
+      abbreviations,
       handlePartToggle,
-      handleSourceChange,
+      handlePartPresetChange,
+      hasLocalPartPreset,
     ],
   )
 
@@ -91,18 +103,18 @@ export function usePresetMenu({
 
   const handleSoloPillToggle = useCallback(
     (abbreviation: string, soloed: boolean) => {
-      if (presetInForce == null || readOnly) {
+      if (presetInForce == null || (readOnly && !hasLocalPartPreset)) {
         handleSoloToggle(abbreviation, soloed)
         return
       }
       // A part soloed in this browser before the preset was chosen stays
       // soloed until unsoloed again, so unsoloing it also clears that.
       if (!soloed) handleSoloToggle(abbreviation, false)
-      handleSourceChange(
+      handlePartPresetChange(
         poentaroWasm().setPresetPartSoloed(
           source,
           presetInForce,
-          parts.map((part) => part.abbreviation),
+          abbreviations,
           { abbreviation, soloed },
         ),
       )
@@ -111,11 +123,40 @@ export function usePresetMenu({
       presetInForce,
       readOnly,
       source,
-      parts,
+      abbreviations,
       handleSoloToggle,
-      handleSourceChange,
+      handlePartPresetChange,
+      hasLocalPartPreset,
     ],
   )
+
+  function handleAllPartsToggle(shown: boolean) {
+    if (presetInForce == null || shown) {
+      setDisabledParts(new Set(shown ? [] : abbreviations))
+    }
+    if (presetInForce != null) {
+      handlePartPresetChange(
+        poentaroWasm().updatePresetField(source, presetInForce, {
+          tag: 'visible-parts',
+          val: shown ? abbreviations : [],
+        }),
+      )
+    }
+  }
+
+  function handleAllSoloToggle(soloed: boolean) {
+    if (presetInForce == null || !soloed) {
+      setSoloedParts(new Set(soloed ? abbreviations : []))
+    }
+    if (presetInForce != null) {
+      handlePartPresetChange(
+        poentaroWasm().updatePresetField(source, presetInForce, {
+          tag: 'soloed-parts',
+          val: soloed ? abbreviations : [],
+        }),
+      )
+    }
+  }
 
   const { setNotation } = staffNotation
   const handleNotationChange = useCallback(
@@ -162,6 +203,8 @@ export function usePresetMenu({
     handlePartPillToggle,
     handlePartSelectOnly,
     handleSoloPillToggle,
+    handleAllPartsToggle,
+    handleAllSoloToggle,
     presetMenuProps,
     staffNotation: { ...staffNotation, setNotation: handleNotationChange },
   }

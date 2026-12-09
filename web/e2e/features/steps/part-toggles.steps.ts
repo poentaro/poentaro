@@ -242,3 +242,27 @@ Then(
     )
   },
 )
+
+Then(
+  'all bulk part controls update the individual controls',
+  async ({ page }) => {
+    await withPartsMenu(page, async () => {
+      for (const [action, setting, checked] of [
+        ['Hide all', 'Show', false],
+        ['Show all', 'Show', true],
+        ['Solo all', 'Solo', true],
+        ['Unsolo all', 'Solo', false],
+      ] as const) {
+        const item = page.getByRole('menuitem', { name: action, exact: true })
+        await item.hover()
+        await expect(page.getByRole('tooltip', { name: action })).toBeVisible()
+        await item.press('Enter')
+        for (const abbreviation of ['M', 'Mv1', 'C']) {
+          await expect(
+            partSetting(page, setting, abbreviation),
+          ).toHaveAttribute('aria-checked', String(checked))
+        }
+      }
+    })
+  },
+)

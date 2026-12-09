@@ -63,10 +63,8 @@ export default function App() {
     wasm,
     soundfontReady,
     pdfFontsReady,
-    hiddenParts,
-    soloedParts,
     partToggles,
-    partPickerActions,
+    partTogglesMenuProps,
     presetMenuProps,
     parts,
     partDeclarations,
@@ -182,12 +180,7 @@ export default function App() {
               <ScoreNavigation kind="Sections" {...sectionJumpToolbarProps} />
             )}
             <PresetMenu {...presetMenuProps} />
-            <PartToggles
-              parts={parts}
-              hiddenParts={new Set(hiddenParts)}
-              soloedParts={new Set(soloedParts)}
-              {...partPickerActions}
-            />
+            <PartToggles {...partTogglesMenuProps} />
           </>
         }
         audioAvailable={audioAvailable}

@@ -52,6 +52,8 @@ pub struct ParsedPreset {
     /// The parts soloed, in the order written: once any is, only soloed
     /// parts show and sound. Unknown abbreviations are already dropped.
     pub soloed_parts: Vec<AbbreviationReference>,
+    /// Every written part reference, including repeated entries.
+    pub abbreviation_references: Vec<AbbreviationReference>,
     pub notation: Option<Notation>,
 }
 
