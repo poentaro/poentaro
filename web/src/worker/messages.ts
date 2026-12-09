@@ -156,8 +156,7 @@ export type WorkerRequest =
        * measure range. Omit both when the range isn't a `sequence`
        * selection (e.g. "play current measure").
        */
-      sequenceEntryStartIndex?: number
-      sequenceEntryEndIndex?: number
+      sequenceEntries?: SequenceEntryRange[]
       enabledTracks?: string[]
       /** Whether a click sounds on every beat of the generated clip. */
       clicks: PlaybackClicks
@@ -196,7 +195,7 @@ export type WorkerRequest =
        * highlight several disjoint measures at once (e.g. "C" and a later
        * repeat of "A", but not "B" in between). */
       ranges: MeasureRangeIn[]
-      sequenceEntries?: SequenceEntryRange
+      sequenceEntries?: SequenceEntryRange[]
       visibility: ResolvedPartVisibility
       notation: Notation
       pageLayout: PageLayout

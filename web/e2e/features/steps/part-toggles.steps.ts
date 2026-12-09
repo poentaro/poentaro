@@ -175,12 +175,13 @@ Then(
   'the Parts menu lists the {string} part',
   async ({ page }, partName: string) => {
     await withPartsMenu(page, async () => {
-      const row = page.locator('.part-toggle-row').filter({
-        has: page.getByText(partName, { exact: true }),
-      })
-      await expect(row).toContainText(
-        lookup(PART_ABBREVIATIONS, partName, 'part name'),
-      )
+      const abbreviation = lookup(PART_ABBREVIATIONS, partName, 'part name')
+      await expect(
+        page.getByRole('menuitem', {
+          name: `${partName} (${abbreviation})`,
+          exact: true,
+        }),
+      ).toBeVisible()
     })
   },
 )

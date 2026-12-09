@@ -170,7 +170,7 @@ export function applyStaffMeasureHighlights(
   container: HTMLElement,
   measures: StaffMeasure[],
   ranges: MeasureRange[],
-  sequenceEntries?: SequenceEntryRange,
+  sequenceEntries?: SequenceEntryRange[],
 ): void {
   const elements = staffMeasureElements(container, measures)
   const indexOf = (measure: StaffMeasureElement) =>
@@ -182,7 +182,7 @@ export function applyStaffMeasureHighlights(
   const selected = new Set(
     poentaroWasm().highlightedStaffMeasures(
       Uint32Array.from(indices),
-      sequenceEntries ? [sequenceEntries] : ranges,
+      sequenceEntries ?? ranges,
     ),
   )
   paintStaffMeasures(container, elements, (measure) => {

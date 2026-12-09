@@ -28,7 +28,7 @@ fn sung(enabled: &[&str], visible: Option<&[&str]>) -> Result<Vec<Sung>, Irrecov
             range: 0..=0,
             extend_to_last_occurrence: false,
             respect_sequence: false,
-            sequence_entry_range: None,
+            sequence_entry_ranges: None,
         },
         Some(&enabled),
         visible.as_deref(),

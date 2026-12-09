@@ -94,7 +94,7 @@ pub(crate) fn generate_mp3_for_measure_range_response(
     end_index: usize,
     extend_to_last_occurrence: bool,
     respect_sequence: bool,
-    sequence_entry_range: Option<std::ops::RangeInclusive<usize>>,
+    sequence_entry_ranges: Option<Vec<std::ops::RangeInclusive<usize>>>,
     enabled_tracks: Option<&[String]>,
     trim: Option<wav::TrimWindow>,
     soundfont: Vec<u8>,
@@ -111,7 +111,7 @@ pub(crate) fn generate_mp3_for_measure_range_response(
             range: start_index..=end_index,
             extend_to_last_occurrence,
             respect_sequence,
-            sequence_entry_range,
+            sequence_entry_ranges,
         },
         &MeasureRangeAudioOptions {
             enabled_tracks,

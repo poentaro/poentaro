@@ -90,7 +90,7 @@ impl Guest for Component {
     forward_to_free_functions! {
         generate_mp3(source: String, enabled_tracks: Option<Vec<String>>, soundfont: Vec<u8>, vocals: Vec<f32>) -> GenerateMp3Response;
         singing_plan(source: String, enabled_tracks: Option<Vec<String>>) -> Option<Vec<u8>>;
-        singing_plan_for_measure_range(source: String, start_index: u32, end_index: u32, extend_to_last_occurrence: bool, respect_sequence: bool, sequence_entry_start_index: Option<u32>, sequence_entry_end_index: Option<u32>, enabled_tracks: Option<Vec<String>>, visible_tracks: Option<Vec<String>>) -> Option<Vec<u8>>;
+        singing_plan_for_measure_range(source: String, start_index: u32, end_index: u32, extend_to_last_occurrence: bool, respect_sequence: bool, sequence_entries: Option<Vec<SequenceEntryRange>>, enabled_tracks: Option<Vec<String>>, visible_tracks: Option<Vec<String>>) -> Option<Vec<u8>>;
         split_singing_plans(source: String, preset_name: Option<String>) -> Vec<TrackSingingPlan>;
     }
 
@@ -114,8 +114,7 @@ impl Guest for Component {
         end_index: u32,
         extend_to_last_occurrence: bool,
         respect_sequence: bool,
-        sequence_entry_start_index: Option<u32>,
-        sequence_entry_end_index: Option<u32>,
+        sequence_entries: Option<Vec<SequenceEntryRange>>,
         enabled_tracks: Option<Vec<String>>,
         trim_start_s: Option<f64>,
         trim_end_s: Option<f64>,
@@ -129,8 +128,7 @@ impl Guest for Component {
             end_index,
             extend_to_last_occurrence,
             respect_sequence,
-            sequence_entry_start_index,
-            sequence_entry_end_index,
+            sequence_entries,
             enabled_tracks,
             trim_start_s,
             trim_end_s,
@@ -154,8 +152,7 @@ impl Guest for Component {
         end_index: u32,
         extend_to_last_occurrence: bool,
         respect_sequence: bool,
-        sequence_entry_start_index: Option<u32>,
-        sequence_entry_end_index: Option<u32>,
+        sequence_entries: Option<Vec<SequenceEntryRange>>,
         visible_tracks: Option<Vec<String>>,
         enabled_tracks: Option<Vec<String>>,
     ) -> NoteTimingsResponse {
@@ -165,8 +162,7 @@ impl Guest for Component {
             end_index,
             extend_to_last_occurrence,
             respect_sequence,
-            sequence_entry_start_index,
-            sequence_entry_end_index,
+            sequence_entries,
             visible_tracks,
             enabled_tracks,
         )
@@ -337,7 +333,7 @@ impl Guest for Component {
         part_stream_ranges_to_source(source: String, abbreviation: String, edited_stream: String, ranges: Vec<Span>) -> Vec<Span>;
         source_ranges_to_part_stream(source: String, abbreviation: String, edited_stream: String, ranges: Vec<Span>) -> Vec<Span>;
         render_svg(source: String, visibility: ResolvedPartVisibility, raw_instruments: Vec<InstrumentInfo>, view: RenderView) -> RenderResponse;
-        render_svg_with_highlight_range(source: String, raw_measure_ranges: Vec<MeasureRangeIn>, sequence_entries: Option<SequenceEntryRange>, visibility: ResolvedPartVisibility, raw_instruments: Vec<InstrumentInfo>, view: RenderView) -> RenderResponse;
+        render_svg_with_highlight_range(source: String, raw_measure_ranges: Vec<MeasureRangeIn>, sequence_entries: Option<Vec<SequenceEntryRange>>, visibility: ResolvedPartVisibility, raw_instruments: Vec<InstrumentInfo>, view: RenderView) -> RenderResponse;
         render_split_meis(source: String, base_name: String, preset_name: Option<String>, raw_instruments: Vec<InstrumentInfo>, clef: StaffClef, score_order: ScoreOrder) -> RenderSplitMeisResponse;
         generate_staff_pdf(pages: Vec<String>, source: String, fonts: FontBytesByFamily) -> GeneratePdfResponse;
         generate_split_staff_pdfs(parts: Vec<StaffPdfPart>, fonts: FontBytesByFamily) -> GenerateSplitPdfsResponse;
@@ -346,7 +342,7 @@ impl Guest for Component {
         generate_split_wavs(source: String, base_name: String, preset_name: Option<String>, soundfont: Vec<u8>, vocals: Vec<TrackVocals>) -> GenerateSplitWavsResponse;
         generate_split_mp3s(source: String, base_name: String, preset_name: Option<String>, soundfont: Vec<u8>, vocals: Vec<TrackVocals>) -> GenerateSplitMp3sResponse;
         generate_wav(source: String, enabled_tracks: Option<Vec<String>>, metronome: bool, soundfont: Vec<u8>, vocals: Vec<f32>) -> GenerateWavResponse;
-        generate_wav_for_measure_range(source: String, start_index: u32, end_index: u32, extend_to_last_occurrence: bool, respect_sequence: bool, sequence_entry_start_index: Option<u32>, sequence_entry_end_index: Option<u32>, enabled_tracks: Option<Vec<String>>, clicks: PlaybackClicks, trim_start_s: Option<f64>, trim_end_s: Option<f64>, trim_next_note_start_s: Option<f64>, soundfont: Vec<u8>, vocals: Vec<f32>) -> MeasureRangeWavResponse;
+        generate_wav_for_measure_range(source: String, start_index: u32, end_index: u32, extend_to_last_occurrence: bool, respect_sequence: bool, sequence_entries: Option<Vec<SequenceEntryRange>>, enabled_tracks: Option<Vec<String>>, clicks: PlaybackClicks, trim_start_s: Option<f64>, trim_end_s: Option<f64>, trim_next_note_start_s: Option<f64>, soundfont: Vec<u8>, vocals: Vec<f32>) -> MeasureRangeWavResponse;
         file_store_create_folder(state: FileStoreState, parent: Option<String>, name: String, context: FileOperationContext) -> FileStoreResponse;
         file_store_create_folder_error(state: FileStoreState, parent: Option<String>, name: String, context: FileOperationContext) -> Option<String>;
         file_store_move_targets(state: FileStoreState, excluded_folder: Option<String>) -> Vec<MoveTarget>;

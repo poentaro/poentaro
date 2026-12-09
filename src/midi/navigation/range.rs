@@ -19,47 +19,42 @@ pub fn earliest_playback_position(
         .map(|(pos, _)| pos)
 }
 
-/// Resolves a `start..=end` range of **`sequence` entry indices** (0-based
-/// positions in `score.sequence`, i.e. the order entries are written in
-/// `sequence` — not written measure indices) directly into their playback
-/// position range, by summing each entry's own span length instead of
-/// searching `origins` for the earliest/last occurrence of a written measure
-/// index.
-///
-/// This sidesteps an ambiguity `expand_for_measure_range` can't resolve on
-/// its own: when a label recurs in `sequence` (e.g. `A, B(-x), B`), every
-/// occurrence of `B` shares the same written measure range, so matching by
-/// written index alone always finds the *first* occurrence — the second
-/// `B` (or a `B(-x)`-then-`B` swap) is unreachable that way. Since the
-/// caller already knows which entry it means (e.g. the sequence-jump
-/// toolbar's clicked button index), passing that index directly
-/// picks the exact occurrence, omissions included.
-///
-/// Callers must first check `score.sequence` is `Some` and that
-/// `entry_range` indexes into it (see [`expand_for_measure_range`], the
-/// only caller) — an out-of-range `entry_range` silently produces a
-/// meaningless position rather than an error.
-fn expand_for_sequence_entry_range(
+/// Selects exact sequence occurrences, retaining their written indices and
+/// sequence entry identities for playback cursor highlighting.
+pub(in crate::midi) fn expand_for_sequence_entries(
     score: &Score,
-    entry_range: std::ops::RangeInclusive<usize>,
-) -> (Score, usize, usize) {
-    let (entry_start, entry_end) = (*entry_range.start(), *entry_range.end());
-    let playback = playback_measures(score.sequence.as_deref().unwrap_or_default());
-    let mut position = 0usize;
-    let mut start_pos = 0usize;
-    let mut end_pos = 0usize;
-    for (i, span) in score.sequence.iter().flatten().enumerate() {
-        let len = span.end - span.start + 1;
-        if i == entry_start {
-            start_pos = position;
-        }
-        if i == entry_end {
-            end_pos = position + len - 1;
-        }
-        position += len;
+    entries: &[std::ops::RangeInclusive<usize>],
+) -> Option<(Score, Vec<super::ExpandedMeasureOrigin>, usize, usize)> {
+    let spans = score.sequence.as_deref()?;
+    if entries.is_empty()
+        || entries
+            .iter()
+            .any(|range| range.is_empty() || *range.end() >= spans.len())
+    {
+        return None;
     }
-    let (expanded, _origins) = build_expanded(score, &playback);
-    (expanded, start_pos, end_pos)
+    let mut playback = playback_measures(spans);
+    let selected = |index| entries.iter().any(|range| range.contains(&index));
+    let start = playback
+        .iter()
+        .position(|measure| selected(measure.sequence_entry_index))?;
+    let end = playback
+        .iter()
+        .rposition(|measure| selected(measure.sequence_entry_index))?;
+    let mut position = 0;
+    let mut kept_end = end;
+    // Keep measures before the clip so the range builder can recover its
+    // initial playback context. Remove gaps between checked occurrences.
+    playback.retain(|measure| {
+        let keep = position < start || position > end || selected(measure.sequence_entry_index);
+        position += 1;
+        if !keep {
+            kept_end -= 1;
+        }
+        keep
+    });
+    let (expanded, origins) = build_expanded(score, &playback);
+    Some((expanded, origins, start, kept_end))
 }
 
 /// Maps a `start..=end` written range to a playback position range: maps
@@ -82,9 +77,9 @@ fn expand_for_sequence_entry_range(
 ///   against the literal written score, so e.g. "play current measure"
 ///   always plays the measure exactly as written, regardless of which
 ///   occurrence(s) of it a `sequence` entry might otherwise select.
-/// - `sequence_entry_range`, when `Some`, names the exact `sequence`
+/// - `sequence_entry_ranges`, when `Some`, names the exact `sequence`
 ///   entry/entries to play by their 0-based index into `score.sequence`
-///   (see [`expand_for_sequence_entry_range`]) instead of resolving
+///   (see [`expand_for_sequence_entries`]) instead of resolving
 ///   `start_index`/`end_index` by written-index search — the only way to
 ///   correctly select a specific occurrence of a repeated label. Ignored
 ///   when `score.sequence` is `None`.
@@ -97,7 +92,7 @@ pub fn expand_for_measure_range(
     end_index: usize,
     extend_to_last_occurrence: bool,
     respect_sequence: bool,
-    sequence_entry_range: Option<std::ops::RangeInclusive<usize>>,
+    sequence_entry_ranges: Option<&[std::ops::RangeInclusive<usize>]>,
 ) -> Result<(Score, usize, usize), IrrecoverableError> {
     // Checked ahead of the `start_index > end_index` guard below: an entry
     // range is resolved directly from `score.sequence`, independent of
@@ -106,12 +101,10 @@ pub fn expand_for_measure_range(
     // (e.g. selecting `Y, X` in `X, Y(-b), Y, X`, where `Y`'s written measure
     // comes after `X`'s despite `Y` being selected first).
     if respect_sequence {
-        if let Some(spans) = &score.sequence {
-            if let Some(entry_range) = sequence_entry_range {
-                if *entry_range.start() <= *entry_range.end() && *entry_range.end() < spans.len() {
-                    return Ok(expand_for_sequence_entry_range(score, entry_range));
-                }
-            }
+        if let Some((expanded, _, start, end)) =
+            sequence_entry_ranges.and_then(|entries| expand_for_sequence_entries(score, entries))
+        {
+            return Ok((expanded, start, end));
         }
     }
     if start_index > end_index {

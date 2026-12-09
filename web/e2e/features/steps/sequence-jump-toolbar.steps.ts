@@ -243,3 +243,42 @@ When(
 Then('the sequence trigger shows B', async ({ page }) => {
   await expect(page.getByRole('button', { name: 'Sequence: B' })).toBeVisible()
 })
+
+When('I use the Sequence checkboxes on {word}', async ({ page }, layout) => {
+  if (layout === 'mobile') {
+    await page.setViewportSize({ width: 390, height: 844 })
+  }
+  const trigger = page.getByRole('button', { name: /^Sequence/ })
+  await trigger.click()
+  const firstB = page.getByRole('menuitem', { name: 'B', exact: true }).first()
+  const firstBCheckbox = page
+    .getByRole('menuitemcheckbox', { name: 'Include B' })
+    .first()
+  const lastB = page.getByRole('menuitemcheckbox', { name: 'Include B' }).last()
+  const firstA = page.getByRole('menuitemcheckbox', { name: 'Include A' })
+  await firstA.click()
+  await lastB.click()
+  await expect(firstA).toHaveAttribute('aria-checked', 'true')
+  await firstB.click()
+
+  await trigger.click()
+  await expect(firstA).toHaveAttribute('aria-checked', 'false')
+  await expect(lastB).toHaveAttribute('aria-checked', 'false')
+  await expect(firstBCheckbox).toHaveAttribute('aria-checked', 'true')
+  await firstBCheckbox.click()
+  await firstA.click()
+  await lastB.click()
+  await lastB.click()
+  await expect(lastB).toHaveAttribute('aria-checked', 'false')
+  await lastB.click()
+})
+
+Then(
+  'the Sequence picker keeps only the first and last entries checked',
+  async ({ page }) => {
+    const checkboxes = page.getByRole('menuitemcheckbox', { name: /^Include / })
+    await expect(checkboxes.nth(0)).toHaveAttribute('aria-checked', 'true')
+    await expect(checkboxes.nth(1)).toHaveAttribute('aria-checked', 'false')
+    await expect(checkboxes.nth(2)).toHaveAttribute('aria-checked', 'true')
+  },
+)

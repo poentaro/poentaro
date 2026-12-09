@@ -228,6 +228,7 @@ mod chosen_lines;
 mod range;
 
 use chosen_lines::{play_chosen_lines, playback_measures, PlaybackMeasure};
+pub(super) use range::expand_for_sequence_entries;
 pub use range::{earliest_playback_position, expand_for_measure_range};
 
 #[cfg(test)]
