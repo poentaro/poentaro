@@ -387,12 +387,13 @@ dependencies = [
 
 [[package]]
 name = "chimera"
-version = "0.1.0"
-source = "git+https://github.com/jamesondh/chimera-vocal-synth?rev=eeb0c1940d2d52f5f5effdecf3507fe79157f389#eeb0c1940d2d52f5f5effdecf3507fe79157f389"
+version = "0.2.2"
+source = "git+https://github.com/jamesondh/chimera-vocal-synth?rev=ea1e935c3eda32424215d3104dd6d6cc9c187b93#ea1e935c3eda32424215d3104dd6d6cc9c187b93"
 dependencies = [
  "libm",
  "serde",
  "serde_json",
+ "smallvec",
 ]
 
 [[package]]
