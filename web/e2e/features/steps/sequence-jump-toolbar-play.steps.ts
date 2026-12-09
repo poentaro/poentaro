@@ -53,6 +53,14 @@ When('I select the first sequence toolbar entry', async ({ page }) => {
   await buttons.nth(0).click()
 })
 
+When('I select the first entry in the Sequence drawer', async ({ page }) => {
+  await page.getByRole('button', { name: 'Sequence', exact: true }).click()
+  await page
+    .getByRole('dialog', { name: 'Sequence' })
+    .getByRole('menuitem', { name: 'A', exact: true })
+    .click()
+})
+
 Then(
   'the sequence playback button aria-label says {string}',
   async ({ page }, label: string) => {
@@ -158,3 +166,20 @@ Then('the metronome is enabled in the preview toolbar', async ({ page }) => {
       .getByTestId('metronome-toggle'),
   ).toHaveAttribute('aria-pressed', 'true')
 })
+
+Then(
+  'Selection and Sequence have visible playback labels',
+  async ({ page }) => {
+    const toolbar = page.getByRole('toolbar', { name: 'Preview' })
+    await expect(
+      toolbar
+        .getByTestId('play-measure-button')
+        .getByText('Selection', { exact: true }),
+    ).toBeVisible()
+    await expect(
+      toolbar
+        .getByTestId('play-from-current-measure-button')
+        .getByText('Sequence', { exact: true }),
+    ).toBeVisible()
+  },
+)

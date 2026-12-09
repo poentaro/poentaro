@@ -62,6 +62,7 @@ export function PlayFromCurrentMeasureButton({
           aria-label="Pause playback"
         >
           <PauseIcon className="play-btn-icon" />
+          <span className="preview-toolbar-label">Sequence</span>
         </button>
         <Tooltip shortcutLabel={shortcutLabel} text="Pause playback" />
       </div>
@@ -85,12 +86,13 @@ export function PlayFromCurrentMeasureButton({
         ) : (
           <ListStart className="play-btn-icon" aria-hidden="true" />
         )}
+        <span className="preview-toolbar-label">Sequence</span>
       </button>
       <Tooltip
         shortcutLabel={shortcutLabel}
         text={
           currentMeasure === null
-            ? 'Select a section in the sequence toolbar to enable'
+            ? 'Select a sequence entry to enable'
             : 'Play selected sequence range'
         }
       />

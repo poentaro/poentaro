@@ -182,14 +182,9 @@
   pointer-events: none;
 }
 
-/* Keep the score stationary when selecting notes changes the label or
-   starting playback swaps a button's contents for a spinner. */
+/* Let the selection label size the button, with a cap for long ranges. */
 .preview-playback-controls .play-measure-btn {
-  width: 8rem;
-}
-
-.preview-playback-controls .play-from-measure-btn {
-  width: 2.125rem;
+  max-width: 8rem;
 }
 
 .preview-playback-controls .play-all-btn {
@@ -202,6 +197,7 @@
 
 .play-measure-btn .preview-toolbar-label {
   overflow: hidden;
+  white-space: nowrap;
   text-overflow: ellipsis;
 }
 
