@@ -229,7 +229,7 @@ fn expand_for_measure_range_with_sequence_entry_index_selects_exact_occurrence()
 
     fn part_count(score: &Score, entry_index: usize) -> usize {
         let (expanded, start, end) =
-            expand_for_measure_range(score, 0, 0, false, true, Some(entry_index..=entry_index))
+            expand_for_measure_range(score, 0, 0, false, true, Some(&[entry_index..=entry_index]))
                 .unwrap();
         assert_eq!((start, end), (entry_index, entry_index));
         expanded.measures[start].parts.len()
@@ -321,7 +321,7 @@ fn expand_for_measure_range_with_sequence_entry_index_handles_reversed_written_o
     // Selected entries: the unmarked `Y` (index 2, written measure 1) then
     // the second `X` (index 3, written measure 0) -- written range (1, 0).
     let (expanded, start, end) =
-        expand_for_measure_range(&score, 1, 0, false, true, Some(2..=3)).unwrap();
+        expand_for_measure_range(&score, 1, 0, false, true, Some(&[2..=3])).unwrap();
     assert_eq!((start, end), (2, 3));
     assert_eq!(
         names(&expanded.measures[start]),

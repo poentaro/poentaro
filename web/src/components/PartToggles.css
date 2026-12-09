@@ -3,24 +3,7 @@
   overflow-y: auto;
 }
 
-.part-toggle-row {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto auto auto;
-  align-items: center;
-  gap: 0.45rem;
-  padding-inline: 0.5rem;
-}
-
-.part-toggle-name {
-  overflow-wrap: anywhere;
-}
-
-.part-toggle-abbr {
-  color: var(--muted);
-  font-size: 0.8em;
-}
-
-.part-toggle-row .part-toggle-button {
+.checkbox-picker-row .part-toggle-button {
   justify-content: center;
   width: 2.25rem;
   min-height: 2.25rem;
@@ -29,12 +12,6 @@
 
 .part-toggle-button[aria-checked="false"] {
   color: var(--muted);
-}
-
-.part-toggle-button--show {
-  --part-toggle-active-bg: var(--accent-selected-bg);
-  --part-toggle-active-hover: var(--accent-selected-bg-hover);
-  --part-toggle-active-text: var(--accent-selected-text);
 }
 
 .part-toggle-button--solo {
@@ -48,7 +25,7 @@
   color: var(--part-toggle-active-text);
 }
 
-.part-toggle-row
+.checkbox-picker-row
   .part-toggle-button[aria-checked="true"]:is(:hover, [data-highlighted]) {
   background-color: var(--part-toggle-active-hover);
 }

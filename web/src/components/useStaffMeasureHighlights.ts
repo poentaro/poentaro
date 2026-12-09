@@ -41,7 +41,7 @@ export function useStaffMeasureHighlights(
       staffScore.measures,
       ranges,
       scoreOrder === 'expanded'
-        ? selectedMeasureRange?.sequenceSelection?.entryRange
+        ? selectedMeasureRange?.sequenceSelection?.entryRanges
         : undefined,
     )
   }, [

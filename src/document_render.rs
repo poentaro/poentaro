@@ -230,7 +230,7 @@ pub fn render_documents_from_source_with_visibility(
 /// Which measures the preview highlights in each score order.
 pub struct MeasureHighlight<'a> {
     pub written_ranges: &'a [MeasureRange],
-    pub sequence_entries: Option<RangeInclusive<usize>>,
+    pub sequence_entries: Option<Vec<RangeInclusive<usize>>>,
 }
 
 /// Like [`render_documents_from_source_with_visibility`], with measure
@@ -272,7 +272,7 @@ fn render_documents_from_source(
     let highlighted_measure_ranges = highlight.map(|highlight| match &expanded {
         Some(expanded) => expanded.highlight_ranges(
             highlight.written_ranges,
-            highlight.sequence_entries.as_ref(),
+            highlight.sequence_entries.as_deref(),
         ),
         None => highlight.written_ranges.to_vec(),
     });

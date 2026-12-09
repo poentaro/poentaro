@@ -4,14 +4,14 @@ import type {
   EditorHandle,
   MeasureSpan,
   SequenceEntry,
+  SequenceEntryRange,
   SequenceSelection,
 } from '../types'
 
 export interface SelectedSequenceRange {
   start: number
   end: number
-  entryStartIndex: number
-  entryEndIndex: number
+  entryRanges: SequenceEntryRange[]
   /** The written measures the selected entries cover, first to last in the
    * score: the measure range the selection puts in the editor. */
   coveredMeasures: { start: number; end: number }
@@ -129,6 +129,27 @@ function envelopeOfMeasureRanges(ranges: { start: number; end: number }[]): {
   }
 }
 
+function selectionEntryRanges(indices: number[]): SequenceEntryRange[] {
+  const ranges: SequenceEntryRange[] = []
+  for (const index of indices) {
+    const last = ranges.at(-1)
+    if (last && index === last.end + 1) {
+      last.end = index
+    } else {
+      ranges.push({ start: index, end: index })
+    }
+  }
+  return ranges
+}
+
+function indicesInRange(first: number, last: number) {
+  const start = Math.min(first, last)
+  return Array.from(
+    { length: Math.abs(first - last) + 1 },
+    (_, offset) => start + offset,
+  )
+}
+
 export function useSequenceNavigation(
   sequenceEntries: SequenceEntry[],
   measureSpans: MeasureSpan[],
@@ -157,125 +178,78 @@ export function useSequenceNavigation(
 ) {
   const [dragStartIndex, setDragStartIndex] = useState<number | null>(null)
   const [dragCurrentIndex, setDragCurrentIndex] = useState<number | null>(null)
-  const [selectedIndexRange, setSelectedIndexRange] = useState<{
-    start: number
-    end: number
-  } | null>(null)
-
-  const dragHighlightedIndices = useMemo<Set<number>>(() => {
-    if (dragStartIndex === null || dragCurrentIndex === null) return new Set()
-    const min = Math.min(dragStartIndex, dragCurrentIndex)
-    const max = Math.max(dragStartIndex, dragCurrentIndex)
-    const indices = new Set<number>()
-    for (let i = min; i <= max; i++) indices.add(i)
-    return indices
-  }, [dragStartIndex, dragCurrentIndex])
-
+  const [selectedIndices, setSelectedIndices] = useState<number[]>([])
   const activeHighlightedIndices = useMemo(() => {
-    if (dragStartIndex !== null) return dragHighlightedIndices
-    if (!selectedIndexRange) return new Set<number>()
-    const indices = new Set<number>()
-    for (let i = selectedIndexRange.start; i <= selectedIndexRange.end; i++) {
-      indices.add(i)
+    if (dragStartIndex === null || dragCurrentIndex === null) {
+      return new Set(selectedIndices)
     }
-    return indices
-  }, [dragStartIndex, dragHighlightedIndices, selectedIndexRange])
+    return new Set(indicesInRange(dragStartIndex, dragCurrentIndex))
+  }, [dragStartIndex, dragCurrentIndex, selectedIndices])
 
   const selectedSequenceRange = useMemo(() => {
-    if (!selectedIndexRange) return null
-    const startEntry = sequenceEntries[selectedIndexRange.start]
-    const endEntry = sequenceEntries[selectedIndexRange.end]
+    const [entryStartIndex] = selectedIndices
+    const entryEndIndex = selectedIndices.at(-1)
+    if (entryStartIndex === undefined || entryEndIndex === undefined)
+      return null
+    const startEntry = sequenceEntries[entryStartIndex]
+    const endEntry = sequenceEntries[entryEndIndex]
     if (!startEntry || !endEntry) return null
     return {
       start: startEntry.startMeasureIndex,
       end: endEntry.endMeasureIndex,
-      // The selected entries' own 0-based index into `sequence`, needed
-      // to disambiguate a repeated label (e.g. `A, B(-x), B`): every
-      // occurrence shares the same written measure range above, so without
-      // this the backend can't tell which occurrence was actually clicked.
-      entryStartIndex: selectedIndexRange.start,
-      entryEndIndex: selectedIndexRange.end,
+      entryRanges: selectionEntryRanges(selectedIndices),
       coveredMeasures: envelopeOfMeasureRanges(
-        computeSequenceSelectionMeasureRanges(
-          sequenceEntries,
-          selectedIndexRange.start,
-          selectedIndexRange.end,
+        selectedIndices.flatMap((index) =>
+          computeSequenceSelectionMeasureRanges(sequenceEntries, index, index),
         ),
       ),
     }
-  }, [selectedIndexRange, sequenceEntries])
+  }, [selectedIndices, sequenceEntries])
 
-  const handleSequenceEntryRangeSelect = useCallback(
-    (indexA: number, indexB: number) => {
-      const start = Math.min(indexA, indexB)
-      const end = Math.max(indexA, indexB)
-      setSelectedIndexRange({ start, end })
-      // See `useSectionNavigation`'s matching call for why this only matters
-      // (and only fires) with no mounted editor.
+  const selectEntries = useCallback(
+    (indices: number[], revealIndex: number, focusEditor: boolean) => {
+      setSelectedIndices(indices)
       if (!editorRef.current) clearNoMountedEditorHighlights()
 
-      // A sequence entry only carries measure indices, not lines, so
-      // resolve each selected entry to its own source line range via
-      // `measureSpans` first — one range per entry, since the chain can
-      // reference sections out of document order (e.g. `c, a`), so a single
-      // min/max span would also select whatever sits between them (`b`).
-      const lineRanges = computeSequenceSelectionLineRanges(
-        sequenceEntries,
-        measureSpans,
-        start,
-        end,
+      const lineRanges = indices.flatMap((index) =>
+        computeSequenceSelectionLineRanges(
+          sequenceEntries,
+          measureSpans,
+          index,
+          index,
+        ),
       )
-      const [firstLineRange] = lineRanges
-      if (!firstLineRange) return
       const envelope = envelopeOfLineRanges(lineRanges)
-      if (!envelope) return
+      if (!envelope) {
+        const editor = editorRef.current?.getEditor()
+        const position = editor?.getPosition()
+        if (position) editor?.setPosition(position)
+        notifySelection(0, 0, true, undefined, undefined, true)
+        return
+      }
 
-      // The exact disjoint measure ranges to highlight in the SVG preview —
-      // one per selected entry, mirroring `lineRanges` above rather than
-      // the envelope, so "B" (sitting between "C" and "A" in the chain
-      // "C, A") is never highlighted just because it falls inside the
-      // envelope's document-order span.
-      const measureRanges = computeSequenceSelectionMeasureRanges(
-        sequenceEntries,
-        start,
-        end,
+      const measureRanges = indices.flatMap((index) =>
+        computeSequenceSelectionMeasureRanges(sequenceEntries, index, index),
       )
-
-      // Two disjoint entries can sit far apart in a large score (e.g. a
-      // repeated `Intro` resolves to the same written lines as its first
-      // occurrence, way earlier in the source than a later entry it's
-      // selected alongside) — too far apart to both fit on screen at once.
-      // Reveal wherever the drag actually ended (`indexB`, not the smaller
-      // of the two chain indices `start`/`end` above) so the editor scrolls
-      // to the entry the user is currently pointing at, not always
-      // whichever one happens to sit first in the chain.
-      const revealRange =
-        resolveEntryLineRange(sequenceEntries, measureSpans, indexB) ??
-        firstLineRange
-
-      // The actual Monaco selection: one disjoint range per entry.
-      editorRef.current?.setSelectionsByLines(lineRanges, revealRange.startLine)
-      // Mirrors `useSectionNavigation`'s `selectSectionRange` for everything
-      // else that only understands a single contiguous range (the selection
-      // badge, "play selection", the keyboard-shortcut gate, and the
-      // preview's scroll-to-selection target) — see `envelopeOfLineRanges`'s
-      // doc comment. A sequence jump selects a real (non-empty) range, so —
-      // like section jumps — the preview's caret-only measure-background
-      // highlight stays off; the toolbar buttons carry their own
-      // highlighting instead. The envelope's own start line is wherever the
-      // chain's earliest entry sits in document order, which isn't
-      // necessarily where the user navigated to (same disjoint-chain
-      // concern as `revealRange` above) — pass `revealRange.startLine`
-      // explicitly so the preview scrolls to that entry too, instead of
-      // silently defaulting to the envelope's.
+      const revealLine =
+        resolveEntryLineRange(sequenceEntries, measureSpans, revealIndex)
+          ?.startLine ?? envelope.startLine
+      editorRef.current?.setSelectionsByLines(
+        lineRanges,
+        revealLine,
+        focusEditor,
+      )
       notifySelection(
         envelope.startLine,
         envelope.endLine,
         false,
-        revealRange.startLine,
+        revealLine,
         measureRanges,
         true,
-        { entryRange: { start, end }, revealEntryIndex: indexB },
+        {
+          entryRanges: selectionEntryRanges(indices),
+          revealEntryIndex: revealIndex,
+        },
       )
     },
     [
@@ -287,10 +261,18 @@ export function useSequenceNavigation(
     ],
   )
 
-  const handleSequenceEntryClick = useCallback(
-    (index: number) => handleSequenceEntryRangeSelect(index, index),
-    [handleSequenceEntryRangeSelect],
-  )
+  const handleSequenceEntryRangeSelect = (start: number, end: number) =>
+    selectEntries(indicesInRange(start, end), end, true)
+
+  const handleSequenceEntryClick = (index: number) =>
+    selectEntries([index], index, true)
+
+  const handleSequenceEntryToggle = (index: number, checked: boolean) => {
+    const indices = checked
+      ? [...selectedIndices, index].sort((a, b) => a - b)
+      : selectedIndices.filter((entry) => entry !== index)
+    selectEntries(indices, checked ? index : (indices[0] ?? index), false)
+  }
 
   useEffect(() => {
     const clearDrag = () => {
@@ -317,6 +299,7 @@ export function useSequenceNavigation(
       highlighted: activeHighlightedIndices,
       onJump: handleSequenceEntryClick,
       onRange: handleSequenceEntryRangeSelect,
+      onToggle: handleSequenceEntryToggle,
     },
   }
 }

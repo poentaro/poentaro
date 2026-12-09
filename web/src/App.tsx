@@ -66,9 +66,8 @@ export default function App() {
     hiddenParts,
     soloedParts,
     partToggles,
-    handlePartPillToggle,
+    partPickerActions,
     presetMenuProps,
-    handleSoloToggle,
     parts,
     partDeclarations,
     documents,
@@ -187,8 +186,7 @@ export default function App() {
               parts={parts}
               hiddenParts={new Set(hiddenParts)}
               soloedParts={new Set(soloedParts)}
-              onPartToggle={handlePartPillToggle}
-              onSoloToggle={handleSoloToggle}
+              {...partPickerActions}
             />
           </>
         }

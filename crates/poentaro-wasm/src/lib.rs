@@ -19,21 +19,6 @@ mod types;
 #[cfg(any(feature = "wav", feature = "mp3", feature = "pdf", feature = "midi"))]
 mod types_export;
 
-/// Combines a `sequence` entry index pair from the wasm boundary (where
-/// `Option<RangeInclusive<usize>>` can't cross directly) back into the range
-/// [`poentaro::MeasureRangeSelection::sequence_entry_range`] expects.
-/// `None` unless both bounds are present, since a partial pair can't name a range.
-#[cfg(any(feature = "wav", feature = "midi"))]
-pub(crate) fn sequence_entry_range(
-    start: Option<usize>,
-    end: Option<usize>,
-) -> Option<std::ops::RangeInclusive<usize>> {
-    match (start, end) {
-        (Some(start), Some(end)) => Some(start..=end),
-        _ => None,
-    }
-}
-
 /// Combines a trim-window second pair from the wasm boundary into the
 /// [`poentaro::wav::TrimWindow`]
 /// [`poentaro::write_wav_for_measure_range_from_source`] expects.

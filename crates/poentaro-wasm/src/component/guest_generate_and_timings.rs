@@ -95,8 +95,7 @@ pub(super) fn singing_plan_for_measure_range(
     end_index: u32,
     extend_to_last_occurrence: bool,
     respect_sequence: bool,
-    sequence_entry_start_index: Option<u32>,
-    sequence_entry_end_index: Option<u32>,
+    sequence_entries: Option<Vec<SequenceEntryRange>>,
     enabled_tracks: Option<Vec<String>>,
     visible_tracks: Option<Vec<String>>,
 ) -> Option<Vec<u8>> {
@@ -106,10 +105,7 @@ pub(super) fn singing_plan_for_measure_range(
             range: start_index as usize..=end_index as usize,
             extend_to_last_occurrence,
             respect_sequence,
-            sequence_entry_range: crate::sequence_entry_range(
-                sequence_entry_start_index.map(|v| v as usize),
-                sequence_entry_end_index.map(|v| v as usize),
-            ),
+            sequence_entry_ranges: sequence_entry_ranges_from_wit(sequence_entries),
         },
         enabled_tracks.as_deref(),
         visible_tracks.as_deref(),
@@ -227,7 +223,7 @@ pub(super) fn generate_split_midis(
 // `generate_mp3_for_measure_range_response`), just converting to/from the
 // WIT-generated shapes instead of `JsValue`/`serde_wasm_bindgen`. Both
 // the old `#[wasm_bindgen] fn`s and these methods coexist until Phase 6.
-// `crate::sequence_entry_range`/`crate::trim_window` (previously reachable
+// `crate::trim_window` (previously reachable
 // only from the `wasm-bindgen` boundary) had to be ungated the same way
 // group 5 ungated `types_export.rs`/`responses_*.rs` — see
 // PLAN-wit-bindgen-migration.md's Status section. This closes the scope
@@ -239,8 +235,7 @@ pub(super) fn generate_wav_for_measure_range(
     end_index: u32,
     extend_to_last_occurrence: bool,
     respect_sequence: bool,
-    sequence_entry_start_index: Option<u32>,
-    sequence_entry_end_index: Option<u32>,
+    sequence_entries: Option<Vec<SequenceEntryRange>>,
     enabled_tracks: Option<Vec<String>>,
     clicks: PlaybackClicks,
     trim_start_s: Option<f64>,
@@ -255,10 +250,7 @@ pub(super) fn generate_wav_for_measure_range(
         end_index as usize,
         extend_to_last_occurrence,
         respect_sequence,
-        crate::sequence_entry_range(
-            sequence_entry_start_index.map(|v| v as usize),
-            sequence_entry_end_index.map(|v| v as usize),
-        ),
+        sequence_entry_ranges_from_wit(sequence_entries),
         enabled_tracks.as_deref(),
         clicks.metronome,
         clicks.count_in,
@@ -280,8 +272,7 @@ pub(super) fn generate_mp3_for_measure_range(
     end_index: u32,
     extend_to_last_occurrence: bool,
     respect_sequence: bool,
-    sequence_entry_start_index: Option<u32>,
-    sequence_entry_end_index: Option<u32>,
+    sequence_entries: Option<Vec<SequenceEntryRange>>,
     enabled_tracks: Option<Vec<String>>,
     trim_start_s: Option<f64>,
     trim_end_s: Option<f64>,
@@ -295,10 +286,7 @@ pub(super) fn generate_mp3_for_measure_range(
         end_index as usize,
         extend_to_last_occurrence,
         respect_sequence,
-        crate::sequence_entry_range(
-            sequence_entry_start_index.map(|v| v as usize),
-            sequence_entry_end_index.map(|v| v as usize),
-        ),
+        sequence_entry_ranges_from_wit(sequence_entries),
         enabled_tracks.as_deref(),
         crate::trim_window(trim_start_s, trim_end_s, trim_next_note_start_s),
         soundfont,
@@ -324,8 +312,7 @@ pub(super) fn list_note_timings_for_range(
     end_index: u32,
     extend_to_last_occurrence: bool,
     respect_sequence: bool,
-    sequence_entry_start_index: Option<u32>,
-    sequence_entry_end_index: Option<u32>,
+    sequence_entries: Option<Vec<SequenceEntryRange>>,
     visible_tracks: Option<Vec<String>>,
     enabled_tracks: Option<Vec<String>>,
 ) -> NoteTimingsResponse {
@@ -335,10 +322,7 @@ pub(super) fn list_note_timings_for_range(
         end_index as usize,
         extend_to_last_occurrence,
         respect_sequence,
-        crate::sequence_entry_range(
-            sequence_entry_start_index.map(|v| v as usize),
-            sequence_entry_end_index.map(|v| v as usize),
-        ),
+        sequence_entry_ranges_from_wit(sequence_entries),
         visible_tracks.as_deref(),
         enabled_tracks.as_deref(),
     ))
@@ -374,5 +358,16 @@ pub(super) fn note_selection_trim_window(
             end_s: window.end_s,
             next_note_start_s: window.next_note_start_s,
         }
+    })
+}
+
+pub(super) fn sequence_entry_ranges_from_wit(
+    ranges: Option<Vec<SequenceEntryRange>>,
+) -> Option<Vec<std::ops::RangeInclusive<usize>>> {
+    ranges.map(|ranges| {
+        ranges
+            .into_iter()
+            .map(|range| range.start as usize..=range.end as usize)
+            .collect()
     })
 }

@@ -63,7 +63,7 @@ fn write_midi_for_sequence_entry_range(source: &str, start: usize, end: usize) -
         range: start..=end,
         extend_to_last_occurrence: false,
         respect_sequence: true,
-        sequence_entry_range: Some(start..=end),
+        sequence_entry_ranges: Some(vec![start..=end]),
     };
     let (score, resolved_start, resolved_end) = crate::midi::expand_for_measure_range(
         &score,
@@ -71,7 +71,7 @@ fn write_midi_for_sequence_entry_range(source: &str, start: usize, end: usize) -
         *selection.range.end(),
         selection.extend_to_last_occurrence,
         selection.respect_sequence,
-        selection.sequence_entry_range,
+        selection.sequence_entry_ranges.as_deref(),
     )
     .unwrap();
     write_midi_for_measure_range_with_metronome(&score, resolved_start, resolved_end, false)

@@ -591,7 +591,7 @@ world poentaro-wasm {
         end: u32,
     }
 
-    export render-svg-with-highlight-range: func(source: string, raw-measure-ranges: list<measure-range-in>, sequence-entries: option<sequence-entry-range>, visibility: resolved-part-visibility, raw-instruments: list<instrument-info>, view: render-view) -> render-response;
+    export render-svg-with-highlight-range: func(source: string, raw-measure-ranges: list<measure-range-in>, sequence-entries: option<list<sequence-entry-range>>, visibility: resolved-part-visibility, raw-instruments: list<instrument-info>, view: render-view) -> render-response;
 
     /// Which `<measure>` in the MEI (and so which `id` in Verovio's SVG)
     /// engraves which score measure — the staff view's only way to map
@@ -1610,17 +1610,7 @@ world poentaro-wasm {
     // `vocals`: as in `generate-mp3`.
     export generate-wav: func(source: string, enabled-tracks: option<list<string>>, metronome: bool, soundfont: list<u8>, vocals: list<f32>) -> generate-wav-response;
 
-    // Phase 3, group 6 of PLAN-wit-bindgen-migration.md. Plain scalar params
-    // (not wrapped in a record), matching group 3/4's convention for
-    // multi-param exports rather than introducing a new
-    // `measure-range-selection`-shaped record. `sequence-entry-start-index`/
-    // `sequence-entry-end-index` form an optional pair (recombined into a
-    // `RangeInclusive` on the Rust side via `crate::sequence_entry_range`);
-    // `trim-start-s`/`trim-end-s`/`trim-next-note-start-s` likewise recombine
-    // via `crate::trim_window` — both helpers were previously reachable only
-    // from the `wasm-bindgen` boundary (gated on `wasm-bindgen-boundary`) and
-    // had to be ungated the same way group 5 ungated `types_export.rs`/
-    // `responses_*.rs` — see PLAN-wit-bindgen-migration.md's Status section.
+    // Range playback can target specific sequence occurrences in score order.
     record playback-clicks {
         metronome: bool,
         count-in: bool,
@@ -1636,13 +1626,13 @@ world poentaro-wasm {
         err(diagnostics-error),
     }
 
-    export generate-wav-for-measure-range: func(source: string, start-index: u32, end-index: u32, extend-to-last-occurrence: bool, respect-sequence: bool, sequence-entry-start-index: option<u32>, sequence-entry-end-index: option<u32>, enabled-tracks: option<list<string>>, clicks: playback-clicks, trim-start-s: option<f64>, trim-end-s: option<f64>, trim-next-note-start-s: option<f64>, soundfont: list<u8>, vocals: list<f32>) -> measure-range-wav-response;
+    export generate-wav-for-measure-range: func(source: string, start-index: u32, end-index: u32, extend-to-last-occurrence: bool, respect-sequence: bool, sequence-entries: option<list<sequence-entry-range>>, enabled-tracks: option<list<string>>, clicks: playback-clicks, trim-start-s: option<f64>, trim-end-s: option<f64>, trim-next-note-start-s: option<f64>, soundfont: list<u8>, vocals: list<f32>) -> measure-range-wav-response;
 
     // What `generate-wav-for-measure-range` / `generate-mp3-for-measure-range`
     // of the same range and tracks sing, like `singing-plan`. A singing part
     // sings when its notes or its lyrics are enabled; lyrics alone bring in
     // only their `visible-tracks` singers.
-    export singing-plan-for-measure-range: func(source: string, start-index: u32, end-index: u32, extend-to-last-occurrence: bool, respect-sequence: bool, sequence-entry-start-index: option<u32>, sequence-entry-end-index: option<u32>, enabled-tracks: option<list<string>>, visible-tracks: option<list<string>>) -> option<list<u8>>;
+    export singing-plan-for-measure-range: func(source: string, start-index: u32, end-index: u32, extend-to-last-occurrence: bool, respect-sequence: bool, sequence-entries: option<list<sequence-entry-range>>, enabled-tracks: option<list<string>>, visible-tracks: option<list<string>>) -> option<list<u8>>;
 
     // Phase 3, group 6 of PLAN-wit-bindgen-migration.md.
     export generate-instrument-preview-wav: func(program-number: u8, soundfont: list<u8>) -> generate-wav-response;
@@ -1675,8 +1665,8 @@ world poentaro-wasm {
 
     // Phase 3, group 6 of PLAN-wit-bindgen-migration.md. See
     // `generate-wav-for-measure-range`'s doc comment above for
-    // `sequence-entry-start-index`/`sequence-entry-end-index`.
-    export list-note-timings-for-range: func(source: string, start-index: u32, end-index: u32, extend-to-last-occurrence: bool, respect-sequence: bool, sequence-entry-start-index: option<u32>, sequence-entry-end-index: option<u32>, visible-tracks: option<list<string>>, enabled-tracks: option<list<string>>) -> note-timings-response;
+    // `sequence-entries`.
+    export list-note-timings-for-range: func(source: string, start-index: u32, end-index: u32, extend-to-last-occurrence: bool, respect-sequence: bool, sequence-entries: option<list<sequence-entry-range>>, visible-tracks: option<list<string>>, enabled-tracks: option<list<string>>) -> note-timings-response;
 
     record trim-window {
         start-s: f64,
@@ -1785,10 +1775,10 @@ world poentaro-wasm {
 
     // Phase 3, group 6 of PLAN-wit-bindgen-migration.md. See
     // `generate-wav-for-measure-range`'s doc comment above for
-    // `sequence-entry-start-index`/`sequence-entry-end-index`/
+    // `sequence-entries`/
     // `trim-start-s`/`trim-end-s`/`trim-next-note-start-s` — this mirrors it
     // exactly, only encoding to MP3 instead of WAV.
-    export generate-mp3-for-measure-range: func(source: string, start-index: u32, end-index: u32, extend-to-last-occurrence: bool, respect-sequence: bool, sequence-entry-start-index: option<u32>, sequence-entry-end-index: option<u32>, enabled-tracks: option<list<string>>, trim-start-s: option<f64>, trim-end-s: option<f64>, trim-next-note-start-s: option<f64>, soundfont: list<u8>, vocals: list<f32>) -> generate-mp3-response;
+    export generate-mp3-for-measure-range: func(source: string, start-index: u32, end-index: u32, extend-to-last-occurrence: bool, respect-sequence: bool, sequence-entries: option<list<sequence-entry-range>>, enabled-tracks: option<list<string>>, trim-start-s: option<f64>, trim-end-s: option<f64>, trim-next-note-start-s: option<f64>, soundfont: list<u8>, vocals: list<f32>) -> generate-mp3-response;
 
     record generate-split-mp3s-success {
         zip: list<u8>,

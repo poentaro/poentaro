@@ -213,7 +213,7 @@ fn write_wav_for_measure_range_from_source_second_measure_uses_context_key() {
             range: 1..=1,
             extend_to_last_occurrence: false,
             respect_sequence: true,
-            sequence_entry_range: None,
+            sequence_entry_ranges: None,
         },
         &MeasureRangeAudioOptions {
             enabled_tracks: None,
@@ -239,7 +239,7 @@ fn write_wav_for_measure_range_from_source_returns_riff_wav() {
             range: 0..=1,
             extend_to_last_occurrence: false,
             respect_sequence: true,
-            sequence_entry_range: None,
+            sequence_entry_ranges: None,
         },
         &MeasureRangeAudioOptions {
             enabled_tracks: None,
@@ -268,7 +268,7 @@ fn write_wav_for_measure_range_from_source_out_of_range_clamps_to_last_measure()
             range: 0..=99,
             extend_to_last_occurrence: false,
             respect_sequence: true,
-            sequence_entry_range: None,
+            sequence_entry_ranges: None,
         },
         &MeasureRangeAudioOptions {
             enabled_tracks: None,

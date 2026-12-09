@@ -142,7 +142,7 @@ export function createEditorImperativeHandle(
       })
       ed.revealLineInCenter(startLine)
     },
-    setSelectionsByLines(ranges, revealStartLine) {
+    setSelectionsByLines(ranges, revealStartLine, focus = true) {
       const ed = editorRef.current
       const model = ed?.getModel()
       const monacoApi = monacoRef.current
@@ -164,7 +164,7 @@ export function createEditorImperativeHandle(
       } else if (firstRange) {
         ed.revealLineInCenter(firstRange.startLine)
       }
-      ed.focus()
+      if (focus) ed.focus()
     },
     jumpToOffset(charOffset: number) {
       const ed = editorRef.current

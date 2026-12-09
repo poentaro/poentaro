@@ -196,6 +196,7 @@ export function useAppController() {
   )
   const {
     handlePartPillToggle,
+    handlePartSelectOnly,
     handleSoloPillToggle,
     presetMenuProps,
     staffNotation: presetStaffNotation,
@@ -331,8 +332,11 @@ export function useAppController() {
     soloedParts: visibility.soloedParts,
     hiddenParts: visibility.hiddenParts,
     partToggles,
-    handlePartPillToggle,
-    handleSoloToggle: handleSoloPillToggle,
+    partPickerActions: {
+      onPartToggle: handlePartPillToggle,
+      onPartSelectOnly: handlePartSelectOnly,
+      onSoloToggle: handleSoloPillToggle,
+    },
     presetMenuProps,
     parts,
     selectedSequenceRange,

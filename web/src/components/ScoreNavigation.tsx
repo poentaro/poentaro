@@ -1,5 +1,6 @@
 import { CheckIcon, ChevronDownIcon } from '@radix-ui/react-icons'
 import { ListOrdered } from 'lucide-react'
+import { CheckboxPickerRow } from './CheckboxPickerRow'
 import { ResponsiveMenu } from './ResponsiveMenu'
 import { TooltipButton } from './ToolbarTooltip'
 
@@ -11,6 +12,7 @@ interface NavigationProps<Key extends string | number> {
   setDragStart: (key: Key | null) => void
   setDragCurrent: (key: Key | null) => void
   onJump: (key: Key) => void
+  onToggle?: (key: Key, checked: boolean) => void
   onRange: (start: Key, end: Key) => void
 }
 
@@ -22,6 +24,7 @@ export function ScoreNavigation<Key extends string | number>({
   setDragStart,
   setDragCurrent,
   onJump,
+  onToggle,
   onRange,
 }: NavigationProps<Key>) {
   if (entries.length === 0) return null
@@ -34,26 +37,40 @@ export function ScoreNavigation<Key extends string | number>({
       <ResponsiveMenu.Trigger asChild>
         <TooltipButton
           type="button"
-          className="preview-export-btn score-navigation-trigger"
+          className={
+            onToggle
+              ? 'preview-export-btn score-navigation-trigger score-navigation-trigger--picker'
+              : 'preview-export-btn score-navigation-trigger'
+          }
           aria-label={triggerLabel}
           tooltip={triggerLabel}
         >
           <ListOrdered size={16} aria-hidden="true" />
-          <span>{label}</span>
+          <span>{onToggle ? kind : label}</span>
           <ChevronDownIcon className="export-menu-caret" aria-hidden="true" />
         </TooltipButton>
       </ResponsiveMenu.Trigger>
       <ResponsiveMenu.Content className="export-menu-list" title={kind}>
-        {entries.map(({ key, label }) => (
-          <ResponsiveMenu.Item
-            key={key}
-            className="export-menu-item notation-toggle-item"
-            onSelect={() => onJump(key)}
-          >
-            {label}
-            {highlighted.has(key) && <CheckIcon aria-label="selected" />}
-          </ResponsiveMenu.Item>
-        ))}
+        {entries.map(({ key, label }) =>
+          onToggle ? (
+            <CheckboxPickerRow
+              key={key}
+              label={label}
+              checked={highlighted.has(key)}
+              onSelect={() => onJump(key)}
+              onCheckedChange={(checked) => onToggle(key, checked)}
+            />
+          ) : (
+            <ResponsiveMenu.Item
+              key={key}
+              className="export-menu-item notation-toggle-item"
+              onSelect={() => onJump(key)}
+            >
+              {label}
+              {highlighted.has(key) && <CheckIcon aria-label="selected" />}
+            </ResponsiveMenu.Item>
+          ),
+        )}
       </ResponsiveMenu.Content>
     </ResponsiveMenu.Root>
   )

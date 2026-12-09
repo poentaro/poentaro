@@ -1,4 +1,8 @@
-import { type NoteTiming, poentaroWasm } from '../poentaroWasm'
+import {
+  type NoteTiming,
+  poentaroWasm,
+  type SequenceEntryRange,
+} from '../poentaroWasm'
 import {
   binaryBufferFromResult,
   singleErrorDiagnostic,
@@ -25,8 +29,7 @@ function noteTimingsForRangeFromSource(
   endMeasureIndex: number,
   extendToLastOccurrence: boolean,
   respectSequence: boolean,
-  sequenceEntryStartIndex: number | undefined,
-  sequenceEntryEndIndex: number | undefined,
+  sequenceEntries: SequenceEntryRange[] | undefined,
   visibleTracks: string[] | undefined,
   enabledTracks: string[] | undefined,
 ): NoteTiming[] {
@@ -36,8 +39,7 @@ function noteTimingsForRangeFromSource(
     endMeasureIndex,
     extendToLastOccurrence,
     respectSequence,
-    sequenceEntryStartIndex,
-    sequenceEntryEndIndex,
+    sequenceEntries,
     visibleTracks,
     enabledTracks,
   )
@@ -137,8 +139,7 @@ export async function handleGenerateMeasureRangeAudio(
         msg.endMeasureIndex,
         msg.extendToLastOccurrence,
         msg.respectSequence,
-        msg.sequenceEntryStartIndex,
-        msg.sequenceEntryEndIndex,
+        msg.sequenceEntries,
         msg.visibleTracks,
         msg.enabledTracks,
       )
@@ -168,8 +169,7 @@ export async function handleGenerateMeasureRangeAudio(
         msg.endMeasureIndex,
         msg.extendToLastOccurrence,
         msg.respectSequence,
-        msg.sequenceEntryStartIndex,
-        msg.sequenceEntryEndIndex,
+        msg.sequenceEntries,
         msg.enabledTracks,
         msg.visibleTracks,
       ),
@@ -187,8 +187,7 @@ export async function handleGenerateMeasureRangeAudio(
     msg.endMeasureIndex,
     msg.extendToLastOccurrence,
     msg.respectSequence,
-    msg.sequenceEntryStartIndex,
-    msg.sequenceEntryEndIndex,
+    msg.sequenceEntries,
     msg.enabledTracks,
     msg.clicks,
     trim?.startS,

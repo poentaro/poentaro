@@ -7,7 +7,8 @@ use crate::error::IrrecoverableError;
 use crate::filters::apply_track_filter;
 
 use super::navigation::{
-    expand_navigation_with_note_positions, filter_expanded_tracks, ExpandedMeasureOrigin,
+    expand_for_sequence_entries, expand_navigation_with_note_positions, filter_expanded_tracks,
+    ExpandedMeasureOrigin,
 };
 use super::timing::PlaybackTimeline;
 use super::timing_note_events::{
@@ -184,6 +185,7 @@ pub fn note_timings_seconds_for_range(
     score: &Score,
     start_pos: usize,
     end_pos: usize,
+    sequence_entries: Option<&[std::ops::RangeInclusive<usize>]>,
     visible_tracks: Option<&[String]>,
     enabled_tracks: Option<&[String]>,
 ) -> Result<Vec<NoteTiming>, IrrecoverableError> {
@@ -193,7 +195,14 @@ pub fn note_timings_seconds_for_range(
 
     let score = visible_score(score, visible_tracks);
     let score = &score;
-    let (mut expanded, mut origins) = expand_navigation_with_note_positions(score)?;
+    let (mut expanded, mut origins, start_pos, end_pos) =
+        match sequence_entries.and_then(|entries| expand_for_sequence_entries(score, entries)) {
+            Some(expansion) => expansion,
+            None => {
+                let (expanded, origins) = expand_navigation_with_note_positions(score)?;
+                (expanded, origins, start_pos, end_pos)
+            }
+        };
     filter_expanded_tracks(&mut expanded, &mut origins, enabled_tracks);
     if end_pos >= expanded.measures.len() {
         return Ok(Vec::new());

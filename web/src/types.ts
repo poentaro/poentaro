@@ -29,11 +29,12 @@ export type {
   ResolvedPartVisibility,
   SectionRange,
   SequenceEntry,
+  SequenceEntryRange,
   Span as ByteSpan,
 } from './poentaroWasm'
 
 export interface SequenceSelection {
-  entryRange: SequenceEntryRange
+  entryRanges: SequenceEntryRange[]
   revealEntryIndex: number
 }
 
@@ -120,6 +121,7 @@ export interface EditorHandle {
   setSelectionsByLines: (
     ranges: Array<{ startLine: number; endLine: number }>,
     revealStartLine?: number,
+    focus?: boolean,
   ) => void
   /** Move the cursor to the given JS string char offset and reveal the line. */
   jumpToOffset: (charOffset: number) => void
