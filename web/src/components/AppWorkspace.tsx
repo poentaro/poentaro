@@ -164,191 +164,200 @@ export function AppWorkspace(props: AppWorkspaceProps) {
   }, [setEditorCollapsed])
   return (
     <main className="workspace" data-preview-fullscreen={previewFullscreen}>
-      {scoreInput.dialog}
-      <section
-        className={`pane pane--editor pane--collapsible${editorCollapsed ? ' pane--editor-collapsed' : ''}`}
-      >
-        <div className="editor-layout" inert={fileSwitchLoading}>
-          <div className="editor-main" ref={setEditorPaneEl}>
-            {hideEditor ? null : (
-              // Stays mounted under the part focus editor, so its model and
-              // undo history survive; `inert` keeps focus out of it.
-              <div className="editor-main-source" inert={focusedPart !== null}>
-                <Editor
-                  ref={editorRef}
-                  path={fileId}
-                  value={source}
-                  onChange={handleSourceChange}
-                  toolbar={
-                    <>
-                      <EditorToolbarButton
-                        label="Format score"
-                        icon={<AlignLeft size={14} aria-hidden="true" />}
-                        onClick={handleFormatScore}
-                      />
-                      <PartFocusMenu
-                        source={source}
-                        measureIndex={selectedMeasureRange?.revealMeasureIndex}
-                        onChoose={setFocusedPart}
-                      />
-                      {scoreInput.buttons}
-                      <EditorSelectionControls
-                        ranges={selectionByteRanges}
-                        readOnly={readOnly}
-                        onEditSelection={handleEditSelection}
-                        measureRemark={
-                          <MeasureRemarkButton
-                            key={fileId}
-                            source={source}
-                            selection={selectedMeasureRange}
-                            readOnly={readOnly}
-                            onApply={(next) =>
-                              editorRef.current?.replaceContent(next)
-                            }
-                          />
-                        }
-                      />
-                    </>
-                  }
+      <div className="workspace-toolbar" inert={fileSwitchLoading}>
+        <PreviewToolbar {...props} />
+      </div>
+      <div className="workspace-panes">
+        {scoreInput.dialog}
+        <section
+          className={`pane pane--editor pane--collapsible${editorCollapsed ? ' pane--editor-collapsed' : ''}`}
+        >
+          <div className="editor-layout" inert={fileSwitchLoading}>
+            <div className="editor-main" ref={setEditorPaneEl}>
+              {hideEditor ? null : (
+                // Stays mounted under the part focus editor, so its model and
+                // undo history survive; `inert` keeps focus out of it.
+                <div
+                  className="editor-main-source"
+                  inert={focusedPart !== null}
+                >
+                  <Editor
+                    ref={editorRef}
+                    path={fileId}
+                    value={source}
+                    onChange={handleSourceChange}
+                    toolbar={
+                      <>
+                        <EditorToolbarButton
+                          label="Format score"
+                          icon={<AlignLeft size={14} aria-hidden="true" />}
+                          onClick={handleFormatScore}
+                        />
+                        <PartFocusMenu
+                          source={source}
+                          measureIndex={
+                            selectedMeasureRange?.revealMeasureIndex
+                          }
+                          onChoose={setFocusedPart}
+                        />
+                        {scoreInput.buttons}
+                        <EditorSelectionControls
+                          ranges={selectionByteRanges}
+                          readOnly={readOnly}
+                          onEditSelection={handleEditSelection}
+                          measureRemark={
+                            <MeasureRemarkButton
+                              key={fileId}
+                              source={source}
+                              selection={selectedMeasureRange}
+                              readOnly={readOnly}
+                              onApply={(next) =>
+                                editorRef.current?.replaceContent(next)
+                              }
+                            />
+                          }
+                        />
+                      </>
+                    }
+                    readOnly={readOnly}
+                    diagnostics={diagnostics}
+                    diagnosticViewZones={diagnosticViewZones}
+                    measureSpans={measureSpans}
+                    onSelectionChange={handleSelectionLinesChange}
+                    onSelectionOffsetChange={handleSelectionOffsetChange}
+                    onEditPartsClick={() => setEditPartsOpen(true)}
+                    onEditMetadataClick={() => setEditMetadataOpen(true)}
+                    onForceSave={forceSave}
+                    onPlayMeasure={
+                      measurePlaybackMode !== null
+                        ? stopMeasurePlayback
+                        : !measureAudioGenerating && soundfontReady
+                          ? notePlaybackSelectionActive
+                            ? playNoteSelection
+                            : selectedMeasureRange !== null
+                              ? playSelectedMeasures
+                              : undefined
+                          : undefined
+                    }
+                  />
+                </div>
+              )}
+              <EditPartsModal
+                open={editPartsOpen}
+                onOpenChange={setEditPartsOpen}
+                partDeclarations={partDeclarations}
+                allParts={parts}
+                onPartDeclarationChange={handlePartDeclarationChange}
+                onShiftPartOctave={handleShiftPartOctave}
+                previewInstrument={previewInstrument}
+                previewPercussion={previewPercussion}
+                stopPreviewInstrument={stopPreviewInstrument}
+                previewAudioPlaying={previewAudioPlaying}
+              />
+              {focusedPart !== null && !hideEditor && (
+                <PartFocusEditor
+                  fileId={fileId}
                   readOnly={readOnly}
-                  diagnostics={diagnostics}
-                  diagnosticViewZones={diagnosticViewZones}
-                  measureSpans={measureSpans}
+                  source={source}
+                  part={focusedPart.part}
+                  initialStream={focusedPart.stream}
+                  writtenLines={focusedPart.writtenLines}
+                  initialCursorOffset={focusedPart.initialCursorOffset}
+                  partToggles={partToggles}
+                  onDraftChange={onPartFocusDraftChange}
+                  onApply={(newSource) => {
+                    editorRef.current?.replaceContent(newSource)
+                    setFocusedPart(null)
+                  }}
+                  onCancel={() => setFocusedPart(null)}
+                  handleRef={partFocusHandleRef}
                   onSelectionChange={handleSelectionLinesChange}
                   onSelectionOffsetChange={handleSelectionOffsetChange}
-                  onEditPartsClick={() => setEditPartsOpen(true)}
-                  onEditMetadataClick={() => setEditMetadataOpen(true)}
-                  onForceSave={forceSave}
-                  onPlayMeasure={
-                    measurePlaybackMode !== null
-                      ? stopMeasurePlayback
-                      : !measureAudioGenerating && soundfontReady
-                        ? notePlaybackSelectionActive
-                          ? playNoteSelection
-                          : selectedMeasureRange !== null
-                            ? playSelectedMeasures
-                            : undefined
-                        : undefined
-                  }
                 />
-              </div>
-            )}
-            <EditPartsModal
-              open={editPartsOpen}
-              onOpenChange={setEditPartsOpen}
-              partDeclarations={partDeclarations}
-              allParts={parts}
-              onPartDeclarationChange={handlePartDeclarationChange}
-              onShiftPartOctave={handleShiftPartOctave}
-              previewInstrument={previewInstrument}
-              previewPercussion={previewPercussion}
-              stopPreviewInstrument={stopPreviewInstrument}
-              previewAudioPlaying={previewAudioPlaying}
-            />
-            {focusedPart !== null && !hideEditor && (
-              <PartFocusEditor
-                fileId={fileId}
-                readOnly={readOnly}
-                source={source}
-                part={focusedPart.part}
-                initialStream={focusedPart.stream}
-                writtenLines={focusedPart.writtenLines}
-                initialCursorOffset={focusedPart.initialCursorOffset}
-                partToggles={partToggles}
-                onDraftChange={onPartFocusDraftChange}
-                onApply={(newSource) => {
-                  editorRef.current?.replaceContent(newSource)
-                  setFocusedPart(null)
-                }}
-                onCancel={() => setFocusedPart(null)}
-                handleRef={partFocusHandleRef}
-                onSelectionChange={handleSelectionLinesChange}
-                onSelectionOffsetChange={handleSelectionOffsetChange}
+              )}
+              <EditMetadataModal
+                open={editMetadataOpen}
+                onOpenChange={setEditMetadataOpen}
+                metadata={parsedMetadata}
+                presetName={metadataPresetName}
+                onFieldChange={handleMetadataFieldChange}
+                container={editorPaneEl}
               />
-            )}
-            <EditMetadataModal
-              open={editMetadataOpen}
-              onOpenChange={setEditMetadataOpen}
-              metadata={parsedMetadata}
-              presetName={metadataPresetName}
-              onFieldChange={handleMetadataFieldChange}
-              container={editorPaneEl}
-            />
+            </div>
           </div>
-        </div>
-        {fileSwitchLoading && <FileLoadingIndicator />}
-      </section>
-      {!hideEditor && (
-        <div className="pane-divider">
-          <div className="pane-divider-toggles">
-            <TooltipButton
-              type="button"
-              className="pane-divider-toggle"
-              onClick={() => setEditorCollapsed((collapsed) => !collapsed)}
-              tooltip={editorCollapsed ? 'Show editor' : 'Hide editor'}
-              aria-label={editorCollapsed ? 'Show editor' : 'Hide editor'}
-            >
-              <span
-                className="pane-divider-toggle-icon"
-                style={{
-                  transform: `rotate(${toggleIconRotationDeg}deg)`,
-                }}
-                aria-hidden="true"
+          {fileSwitchLoading && <FileLoadingIndicator />}
+        </section>
+        {!hideEditor && (
+          <div className="pane-divider">
+            <div className="pane-divider-toggles">
+              <TooltipButton
+                type="button"
+                className="pane-divider-toggle"
+                onClick={() => setEditorCollapsed((collapsed) => !collapsed)}
+                tooltip={editorCollapsed ? 'Show editor' : 'Hide editor'}
+                aria-label={editorCollapsed ? 'Show editor' : 'Hide editor'}
               >
-                ‹
-              </span>
-            </TooltipButton>
+                <span
+                  className="pane-divider-toggle-icon"
+                  style={{
+                    transform: `rotate(${toggleIconRotationDeg}deg)`,
+                  }}
+                  aria-hidden="true"
+                >
+                  ‹
+                </span>
+              </TooltipButton>
+            </div>
           </div>
-        </div>
-      )}
-      <section
-        className={`pane pane--preview pane--collapsible${previewCollapsed ? ' pane--preview-collapsed' : ''}`}
-      >
-        <div className="preview-pane-content" inert={fileSwitchLoading}>
-          <Preview
-            documents={documents}
-            scoreOrder={previewLayout.scoreOrder}
-            toolbar={<PreviewToolbar {...props} />}
-            maxView={previewLayout.view === 'max'}
-            onPagesWidthChange={previewLayout.setContainerWidth}
-            staffScore={staffView ? staffNotation.score : null}
-            highlightedDocuments={highlightedDocuments}
-            rendering={
-              !fileSwitchLoading &&
-              (staffView ? staffNotation.loading : rendering)
-            }
-            onSectionLabelClick={handleSectionJump}
-            selectedSectionLabels={selectedSectionLabels}
-            onNoteRangeSelect={handleNoteRangeSelect}
-            selectedNoteCells={selectedNoteCells}
-            noteSpans={noteSpans}
-            onLyricRangeSelect={handleLyricRangeSelect}
-            selectedLyricCells={selectedLyricCells}
-            lyricSpans={lyricSpans}
-            onMeasureRangeSelect={handleMeasureRangeSelect}
-            selectedMeasureRange={selectedMeasureRange}
-            audioGenerating={audioGenerating}
-            wavUrl={wavUrl}
-            wavFilename={wavFilename}
-            mp3Exporting={mp3Exporting}
-            mp3Url={mp3Url}
-            mp3Filename={mp3Filename}
-            onRequestAudioDownload={onRequestAudioDownload}
-            noteTimings={noteTimings}
-            measureAudioNoteTimings={measureAudioNoteTimings}
-            measureAudioElement={measureAudioElement}
-            emptyMessage={
-              noPartsSelected
-                ? 'No parts selected.'
-                : ((staffView ? staffNotation.error : null) ??
-                  'No preview yet.')
-            }
-            onPendingSecondClickChange={setPreviewSelectionPending}
-          />
-          <PitchDrawer described={describedSelection} />
-        </div>
-        {fileSwitchLoading && <FileLoadingIndicator />}
-      </section>
+        )}
+        <section
+          className={`pane pane--preview pane--collapsible${previewCollapsed ? ' pane--preview-collapsed' : ''}`}
+        >
+          <div className="preview-pane-content" inert={fileSwitchLoading}>
+            <Preview
+              documents={documents}
+              scoreOrder={previewLayout.scoreOrder}
+              maxView={previewLayout.view === 'max'}
+              onPagesWidthChange={previewLayout.setContainerWidth}
+              staffScore={staffView ? staffNotation.score : null}
+              highlightedDocuments={highlightedDocuments}
+              rendering={
+                !fileSwitchLoading &&
+                (staffView ? staffNotation.loading : rendering)
+              }
+              onSectionLabelClick={handleSectionJump}
+              selectedSectionLabels={selectedSectionLabels}
+              onNoteRangeSelect={handleNoteRangeSelect}
+              selectedNoteCells={selectedNoteCells}
+              noteSpans={noteSpans}
+              onLyricRangeSelect={handleLyricRangeSelect}
+              selectedLyricCells={selectedLyricCells}
+              lyricSpans={lyricSpans}
+              onMeasureRangeSelect={handleMeasureRangeSelect}
+              selectedMeasureRange={selectedMeasureRange}
+              audioGenerating={audioGenerating}
+              wavUrl={wavUrl}
+              wavFilename={wavFilename}
+              mp3Exporting={mp3Exporting}
+              mp3Url={mp3Url}
+              mp3Filename={mp3Filename}
+              onRequestAudioDownload={onRequestAudioDownload}
+              noteTimings={noteTimings}
+              measureAudioNoteTimings={measureAudioNoteTimings}
+              measureAudioElement={measureAudioElement}
+              emptyMessage={
+                noPartsSelected
+                  ? 'No parts selected.'
+                  : ((staffView ? staffNotation.error : null) ??
+                    'No preview yet.')
+              }
+              onPendingSecondClickChange={setPreviewSelectionPending}
+            />
+            <PitchDrawer described={describedSelection} />
+          </div>
+          {fileSwitchLoading && <FileLoadingIndicator />}
+        </section>
+      </div>
     </main>
   )
 }

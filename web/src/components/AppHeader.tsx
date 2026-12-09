@@ -1,4 +1,4 @@
-import { type ReactNode, useLayoutEffect, useRef } from 'react'
+import { useLayoutEffect, useRef } from 'react'
 import type { FileStoreState } from '../fileStore'
 import { sortedBinNames } from '../fileStore'
 import type { CloudLoadFailure } from '../hooks/useCloudStoreLoader'
@@ -61,7 +61,6 @@ export interface SyncedShareHeaderProps {
 }
 
 interface AppHeaderProps {
-  scoreControls: ReactNode
   audioAvailable?: boolean
   soundfontReady: boolean
   store: FileStoreState
@@ -141,7 +140,6 @@ function fitHeader(header: HTMLElement, mobile: boolean) {
 }
 
 export function AppHeader({
-  scoreControls,
   audioAvailable,
   soundfontReady,
   store,
@@ -221,9 +219,8 @@ export function AppHeader({
   } = syncedShare
   return (
     <header ref={headerRef} className="app-header">
-      <div className="app-header-score">{scoreControls}</div>
       <ShareBanner syncedShare={syncedShare} importDisabled={isLoadingCloud} />
-      <div className="app-header-actions">
+      <div className="app-header-file">
         {sharedFolder && <SharedFolderSwitcher viewer={sharedFolder} />}
         {!sharedPreview && !syncedShareViewerActive && (
           <FileSwitcher
@@ -269,6 +266,8 @@ export function AppHeader({
             folderShares={syncedShare.folderShares}
           />
         )}
+      </div>
+      <div className="app-header-actions">
         <SyncedShareErrorDialog
           failure={syncedShare.syncFailure}
           onDismiss={syncedShare.onDismissSyncFailure}

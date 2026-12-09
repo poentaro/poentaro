@@ -60,10 +60,9 @@ Then(
   async ({ page }) => {
     // Play waits while the voice is sung, so this allows more time than the
     // instrumental `the Play All button shows the playing state`.
-    await expect(page.locator('button.play-all-btn')).toHaveClass(
-      /play-all-btn--playing/,
-      { timeout: 50_000 },
-    )
+    await expect(
+      page.getByRole('button', { name: 'Pause playback', exact: true }),
+    ).toBeVisible({ timeout: 50_000 })
   },
 )
 

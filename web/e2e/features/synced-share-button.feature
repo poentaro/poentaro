@@ -178,7 +178,7 @@ Feature: Synced share button
     When a separate browser context opens the copied sync link as a viewer
     Then the synced viewer header keeps its banner and desktop score controls visible
     When the synced viewer narrows to an 820px desktop viewport
-    Then the synced viewer uses the compact sequence picker on desktop
-    And the synced viewer header fits its actions and score controls on one row
+    Then the synced viewer header and toolbar each fit on one row
     When the synced viewer switches to a 390px viewport
-    Then the synced viewer header fits its actions and score controls on one row
+    Then the synced viewer uses the compact sequence picker
+    And the synced viewer header and toolbar each fit on one row

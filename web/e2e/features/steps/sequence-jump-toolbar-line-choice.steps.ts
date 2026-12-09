@@ -1,4 +1,5 @@
 import { expect } from '@playwright/test'
+import { scoreNavigationTrigger } from '../../scoreNavigationHelpers'
 import { Given } from './fixtures'
 
 /** The second `Verse` sings the second lyric line (`WITH [w] 2`). */
@@ -32,10 +33,8 @@ Given(
       )
     }, source)
     await page.goto('/')
-    await expect(
-      page
-        .getByRole('toolbar', { name: 'Sequence' })
-        .locator('button.section-jump-btn'),
-    ).toHaveCount(2, { timeout: 15_000 })
+    await expect(scoreNavigationTrigger(page)).toBeVisible({
+      timeout: 15_000,
+    })
   },
 )

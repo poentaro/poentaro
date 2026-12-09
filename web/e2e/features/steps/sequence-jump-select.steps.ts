@@ -1,4 +1,8 @@
 import { expect } from '@playwright/test'
+import {
+  pickScoreNavigationEntry,
+  scoreNavigationTrigger,
+} from '../../scoreNavigationHelpers'
 import { Given, Then, When } from './fixtures'
 
 /**
@@ -61,12 +65,6 @@ async function getEditorSelection(page: import('@playwright/test').Page) {
   })
 }
 
-function sequenceToolbarButtons(page: import('@playwright/test').Page) {
-  return page
-    .getByRole('toolbar', { name: 'Sequence' })
-    .locator('button.section-jump-btn')
-}
-
 Given(
   'a two-section source with a passthrough sequence {string} is loaded',
   async ({ page }, _sequence: string) => {
@@ -83,14 +81,14 @@ Given(
     }, source)
 
     await page.goto('/')
-    await expect(sequenceToolbarButtons(page)).toHaveCount(2, {
+    await expect(scoreNavigationTrigger(page)).toBeVisible({
       timeout: 15_000,
     })
   },
 )
 
 When('I click sequence entry button {int}', async ({ page }, index: number) => {
-  await sequenceToolbarButtons(page).nth(index).click()
+  await pickScoreNavigationEntry(page, index)
 })
 
 Then(

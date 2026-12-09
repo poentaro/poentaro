@@ -297,16 +297,6 @@ input.file-tab-name:focus {
   border-top: 1px solid var(--border);
 }
 
-.file-switcher-folder-prefix {
-  display: inline-block;
-  max-width: 12rem;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  vertical-align: bottom;
-  color: var(--muted);
-}
-
 .file-tab-bar-bin-items {
   list-style: none;
   margin: 0;

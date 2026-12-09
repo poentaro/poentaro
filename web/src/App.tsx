@@ -172,17 +172,6 @@ export default function App() {
         wasmTotalBytes={wasm.totalBytes}
       />
       <AppHeader
-        scoreControls={
-          <>
-            {sequenceJumpToolbarProps.entries.length > 0 ? (
-              <ScoreNavigation kind="Sequence" {...sequenceJumpToolbarProps} />
-            ) : (
-              <ScoreNavigation kind="Sections" {...sectionJumpToolbarProps} />
-            )}
-            <PresetMenu {...presetMenuProps} />
-            <PartToggles {...partTogglesMenuProps} />
-          </>
-        }
         audioAvailable={audioAvailable}
         soundfontReady={soundfontReady}
         store={store}
@@ -298,6 +287,20 @@ export default function App() {
         />
       ) : (
         <AppWorkspace
+          scoreControls={
+            <>
+              <PresetMenu {...presetMenuProps} />
+              {sequenceJumpToolbarProps.entries.length > 0 ? (
+                <ScoreNavigation
+                  kind="Sequence"
+                  {...sequenceJumpToolbarProps}
+                />
+              ) : (
+                <ScoreNavigation kind="Sections" {...sectionJumpToolbarProps} />
+              )}
+              <PartToggles {...partTogglesMenuProps} />
+            </>
+          }
           editorCollapsed={editorCollapsed}
           setEditorCollapsed={setEditorCollapsed}
           fileSwitchLoading={fileSwitchLoading}

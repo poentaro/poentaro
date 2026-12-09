@@ -40,14 +40,14 @@ Given(
 )
 
 Then('the Play All button is visible', async ({ page }) => {
-  const playAllBtn = page.locator('button.play-all-btn')
+  const playAllBtn = page.getByRole('button', { name: 'Play', exact: true })
   await expect(playAllBtn).toBeVisible({ timeout: 15_000 })
 })
 
 Then(
   'the Play All button becomes enabled once the soundfont loads',
   async ({ page }) => {
-    const playAllBtn = page.locator('button.play-all-btn')
+    const playAllBtn = page.getByRole('button', { name: 'Play', exact: true })
     // The button stays disabled until the soundfont (a real ~30 MB asset)
     // finishes loading; wait for that instead of asserting a fixed delay.
     await expect(playAllBtn).toBeEnabled({ timeout: 30_000 })
@@ -55,16 +55,18 @@ Then(
 )
 
 When('I click the Play All button', async ({ page }) => {
-  const playAllBtn = page.locator('button.play-all-btn')
+  const playAllBtn = page.getByRole('button', { name: 'Play', exact: true })
   await playAllBtn.click()
+  await page.getByRole('menuitem', { name: 'Play entire score' }).click()
 })
 
 Then('the Play All button shows the playing state', async ({ page }) => {
-  const playAllBtn = page.locator('button.play-all-btn')
   // Playback engaged: button switches to the pause/playing variant. Audio
   // synthesis for the whole score takes noticeably longer than a single
   // measure (see `play-measure-audio.spec.ts`), so this allows more time.
-  await expect(playAllBtn).toHaveClass(/play-all-btn--playing/, {
+  await expect(
+    page.getByRole('button', { name: 'Pause playback', exact: true }),
+  ).toBeVisible({
     timeout: 15_000,
   })
 })
@@ -72,14 +74,14 @@ Then('the Play All button shows the playing state', async ({ page }) => {
 Then(
   'the Play All button eventually stops showing the playing state',
   async ({ page }) => {
-    const playAllBtn = page.locator('button.play-all-btn')
+    const playAllBtn = page.getByRole('button', { name: 'Play', exact: true })
     // This fixed score (four quarter notes) is short — playback should finish
     // and the button should revert to its normal (non-playing) state on its
     // own, without the user pausing it. Generous timeout: real-time `<audio>`
     // playback duration is sensitive to CPU throttling/contention in
     // sandboxed/CI runners, so wall-clock completion can lag well past the
     // audio's nominal duration (see FLAKY_TESTS.md).
-    await expect(playAllBtn).not.toHaveClass(/play-all-btn--playing/, {
+    await expect(playAllBtn).toBeVisible({
       timeout: 45_000,
     })
   },

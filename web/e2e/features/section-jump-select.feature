@@ -25,29 +25,6 @@ Feature: Section jump select
     Then the section jump selected measure range is "2-3"
     And the section jump Monaco selection spans lines 11 to 14
 
-  Scenario: Dragging from section A button to section B button selects the merged range
-    When I drag from the section jump button labeled "A" to the one labeled "B"
-    And I release the mouse button
-    Then the section jump selected measure range is "0-3"
-    And the section jump Monaco selection spans lines 6 to 14
-
-  Scenario: Dragging from section B button to section A button selects the merged range
-    When I drag from the section jump button labeled "B" to the one labeled "A"
-    And I release the mouse button
-    Then the section jump selected measure range is "0-3"
-    And the section jump Monaco selection spans lines 6 to 14
-
-  Scenario: Dragging between section buttons highlights them while dragging
-    When I drag from the section jump button labeled "A" to the one labeled "B"
-    Then the section jump buttons labeled "A" and "B" are both highlighted as dragging
-    When I release the mouse button
-    Then the section jump buttons labeled "A" and "B" are both highlighted as dragging
-
-  Scenario: Touch-dragging from section A button to section B button selects the merged range
-    When I touch-drag from the section jump button labeled "A" to the one labeled "B"
-    Then the section jump selected measure range is "0-3"
-    And the section jump Monaco selection spans lines 6 to 14
-
   Scenario: Clicking section A label in the SVG preview highlights lines 6-9 in the Monaco editor
     When I click the section label "A" in the SVG preview
     Then the section jump selected measure range is "0-1"

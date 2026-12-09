@@ -8,7 +8,6 @@
   background: var(--surface);
 }
 
-.app-header-score,
 .app-header-actions {
   display: flex;
   align-items: center;
@@ -16,27 +15,29 @@
   min-width: 0;
 }
 
-.app-header-score {
-  flex: none;
-}
-
-.app-header-score > button {
-  flex-shrink: 0;
-}
-
 .app-header-actions {
   flex: none;
   margin-inline-start: auto;
 }
 
-.app-header-actions .file-tab-bar,
-.app-header-actions .file-switcher-menu,
-.app-header-actions .file-switcher-trigger {
+/* The file switcher sits at the far left and takes the spare width, so a
+ * long path shows in full. */
+.app-header-file {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex: 1 1 auto;
   min-width: 0;
 }
 
-.app-header-actions > :not(.file-tab-bar),
-.app-header-actions .file-tab-bar > :not(.file-switcher-menu) {
+.app-header-file .file-tab-bar,
+.app-header-file .file-switcher-menu,
+.app-header-file .file-switcher-trigger {
+  min-width: 0;
+}
+
+.app-header-file > :not(.file-tab-bar),
+.app-header-file .file-tab-bar > :not(.file-switcher-menu) {
   flex-shrink: 0;
 }
 
@@ -50,15 +51,13 @@
   text-overflow: ellipsis;
 }
 
-.app-header-actions .file-switcher-trigger-label,
 .score-preset-name {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.file-switcher-trigger svg,
-.score-navigation-trigger svg {
+.file-switcher-trigger svg {
   flex-shrink: 0;
 }
 
@@ -66,32 +65,8 @@
   max-width: 9rem;
 }
 
-.app-header .score-navigation-trigger:not(.score-navigation-trigger--picker),
 .app-header .file-switcher-compact-icon {
   display: none;
-}
-
-.workspace-toolbar-sections {
-  display: flex;
-  align-items: center;
-  gap: 0.25rem;
-  min-width: 0;
-  overflow-x: auto;
-  user-select: none;
-  touch-action: none;
-}
-
-.workspace-toolbar-sections + .score-preset-trigger {
-  margin-inline-start: 0.5rem;
-  position: relative;
-}
-
-.workspace-toolbar-sections + .score-preset-trigger::before {
-  content: "";
-  position: absolute;
-  inset-block: 0.2rem;
-  inset-inline-start: calc(-0.5rem - 1px);
-  border-inline-start: 1px solid var(--border);
 }
 
 .app-header[data-compact] {
@@ -99,32 +74,20 @@
   padding-inline: 0.25rem;
 }
 
-.app-header[data-compact] .app-header-score,
 .app-header[data-compact] .app-header-actions {
   gap: 0.25rem;
 }
 
-.app-header[data-compact] .app-header-score:empty {
-  display: none;
-}
-
-.app-header[data-compact] .app-header-actions {
-  flex: 0 1 auto;
-}
-
-.app-header[data-compact] .app-header-actions .file-tab-bar {
+.app-header[data-compact] .app-header-file,
+.app-header[data-compact] .app-header-file .file-tab-bar {
   gap: 0.25rem;
 }
 
 .app-header[data-compact] .header-action-label,
-.app-header[data-compact] .export-menu-caret,
-.app-header[data-compact] .workspace-toolbar-sections,
-.app-header[data-compact] .app-header-score > button > span,
-.app-header[data-compact] .file-switcher-folder-prefix {
+.app-header[data-compact] .export-menu-caret {
   display: none;
 }
 
-.app-header[data-compact] .app-header-score > button,
 .app-header[data-compact] .app-header-actions .preview-export-btn,
 .app-header[data-compact] .shared-preview-actions .preview-export-btn,
 .app-header[data-compact] .app-header-actions .account-chip {
@@ -133,15 +96,35 @@
   padding-inline: 0.375rem;
 }
 
-.app-header[data-compact] .score-navigation-trigger {
-  display: inline-flex;
-  order: 1;
-}
-
 .app-header[data-compact] .file-switcher-compact-icon {
   display: block;
 }
 
 .app-header[data-compact] .file-switcher-trigger {
   justify-content: start;
+}
+
+/* The trigger shows the whole path when it fits. When it doesn't, the
+ * folders give way first, then the file name. */
+.file-switcher-trigger-label {
+  display: flex;
+  min-width: 0;
+}
+
+.file-switcher-folder-prefix,
+.file-switcher-file-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: pre;
+}
+
+.file-switcher-folder-prefix {
+  flex: 0 1 auto;
+  color: var(--muted);
+}
+
+.file-switcher-file-name {
+  flex: none;
+  max-width: 100%;
 }
