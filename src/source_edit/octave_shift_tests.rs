@@ -272,3 +272,47 @@ fn shifting_up_then_down_restores_a_tied_repeat_atom_note() {
     let down = shift_part_octave(&up, "M", -1);
     assert_eq!(down, source, "roundtrip failed\nup:\n{up}\ndown:\n{down}");
 }
+
+#[test]
+fn reported_harmonica_measures_keep_durations() {
+    let source = source_with_score(
+        "\"Harmonica\" [H] : notes, \"Harmonica 2\" [H2] : follow [H]",
+        "[H] 0_ 3_ 3'_ 2'_ 1'. 3_\n\n[H] 6. 1_ 5. 3_\n\n[H] 4_ 5_ 6_ 3'_ 2' 5_ 6_\n",
+    );
+    let range = range_between(&source, "[H] 0_", "[H] 4_ 5_ 6_ 3'_ 2' 5_ 6_");
+    let result = shift_range_octave(&source, &[range], -1).source;
+    assert!(result.contains("[H] 0_ 3,_ 3_ 2_ 1. 3,_"), "{result}");
+    assert!(result.contains("[H] 6,. 1,_ 5,. 3,_"), "{result}");
+}
+
+#[test]
+fn octave_shift_with_follow_parts_preserves_rhythm_for_generated_notes() {
+    fn property(values: Vec<u8>, down: bool) -> bool {
+        let notes = values
+            .into_iter()
+            .take(32)
+            .map(|n| {
+                let pitch = n % 7 + 1;
+                let octave = ["", "'", ","][(n as usize / 7) % 3];
+                let duration = ["", "_", "=", ".", "-"][(n as usize / 21) % 5];
+                format!("{pitch}{octave}{duration}")
+            })
+            .collect::<Vec<_>>()
+            .join(" ");
+        if notes.is_empty() {
+            return true;
+        }
+        let source = source_with_score(
+            "\"Harmonica\" [H] : notes, \"Second\" [H2] : follow [H]",
+            &format!("[H] {notes}\n"),
+        );
+        let range = range_between(&source, &notes, &notes);
+        let delta = if down { -1 } else { 1 };
+        let shifted = shift_range_octave(&source, &[range], delta);
+        let restored = shift_range_octave(&shifted.source, &shifted.ranges, -delta);
+        restored.source == source
+    }
+    quickcheck::QuickCheck::new()
+        .tests(500)
+        .quickcheck(property as fn(Vec<u8>, bool) -> bool);
+}
