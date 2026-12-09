@@ -2,12 +2,15 @@ import { RefreshCw } from 'lucide-react'
 import type { SyncedShareViewerStatus } from '../hooks/useSyncedShareViewer'
 import '../shared-preview-banner.css'
 import { ShareBannerActions } from './ShareBannerActions'
+import { SyncedShareImportButton } from './SyncedShareImportButton'
 
 interface SyncedShareBannerProps {
   status: SyncedShareViewerStatus
   filename: string | null
   /** Name of the shared folder when the link is a folder link. */
   folderName: string | null
+  importDisabled: boolean
+  onImport: () => void
   onDiscard: () => void
 }
 
@@ -15,6 +18,8 @@ export function SyncedShareBanner({
   status,
   filename,
   folderName,
+  importDisabled,
+  onImport,
   onDiscard,
 }: SyncedShareBannerProps) {
   return (
@@ -48,7 +53,15 @@ export function SyncedShareBanner({
         {status === 'too-large' && 'This shared folder is too large to open.'}
         {status === 'ended' && 'This synced share has ended.'}
       </p>
-      <ShareBannerActions onDiscard={onDiscard} />
+      <ShareBannerActions onDiscard={onDiscard}>
+        {status === 'synced' && (folderName || filename) && (
+          <SyncedShareImportButton
+            item={folderName ? 'folder' : 'score'}
+            disabled={importDisabled}
+            onImport={onImport}
+          />
+        )}
+      </ShareBannerActions>
     </div>
   )
 }

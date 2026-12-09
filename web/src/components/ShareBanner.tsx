@@ -38,6 +38,10 @@ export function ShareBanner({ syncedShare, importDisabled }: ShareBannerProps) {
       status={syncedShare.viewerStatus}
       filename={syncedShare.viewerFilename}
       folderName={sharedFolder?.folderName ?? null}
+      importDisabled={importDisabled}
+      onImport={
+        sharedFolder ? sharedFolder.onImport : syncedShare.onImportSyncedShare
+      }
       onDiscard={syncedShare.onDiscardSyncedShare}
     />
   )

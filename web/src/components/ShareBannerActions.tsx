@@ -3,7 +3,7 @@ import type { ReactNode } from 'react'
 import { TooltipButton } from './ToolbarTooltip'
 
 interface ShareBannerActionsProps {
-  children?: ReactNode
+  children: ReactNode
   onDiscard: () => void
 }
 

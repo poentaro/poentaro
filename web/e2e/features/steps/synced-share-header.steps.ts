@@ -63,6 +63,17 @@ Then(
       )
       await expect(importButton).toHaveCSS(property, exportStyle)
     }
+    const discardButton = header.getByRole('button', { name: 'Discard' })
+    const [exportBounds, importBounds, discardBounds] = await Promise.all([
+      exportButton.boundingBox(),
+      importButton.boundingBox(),
+      discardButton.boundingBox(),
+    ])
+    if (!exportBounds || !importBounds || !discardBounds) {
+      throw new Error('The synced viewer actions did not render')
+    }
+    expect(exportBounds.x).toBeLessThan(importBounds.x)
+    expect(importBounds.x).toBeLessThan(discardBounds.x)
     for (const name of ['Import a copy', 'Discard']) {
       await expect(
         header.getByRole('button', { name, exact: true }),
