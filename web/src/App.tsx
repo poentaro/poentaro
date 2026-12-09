@@ -161,7 +161,6 @@ export default function App() {
   }, [syncedShare, preference, switchBackend])
   const cloudOnly = (open: () => void) =>
     backend.kind === 'cloud' ? open : undefined
-
   return (
     <div className="app">
       <AssetLoadingBanner
@@ -324,9 +323,7 @@ export default function App() {
           diagnostics={diagnostics}
           diagnosticViewZones={diagnosticViewZones}
           measureSpans={measureSpans}
-          selectedSectionLabels={
-            sectionJumpToolbarProps.activeHighlightedLabels
-          }
+          selectedSectionLabels={sectionJumpToolbarProps.highlighted}
           setSelectedLineRange={setSelectedLineRange}
           notifySelection={notifySelection}
           setEditPartsOpen={panels.setEditPartsOpen}
