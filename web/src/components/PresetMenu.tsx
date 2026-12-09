@@ -45,7 +45,6 @@ export function PresetMenu({
             <span className="score-preset-name">
               {presetInForce ?? DEFAULT_LABEL}
             </span>
-            <span className="score-preset-mobile-label">Preset</span>
             <ChevronDownIcon className="export-menu-caret" aria-hidden="true" />
           </button>
         </ResponsiveMenu.Trigger>

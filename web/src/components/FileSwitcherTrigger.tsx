@@ -1,4 +1,4 @@
-import { ChevronDownIcon } from '@radix-ui/react-icons'
+import { ChevronDownIcon, FileIcon } from '@radix-ui/react-icons'
 import { forwardRef } from 'react'
 import { displayFileName } from '../fileStore'
 import type { FileActiveLabel } from '../poentaroWasm'
@@ -25,6 +25,7 @@ export const FileSwitcherTrigger = forwardRef<
       type="button"
       className="preview-export-btn file-switcher-trigger"
     >
+      <FileIcon className="file-switcher-compact-icon" aria-hidden="true" />
       <span className="file-switcher-trigger-label">
         {activeLabel.folderNames.length > 0 && (
           <span className="file-switcher-folder-prefix">

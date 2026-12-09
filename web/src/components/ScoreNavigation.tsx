@@ -1,6 +1,5 @@
 import { CheckIcon, ChevronDownIcon } from '@radix-ui/react-icons'
 import { ListOrdered } from 'lucide-react'
-import { MOBILE_BREAKPOINT_QUERY, useMediaQuery } from '../hooks/useMediaQuery'
 import { ResponsiveMenu } from './ResponsiveMenu'
 
 interface NavigationProps<Key extends string | number> {
@@ -24,40 +23,37 @@ export function ScoreNavigation<Key extends string | number>({
   onJump,
   onRange,
 }: NavigationProps<Key>) {
-  const mobile = useMediaQuery(MOBILE_BREAKPOINT_QUERY)
   if (entries.length === 0) return null
 
-  if (mobile) {
-    const selected = entries.find((entry) => highlighted.has(entry.key))
-    const label = selected?.label ?? kind
-    return (
-      <ResponsiveMenu.Root>
-        <ResponsiveMenu.Trigger asChild>
-          <button
-            type="button"
-            className="preview-export-btn score-navigation-trigger"
-            aria-label={selected ? `${kind}: ${label}` : kind}
+  const selected = entries.find((entry) => highlighted.has(entry.key))
+  const label = selected?.label ?? kind
+  const menu = (
+    <ResponsiveMenu.Root>
+      <ResponsiveMenu.Trigger asChild>
+        <button
+          type="button"
+          className="preview-export-btn score-navigation-trigger"
+          aria-label={selected ? `${kind}: ${label}` : kind}
+        >
+          <ListOrdered size={16} aria-hidden="true" />
+          <span>{label}</span>
+          <ChevronDownIcon className="export-menu-caret" aria-hidden="true" />
+        </button>
+      </ResponsiveMenu.Trigger>
+      <ResponsiveMenu.Content className="export-menu-list" title={kind}>
+        {entries.map(({ key, label }) => (
+          <ResponsiveMenu.Item
+            key={key}
+            className="export-menu-item notation-toggle-item"
+            onSelect={() => onJump(key)}
           >
-            <ListOrdered size={16} aria-hidden="true" />
-            <span>{label}</span>
-            <ChevronDownIcon className="export-menu-caret" aria-hidden="true" />
-          </button>
-        </ResponsiveMenu.Trigger>
-        <ResponsiveMenu.Content className="export-menu-list" title={kind}>
-          {entries.map(({ key, label }) => (
-            <ResponsiveMenu.Item
-              key={key}
-              className="export-menu-item notation-toggle-item"
-              onSelect={() => onJump(key)}
-            >
-              {label}
-              {highlighted.has(key) && <CheckIcon aria-label="selected" />}
-            </ResponsiveMenu.Item>
-          ))}
-        </ResponsiveMenu.Content>
-      </ResponsiveMenu.Root>
-    )
-  }
+            {label}
+            {highlighted.has(key) && <CheckIcon aria-label="selected" />}
+          </ResponsiveMenu.Item>
+        ))}
+      </ResponsiveMenu.Content>
+    </ResponsiveMenu.Root>
+  )
 
   const clearDrag = () => {
     setDragStart(null)
@@ -74,54 +70,57 @@ export function ScoreNavigation<Key extends string | number>({
     onRange(dragStart, key)
   }
   return (
-    <div
-      role="toolbar"
-      aria-label={kind}
-      className="workspace-toolbar-sections"
-      onMouseDown={(event) => event.preventDefault()}
-      onMouseUp={clearDrag}
-      onMouseLeave={clearDrag}
-      onTouchMove={(event) => {
-        const touch = event.touches[0]
-        if (!touch) return
-        const button = document
-          .elementFromPoint(touch.clientX, touch.clientY)
-          ?.closest<HTMLButtonElement>('.section-jump-btn')
-        if (!button || !event.currentTarget.contains(button)) return
-        const key = entries.find(
-          ({ key }) =>
-            String(key) ===
-            (button.dataset.sequenceIndex ?? button.dataset.sectionLabel),
-        )?.key
-        if (key !== undefined) extendDrag(key)
-      }}
-      onTouchEnd={clearDrag}
-      onTouchCancel={clearDrag}
-    >
-      {entries.map(({ key, label }) => (
-        <button
-          key={key}
-          type="button"
-          data-section-label={kind === 'Sections' ? key : undefined}
-          data-sequence-index={kind === 'Sequence' ? key : undefined}
-          className={
-            highlighted.has(key)
-              ? 'section-jump-btn section-jump-btn--dragging'
-              : 'section-jump-btn'
-          }
-          aria-pressed={highlighted.has(key)}
-          onMouseDown={(event) => {
-            if (event.button === 0) startDrag(key)
-          }}
-          onMouseEnter={() => extendDrag(key)}
-          onTouchStart={() => startDrag(key)}
-          onClick={(event) => {
-            if (event.detail === 0) onJump(key)
-          }}
-        >
-          {label}
-        </button>
-      ))}
-    </div>
+    <>
+      {menu}
+      <div
+        role="toolbar"
+        aria-label={kind}
+        className="workspace-toolbar-sections"
+        onMouseDown={(event) => event.preventDefault()}
+        onMouseUp={clearDrag}
+        onMouseLeave={clearDrag}
+        onTouchMove={(event) => {
+          const touch = event.touches[0]
+          if (!touch) return
+          const button = document
+            .elementFromPoint(touch.clientX, touch.clientY)
+            ?.closest<HTMLButtonElement>('.section-jump-btn')
+          if (!button || !event.currentTarget.contains(button)) return
+          const key = entries.find(
+            ({ key }) =>
+              String(key) ===
+              (button.dataset.sequenceIndex ?? button.dataset.sectionLabel),
+          )?.key
+          if (key !== undefined) extendDrag(key)
+        }}
+        onTouchEnd={clearDrag}
+        onTouchCancel={clearDrag}
+      >
+        {entries.map(({ key, label }) => (
+          <button
+            key={key}
+            type="button"
+            data-section-label={kind === 'Sections' ? key : undefined}
+            data-sequence-index={kind === 'Sequence' ? key : undefined}
+            className={
+              highlighted.has(key)
+                ? 'section-jump-btn section-jump-btn--dragging'
+                : 'section-jump-btn'
+            }
+            aria-pressed={highlighted.has(key)}
+            onMouseDown={(event) => {
+              if (event.button === 0) startDrag(key)
+            }}
+            onMouseEnter={() => extendDrag(key)}
+            onTouchStart={() => startDrag(key)}
+            onClick={(event) => {
+              if (event.detail === 0) onJump(key)
+            }}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+    </>
   )
 }

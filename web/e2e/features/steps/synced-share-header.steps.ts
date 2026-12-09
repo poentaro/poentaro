@@ -38,7 +38,7 @@ Then(
   'the synced viewer header keeps its banner and desktop score controls visible',
   async () => {
     const page = viewer()
-    await page.setViewportSize({ width: 820, height: 800 })
+    await page.setViewportSize({ width: 1280, height: 800 })
     const header = page.getByRole('banner')
     await expect(
       header.getByRole('toolbar', { name: 'Sequence' }).getByRole('button'),
@@ -58,7 +58,7 @@ When('the synced viewer switches to a 390px viewport', async () => {
 })
 
 Then(
-  'the synced viewer header fits its actions above the mobile score controls',
+  'the synced viewer header fits its actions and score controls on one row',
   async () => {
     const page = viewer()
     const header = page.getByRole('banner')
@@ -70,8 +70,8 @@ Then(
     ).toBeVisible()
     const scoreControls = header.locator('.app-header-score')
     await expect(scoreControls.getByRole('button')).toHaveCount(3)
-    const secondRow = await scoreControls.boundingBox()
-    if (!secondRow) throw new Error('Score controls did not render')
+    const scoreBounds = await scoreControls.boundingBox()
+    if (!scoreBounds) throw new Error('Score controls did not render')
     for (const name of [
       'Import to my scores',
       'Discard',
@@ -82,9 +82,36 @@ Then(
       await expect(button).toBeInViewport({ ratio: 1 })
       const bounds = await button.boundingBox()
       if (!bounds) throw new Error(`${name} did not render`)
-      expect(bounds.y + bounds.height).toBeLessThanOrEqual(secondRow.y)
+      expect(
+        Math.abs(
+          bounds.y + bounds.height / 2 - scoreBounds.y - scoreBounds.height / 2,
+        ),
+      ).toBeLessThan(2)
     }
-    expect(await header.evaluate((el) => el.scrollWidth)).toBe(390)
+    expect(await header.evaluate((el) => el.scrollWidth)).toBe(
+      page.viewportSize()?.width,
+    )
     await expect(page.locator('.pane-divider')).toHaveCount(0)
+  },
+)
+
+When('the synced viewer narrows to an 820px desktop viewport', async () => {
+  await viewer().setViewportSize({ width: 820, height: 800 })
+})
+
+Then(
+  'the synced viewer uses the compact sequence picker on desktop',
+  async () => {
+    const header = viewer().getByRole('banner')
+    const sequence = header.getByRole('button', {
+      name: 'Sequence',
+      exact: true,
+    })
+    await expect(sequence).toBeVisible()
+    await sequence.click()
+    await expect(
+      viewer().getByRole('menu').getByRole('menuitem', { name: 'Finale' }),
+    ).toBeVisible()
+    await viewer().keyboard.press('Escape')
   },
 )

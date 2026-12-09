@@ -1,6 +1,6 @@
 .shared-preview-banner {
   display: flex;
-  flex-wrap: nowrap;
+  flex: none;
   align-items: center;
   gap: 0.5rem;
   color: var(--muted);
@@ -12,6 +12,7 @@
 .shared-preview-banner p {
   margin: 0;
   min-width: 0;
+  max-width: 18rem;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -28,25 +29,27 @@
   display: none;
 }
 
-@media (max-width: 768px) {
-  .shared-preview-banner {
-    order: 0;
-    flex: 1;
-    gap: 0.35rem;
-  }
+.app-header[data-compact] .shared-preview-banner {
+  order: 0;
+  flex: 1;
+  gap: 0.25rem;
+}
 
-  .shared-preview-banner > svg {
-    flex-shrink: 0;
-  }
+.app-header[data-compact] .shared-preview-banner > svg {
+  flex-shrink: 0;
+}
 
-  .shared-preview-desktop-label {
-    display: none;
-  }
+.app-header[data-compact] .shared-preview-desktop-label {
+  display: none;
+}
 
-  .shared-preview-mobile-label {
-    display: inline;
-    vertical-align: middle;
-  }
+.app-header[data-compact] .shared-preview-mobile-label {
+  display: inline;
+  vertical-align: middle;
+}
+
+.app-header[data-compact] .shared-preview-actions {
+  gap: 0.25rem;
 }
 
 .shared-preview-import-btn,
@@ -67,4 +70,8 @@
 .shared-preview-import-btn:disabled {
   opacity: 0.5;
   cursor: progress;
+}
+
+.app-header[data-compact] .shared-preview-actions > button {
+  padding-inline: 0.4rem;
 }

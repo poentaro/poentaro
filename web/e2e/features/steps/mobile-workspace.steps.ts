@@ -55,21 +55,22 @@ Then(
   },
 )
 
-Then(
-  'the mobile header has a second row of score controls without horizontal overflow',
-  async ({ page }) => {
-    const header = page.getByRole('banner')
-    const controls = header.locator('.app-header-score')
-    await expect(controls.getByRole('button')).toHaveCount(3)
-    const firstRow = await header.locator('.app-header-actions').boundingBox()
-    const secondRow = await controls.boundingBox()
-    if (!firstRow || !secondRow) throw new Error('Header rows did not render')
-    expect(secondRow.y).toBeGreaterThanOrEqual(firstRow.y + firstRow.height)
-    expect(await controls.evaluate((el) => el.scrollWidth)).toBeLessThanOrEqual(
-      secondRow.width,
-    )
-  },
-)
+Then('the mobile header fits all controls on one row', async ({ page }) => {
+  const header = page.getByRole('banner')
+  await expect(
+    header.locator('.app-header-score').getByRole('button'),
+  ).toHaveCount(3)
+  const buttons = header.getByRole('button')
+  await expect(buttons).toHaveCount(7)
+  for (const button of await buttons.all()) {
+    await expect(button).toBeInViewport({ ratio: 1 })
+  }
+  const tops = await buttons.evaluateAll((elements) =>
+    elements.map((element) => element.getBoundingClientRect().top),
+  )
+  expect(Math.max(...tops) - Math.min(...tops)).toBeLessThan(2)
+  expect(await header.evaluate((el) => el.scrollWidth)).toBe(375)
+})
 
 When('I open the Sections drawer and select Verse', async ({ page }) => {
   await page.getByRole('button', { name: 'Sections', exact: true }).click()
@@ -164,17 +165,14 @@ Then('the page itself does not scroll', async ({ page }) => {
 Then(
   'the toolbars stay pinned at the top of the viewport',
   async ({ page }) => {
-    // Every rendered bar stacked above the workspace (header, sections
-    // toolbar, part toggles — whichever this score shows).
-    const toolbars = page.locator('.app > :not(.workspace)')
-    for (const toolbar of await toolbars.all()) {
-      const { top, height } = await toolbar.evaluate((el) =>
-        el.getBoundingClientRect(),
-      )
-      if (height === 0) continue
-      expect(top).toBeGreaterThanOrEqual(0)
-      await expect(toolbar).toBeInViewport({ ratio: 1 })
-    }
+    const header = page.getByRole('banner')
+    await expect(header).toBeInViewport({ ratio: 1 })
+    expect(await header.evaluate((el) => el.getBoundingClientRect().top)).toBe(
+      0,
+    )
+    await expect(page.getByRole('toolbar', { name: 'Preview' })).toBeInViewport(
+      { ratio: 1 },
+    )
   },
 )
 

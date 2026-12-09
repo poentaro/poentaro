@@ -7,8 +7,8 @@ Feature: Mobile workspace layout
   Scenario: Shows only the preview by default below the mobile breakpoint
     Then the editor pane is collapsed and the preview pane fills the mobile viewport
 
-  Scenario: Score controls fit on a second row
-    Then the mobile header has a second row of score controls without horizontal overflow
+  Scenario: Score and file controls fit on one row
+    Then the mobile header fits all controls on one row
 
   Scenario: Toggling swaps to the editor and hides the preview
     When I click the pane-divider toggle

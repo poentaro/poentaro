@@ -24,9 +24,9 @@ export function PartToggles({
   return (
     <ResponsiveMenu.Root>
       <ResponsiveMenu.Trigger asChild>
-        <button type="button" className="preview-export-btn">
+        <button type="button" className="preview-export-btn" aria-label="Parts">
           <Layers size={16} aria-hidden="true" />
-          Parts
+          <span>Parts</span>
           <ChevronDownIcon className="export-menu-caret" aria-hidden="true" />
         </button>
       </ResponsiveMenu.Trigger>
