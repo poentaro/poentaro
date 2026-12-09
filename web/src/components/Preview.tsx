@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { tagFromElement, tagSelector } from '../dataAttributes'
 import type { PreviewProps } from './Preview.types'
 import { PreviewPages } from './PreviewPages'
 import { handlePreviewClick } from './previewClickHandler'
@@ -39,6 +40,7 @@ export function Preview({
   emptyMessage = 'No preview yet.',
   onRequestAudioDownload,
   onSectionLabelClick,
+  selectedSectionLabels,
   onNoteRangeSelect,
   selectedNoteCells = [],
   noteSpans = [],
@@ -248,6 +250,23 @@ export function Preview({
     documents,
     highlightedDocuments,
   ])
+
+  // Reapply selection when the rendered SVG pages are replaced.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: SVG replacement needs the highlights reapplied.
+  useEffect(() => {
+    const container = previewPagesRef.current
+    if (!container) return
+    for (const group of container.querySelectorAll(
+      tagSelector('section-label'),
+    )) {
+      const tag = tagFromElement(group)
+      group.toggleAttribute(
+        'data-section-selected',
+        tag?.tag === 'section-label' &&
+          (selectedSectionLabels?.has(tag.val.label) ?? false),
+      )
+    }
+  }, [selectedSectionLabels, documents, highlightedDocuments])
 
   const activeDocs =
     highlightedDocuments.length > 0 ? highlightedDocuments : documents

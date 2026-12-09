@@ -33,6 +33,12 @@ const PREVIEW_INTERACTION_RULES: FillRule[] = [
   },
   {
     selectors: [
+      `.preview-page svg g${tagSelector('section-label')}[data-section-selected] > ${rectVariantSelector('section-label-background')}`,
+    ],
+    fill: SELECTED_FILL,
+  },
+  {
+    selectors: [
       `g${tagSelector('note')}[${HOVERED}] > ${rectVariantSelector('note-click-target')}`,
     ],
     fill: HOVER_FILL,

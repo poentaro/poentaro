@@ -318,6 +318,9 @@ export default function App() {
           diagnostics={diagnostics}
           diagnosticViewZones={diagnosticViewZones}
           measureSpans={measureSpans}
+          selectedSectionLabels={
+            sectionJumpToolbarProps.activeHighlightedLabels
+          }
           setSelectedLineRange={setSelectedLineRange}
           notifySelection={notifySelection}
           setEditPartsOpen={panels.setEditPartsOpen}
