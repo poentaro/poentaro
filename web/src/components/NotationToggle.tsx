@@ -64,23 +64,31 @@ export function NotationToggle({ notation, onChange }: NotationToggleProps) {
         sideOffset={4}
         title="Notation"
       >
-        {OPTIONS.map(({ value, icon, label }) => (
-          <ResponsiveMenu.Item
-            key={value}
-            className="export-menu-item notation-toggle-item"
-            onSelect={() => onChange(value)}
-            data-testid={`notation-toggle-${value}`}
-          >
-            <OptionLabel icon={icon} label={label} />
-            {value === notation && (
-              <CheckIcon
-                className="notation-toggle-check"
-                aria-label="selected"
-              />
-            )}
-          </ResponsiveMenu.Item>
-        ))}
+        <NotationItems notation={notation} onChange={onChange} />
       </ResponsiveMenu.Content>
     </ResponsiveMenu.Root>
+  )
+}
+
+export function NotationItems({ notation, onChange }: NotationToggleProps) {
+  return (
+    <>
+      {OPTIONS.map(({ value, icon, label }) => (
+        <ResponsiveMenu.Item
+          key={value}
+          className="export-menu-item notation-toggle-item"
+          onSelect={() => onChange(value)}
+          data-testid={`notation-toggle-${value}`}
+        >
+          <OptionLabel icon={icon} label={label} />
+          {value === notation && (
+            <CheckIcon
+              className="notation-toggle-check"
+              aria-label="selected"
+            />
+          )}
+        </ResponsiveMenu.Item>
+      ))}
+    </>
   )
 }

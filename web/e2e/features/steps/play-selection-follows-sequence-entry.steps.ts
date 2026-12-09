@@ -66,7 +66,9 @@ Given(
     }, source)
     await page.goto('/')
     // Play All is enabled once the soundfont has loaded.
-    await expect(page.getByTestId('play-all-button')).toBeEnabled({
+    await expect(
+      page.getByRole('button', { name: 'Play', exact: true }),
+    ).toBeEnabled({
       timeout: 30_000,
     })
   },

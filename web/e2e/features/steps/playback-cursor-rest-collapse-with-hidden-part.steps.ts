@@ -82,7 +82,9 @@ Given(
     await loadFixture(page)
     await page.goto('/')
 
-    await page.waitForSelector('button.play-all-btn', { timeout: 15_000 })
+    await page
+      .getByRole('button', { name: 'Play', exact: true })
+      .waitFor({ timeout: 15_000 })
     await previewTarget(page, 'measure-click-target', { index: 2 }).waitFor({
       timeout: 10_000,
     })
@@ -121,18 +123,20 @@ Then(
 When(
   'I click the Play All button, as seen in playback cursor rest collapse',
   async ({ page }) => {
-    const playAllBtn = page.locator('button.play-all-btn')
+    const playAllBtn = page.getByRole('button', { name: 'Play', exact: true })
     await expect(playAllBtn).toBeEnabled({ timeout: 30_000 })
     await playAllBtn.click()
+    await page.getByRole('menuitem', { name: 'Play entire score' }).click()
   },
 )
 
 Then(
   'the merged multi-measure-rest shows the playback cursor highlight shortly after playback starts',
   async ({ page }) => {
-    const playAllBtn = page.locator('button.play-all-btn')
     // Confirms audio has actually started (not just that we clicked play).
-    await expect(playAllBtn).toHaveClass(/play-all-btn--playing/, {
+    await expect(
+      page.getByRole('button', { name: 'Pause playback', exact: true }),
+    ).toBeVisible({
       timeout: 15_000,
     })
 

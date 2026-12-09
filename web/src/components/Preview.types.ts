@@ -1,4 +1,3 @@
-import type { ReactNode } from 'react'
 import type { NoteTiming, ScoreOrder, SvgDocument } from '../poentaroWasm'
 import type { LyricSpan, MeasureSelection, NoteSpan } from '../types'
 import type { StaffScore } from '../worker/messages'
@@ -10,7 +9,6 @@ export interface PreviewProps {
   /** Verovio's staff notation (`useStaffNotation`); replaces `documents`. */
   staffScore?: StaffScore | null
   /** Playback and view controls above the scrollable pages. */
-  toolbar?: ReactNode
   /** Max view: one edge-to-edge page instead of A4 pages on a backdrop. */
   maxView?: boolean
   /** Hears the pages area's content width, which max view lays out to. */

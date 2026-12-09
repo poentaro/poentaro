@@ -59,10 +59,10 @@ Then(
 Then('the mobile header fits all controls on one row', async ({ page }) => {
   const header = page.getByRole('banner')
   await expect(
-    header.locator('.app-header-score').getByRole('button'),
+    page.locator('.preview-score-controls').getByRole('button'),
   ).toHaveCount(3)
   const buttons = header.getByRole('button')
-  await expect(buttons).toHaveCount(7)
+  await expect(buttons).toHaveCount(4)
   for (const button of await buttons.all()) {
     await expect(button).toBeInViewport({ ratio: 1 })
   }
@@ -220,7 +220,7 @@ Then(
     await waitForAssetLoadingBannerGone(page)
     const header = page.getByRole('banner')
     const tooltip = page.locator('.editor-toolbar-tooltip-content')
-    await header.getByRole('button', { name: 'Parts', exact: true }).hover()
+    await page.getByRole('button', { name: 'Parts', exact: true }).hover()
     await expect(tooltip.filter({ hasText: 'Parts' })).toBeVisible()
     await header.getByRole('button', { name: 'Sign in', exact: true }).focus()
     await expect(tooltip.filter({ hasText: 'Sign in' })).toBeVisible()

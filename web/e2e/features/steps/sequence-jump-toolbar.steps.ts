@@ -26,7 +26,6 @@ const source = [
 
 function sequenceToolbarButtons(page: import('@playwright/test').Page) {
   return page
-    .getByRole('banner')
     .getByRole('toolbar', { name: 'Sequence' })
     .locator('button.section-jump-btn')
 }
@@ -48,9 +47,6 @@ Given(
 
     await page.goto('/')
 
-    // The play-from-current-measure button only renders once a sequence
-    // entry is selected, so wait on a button that's always present (once
-    // audio is available) to confirm the app has finished loading.
     await page.waitForSelector('[data-testid="play-measure-button"]', {
       timeout: 15_000,
     })
@@ -76,8 +72,13 @@ Then(
 )
 
 Then('the play-from-current-measure button is disabled', async ({ page }) => {
-  const playBtn = page.getByTestId('play-from-current-measure-button')
-  await expect(playBtn).toBeDisabled()
+  await page
+    .getByRole('button', { name: 'Play', exact: true })
+    .click({ timeout: 30_000 })
+  await expect(
+    page.getByRole('menuitem', { name: /^Play from current measure/ }),
+  ).toBeDisabled()
+  await page.keyboard.press('Escape')
 })
 
 When(
@@ -87,17 +88,17 @@ When(
   },
 )
 
-Then(
-  'the play-from-current-measure button aria-label says {string}',
-  async ({ page }, label: string) => {
-    const playBtn = page.getByTestId('play-from-current-measure-button')
-    // Selecting a sequence entry updates the aria-label immediately; whether
-    // the button is actually clickable also depends on the (real, ~30 MB)
-    // soundfont finishing its load, which is covered separately in
-    // sequence-jump-toolbar-play.spec.ts.
-    await expect(playBtn).toHaveAttribute('aria-label', label)
-  },
-)
+Then('the Play menu offers {string}', async ({ page }, label: string) => {
+  await page
+    .getByRole('button', { name: 'Play', exact: true })
+    .click({ timeout: 30_000 })
+  await expect(page.getByRole('menuitem', { name: label })).toBeEnabled()
+  if (await page.getByRole('dialog', { name: 'Play' }).isVisible()) {
+    await page.mouse.click(5, 5)
+  } else {
+    await page.keyboard.press('Escape')
+  }
+})
 
 // The two "B" buttons (indices 1 and 2) both map to the same written measure
 // (index 1), since `sequence [...]` just replays that span twice. Clicking one

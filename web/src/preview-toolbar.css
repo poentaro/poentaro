@@ -186,10 +186,6 @@
   max-width: 8rem;
 }
 
-.preview-playback-controls .play-all-btn {
-  width: 3.75rem;
-}
-
 .preview-playback-controls .preview-export-btn {
   justify-content: center;
 }
@@ -227,6 +223,57 @@
   display: none;
 }
 
+.preview-toolbar[data-compact] .play-menu-trigger .export-menu-caret {
+  display: block;
+  width: 0.625rem;
+}
+
 .preview-toolbar[data-compact] .preview-toolbar-mobile-icon {
   display: block;
+}
+.workspace-toolbar-sections {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  min-width: 0;
+  overflow-x: auto;
+  user-select: none;
+  touch-action: none;
+}
+
+.workspace-toolbar {
+  flex-shrink: 0;
+  container-type: inline-size;
+}
+
+.preview-toolbar {
+  overflow-x: auto;
+}
+
+.preview-score-controls {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 0.375rem;
+}
+
+.preview-score-controls:empty,
+.preview-toolbar:not([data-compact]) .score-navigation-trigger,
+.preview-toolbar[data-compact] .workspace-toolbar-sections,
+.preview-toolbar[data-compact] .preview-score-controls > button > span {
+  display: none;
+}
+
+.preview-view-overflow {
+  display: none;
+}
+
+@container (max-width: 390px) {
+  .preview-view-controls > :not(.preview-view-overflow) {
+    display: none;
+  }
+
+  .preview-view-overflow {
+    display: inline-flex;
+  }
 }

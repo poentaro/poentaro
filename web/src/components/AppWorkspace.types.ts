@@ -1,4 +1,4 @@
-import type { RefObject } from 'react'
+import type { ReactNode, RefObject } from 'react'
 import type { MeasurePlaybackMode } from '../hooks/useMeasureAudioPlayback'
 import type { PreviewLayout } from '../hooks/usePreviewLayout'
 import type { StaffNotation } from '../hooks/useStaffNotation'
@@ -30,6 +30,7 @@ import type {
 import type { LyricCell, NoteCell } from './Preview'
 
 export interface AppWorkspaceProps {
+  scoreControls: ReactNode
   editorCollapsed: boolean
   setEditorCollapsed: (updater: (collapsed: boolean) => boolean) => void
   /** True while viewing a `#share=` or `#synced=` read-only preview — hides

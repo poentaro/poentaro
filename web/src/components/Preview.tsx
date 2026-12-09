@@ -23,7 +23,6 @@ export function Preview({
   documents,
   scoreOrder = 'written',
   staffScore = null,
-  toolbar = null,
   maxView = false,
   onPagesWidthChange,
   highlightedDocuments = [],
@@ -301,7 +300,6 @@ export function Preview({
           </button>
         </div>
       ) : null}
-      {toolbar}
       <div className="preview-pages-wrapper">
         {pendingSecondClick ? (
           <div

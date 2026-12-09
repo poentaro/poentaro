@@ -12,6 +12,13 @@
 
 .workspace {
   display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+}
+
+.workspace-panes {
+  display: flex;
   flex: 1;
   min-height: 0;
 }
@@ -141,7 +148,7 @@
 /* Mobile: stack panes vertically and show only one at a time (see
    `pane--editor-collapsed` / `pane--preview-collapsed` in AppWorkspace.tsx). */
 @media (max-width: 768px) {
-  .workspace {
+  .workspace-panes {
     flex-direction: column;
   }
 
@@ -169,8 +176,8 @@
 }
 
 .app:has(> .workspace[data-preview-fullscreen="true"]) > :not(.workspace),
-.workspace[data-preview-fullscreen="true"] > .pane--editor,
-.workspace[data-preview-fullscreen="true"] > .pane-divider {
+.workspace[data-preview-fullscreen="true"] .pane--editor,
+.workspace[data-preview-fullscreen="true"] .pane-divider {
   display: none;
 }
 

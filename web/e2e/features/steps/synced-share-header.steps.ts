@@ -40,11 +40,14 @@ Then(
     const page = viewer()
     await page.setViewportSize({ width: 1280, height: 800 })
     const header = page.getByRole('banner')
+    const toolbar = page.getByRole('toolbar', { name: 'Preview', exact: true })
     await expect(
-      header.getByRole('toolbar', { name: 'Sequence' }).getByRole('button'),
+      toolbar.getByRole('toolbar', { name: 'Sequence' }).getByRole('button'),
     ).toHaveCount(3)
-    await expect(header.getByRole('button', { name: /^Preset:/ })).toBeVisible()
-    await expect(header.getByRole('button', { name: 'Parts' })).toBeVisible()
+    await expect(
+      toolbar.getByRole('button', { name: /^Preset:/ }),
+    ).toBeVisible()
+    await expect(toolbar.getByRole('button', { name: 'Parts' })).toBeVisible()
     for (const name of ['Import to my scores', 'Discard']) {
       await expect(
         header.getByRole('button', { name, exact: true }),
@@ -57,61 +60,46 @@ When('the synced viewer switches to a 390px viewport', async () => {
   await viewer().setViewportSize({ width: 390, height: 844 })
 })
 
-Then(
-  'the synced viewer header fits its actions and score controls on one row',
-  async () => {
-    const page = viewer()
-    const header = page.getByRole('banner')
-    await expect(
-      header.getByRole('img', { name: 'Synced score' }),
-    ).toBeVisible()
-    await expect(
-      header.getByText(/A concert score with a long filename/),
-    ).toBeVisible()
-    const scoreControls = header.locator('.app-header-score')
-    await expect(scoreControls.getByRole('button')).toHaveCount(3)
-    const scoreBounds = await scoreControls.boundingBox()
-    if (!scoreBounds) throw new Error('Score controls did not render')
-    for (const name of [
-      'Import to my scores',
-      'Discard',
-      'Export',
-      'Sign in',
-    ]) {
-      const button = header.getByRole('button', { name, exact: true })
-      await expect(button).toBeInViewport({ ratio: 1 })
-      const bounds = await button.boundingBox()
-      if (!bounds) throw new Error(`${name} did not render`)
-      expect(
-        Math.abs(
-          bounds.y + bounds.height / 2 - scoreBounds.y - scoreBounds.height / 2,
-        ),
-      ).toBeLessThan(2)
-    }
-    expect(await header.evaluate((el) => el.scrollWidth)).toBe(
-      page.viewportSize()?.width,
-    )
-    await expect(page.locator('.pane-divider')).toHaveCount(0)
-  },
-)
+Then('the synced viewer header and toolbar each fit on one row', async () => {
+  const page = viewer()
+  const header = page.getByRole('banner')
+  await expect(header.getByRole('img', { name: 'Synced score' })).toBeVisible()
+  await expect(
+    header.getByText(/A concert score with a long filename/),
+  ).toBeVisible()
+  const toolbar = page.getByRole('toolbar', { name: 'Preview', exact: true })
+  expect(await toolbar.evaluate((el) => el.scrollWidth)).toBe(
+    page.viewportSize()?.width,
+  )
+  for (const name of ['Import to my scores', 'Discard', 'Export', 'Sign in']) {
+    const button = header.getByRole('button', { name, exact: true })
+    await expect(button).toBeInViewport({ ratio: 1 })
+  }
+  expect(await header.evaluate((el) => el.scrollWidth)).toBe(
+    page.viewportSize()?.width,
+  )
+  await expect(page.locator('.pane-divider')).toHaveCount(0)
+})
 
 When('the synced viewer narrows to an 820px desktop viewport', async () => {
   await viewer().setViewportSize({ width: 820, height: 800 })
 })
 
-Then(
-  'the synced viewer uses the compact sequence picker on desktop',
-  async () => {
-    const header = viewer().getByRole('banner')
-    const sequence = header.getByRole('button', {
-      name: 'Sequence',
-      exact: true,
-    })
-    await expect(sequence).toBeVisible()
-    await sequence.click()
-    await expect(
-      viewer().getByRole('menu').getByRole('menuitem', { name: 'Finale' }),
-    ).toBeVisible()
-    await viewer().keyboard.press('Escape')
-  },
-)
+Then('the synced viewer uses the compact sequence picker', async () => {
+  const toolbar = viewer().getByRole('toolbar', {
+    name: 'Preview',
+    exact: true,
+  })
+  const sequence = toolbar.getByRole('button', {
+    name: 'Sequence',
+    exact: true,
+  })
+  await expect(sequence).toBeVisible()
+  await sequence.click()
+  await expect(
+    viewer()
+      .getByRole('dialog', { name: 'Sequence' })
+      .getByRole('menuitem', { name: 'Finale' }),
+  ).toBeVisible()
+  await viewer().mouse.click(5, 5)
+})

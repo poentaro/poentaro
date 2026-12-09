@@ -61,23 +61,36 @@ export function PageViewToggle({
         sideOffset={4}
         title="Page view"
       >
-        {OPTIONS.map(({ value, icon, label }) => (
-          <ResponsiveMenu.Item
-            key={value}
-            className="export-menu-item notation-toggle-item"
-            onSelect={() => onChange(value)}
-            data-testid={`page-view-toggle-${value}`}
-          >
-            <OptionLabel icon={icon} label={label} />
-            {value === view && (
-              <CheckIcon
-                className="notation-toggle-check"
-                aria-label="selected"
-              />
-            )}
-          </ResponsiveMenu.Item>
-        ))}
+        <PageViewItems view={view} onChange={onChange} disabled={disabled} />
       </ResponsiveMenu.Content>
     </ResponsiveMenu.Root>
+  )
+}
+
+export function PageViewItems({
+  view,
+  onChange,
+  disabled,
+}: PageViewToggleProps) {
+  return (
+    <>
+      {OPTIONS.map(({ value, icon, label }) => (
+        <ResponsiveMenu.Item
+          key={value}
+          className="export-menu-item notation-toggle-item"
+          disabled={disabled}
+          onSelect={() => onChange(value)}
+          data-testid={`page-view-toggle-${value}`}
+        >
+          <OptionLabel icon={icon} label={label} />
+          {value === view && (
+            <CheckIcon
+              className="notation-toggle-check"
+              aria-label="selected"
+            />
+          )}
+        </ResponsiveMenu.Item>
+      ))}
+    </>
   )
 }
