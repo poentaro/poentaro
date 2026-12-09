@@ -123,6 +123,19 @@ export function useAppController() {
     wasm.status === 'ready',
   )
 
+  // Bulk part edits in a read-only score apply to a local copy of its presets.
+  const [localPartPreset, setLocalPartPreset] = useState<{
+    fileId: string
+    source: string
+    editedSource: string
+  } | null>(null)
+  const localPresetSource =
+    readOnly &&
+    localPartPreset?.fileId === fileId &&
+    localPartPreset.source === source
+      ? localPartPreset.editedSource
+      : undefined
+
   const {
     parts,
     visibility,
@@ -147,7 +160,7 @@ export function useAppController() {
     stopMeasurePlayback,
     ...workerResults
   } = usePoentaroWorker(
-    partFocusDraft ?? source,
+    partFocusDraft ?? localPresetSource ?? source,
     partToggles,
     chosenPreset,
     wasm.status === 'ready',
@@ -177,6 +190,13 @@ export function useAppController() {
     },
     [setStore, backend],
   )
+  const handlePartPresetChange = useCallback(
+    (editedSource: string) => {
+      if (readOnly) setLocalPartPreset({ fileId, source, editedSource })
+      else handleSourceChange(editedSource)
+    },
+    [fileId, source, readOnly, handleSourceChange],
+  )
   const handleSelect = useCallback(
     (name: string) => {
       flushPendingSave()
@@ -197,10 +217,12 @@ export function useAppController() {
   const {
     handlePartPillToggle,
     handleSoloPillToggle,
+    handleAllPartsToggle,
+    handleAllSoloToggle,
     presetMenuProps,
     staffNotation: presetStaffNotation,
   } = usePresetMenu({
-    source,
+    source: localPresetSource ?? source,
     readOnly,
     wasmReady: wasm.status === 'ready',
     parts,
@@ -210,6 +232,10 @@ export function useAppController() {
     handlePartToggle,
     handleSoloToggle,
     handleSourceChange,
+    handlePartPresetChange,
+    hasLocalPartPreset: localPresetSource !== undefined,
+    setDisabledParts,
+    setSoloedParts,
   })
   const panels = useAppPanels(
     source,
@@ -328,11 +354,16 @@ export function useAppController() {
     wasm,
     soundfontReady,
     pdfFontsReady,
-    soloedParts: visibility.soloedParts,
-    hiddenParts: visibility.hiddenParts,
     partToggles,
-    handlePartPillToggle,
-    handleSoloToggle: handleSoloPillToggle,
+    partTogglesMenuProps: {
+      parts,
+      hiddenParts: new Set(visibility.hiddenParts),
+      soloedParts: new Set(visibility.soloedParts),
+      onPartToggle: handlePartPillToggle,
+      onSoloToggle: handleSoloPillToggle,
+      onAllPartsToggle: handleAllPartsToggle,
+      onAllSoloToggle: handleAllSoloToggle,
+    },
     presetMenuProps,
     parts,
     selectedSequenceRange,

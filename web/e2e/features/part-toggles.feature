@@ -183,3 +183,17 @@ Feature: Part hide/solo toggles
     Then the preview does not contain the "Melody" legend entry
     And the preview contains the "Harmony" legend entry
     And the preview contains the "Chords" legend entry
+
+  Scenario: Applying bulk part controls keeps the menu open and updates the individual controls
+    Given the two-part melody-chords fixture is loaded
+    Then all bulk part controls update the individual controls
+
+  Scenario: Applying bulk part controls under a preset updates the individual controls
+    Given the presets fixture is loaded
+    When I choose the "Melody only" preset
+    Then all bulk part controls update the individual controls
+
+  Scenario: Applying bulk part controls under a shared preset updates the individual controls
+    Given the presets fixture is opened as a shared link
+    When I choose the "Melody only" preset
+    Then all bulk part controls update the individual controls
