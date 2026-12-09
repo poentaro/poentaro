@@ -170,18 +170,20 @@ interface ItemProps {
   className?: string
   disabled?: boolean
   onSelect?: () => void
+  label?: string
+  keepOpen?: boolean
   children: ReactNode
   /** e.g. `data-testid` — forwarded to the underlying element as-is. */
   [dataAttribute: `data-${string}`]: string | undefined
 }
 
-/** A selectable row. Only needed for items that should close the menu on
- * click without the call site managing that itself — plain buttons (e.g.
- * ones that open a nested submenu or dialog) can be rendered directly. */
+/** A selectable row. Icon-only actions can use a label for their tooltip. */
 function Item({
   className,
   disabled = false,
   onSelect,
+  label,
+  keepOpen = false,
   children,
   ...rest
 }: ItemProps) {
@@ -189,32 +191,39 @@ function Item({
 
   if (isMobile) {
     return (
-      <button
+      <TooltipButton
         type="button"
         role="menuitem"
         className={className}
         disabled={disabled}
+        aria-label={label}
+        tooltip={label}
         onClick={() => {
           onSelect?.()
-          setOpen(false)
+          if (!keepOpen) setOpen(false)
         }}
         {...rest}
       >
         {children}
-      </button>
+      </TooltipButton>
     )
   }
 
-  return (
+  const item = (
     <DropdownMenu.Item
       className={className}
       disabled={disabled}
-      onSelect={onSelect}
+      aria-label={label}
+      onSelect={(event) => {
+        if (keepOpen) event.preventDefault()
+        onSelect?.()
+      }}
       {...rest}
     >
       {children}
     </DropdownMenu.Item>
   )
+  return label ? <ToolbarTooltip label={label}>{item}</ToolbarTooltip> : item
 }
 
 interface CheckboxItemProps {
