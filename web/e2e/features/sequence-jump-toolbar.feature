@@ -24,3 +24,12 @@ Feature: Sequence jump toolbar
     When I open the Sequence drawer and select the last entry
     Then the sequence trigger shows B
     And the Play menu offers "Play from current measure (Measure 2)"
+
+  Scenario Outline: The Sequence picker keeps non-adjacent occurrences checked on <layout>
+    When I use the Sequence checkboxes on <layout>
+    Then the Sequence picker keeps only the first and last entries checked
+
+    Examples:
+      | layout  |
+      | desktop |
+      | mobile  |

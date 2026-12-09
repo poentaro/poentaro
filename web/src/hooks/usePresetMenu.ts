@@ -84,6 +84,23 @@ export function usePresetMenu({
     ],
   )
 
+  const handlePartSelectOnly = (abbreviation: string) => {
+    if (presetInForce == null || readOnly) {
+      for (const part of parts) {
+        handlePartToggle(part.abbreviation, part.abbreviation === abbreviation)
+      }
+      return
+    }
+
+    handlePartToggle(abbreviation, true)
+    handleSourceChange(
+      poentaroWasm().updatePresetField(source, presetInForce, {
+        tag: 'visible-parts',
+        val: [abbreviation],
+      }),
+    )
+  }
+
   const handleSoloPillToggle = useCallback(
     (abbreviation: string, soloed: boolean) => {
       if (presetInForce == null || (readOnly && !hasLocalPartPreset)) {
@@ -184,6 +201,7 @@ export function usePresetMenu({
 
   return {
     handlePartPillToggle,
+    handlePartSelectOnly,
     handleSoloPillToggle,
     handleAllPartsToggle,
     handleAllSoloToggle,

@@ -79,7 +79,7 @@ impl ExpandedScore {
     pub(super) fn highlight_ranges(
         &self,
         ranges: &[MeasureRange],
-        sequence_entries: Option<&std::ops::RangeInclusive<usize>>,
+        sequence_entries: Option<&[std::ops::RangeInclusive<usize>]>,
     ) -> Vec<MeasureRange> {
         use itertools::Itertools;
 
@@ -90,7 +90,7 @@ impl ExpandedScore {
                 if let Some(entries) = sequence_entries {
                     return origin
                         .sequence_entry_index
-                        .is_some_and(|index| entries.contains(&index));
+                        .is_some_and(|index| entries.iter().any(|range| range.contains(&index)));
                 }
                 let index = origin.written_measure_index;
                 ranges

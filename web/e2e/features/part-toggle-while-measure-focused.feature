@@ -16,3 +16,7 @@ Feature: Toggling a part while a measure is focused
     Then the measure highlight rect is visible, as seen in part toggle while measure focused
     When I hide the first part via its eye toggle
     Then the highlighted preview SVG content changes
+
+  Scenario: The Parts picker label selects one part and a checkbox adds another
+    Given the app has loaded and the cursor is on the first measure's note line
+    Then the Parts picker supports exclusive and additive selection

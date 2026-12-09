@@ -29,8 +29,7 @@ const source = [
 
 interface RecordedWorkerRequest {
   type: string
-  sequenceEntryStartIndex?: number
-  sequenceEntryEndIndex?: number
+  sequenceEntries?: import('../../../src/poentaroWasm').SequenceEntryRange[]
 }
 
 declare global {
@@ -66,12 +65,10 @@ Given(
           message !== null &&
           'type' in message
         ) {
-          const { type, sequenceEntryStartIndex, sequenceEntryEndIndex } =
-            message as RecordedWorkerRequest
+          const { type, sequenceEntries } = message as RecordedWorkerRequest
           window.__recordedWorkerRequests.push({
             type,
-            sequenceEntryStartIndex,
-            sequenceEntryEndIndex,
+            sequenceEntries,
           })
         }
         // biome-ignore lint/suspicious/noExplicitAny: forwarding the original overloads verbatim
@@ -98,8 +95,7 @@ Then(
       )
       .toEqual({
         type: 'generateMeasureRangeAudio',
-        sequenceEntryStartIndex: start,
-        sequenceEntryEndIndex: end,
+        sequenceEntries: [{ start, end }],
       })
   },
 )

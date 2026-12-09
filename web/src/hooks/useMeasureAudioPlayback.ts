@@ -1,6 +1,6 @@
 import type { RefObject } from 'react'
 import { useCallback, useRef, useState } from 'react'
-import type { NoteTiming } from '../poentaroWasm'
+import type { NoteTiming, SequenceEntryRange } from '../poentaroWasm'
 import type { PitchInputPlayback, PlayScoreInputRange } from '../types'
 import type { NoteCell } from '../utils/noteSpanSelection'
 import type { WorkerRequest } from '../worker/poentaro.worker'
@@ -139,8 +139,7 @@ export function useMeasureAudioPlayback({
       endMeasureIndex: number,
       extendToLastOccurrence: boolean,
       respectSequence: boolean,
-      sequenceEntryStartIndex?: number,
-      sequenceEntryEndIndex?: number,
+      sequenceEntries?: SequenceEntryRange[],
       /** When given, overrides the normally-enabled tracks (mute/solo state)
        * for just this playback — e.g. "play selection" muting every part
        * outside the range-selected notes. */
@@ -171,8 +170,7 @@ export function useMeasureAudioPlayback({
         endMeasureIndex,
         extendToLastOccurrence,
         respectSequence,
-        sequenceEntryStartIndex,
-        sequenceEntryEndIndex,
+        sequenceEntries,
         enabledTracks:
           enabledTracksOverride === null
             ? undefined
@@ -208,8 +206,7 @@ export function useMeasureAudioPlayback({
         entry.end,
         false,
         true,
-        entry.entryStartIndex,
-        entry.entryEndIndex,
+        entry.entryRanges,
       )
       return true
     },
@@ -242,7 +239,6 @@ export function useMeasureAudioPlayback({
       false,
       false,
       undefined,
-      undefined,
       measureRangeSelectedPartNamesRef.current,
     )
   }, [selectedMeasureRange, playMeasureRange, playSelectedSequenceEntry])
@@ -266,8 +262,7 @@ export function useMeasureAudioPlayback({
       range.end,
       false,
       true,
-      range.entryStartIndex,
-      range.entryEndIndex,
+      range.entryRanges,
     )
   }, [playMeasureRange])
 
@@ -286,8 +281,9 @@ export function useMeasureAudioPlayback({
       totalMeasures - 1,
       true,
       true,
-      sequenceEntryCount > 0 ? 0 : undefined,
-      sequenceEntryCount > 0 ? sequenceEntryCount - 1 : undefined,
+      sequenceEntryCount > 0
+        ? [{ start: 0, end: sequenceEntryCount - 1 }]
+        : undefined,
       undefined,
       undefined,
       true,
@@ -320,7 +316,6 @@ export function useMeasureAudioPlayback({
         false,
         false,
         undefined,
-        undefined,
         selectedPartNames,
         selectedCells,
       )
@@ -340,7 +335,6 @@ export function useMeasureAudioPlayback({
         end,
         false,
         false,
-        undefined,
         undefined,
         tracks ?? null,
         undefined,

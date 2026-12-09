@@ -24,8 +24,7 @@ const source = [
 
 interface RecordedPlaybackRequest {
   respectSequence?: boolean
-  sequenceEntryStartIndex?: number
-  sequenceEntryEndIndex?: number
+  sequenceEntries?: import('../../../src/poentaroWasm').SequenceEntryRange[]
 }
 
 declare global {
@@ -59,8 +58,7 @@ Given(
         if (request?.type === 'generateMeasureRangeAudio') {
           window.__recordedPlaybackRequests.push({
             respectSequence: request.respectSequence,
-            sequenceEntryStartIndex: request.sequenceEntryStartIndex,
-            sequenceEntryEndIndex: request.sequenceEntryEndIndex,
+            sequenceEntries: request.sequenceEntries,
           })
         }
         // biome-ignore lint/suspicious/noExplicitAny: forwarding the original overloads verbatim
@@ -95,8 +93,7 @@ Then(
       )
       .toEqual({
         respectSequence: true,
-        sequenceEntryStartIndex: entry,
-        sequenceEntryEndIndex: entry,
+        sequenceEntries: [{ start: entry, end: entry }],
       })
   },
 )

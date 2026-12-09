@@ -250,7 +250,7 @@ export function usePoentaroWorkerRenderRequests({
       source: sourceRef.current,
       id,
       ranges: highlightRanges,
-      sequenceEntries: selectedMeasureRange?.sequenceSelection?.entryRange,
+      sequenceEntries: selectedMeasureRange?.sequenceSelection?.entryRanges,
       visibility,
       notation,
       pageLayout,

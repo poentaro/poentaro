@@ -35,7 +35,7 @@ fn play_selected_sequence_entry_range_respects_part_omission() {
     let score = compile(source, "test.poentaro", &[]).unwrap();
 
     let (expanded, start, end) =
-        midi::expand_for_measure_range(&score, 1, 1, false, true, Some(1..=1)).unwrap();
+        midi::expand_for_measure_range(&score, 1, 1, false, true, Some(&[1..=1])).unwrap();
     let midi =
         midi::write_midi_for_measure_range_with_metronome(&expanded, start, end, false).unwrap();
 
@@ -61,7 +61,7 @@ fn play_selected_sequence_entry_range_disambiguates_repeated_label() {
     let score = compile(source, "test.poentaro", &[]).unwrap();
 
     let (expanded, start, end) =
-        midi::expand_for_measure_range(&score, 1, 1, false, true, Some(2..=2)).unwrap();
+        midi::expand_for_measure_range(&score, 1, 1, false, true, Some(&[2..=2])).unwrap();
     let midi =
         midi::write_midi_for_measure_range_with_metronome(&expanded, start, end, false).unwrap();
 
@@ -70,4 +70,37 @@ fn play_selected_sequence_entry_range_disambiguates_repeated_label() {
         2,
         "selecting the unmarked `Y` sequence entry must play both parts a and b"
     );
+}
+
+#[test]
+fn non_adjacent_sequence_entries_skip_unselected_occurrences() {
+    let source = sequence_omission_source();
+    let selection = MeasureRangeSelection {
+        range: 0..=1,
+        extend_to_last_occurrence: false,
+        respect_sequence: true,
+        sequence_entry_ranges: Some(vec![0..=0, 2..=2]),
+    };
+    let score = compile(source, "test.poentaro", &[]).unwrap();
+    let (expanded, start, end) = midi::expand_for_measure_range(
+        &score,
+        0,
+        1,
+        false,
+        true,
+        selection.sequence_entry_ranges.as_deref(),
+    )
+    .unwrap();
+    let clip =
+        midi::write_midi_for_measure_range_with_metronome(&expanded, start, end, false).unwrap();
+    assert_eq!(count_note_on_events(&clip), 3);
+
+    let timings =
+        note_timings_for_range_from_source(source, "test.poentaro", &selection, None, None, &[])
+            .unwrap();
+    let played_entries: Vec<_> = timings
+        .iter()
+        .filter_map(|timing| timing.sequence_entry_index)
+        .collect();
+    assert_eq!(played_entries, [0, 2, 2]);
 }

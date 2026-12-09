@@ -238,7 +238,7 @@ pub(super) fn render_svg(
 pub(super) fn render_svg_with_highlight_range(
     source: String,
     raw_measure_ranges: Vec<MeasureRangeIn>,
-    sequence_entries: Option<SequenceEntryRange>,
+    sequence_entries: Option<Vec<SequenceEntryRange>>,
     visibility: ResolvedPartVisibility,
     raw_instruments: Vec<InstrumentInfo>,
     view: RenderView,
@@ -255,8 +255,7 @@ pub(super) fn render_svg_with_highlight_range(
         &source,
         poentaro::MeasureHighlight {
             written_ranges: &measure_ranges,
-            sequence_entries: sequence_entries
-                .map(|range| range.start as usize..=range.end as usize),
+            sequence_entries: sequence_entry_ranges_from_wit(sequence_entries),
         },
         &resolved_part_visibility_from_wit(visibility),
         &instruments,

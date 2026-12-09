@@ -119,7 +119,7 @@ pub fn write_mp3_from_source_filtered(export: &AudioExport) -> Result<Vec<u8>, I
 /// or omit parts for that measure's occurrence(s). "Play from current
 /// measure" passes `true` so it follows `sequence` to the true end.
 ///
-/// `sequence_entry_range`, when `Some`, names the exact `sequence`
+/// `sequence_entry_ranges`, when `Some`, names the exact `sequence`
 /// entry/entries `range` refers to by their 0-based index into
 /// `score.sequence` (the order entries are written in `sequence`) rather
 /// than leaving `range`'s written measure indices to be resolved by
@@ -132,7 +132,7 @@ pub struct MeasureRangeSelection {
     pub range: std::ops::RangeInclusive<usize>,
     pub extend_to_last_occurrence: bool,
     pub respect_sequence: bool,
-    pub sequence_entry_range: Option<std::ops::RangeInclusive<usize>>,
+    pub sequence_entry_ranges: Option<Vec<std::ops::RangeInclusive<usize>>>,
 }
 
 /// Track-mute and clip-trim options for
@@ -180,7 +180,7 @@ fn measure_range_score(
         *selection.range.end(),
         selection.extend_to_last_occurrence,
         selection.respect_sequence,
-        selection.sequence_entry_range.clone(),
+        selection.sequence_entry_ranges.as_deref(),
     )?;
     Ok(crate::midi::build_measure_range_score(&score, start, end))
 }
@@ -358,7 +358,7 @@ pub fn note_timings_for_range_from_source(
         *selection.range.end(),
         selection.extend_to_last_occurrence,
         selection.respect_sequence,
-        selection.sequence_entry_range.clone(),
+        selection.sequence_entry_ranges.as_deref(),
     )?;
     if !selection.respect_sequence {
         return crate::midi::note_timings_seconds_for_literal_range(
@@ -373,6 +373,7 @@ pub fn note_timings_for_range_from_source(
         &score,
         start_pos,
         end_pos,
+        selection.sequence_entry_ranges.as_deref(),
         visible_tracks,
         enabled_tracks,
     )
