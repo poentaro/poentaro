@@ -104,7 +104,12 @@ Feature: Synced share button
     When the owner loads the app and clicks "Sync"
     Then the synced link is copied
     When a separate browser context opens the copied sync link as a viewer
-    And the viewer clicks "Import to my scores"
+    And the viewer clicks "Import a copy"
+    Then the viewer sees the import copy warning
+    When the viewer clicks "Keep viewing"
+    Then the viewer is still viewing the synced score
+    When the viewer clicks "Import a copy"
+    And the viewer clicks "Import copy"
     Then the viewer's shared preview banner is gone
     And the viewer's page URL has no hash
     And the viewer's page URL has no ?s= param

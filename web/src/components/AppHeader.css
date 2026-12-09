@@ -126,6 +126,7 @@
 
 .app-header[data-compact] .app-header-score > button,
 .app-header[data-compact] .app-header-actions .preview-export-btn,
+.app-header[data-compact] .shared-preview-actions .preview-export-btn,
 .app-header[data-compact] .app-header-actions .account-chip {
   justify-content: center;
   min-width: 1.75rem;

@@ -3,13 +3,17 @@
   flex: none;
   align-items: center;
   gap: 0.5rem;
-  color: var(--muted);
-  font-size: 0.85rem;
   min-width: 0;
   order: 1;
 }
 
+.shared-preview-banner > svg,
 .shared-preview-banner p {
+  color: var(--muted);
+}
+
+.shared-preview-banner p {
+  font-size: 0.85rem;
   margin: 0;
   min-width: 0;
   max-width: 18rem;
@@ -72,6 +76,8 @@
   cursor: progress;
 }
 
-.app-header[data-compact] .shared-preview-actions > button {
+.app-header[data-compact]
+  .shared-preview-actions
+  > :is(.shared-preview-import-btn, .shared-preview-discard-btn) {
   padding-inline: 0.4rem;
 }
