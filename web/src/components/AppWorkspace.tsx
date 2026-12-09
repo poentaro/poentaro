@@ -1,4 +1,3 @@
-import * as Tooltip from '@radix-ui/react-tooltip'
 import { AlignLeft } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { MOBILE_BREAKPOINT_QUERY, useMediaQuery } from '../hooks/useMediaQuery'
@@ -180,7 +179,7 @@ export function AppWorkspace(props: AppWorkspaceProps) {
                   value={source}
                   onChange={handleSourceChange}
                   toolbar={
-                    <Tooltip.Provider delayDuration={0}>
+                    <>
                       <EditorToolbarButton
                         label="Format score"
                         icon={<AlignLeft size={14} aria-hidden="true" />}
@@ -208,7 +207,7 @@ export function AppWorkspace(props: AppWorkspaceProps) {
                           />
                         }
                       />
-                    </Tooltip.Provider>
+                    </>
                   }
                   readOnly={readOnly}
                   diagnostics={diagnostics}

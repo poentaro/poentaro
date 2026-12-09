@@ -1,5 +1,4 @@
 import MonacoEditor, { type OnMount } from '@monaco-editor/react'
-import * as Tooltip from '@radix-ui/react-tooltip'
 import type { editor } from 'monaco-editor'
 import { type RefObject, useEffect, useMemo, useRef, useState } from 'react'
 import {
@@ -331,26 +330,24 @@ export function PartFocusEditor({
       />
       {!writtenLines && (
         <div className="editor-toolbar">
-          <Tooltip.Provider delayDuration={0}>
-            <EditorSelectionControls
-              partOnly
-              ranges={selection}
-              readOnly={readOnly || appliedSource === undefined}
-              onEditSelection={(ranges, operation) => {
-                if (!mounted || readOnly || appliedSource === undefined) return
-                applyPartFocusSelectionEdit(
-                  mounted,
-                  editingSelectionRef,
-                  source,
-                  abbreviation,
-                  text,
-                  appliedSource,
-                  ranges,
-                  operation,
-                )
-              }}
-            />
-          </Tooltip.Provider>
+          <EditorSelectionControls
+            partOnly
+            ranges={selection}
+            readOnly={readOnly || appliedSource === undefined}
+            onEditSelection={(ranges, operation) => {
+              if (!mounted || readOnly || appliedSource === undefined) return
+              applyPartFocusSelectionEdit(
+                mounted,
+                editingSelectionRef,
+                source,
+                abbreviation,
+                text,
+                appliedSource,
+                ranges,
+                operation,
+              )
+            }}
+          />
         </div>
       )}
       <div className="part-focus-surface">

@@ -46,3 +46,31 @@
   user-select: none;
   z-index: 100;
 }
+
+.editor-toolbar-tooltip-content {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.toolbar-tooltip-shortcut {
+  white-space: nowrap;
+}
+
+.toolbar-tooltip-shortcut kbd {
+  padding: 0.1rem 0.25rem;
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  color: var(--text);
+  background: var(--surface);
+  font: inherit;
+}
+
+.toolbar-tooltip-disabled-trigger {
+  display: inline-flex;
+  cursor: not-allowed;
+}
+
+.toolbar-tooltip-disabled-trigger > button {
+  pointer-events: none;
+}

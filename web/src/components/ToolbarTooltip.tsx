@@ -8,23 +8,42 @@ import './EditorToolbarButton.css'
 
 export function ToolbarTooltip({
   label,
+  shortcut,
   children,
 }: {
   label: string
+  shortcut?: string
   children: ReactElement
 }) {
+  const keys = shortcut?.includes('+')
+    ? shortcut.split('+')
+    : [...(shortcut ?? '')]
   return (
-    <Tooltip.Provider delayDuration={250} disableHoverableContent>
+    <Tooltip.Provider
+      delayDuration={0}
+      skipDelayDuration={0}
+      disableHoverableContent
+    >
       <Tooltip.Root>
         <Tooltip.Trigger asChild>{children}</Tooltip.Trigger>
         <Tooltip.Portal>
           <Tooltip.Content
             className="editor-toolbar-tooltip-content"
-            side="bottom"
+            side="top"
             sideOffset={4}
             style={{ pointerEvents: 'none', zIndex: 1200 }}
           >
-            {label}
+            <span>{label}</span>
+            {keys.length > 0 && (
+              <span className="toolbar-tooltip-shortcut">
+                {keys.map((key, index) => (
+                  <span key={key}>
+                    {index > 0 && <span aria-hidden="true">+</span>}
+                    <kbd>{key}</kbd>
+                  </span>
+                ))}
+              </span>
+            )}
           </Tooltip.Content>
         </Tooltip.Portal>
       </Tooltip.Root>
@@ -34,11 +53,17 @@ export function ToolbarTooltip({
 
 export const TooltipButton = forwardRef<
   HTMLButtonElement,
-  ComponentPropsWithoutRef<'button'> & { tooltip?: string }
->(function TooltipButton({ tooltip, ...props }, ref) {
+  ComponentPropsWithoutRef<'button'> & { tooltip?: string; shortcut?: string }
+>(function TooltipButton({ tooltip, shortcut, ...props }, ref) {
   const button = <button {...props} ref={ref} />
   return tooltip ? (
-    <ToolbarTooltip label={tooltip}>{button}</ToolbarTooltip>
+    <ToolbarTooltip label={tooltip} shortcut={shortcut}>
+      {props.disabled ? (
+        <span className="toolbar-tooltip-disabled-trigger">{button}</span>
+      ) : (
+        button
+      )}
+    </ToolbarTooltip>
   ) : (
     button
   )
