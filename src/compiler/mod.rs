@@ -3,6 +3,7 @@ pub use types::*;
 
 mod beam;
 
+mod lyric_playback;
 mod lyric_slice;
 mod part_slice;
 use part_slice::{compile_part_slice, PartSliceInput};

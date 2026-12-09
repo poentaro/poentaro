@@ -235,7 +235,7 @@ pub enum ElementContent {
     /// A syllable of a lyric part.
     Lyric {
         text: String,
-        playback_note: Option<PlaybackNote>,
+        playback_notes: Vec<PlaybackNote>,
         /// The tone-marked pinyin printed above `text` when pinyin is enabled.
         ruby: Option<String>,
         /// Identity of the note this syllable is sung on — the same id its

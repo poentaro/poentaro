@@ -106,7 +106,7 @@ export default function App() {
     generateFullAudio,
     selectedMeasureRange,
     measureAudioGenerating,
-    measureAudioPlaying,
+    measurePlaybackMode,
     measureAudioNoteTimings,
     pitchInputPlayback,
     measureAudioElement,
@@ -335,7 +335,7 @@ export default function App() {
           playAll={playAll}
           metronomeEnabled={metronomeEnabled}
           onMetronomeEnabledChange={setMetronomeEnabled}
-          measureAudioPlaying={measureAudioPlaying}
+          measurePlaybackMode={measurePlaybackMode}
           stopMeasurePlayback={stopMeasurePlayback}
           selectedMeasureRange={selectedMeasureRange}
           measureAudioGenerating={measureAudioGenerating}

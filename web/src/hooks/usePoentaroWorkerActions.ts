@@ -70,7 +70,7 @@ export function usePoentaroWorkerActions({
   const {
     measureAudioGenerating,
     setMeasureAudioGenerating,
-    measureAudioPlaying,
+    measurePlaybackMode,
     measureAudioNoteTimings,
     pitchInputPlayback,
     measureAudioElement,
@@ -320,7 +320,7 @@ export function usePoentaroWorkerActions({
   return {
     generateFullAudio,
     measureAudioGenerating,
-    measureAudioPlaying,
+    measurePlaybackMode,
     measureAudioNoteTimings,
     pitchInputPlayback,
     measureAudioElement,

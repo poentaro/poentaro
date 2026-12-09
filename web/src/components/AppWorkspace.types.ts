@@ -1,4 +1,5 @@
 import type { RefObject } from 'react'
+import type { MeasurePlaybackMode } from '../hooks/useMeasureAudioPlayback'
 import type { PreviewLayout } from '../hooks/usePreviewLayout'
 import type { StaffNotation } from '../hooks/useStaffNotation'
 import type {
@@ -88,7 +89,7 @@ export interface AppWorkspaceProps {
   playAll: () => void
   metronomeEnabled: boolean
   onMetronomeEnabledChange: (enabled: boolean) => void
-  measureAudioPlaying: boolean
+  measurePlaybackMode: MeasurePlaybackMode | null
   stopMeasurePlayback: () => void
   selectedMeasureRange: MeasureSelection | null
   measureAudioGenerating: boolean

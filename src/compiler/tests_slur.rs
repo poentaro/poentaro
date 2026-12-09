@@ -286,3 +286,46 @@ score """
         result.slur_spans
     );
 }
+
+#[test]
+fn lyric_playback_links_slurred_notes_across_a_barline() {
+    use crate::compiler::types::ElementContent;
+
+    let score = score_from(
+        "parts [\"M\": notes, \"L\": lyrics [M]],\nscore \"\"\"\n time=4/4\n\
+         [M] 1 2 3 (4\n[L] one two three hold\n\n\
+         [M] 5 6) 7 1\n[L] next last\n\"\"\",",
+    );
+    let result = compile(&score);
+    let syllables: Vec<_> = result
+        .blocks
+        .iter()
+        .flat_map(|block| &block.rows)
+        .flat_map(|row| &row.elements)
+        .filter_map(|element| match &element.content {
+            ElementContent::Lyric {
+                text,
+                playback_notes,
+                ..
+            } => Some((
+                text.as_str(),
+                playback_notes
+                    .iter()
+                    .map(|note| note.note_id)
+                    .collect::<Vec<_>>(),
+            )),
+            _ => None,
+        })
+        .collect();
+    assert_eq!(
+        syllables,
+        [
+            ("one", vec![0]),
+            ("two", vec![1]),
+            ("three", vec![2]),
+            ("hold", vec![3, 4, 5]),
+            ("next", vec![6]),
+            ("last", vec![7]),
+        ]
+    );
+}

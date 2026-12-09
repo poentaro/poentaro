@@ -1,22 +1,17 @@
 name: CI
 
-# Pull requests run every check but only part of the e2e suite (the `@smoke`
-# features plus the ones the PR touches, see `scripts/select-e2e.py`). The
-# merge queue runs the whole suite, so nothing reaches master without it.
-# A push to master skips e2e (the merge queue already ran it on that commit)
-# and only runs the other jobs, which keeps master's caches warm for PRs.
+# PRs and the merge queue run smoke and changed feature files.
+# The Full e2e workflow reuses these jobs after a push to master.
 # Auto-fixing local jobs (prek, cargo fmt, biome) run here in check-only mode.
 
 on:
   pull_request:
   merge_group:
     types: [checks_requested]
-  push:
-    branches: [master]
-  workflow_dispatch:
+  workflow_call:
 
 concurrency:
-  group: ci-${{ github.ref }}
+  group: ci-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
 env:
@@ -160,7 +155,6 @@ jobs:
           if-no-files-found: error
 
   plan-e2e:
-    if: github.event_name != 'push'
     runs-on: ubuntu-latest
     outputs:
       shards: ${{ steps.select.outputs.shards }}
@@ -168,11 +162,8 @@ jobs:
       filter: ${{ steps.select.outputs.filter }}
     steps:
       - uses: actions/checkout@v4
-      - name: Fetch the PR's base commit
-        if: github.event_name == 'pull_request'
-        run: git fetch --depth=1 origin ${{ github.event.pull_request.base.sha }}
       - id: select
-        run: python3 scripts/select-e2e.py ${{ github.event_name }} ${{ github.event.pull_request.base.sha }}
+        run: python3 scripts/select-e2e.py
 
   # Needs only the prebuilt worker and wasm, not the slower `rust` job.
   e2e:
@@ -247,11 +238,9 @@ jobs:
           E2E_FILTER: ${{ needs.plan-e2e.outputs.filter }}
         run: pnpm test:e2e:resolve -- --shard=${{ matrix.shard }}/${{ needs.plan-e2e.outputs.shard-total }} $E2E_FILTER
 
-  # The one check the master ruleset requires, so the shard count and which
-  # jobs a given event runs can change without editing the ruleset. Skipped
-  # jobs (e2e on a push to master) count as passing.
+  # The master ruleset requires this check on PRs and merge groups.
   ci-passed:
-    if: always()
+    if: always() && (github.event_name == 'pull_request' || github.event_name == 'merge_group')
     needs: [file-quality, rust, scripts, sqruff, web, build-worker, plan-e2e, e2e]
     runs-on: ubuntu-latest
     steps:

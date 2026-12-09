@@ -28,7 +28,7 @@ pub(super) fn compile_in_order(
 
     let mut slur_spans: Vec<SlurSpan> = Vec::new();
     let mut tuplet_spans: Vec<TupletSpan> = Vec::new();
-    let blocks: Vec<MeasureBlock> = score
+    let mut blocks: Vec<MeasureBlock> = score
         .measures
         .iter()
         .enumerate()
@@ -49,6 +49,8 @@ pub(super) fn compile_in_order(
             )
         })
         .collect();
+
+    super::lyric_playback::link_slurred_lyrics(&mut blocks, &slur_spans, order);
 
     if !merge_rests {
         return CompileResult {

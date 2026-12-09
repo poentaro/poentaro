@@ -9,6 +9,7 @@ Feature: Sequence jump toolbar play
     And the play-from-current-measure button becomes enabled once the soundfont loads
     When I click the play-from-current-measure button
     Then the play-from-current-measure button shows the playing state
+    And the preview toolbar shows exactly one pause button
     And the play-from-current-measure button eventually stops showing the playing state
 
   Scenario: The desktop split preview switches to icons and back when resized
@@ -31,3 +32,4 @@ Feature: Sequence jump toolbar play
     And the play-from-current-measure button becomes enabled once the soundfont loads
     When I click the play-from-current-measure button
     Then the play-from-current-measure button shows the playing state
+    And the preview toolbar shows exactly one pause button

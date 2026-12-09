@@ -56,6 +56,10 @@ pub(crate) fn compile_expanded(
 }
 
 impl ExpandedOrder<'_> {
+    pub(super) fn sequence_entry(&self, index: usize) -> Option<usize> {
+        self.origins.get(index)?.sequence_entry_index
+    }
+
     pub(super) fn prepare_measure(
         &self,
         measure: &MultiPartMeasure,
