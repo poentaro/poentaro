@@ -4,7 +4,9 @@ import { latestOnly } from './latestOnly'
 import type { WorkerRequest, WorkerResponse } from './messages'
 import { noteLabelsFor } from './noteLabels'
 
-function handleRender(msg: Extract<WorkerRequest, { type: 'render' }>): void {
+function handleRender(
+  msg: Extract<WorkerRequest, { type: 'render' | 'prefetchRender' }>,
+): void {
   const result = poentaroWasm().renderSvg(
     msg.source,
     msg.visibility,
@@ -68,6 +70,9 @@ function handleRenderWithHighlightRange(
  * for a highlighted one. Rendering only the newest of each keeps a burst of
  * typing from queueing a full render per key. */
 export const renderLatest = latestOnly(handleRender)
+/** Renders ahead are answered like any render, but queue apart from them,
+ * so a newer render never drops one and one never drops a render. */
+export const prefetchRenderLatest = latestOnly(handleRender)
 export const renderWithHighlightRangeLatest = latestOnly(
   handleRenderWithHighlightRange,
 )
