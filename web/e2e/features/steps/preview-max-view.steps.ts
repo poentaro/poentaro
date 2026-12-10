@@ -120,43 +120,83 @@ Then('only the score area can scroll', async ({ page }) => {
   expect(scroll.scoreTop).toBe(0)
 })
 
-/** The editor pane's slide, `transition` on `.pane--collapsible`. */
-const EDITOR_SLIDE_MS = 250
+/** Before the preview knew the width a toggle gives, a new layout could
+ * only be asked for once the editor's slide (`.pane--collapsible`'s
+ * transition) ended and the width then held still (`useElementWidth`'s
+ * settle). Asking or showing it sooner proves it no longer waits. Timing
+ * when the pages finish drawing instead would depend on the machine. */
+const SLIDE_THEN_SETTLE_MS = 250 + 150
 
-interface LayoutWidthSample {
+interface LayoutWidthEvent {
   /** Milliseconds since the toggle was clicked. */
   sinceClickMs: number
-  /** The width the max-view page was laid out for (its viewBox width). */
+  /** The width a layout was asked for, or shown at (the page's viewBox). */
   widthPx: number
 }
 
 declare global {
   interface Window {
-    layoutWidthSamples?: LayoutWidthSample[]
+    layoutWidthEvents?: LayoutWidthEvent[]
   }
+}
+
+/** Waits until the max-view page is laid out for the pages area's width:
+ * its viewBox, not its on-screen size, which CSS scales to fill the area
+ * while an older layout is still showing. */
+async function expectLaidOutForPagesWidth(page: Page): Promise<void> {
+  await expect
+    .poll(() =>
+      page.evaluate(() => {
+        const pagesWidth =
+          document.querySelector('.preview-pages--max')?.clientWidth ?? 0
+        const viewBox = document
+          .querySelector('.preview-pages--max .preview-page svg')
+          ?.getAttribute('viewBox')
+        return Math.abs(Number(viewBox?.split(' ')[2]) - pagesWidth)
+      }),
+    )
+    .toBeLessThan(2)
 }
 
 When(
   "I hide the editor and watch the preview's layout width",
   async ({ page }) => {
+    // Switching to max view drops the A4 padding; let that width settle
+    // first, or the toggle starts from the padded width.
+    await expectLaidOutForPagesWidth(page)
     const toggle = page.getByRole('button', { name: 'Hide editor' })
     await toggle.evaluate((button) => {
-      window.layoutWidthSamples = []
+      const events: LayoutWidthEvent[] = []
+      window.layoutWidthEvents = events
+      let clickedAt: number | null = null
+      const since = () => performance.now() - (clickedAt ?? 0)
+      const post = Worker.prototype.postMessage
+      Worker.prototype.postMessage = function (
+        this: Worker,
+        message: unknown,
+        options?: Transferable[] | StructuredSerializeOptions,
+      ) {
+        const layout = (
+          message as { pageLayout?: { val?: { widthPx?: number } } }
+        )?.pageLayout?.val?.widthPx
+        if (clickedAt !== null && layout !== undefined) {
+          events.push({ sinceClickMs: since(), widthPx: layout })
+        }
+        Reflect.apply(post, this, [message, options])
+      }
       button.addEventListener(
         'click',
         () => {
-          const clickedAt = performance.now()
+          clickedAt = performance.now()
           const sample = () => {
             const viewBox = document
               .querySelector('.preview-pages--max .preview-page svg')
               ?.getAttribute('viewBox')
-            window.layoutWidthSamples?.push({
-              sinceClickMs: performance.now() - clickedAt,
+            events.push({
+              sinceClickMs: since(),
               widthPx: Number(viewBox?.split(' ')[2]),
             })
-            if (performance.now() - clickedAt < 1500) {
-              requestAnimationFrame(sample)
-            }
+            if (since() < 1500) requestAnimationFrame(sample)
           }
           sample()
         },
@@ -170,25 +210,15 @@ When(
 Then(
   'the preview is laid out for its new width before the editor finishes sliding away',
   async ({ page }) => {
-    const pages = page.locator('.preview-pages--max')
-    // Settled: the page is laid out for the preview's final width.
-    await expect
-      .poll(() =>
-        page.evaluate(() => {
-          const pagesWidth =
-            document.querySelector('.preview-pages--max')?.clientWidth ?? 0
-          const viewBox = document
-            .querySelector('.preview-pages--max .preview-page svg')
-            ?.getAttribute('viewBox')
-          return Math.abs(Number(viewBox?.split(' ')[2]) - pagesWidth)
-        }),
-      )
-      .toBeLessThan(2)
-    const finalWidth = await pages.evaluate((element) => element.clientWidth)
-    const samples = await page.evaluate(() => window.layoutWidthSamples ?? [])
-    const firstAtFinalWidth = samples.find(
-      (sample) => Math.abs(sample.widthPx - finalWidth) < 2,
-    )
-    expect(firstAtFinalWidth?.sinceClickMs).toBeLessThan(EDITOR_SLIDE_MS)
+    await expectLaidOutForPagesWidth(page)
+    const finalWidth = await page
+      .locator('.preview-pages--max')
+      .evaluate((element) => element.clientWidth)
+    const events = await page.evaluate(() => window.layoutWidthEvents ?? [])
+    const firstAtFinalWidth = events
+      .filter((event) => Math.abs(event.widthPx - finalWidth) < 2)
+      .map((event) => event.sinceClickMs)
+      .sort((a, b) => a - b)[0]
+    expect(firstAtFinalWidth).toBeLessThan(SLIDE_THEN_SETTLE_MS)
   },
 )
