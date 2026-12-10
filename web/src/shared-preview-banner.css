@@ -83,3 +83,9 @@
   > :is(.shared-preview-import-btn, .shared-preview-discard-btn) {
   padding-inline: 0.4rem;
 }
+
+@media (max-width: 768px) {
+  .app-header[data-shared-folder][data-compact] .shared-preview-banner {
+    flex: none;
+  }
+}

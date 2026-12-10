@@ -179,7 +179,7 @@ Feature: Viewing and importing a shared folder
     And the viewer's folder list has the folder "Static"
 
   Scenario: On a phone the folder picker, import and export fit on screen
-    Given a cloud file named "ViewEight/song.poentaro" titled "Phone Song" is seeded for the signed-in account
+    Given a cloud file named "ViewEight/Advent music/song.poentaro" titled "Phone Song" is seeded for the signed-in account
     And the cloud app is open
     When I open the share dialog of the folder "ViewEight"
     And I open the synced tab of the share dialog
@@ -191,6 +191,11 @@ Feature: Viewing and importing a shared folder
     And the viewer banner does not say "ViewEight"
     And the viewer's export button is fully inside the screen
     And the viewer's import button is fully inside the screen before Export
+    And the folder picker shows the full path "Advent music / song"
+    When the viewer resizes to a 320-pixel-wide screen
+    Then the viewer's folder picker is first in the top toolbar
+    And the viewer's export button is fully inside the screen
+    And the folder picker truncates the folder path but shows the full filename "song"
 
   Scenario: On a phone a synced file's import and export fit on screen
     Given the owner is signed in as "e2e-test-user@poentaro.test"
