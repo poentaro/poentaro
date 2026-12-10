@@ -1,4 +1,5 @@
-import { useLayoutEffect, useRef } from 'react'
+import { Link2Icon } from '@radix-ui/react-icons'
+import { useLayoutEffect, useRef, useState } from 'react'
 import type { FileStoreState } from '../fileStore'
 import { sortedBinNames } from '../fileStore'
 import type { CloudLoadFailure } from '../hooks/useCloudStoreLoader'
@@ -17,6 +18,7 @@ import { SaveStatusBadge } from './SaveStatusBadge'
 import { ShareBanner } from './ShareBanner'
 import { SharedFolderSwitcher } from './SharedFolderSwitcher'
 import { SyncedShareErrorDialog } from './SyncedShareErrorDialog'
+import { TooltipButton } from './ToolbarTooltip'
 import './AppHeader.css'
 
 export interface SyncedShareHeaderProps {
@@ -200,6 +202,7 @@ export function AppHeader({
   syncedShare,
   onSignOut,
 }: AppHeaderProps) {
+  const [shareModalOpen, setShareModalOpen] = useState(false)
   const headerRef = useRef<HTMLElement>(null)
   const mobile = useMediaQuery(MOBILE_BREAKPOINT_QUERY)
   useLayoutEffect(() => {
@@ -228,6 +231,8 @@ export function AppHeader({
           <FileSwitcher
             store={store}
             triggerLabel={store.active}
+            shareModalOpen={shareModalOpen}
+            onShareModalOpenChange={setShareModalOpen}
             onSelect={onSelect}
             onCreate={onCreate}
             onCreateFolder={onCreateFolder}
@@ -270,6 +275,19 @@ export function AppHeader({
           failure={syncedShare.syncFailure}
           onDismiss={syncedShare.onDismissSyncFailure}
         />
+        {showOwnedFileControls && (
+          <TooltipButton
+            type="button"
+            className="preview-export-btn"
+            aria-label="Share"
+            aria-haspopup="dialog"
+            tooltip="Share"
+            onClick={() => setShareModalOpen(true)}
+          >
+            <Link2Icon aria-hidden="true" />
+            <span className="header-action-label">Share</span>
+          </TooltipButton>
+        )}
         <ExportControls
           hasDocuments={hasDocuments}
           rendering={rendering}

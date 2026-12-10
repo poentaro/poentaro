@@ -1,6 +1,6 @@
 import { expect } from '@playwright/test'
 import { tagSelector } from '../../../src/dataAttributes'
-import { fileSwitcherTrigger, openFileActions } from '../../fileSwitcherHelpers'
+import { fileSwitcherTrigger } from '../../fileSwitcherHelpers'
 import { previewTarget } from '../../previewTargets'
 import {
   clickAndClickSelect,
@@ -109,13 +109,9 @@ When('the app loads, as seen in share', async ({ page }) => {
   await page.goto('/')
 })
 
-When(
-  'I open the file actions menu and click the share button',
-  async ({ page }) => {
-    await openFileActions(page)
-    await page.getByTestId('share-button').click()
-  },
-)
+When('I click the toolbar Share button', async ({ page }) => {
+  await page.getByRole('button', { name: 'Share', exact: true }).click()
+})
 
 When('I click the copy static link button', async ({ page }) => {
   await page.getByTestId('share-modal-copy-static-link').click()

@@ -9,6 +9,8 @@ export interface FileSwitcherProps {
    * whether it's a user file or one of the read-only demo files (which live
    * in the "Demo" submenu nested inside this same dropdown). */
   triggerLabel: string
+  shareModalOpen: boolean
+  onShareModalOpenChange: (open: boolean) => void
   onSelect: (name: string) => void
   /** Resolves once the file exists; `name` is vetted by Rust beforehand. */
   onCreate: (folder: string | undefined, name: string) => void
