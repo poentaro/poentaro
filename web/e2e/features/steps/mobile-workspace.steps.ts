@@ -62,7 +62,9 @@ Then('the mobile header fits all controls on one row', async ({ page }) => {
     page.locator('.preview-score-controls').getByRole('button'),
   ).toHaveCount(3)
   const buttons = header.getByRole('button')
-  await expect(buttons).toHaveCount(4)
+  await expect(buttons).toHaveCount(5)
+  await expect(buttons.nth(2)).toHaveAccessibleName('Share')
+  await expect(buttons.nth(3)).toHaveAccessibleName('Export')
   for (const button of await buttons.all()) {
     await expect(button).toBeInViewport({ ratio: 1 })
   }

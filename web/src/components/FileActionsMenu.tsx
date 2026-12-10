@@ -158,7 +158,6 @@ export function FileActionsMenu({
           {onShare ? (
             <ResponsiveMenu.Item
               className="export-menu-item"
-              data-testid="share-button"
               onSelect={onShare}
             >
               <Link2Icon aria-hidden="true" />

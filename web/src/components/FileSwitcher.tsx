@@ -28,6 +28,8 @@ import { ShareModal } from './ShareModal'
 export function FileSwitcher({
   store,
   triggerLabel,
+  shareModalOpen,
+  onShareModalOpenChange,
   onSelect,
   onCreate,
   onCreateFolder,
@@ -83,7 +85,6 @@ export function FileSwitcher({
   )
   const listRenameError = (from: string, to: string) =>
     renameError(store, from, to)
-  const [shareModalOpen, setShareModalOpen] = useState(false)
   const [fileDialog, setFileDialog] = useState<{
     kind: 'rename' | 'move'
     path: string
@@ -98,7 +99,6 @@ export function FileSwitcher({
     onRename: () => setFileDialog({ kind: 'rename', path }),
     onMove: () => setFileDialog({ kind: 'move', path }),
     onDelete,
-    onShare: path === store.active ? () => setShareModalOpen(true) : undefined,
     onOpenHistory: path === store.active ? onOpenHistory : undefined,
   })
   const [folderDialog, setFolderDialog] = useState<FolderDialogState | null>(
@@ -195,6 +195,11 @@ export function FileSwitcher({
             renderFileActions: (row) => (
               <FileActionsMenu
                 {...fileActions(row.key)}
+                onShare={
+                  row.key === store.active
+                    ? () => onShareModalOpenChange(true)
+                    : undefined
+                }
                 rowName={displayFileName(row.name)}
               />
             ),
@@ -253,7 +258,7 @@ export function FileSwitcher({
       />
       <ShareModal
         open={shareModalOpen}
-        onOpenChange={setShareModalOpen}
+        onOpenChange={onShareModalOpenChange}
         kind="file"
         name={store.active}
         staticLink={fileStaticLink}

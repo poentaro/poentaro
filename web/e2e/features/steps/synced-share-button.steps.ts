@@ -1,5 +1,5 @@
 import { expect, type Page } from '@playwright/test'
-import { fileSwitcherTrigger, openFileActions } from '../../fileSwitcherHelpers'
+import { fileSwitcherTrigger } from '../../fileSwitcherHelpers'
 import { answersCall } from '../../protocolClients'
 import {
   ACCOUNT_AUTH_STORAGE_KEY,
@@ -25,8 +25,7 @@ import {
 export async function openSyncedTab(page: Page) {
   const modal = page.getByTestId('share-modal')
   if ((await modal.count()) === 0) {
-    await openFileActions(page)
-    await page.getByTestId('share-button').click()
+    await page.getByRole('button', { name: 'Share', exact: true }).click()
   }
   await page.getByTestId('share-modal-synced-tab').click()
 }
