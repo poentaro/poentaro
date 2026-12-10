@@ -13,6 +13,7 @@ import type { SyncedShareFailure } from '../syncedShare/errors'
 import { ExportControls } from './ExportControls'
 import { FileSwitcher } from './FileSwitcher'
 import { ProfileControl } from './ProfileControl'
+import { SaveStatusBadge } from './SaveStatusBadge'
 import { ShareBanner } from './ShareBanner'
 import { SharedFolderSwitcher } from './SharedFolderSwitcher'
 import { SyncedShareErrorDialog } from './SyncedShareErrorDialog'
@@ -217,12 +218,13 @@ export function AppHeader({
     sharedFolder,
     viewerActive: syncedShareViewerActive,
   } = syncedShare
+  const showOwnedFileControls = !sharedPreview && !syncedShareViewerActive
   return (
     <header ref={headerRef} className="app-header">
       <ShareBanner syncedShare={syncedShare} importDisabled={isLoadingCloud} />
       <div className="app-header-file">
         {sharedFolder && <SharedFolderSwitcher viewer={sharedFolder} />}
-        {!sharedPreview && !syncedShareViewerActive && (
+        {showOwnedFileControls && (
           <FileSwitcher
             store={store}
             triggerLabel={store.active}
@@ -237,9 +239,6 @@ export function AppHeader({
             onMoveSelection={onMoveSelection}
             onDeleteSelection={onDeleteSelection}
             onOpenStorageSettings={onOpenStorageSettings}
-            saveStatus={saveStatus}
-            saveLabel={saveLabel}
-            autosaveDeadline={autosaveDeadline}
             creating={creatingFile}
             creatingFolder={creatingFolder}
             deletingName={deletingFileName}
@@ -253,7 +252,6 @@ export function AppHeader({
             onLoadFolderText={onLoadFolderText}
             binNames={sortedBinNames(store)}
             onOpenBin={onOpenBin}
-            onOpenSyncPanel={onOpenSyncPanel}
             onOpenHistory={onOpenHistory}
             canSync={syncedShare.canSync}
             isSynced={syncedShare.isSynced}
@@ -302,6 +300,16 @@ export function AppHeader({
           partsCount={partsCount}
           isLoadingCloud={isLoadingCloud || fileTextLoading}
         />
+        {showOwnedFileControls && (
+          <SaveStatusBadge
+            status={saveStatus}
+            label={saveLabel}
+            onOpen={onOpenSyncPanel}
+            autosaveDeadline={autosaveDeadline}
+          />
+        )}
+      </div>
+      <div className="app-header-profile">
         <ProfileControl
           isSignedIn={syncedShare.isSignedIn}
           accountEmail={syncedShare.accountEmail}

@@ -1,7 +1,6 @@
 import type { FileStoreState } from '../fileStore'
 import type { CloudLoadFailure } from '../hooks/useCloudStoreLoader'
 import type { FolderShares } from '../hooks/useFolderShares'
-import type { DisplaySaveStatus } from '../hooks/useStorageBackend'
 import type { SelectionMove, SelectionUnit } from '../poentaroWasm'
 
 export interface FileSwitcherProps {
@@ -29,11 +28,6 @@ export interface FileSwitcherProps {
   /** Moves the units of a selection (files and whole folders) to the bin. */
   onDeleteSelection: (units: SelectionUnit[]) => void
   onOpenStorageSettings: () => void
-  saveStatus: DisplaySaveStatus
-  saveLabel: string | null
-  /** `Date.now()`-comparable deadline for the pending autosave, used to
-   * render a countdown while `saveStatus === 'unsaved'`. */
-  autosaveDeadline: number | null
   /** Whether a `createFile` call is in flight — disables "New" and shows a
    * spinner on it. */
   creating?: boolean
@@ -64,7 +58,6 @@ export interface FileSwitcherProps {
   binNames: string[]
   /** Opens the Bin modal, which lists `binNames` and handles restoring. */
   onOpenBin: () => void
-  onOpenSyncPanel?: () => void
   /** Opens the active file's version history; cloud storage only. */
   onOpenHistory?: () => void
   /** See `ShareModalProps.canSync`. */
