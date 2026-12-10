@@ -19,6 +19,8 @@ import { SharedFolderSwitcher } from './SharedFolderSwitcher'
 import { SyncedShareErrorDialog } from './SyncedShareErrorDialog'
 import './AppHeader.css'
 
+declare const __BUILD_COMMIT__: string
+
 export interface SyncedShareHeaderProps {
   sharedPreview: SharePayload | null
   onImportShared: () => void
@@ -310,6 +312,16 @@ export function AppHeader({
         )}
       </div>
       <div className="app-header-profile">
+        <a
+          className="app-header-commit"
+          href={`https://github.com/poentaro/poentaro/commit/${__BUILD_COMMIT__}`}
+          aria-label={`View deployed commit ${__BUILD_COMMIT__.slice(0, 7)} on GitHub`}
+          title={__BUILD_COMMIT__}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          {__BUILD_COMMIT__.slice(0, 7)}
+        </a>
         <ProfileControl
           isSignedIn={syncedShare.isSignedIn}
           accountEmail={syncedShare.accountEmail}
