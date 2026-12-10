@@ -1,4 +1,5 @@
 .app {
+  --toolbar-padding-inline: 0.5rem;
   display: flex;
   flex-direction: column;
   /* On mobile, `100vh` is the *large* viewport (as if the browser's URL bar
@@ -8,6 +9,11 @@
      the editor as the only scroll container. */
   height: 100dvh;
   overflow: hidden;
+}
+
+.app:has(.preview-toolbar[data-compact]),
+.app:not(:has(.preview-toolbar)):has(.app-header[data-compact]) {
+  --toolbar-padding-inline: 0.25rem;
 }
 
 .workspace {

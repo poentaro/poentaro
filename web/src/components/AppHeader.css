@@ -3,7 +3,8 @@
   align-items: center;
   flex-shrink: 0;
   gap: 0.75rem;
-  padding: 0.6rem 1rem;
+  padding-block: 0.6rem;
+  padding-inline: var(--toolbar-padding-inline);
   border-bottom: 1px solid var(--border);
   background: var(--surface);
 }
@@ -74,7 +75,6 @@
 
 .app-header[data-compact] {
   gap: 0.25rem;
-  padding-inline: 0.25rem;
 }
 
 .app-header[data-compact] .app-header-actions {
