@@ -119,3 +119,76 @@ Then('only the score area can scroll', async ({ page }) => {
   expect(scroll.paneOffset).toBe(0)
   expect(scroll.scoreTop).toBe(0)
 })
+
+/** The editor pane's slide, `transition` on `.pane--collapsible`. */
+const EDITOR_SLIDE_MS = 250
+
+interface LayoutWidthSample {
+  /** Milliseconds since the toggle was clicked. */
+  sinceClickMs: number
+  /** The width the max-view page was laid out for (its viewBox width). */
+  widthPx: number
+}
+
+declare global {
+  interface Window {
+    layoutWidthSamples?: LayoutWidthSample[]
+  }
+}
+
+When(
+  "I hide the editor and watch the preview's layout width",
+  async ({ page }) => {
+    const toggle = page.getByRole('button', { name: 'Hide editor' })
+    await toggle.evaluate((button) => {
+      window.layoutWidthSamples = []
+      button.addEventListener(
+        'click',
+        () => {
+          const clickedAt = performance.now()
+          const sample = () => {
+            const viewBox = document
+              .querySelector('.preview-pages--max .preview-page svg')
+              ?.getAttribute('viewBox')
+            window.layoutWidthSamples?.push({
+              sinceClickMs: performance.now() - clickedAt,
+              widthPx: Number(viewBox?.split(' ')[2]),
+            })
+            if (performance.now() - clickedAt < 1500) {
+              requestAnimationFrame(sample)
+            }
+          }
+          sample()
+        },
+        { capture: true, once: true },
+      )
+    })
+    await toggle.click()
+  },
+)
+
+Then(
+  'the preview is laid out for its new width before the editor finishes sliding away',
+  async ({ page }) => {
+    const pages = page.locator('.preview-pages--max')
+    // Settled: the page is laid out for the preview's final width.
+    await expect
+      .poll(() =>
+        page.evaluate(() => {
+          const pagesWidth =
+            document.querySelector('.preview-pages--max')?.clientWidth ?? 0
+          const viewBox = document
+            .querySelector('.preview-pages--max .preview-page svg')
+            ?.getAttribute('viewBox')
+          return Math.abs(Number(viewBox?.split(' ')[2]) - pagesWidth)
+        }),
+      )
+      .toBeLessThan(2)
+    const finalWidth = await pages.evaluate((element) => element.clientWidth)
+    const samples = await page.evaluate(() => window.layoutWidthSamples ?? [])
+    const firstAtFinalWidth = samples.find(
+      (sample) => Math.abs(sample.widthPx - finalWidth) < 2,
+    )
+    expect(firstAtFinalWidth?.sinceClickMs).toBeLessThan(EDITOR_SLIDE_MS)
+  },
+)

@@ -24,6 +24,7 @@ import {
   handlePreviewPercussion,
 } from './previewMessageHandlers'
 import {
+  prefetchRenderLatest,
   renderLatest,
   renderWithHighlightRangeLatest,
 } from './renderMessageHandlers'
@@ -301,4 +302,5 @@ self.onmessage = async (event: MessageEvent<WorkerRequest>) => {
   }
 
   if (msg.type === 'render') renderLatest(msg)
+  if (msg.type === 'prefetchRender') prefetchRenderLatest(msg)
 }

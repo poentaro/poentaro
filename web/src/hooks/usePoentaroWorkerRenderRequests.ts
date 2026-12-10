@@ -10,6 +10,7 @@ import type {
 } from '../types'
 import type { Notation } from '../worker/messages'
 import type { WorkerRequest } from '../worker/poentaro.worker'
+import type { RenderedPreview, RenderResultCache } from './renderResultCache'
 import { measureRangeInSpanWithReveal } from './workerHelpers'
 
 interface UsePoentaroWorkerRenderRequestsParams {
@@ -23,6 +24,8 @@ interface UsePoentaroWorkerRenderRequestsParams {
   notation: Notation
   /** A4 pages, or max view's continuous page (`usePreviewLayout`). */
   pageLayout: PageLayout
+  /** Rendered ahead into the worker's cache once edits pause. */
+  prefetchPageLayout: PageLayout | null
   scoreOrder: ScoreOrder
   setDocuments: (value: SvgDocument[]) => void
   setNextWavUrl: (value: string | null) => void
@@ -35,6 +38,9 @@ interface UsePoentaroWorkerRenderRequestsParams {
   requestedFileRef: RefObject<{ name: string; source: string } | null>
   renderRequestIdRef: RefObject<number>
   latestRenderIdRef: RefObject<number>
+  renderResultCache: RenderResultCache
+  /** Shows a finished render, as the worker's answer would. */
+  applyRender: (result: RenderedPreview) => void
   selectedMeasureRange: MeasureSelection | null
   setSelectedMeasureRange: (value: MeasureSelection | null) => void
   setHighlightedDocuments: (value: SvgDocument[]) => void
@@ -59,6 +65,10 @@ interface UsePoentaroWorkerRenderRequestsParams {
   } | null>
 }
 
+/** How long edits must pause before the other max-view width is rendered
+ * ahead, so typing never pays for a second render per keystroke. */
+const PREFETCH_IDLE_MS = 800
+
 /** Debounced worker requests that keep parts, rendered documents, highlighted documents and
  * measure spans in sync with the current source, plus the selection-to-measure-range mapping. */
 export function usePoentaroWorkerRenderRequests({
@@ -70,6 +80,7 @@ export function usePoentaroWorkerRenderRequests({
   visibility,
   notation,
   pageLayout,
+  prefetchPageLayout,
   scoreOrder,
   setDocuments,
   setNextWavUrl,
@@ -82,6 +93,8 @@ export function usePoentaroWorkerRenderRequests({
   requestedFileRef,
   renderRequestIdRef,
   latestRenderIdRef,
+  renderResultCache,
+  applyRender,
   selectedMeasureRange,
   setSelectedMeasureRange,
   setHighlightedDocuments,
@@ -144,19 +157,45 @@ export function usePoentaroWorkerRenderRequests({
     const id = ++renderRequestIdRef.current
     latestRenderIdRef.current = id
     requestedFileRef.current = { name: activeFile, source }
+    const inputs = { source, visibility, notation, pageLayout, scoreOrder }
+    const cached = renderResultCache.get(inputs)
+    if (cached) {
+      applyRender(cached)
+      return
+    }
     setRendering(true)
-
-    const payload: WorkerRequest = {
+    renderResultCache.request(id, inputs)
+    worker.postMessage({
       type: 'render',
-      source,
       id,
+      ...inputs,
+    } satisfies WorkerRequest)
+  }, [source, activeFile, visibility, notation, pageLayout, scoreOrder])
+
+  // biome-ignore lint/correctness/useExhaustiveDependencies: workerRef/renderRequestIdRef/renderResultCache are stable refs passed in as params
+  useEffect(() => {
+    const worker = workerRef.current
+    if (!worker || !prefetchPageLayout) return
+    const inputs = {
+      source,
       visibility,
       notation,
-      pageLayout,
+      pageLayout: prefetchPageLayout,
       scoreOrder,
     }
-    worker.postMessage(payload)
-  }, [source, activeFile, visibility, notation, pageLayout, scoreOrder])
+    if (renderResultCache.get(inputs)) return
+    const timer = window.setTimeout(() => {
+      // Its own id, never the latest: the answer is kept, not shown.
+      const id = ++renderRequestIdRef.current
+      renderResultCache.request(id, inputs)
+      worker.postMessage({
+        type: 'prefetchRender',
+        id,
+        ...inputs,
+      } satisfies WorkerRequest)
+    }, PREFETCH_IDLE_MS)
+    return () => window.clearTimeout(timer)
+  }, [source, visibility, notation, prefetchPageLayout, scoreOrder])
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: lastSelectionRef/cursorOffsetTimerRef/measureSpansRef are stable refs passed in as params
   const notifySelection = useCallback(

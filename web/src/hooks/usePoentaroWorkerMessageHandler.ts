@@ -13,6 +13,7 @@ import type {
   SequenceEntry,
 } from '../types'
 import type { WorkerResponse } from '../worker/poentaro.worker'
+import type { RenderedPreview, RenderResultCache } from './renderResultCache'
 import { handleExportMessage } from './usePoentaroWorkerExportMessages'
 import type {
   DescribeSelectionRequestTracker,
@@ -62,8 +63,9 @@ export interface WorkerMessageHandlerDeps {
   latestSplitMp3IdRef: RefObject<number>
   setSplitMp3Exporting: (value: boolean) => void
   latestRenderIdRef: RefObject<number>
+  renderResultCache: RenderResultCache
+  applyRender: (result: RenderedPreview) => void
   finishRendering: () => void
-  setDocuments: (value: SvgDocument[]) => void
   setDiagnosticViewZones: (value: DiagnosticViewZone[]) => void
   latestAudioIdRef: RefObject<number>
   setAudioGenerating: (value: boolean) => void
@@ -201,11 +203,13 @@ export function createWorkerMessageHandler(deps: WorkerMessageHandlerDeps) {
     }
 
     if (msg.type === 'ok') {
-      if (msg.id !== deps.latestRenderIdRef.current) return
-      deps.finishRendering()
-      deps.setDocuments(msg.documents)
-      deps.setDiagnostics(msg.diagnostics)
-      deps.setDiagnosticViewZones(msg.diagnosticViewZones)
+      const result = {
+        documents: msg.documents,
+        diagnostics: msg.diagnostics,
+        diagnosticViewZones: msg.diagnosticViewZones,
+      }
+      deps.renderResultCache.store(msg.id, result)
+      if (msg.id === deps.latestRenderIdRef.current) deps.applyRender(result)
       return
     }
 
