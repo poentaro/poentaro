@@ -25,9 +25,3 @@ Feature: Preview max view
   Scenario: Max view keeps the toolbar in place when the outer pane is scrolled
     When I switch the preview to "max" view
     Then only the score area can scroll
-
-  Scenario: Max view lays the score out for the new width as soon as the editor hides
-    When I switch the preview to "max" view
-    Then the preview shows 1 page as wide as the preview
-    When I hide the editor and watch the preview's layout width
-    Then the preview is laid out for its new width before the editor finishes sliding away

@@ -15,7 +15,6 @@ import type {
   SequenceEntry,
   SequenceSelection,
 } from '../types'
-import { RenderResultCache } from './renderResultCache'
 import type {
   DescribeSelectionRequestTracker,
   PendingDownload,
@@ -147,7 +146,6 @@ export function usePoentaroWorkerState(
     >(),
   )
   const renderRequestIdRef = useRef(0)
-  const [renderResultCache] = useState(() => new RenderResultCache())
   const audioRequestIdRef = useRef(0)
   const pdfRequestIdRef = useRef(0)
   const splitPdfRequestIdRef = useRef(0)
@@ -346,7 +344,6 @@ export function usePoentaroWorkerState(
     importRequestIdRef,
     pendingImportsRef,
     renderRequestIdRef,
-    renderResultCache,
     audioRequestIdRef,
     pdfRequestIdRef,
     splitPdfRequestIdRef,

@@ -1,5 +1,5 @@
 import { AlignLeft } from 'lucide-react'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { MOBILE_BREAKPOINT_QUERY, useMediaQuery } from '../hooks/useMediaQuery'
 import { useSelectionPitchDescription } from '../hooks/useSelectionPitchDescription'
 import type { EditorSelection } from '../types'
@@ -18,7 +18,6 @@ import { PreviewToolbar } from './PreviewToolbar'
 import { PartFocusEditor } from './partFocus/PartFocusEditor'
 import { type FocusedPart, PartFocusMenu } from './partFocus/PartFocusMenu'
 import { TooltipButton } from './ToolbarTooltip'
-import { useElementWidth } from './useElementWidth'
 import { useScoreInputControls as useScoreInput } from './useScoreInputControls'
 
 export function AppWorkspace(props: AppWorkspaceProps) {
@@ -158,15 +157,6 @@ export function AppWorkspace(props: AppWorkspaceProps) {
       ? 180
       : 0
 
-  // Max view renders for the width the preview will have, as soon as the
-  // editor toggles. Stacked on mobile, the editor never changes that width.
-  const editorSectionRef = useRef<HTMLElement>(null)
-  useElementWidth(editorSectionRef, previewLayout.setEditorPaneWidth)
-  const { setEditorHidden } = previewLayout
-  useEffect(() => {
-    setEditorHidden(!isMobile && (editorCollapsed || hideEditor))
-  }, [setEditorHidden, isMobile, editorCollapsed, hideEditor])
-
   useEffect(() => {
     if (window.matchMedia(MOBILE_BREAKPOINT_QUERY).matches) {
       setEditorCollapsed(() => true)
@@ -180,7 +170,6 @@ export function AppWorkspace(props: AppWorkspaceProps) {
       <div className="workspace-panes">
         {scoreInput.dialog}
         <section
-          ref={editorSectionRef}
           className={`pane pane--editor pane--collapsible${editorCollapsed ? ' pane--editor-collapsed' : ''}`}
         >
           <div className="editor-layout" inert={fileSwitchLoading}>

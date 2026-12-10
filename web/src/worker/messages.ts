@@ -73,15 +73,6 @@ export type WorkerRequest =
       pageLayout: PageLayout
       scoreOrder: ScoreOrder
     }
-  | {
-      type: 'prefetchRender'
-      source: string
-      id: number
-      visibility: ResolvedPartVisibility
-      notation: Notation
-      pageLayout: PageLayout
-      scoreOrder: ScoreOrder
-    }
   | { type: 'listParts'; source: string; id: number }
   | {
       type: 'updatePartDeclaration'

@@ -1,6 +1,5 @@
 import type { RefObject } from 'react'
 import type { FontBytesByFamily } from '../poentaroWasm'
-import type { RenderedPreview } from './renderResultCache'
 import { useInstrumentPreview } from './useInstrumentPreview'
 import { useMeasureAudioPlayback } from './useMeasureAudioPlayback'
 import { usePoentaroWorkerAudioActions } from './usePoentaroWorkerAudioActions'
@@ -109,17 +108,6 @@ export function usePoentaroWorkerActions({
     currentPreviewAudioRef,
   } = useInstrumentPreview({ workerRef: state.workerRef })
 
-  const finishRendering = () => {
-    state.setRenderedFile(state.requestedFileRef.current)
-    state.setRendering(false)
-  }
-  const applyRender = (result: RenderedPreview) => {
-    finishRendering()
-    state.setDocuments(result.documents)
-    state.setDiagnostics(result.diagnostics)
-    state.setDiagnosticViewZones(result.diagnosticViewZones)
-  }
-
   usePoentaroWorkerLifecycle({
     workerRef: state.workerRef,
     wavUrlRef: state.wavUrlRef,
@@ -164,9 +152,11 @@ export function usePoentaroWorkerActions({
     latestSplitMp3IdRef: state.latestSplitMp3IdRef,
     setSplitMp3Exporting: state.setSplitMp3Exporting,
     latestRenderIdRef: state.latestRenderIdRef,
-    renderResultCache: state.renderResultCache,
-    applyRender,
-    finishRendering,
+    finishRendering: () => {
+      state.setRenderedFile(state.requestedFileRef.current)
+      state.setRendering(false)
+    },
+    setDocuments: state.setDocuments,
     setDiagnosticViewZones: state.setDiagnosticViewZones,
     latestAudioIdRef: state.latestAudioIdRef,
     setAudioGenerating: state.setAudioGenerating,
@@ -214,8 +204,6 @@ export function usePoentaroWorkerActions({
     visibility: state.visibility,
     notation: staffNotation.notation,
     pageLayout: previewLayout.pageLayout,
-    prefetchPageLayout: previewLayout.prefetchPageLayout,
-    layoutFontsLoaded: fontBytes !== null,
     scoreOrder: previewLayout.scoreOrder,
     setDocuments: state.setDocuments,
     setNextWavUrl,
@@ -228,8 +216,6 @@ export function usePoentaroWorkerActions({
     requestedFileRef: state.requestedFileRef,
     renderRequestIdRef: state.renderRequestIdRef,
     latestRenderIdRef: state.latestRenderIdRef,
-    renderResultCache: state.renderResultCache,
-    applyRender,
     selectedMeasureRange: state.selectedMeasureRange,
     setSelectedMeasureRange: state.setSelectedMeasureRange,
     setHighlightedDocuments: state.setHighlightedDocuments,
