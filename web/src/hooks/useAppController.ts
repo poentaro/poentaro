@@ -216,7 +216,6 @@ export function useAppController() {
   )
   const {
     handlePartPillToggle,
-    handlePartSelectOnly,
     handleSoloPillToggle,
     handleAllPartsToggle,
     handleAllSoloToggle,
@@ -361,7 +360,6 @@ export function useAppController() {
       hiddenParts: new Set(visibility.hiddenParts),
       soloedParts: new Set(visibility.soloedParts),
       onPartToggle: handlePartPillToggle,
-      onPartSelectOnly: handlePartSelectOnly,
       onSoloToggle: handleSoloPillToggle,
       onAllPartsToggle: handleAllPartsToggle,
       onAllSoloToggle: handleAllSoloToggle,
