@@ -57,32 +57,3 @@ Then('the highlighted preview SVG content changes', async ({ page }) => {
   const svgAfter = await page.locator('.preview-pages').innerHTML()
   expect(svgAfter).not.toBe(svgBefore)
 })
-
-Then(
-  'the Parts picker supports exclusive and additive selection',
-  async ({ page }) => {
-    const trigger = page.getByRole('button', { name: 'Parts', exact: true })
-    const melody = page.getByRole('menuitemcheckbox', {
-      name: 'Show M',
-      exact: true,
-    })
-    const lyrics = page.getByRole('menuitemcheckbox', {
-      name: 'Show Mv1',
-      exact: true,
-    })
-    await trigger.click()
-    await page
-      .getByRole('menuitem', { name: 'Melody (M)', exact: true })
-      .click()
-
-    await trigger.click()
-    await expect(melody).toHaveAttribute('aria-checked', 'true')
-    await expect(lyrics).toHaveAttribute('aria-checked', 'false')
-    await lyrics.click()
-    await expect(melody).toHaveAttribute('aria-checked', 'true')
-    await expect(lyrics).toHaveAttribute('aria-checked', 'true')
-    await lyrics.click()
-    await expect(melody).toHaveAttribute('aria-checked', 'true')
-    await expect(lyrics).toHaveAttribute('aria-checked', 'false')
-  },
-)

@@ -1,7 +1,6 @@
 import { ChevronDownIcon } from '@radix-ui/react-icons'
 import { Eye, EyeOff, HeadphoneOff, Headphones, Layers } from 'lucide-react'
 import type { PartInfo } from '../types'
-import { CheckboxPickerRow } from './CheckboxPickerRow'
 import { ResponsiveMenu } from './ResponsiveMenu'
 import { TooltipButton } from './ToolbarTooltip'
 import './PartToggles.css'
@@ -11,7 +10,6 @@ interface PartTogglesProps {
   hiddenParts: ReadonlySet<string>
   soloedParts: ReadonlySet<string>
   onPartToggle: (abbreviation: string, enabled: boolean) => void
-  onPartSelectOnly: (abbreviation: string) => void
   onAllPartsToggle: (shown: boolean) => void
   onAllSoloToggle: (soloed: boolean) => void
   onSoloToggle: (abbreviation: string, soloed: boolean) => void
@@ -22,7 +20,6 @@ export function PartToggles({
   hiddenParts,
   soloedParts,
   onPartToggle,
-  onPartSelectOnly,
   onSoloToggle,
   onAllPartsToggle,
   onAllSoloToggle,
@@ -75,15 +72,21 @@ export function PartToggles({
         {parts.map(({ abbreviation, displayName }) => {
           const visible = !hiddenParts.has(abbreviation)
           const soloed = soloedParts.has(abbreviation)
+          const VisibilityIcon = visible ? Eye : EyeOff
           return (
-            <CheckboxPickerRow
-              key={abbreviation}
-              label={`${displayName} (${abbreviation})`}
-              checkboxLabel={`Show ${abbreviation}`}
-              checked={visible}
-              onSelect={() => onPartSelectOnly(abbreviation)}
-              onCheckedChange={(checked) => onPartToggle(abbreviation, checked)}
-            >
+            <div className="part-toggle-row" key={abbreviation}>
+              <span className="part-toggle-name">{displayName}</span>
+              <span className="part-toggle-abbr">{abbreviation}</span>
+              <ResponsiveMenu.CheckboxItem
+                className="export-menu-item part-toggle-button part-toggle-button--show"
+                label={`Show ${abbreviation}`}
+                checked={visible}
+                onCheckedChange={(checked) =>
+                  onPartToggle(abbreviation, checked)
+                }
+              >
+                <VisibilityIcon size={16} aria-hidden="true" />
+              </ResponsiveMenu.CheckboxItem>
               <ResponsiveMenu.CheckboxItem
                 className="export-menu-item part-toggle-button part-toggle-button--solo"
                 label={`Solo ${abbreviation}`}
@@ -94,7 +97,7 @@ export function PartToggles({
               >
                 <Headphones size={16} aria-hidden="true" />
               </ResponsiveMenu.CheckboxItem>
-            </CheckboxPickerRow>
+            </div>
           )
         })}
       </ResponsiveMenu.Content>
