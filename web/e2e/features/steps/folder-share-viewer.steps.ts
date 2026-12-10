@@ -239,10 +239,6 @@ When('the viewer clicks Discard', async () => {
   await viewer().getByRole('button', { name: 'Discard' }).click()
 })
 
-Then('the viewer banner says {string}', async ({}, text: string) => {
-  await expect(viewer().locator('.shared-preview-banner')).toContainText(text)
-})
-
 Then('the viewer banner does not say {string}', async ({}, text: string) => {
   const banner = viewer().locator('.shared-preview-banner')
   await expect(banner).toBeVisible()
@@ -333,6 +329,26 @@ async function expectFullyInsideScreen(locator: Locator) {
 Then("the viewer's export button is fully inside the screen", async () => {
   await expectFullyInsideScreen(
     viewer().getByRole('button', { name: 'Export', exact: true }),
+  )
+})
+
+Then("the viewer's folder picker is first in the top toolbar", async () => {
+  const toolbar = viewer().locator('header.app-header')
+  const picker = toolbar
+    .getByTestId('shared-folder-switcher')
+    .getByRole('button')
+  await expect(picker).toBeVisible()
+  const pickerBox = await picker.boundingBox()
+  const bannerBox = await toolbar
+    .locator('.shared-preview-banner')
+    .boundingBox()
+  const exportBox = await toolbar
+    .getByRole('button', { name: 'Export', exact: true })
+    .boundingBox()
+  if (!pickerBox || !bannerBox || !exportBox)
+    throw new Error('Viewer toolbar did not render')
+  expect(pickerBox.x + pickerBox.width).toBeLessThan(
+    Math.min(bannerBox.x, exportBox.x),
   )
 })
 

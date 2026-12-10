@@ -225,8 +225,11 @@ export function AppHeader({
   } = syncedShare
   const showOwnedFileControls = !sharedPreview && !syncedShareViewerActive
   return (
-    <header ref={headerRef} className="app-header">
-      <ShareBanner syncedShare={syncedShare} importDisabled={isLoadingCloud} />
+    <header
+      ref={headerRef}
+      className="app-header"
+      data-shared-folder={sharedFolder ? '' : undefined}
+    >
       <div className="app-header-file">
         {sharedFolder && <SharedFolderSwitcher viewer={sharedFolder} />}
         {showOwnedFileControls && (
@@ -272,6 +275,7 @@ export function AppHeader({
           />
         )}
       </div>
+      <ShareBanner syncedShare={syncedShare} importDisabled={isLoadingCloud} />
       <div className="app-header-actions">
         <SyncedShareErrorDialog
           failure={syncedShare.syncFailure}

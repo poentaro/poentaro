@@ -4,6 +4,9 @@
   align-items: center;
   gap: 0.5rem;
   min-width: 0;
+}
+
+.app-header:not([data-compact], [data-shared-folder]) .shared-preview-banner {
   order: 1;
 }
 
@@ -34,7 +37,6 @@
 }
 
 .app-header[data-compact] .shared-preview-banner {
-  order: 0;
   flex: 1;
   gap: 0.25rem;
 }

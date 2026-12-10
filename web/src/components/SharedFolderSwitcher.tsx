@@ -54,7 +54,7 @@ export function SharedFolderSwitcher({
           </ResponsiveMenu.Trigger>
           <ResponsiveMenu.Content
             className="export-menu-list file-tab-bar-files-list"
-            align="end"
+            align="start"
             sideOffset={4}
             title={viewer.folderName}
           >
