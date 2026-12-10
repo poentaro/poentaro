@@ -58,9 +58,9 @@ Then('the editor pane is expanded', async ({ page }) => {
 })
 
 Then(
-  'the pane-divider toggle button title is {string}',
-  async ({ page }, title: string) => {
-    await expect(toggleButton(page)).toHaveAttribute('title', title)
+  'the pane-divider toggle button is labelled {string}',
+  async ({ page }, label: string) => {
+    await expect(toggleButton(page)).toHaveAccessibleName(label)
   },
 )
 

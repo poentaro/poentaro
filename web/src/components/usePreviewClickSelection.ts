@@ -208,6 +208,9 @@ export function usePreviewClickSelection(
 
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key !== 'Escape') return
+      // Escape from inside an open menu belongs to that menu, so it closes.
+      if (e.target instanceof Element && e.target.closest('[role="menu"]'))
+        return
       const anchorState = anchorStateRef.current
       if (!anchorState) return
       // Stops the event here, ahead of Monaco's own keybinding service: with
