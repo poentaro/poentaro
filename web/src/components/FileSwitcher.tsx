@@ -23,7 +23,6 @@ import { FolderShareModal, type FolderShareTarget } from './FolderShareModal'
 import { MoveToDialog } from './MoveToDialog'
 import { NewEntryDialog } from './NewEntryDialog'
 import { RenameFileDialog } from './RenameFileDialog'
-import { SaveStatusBadge } from './SaveStatusBadge'
 import { ShareModal } from './ShareModal'
 
 export function FileSwitcher({
@@ -40,9 +39,6 @@ export function FileSwitcher({
   onMoveSelection,
   onDeleteSelection,
   onOpenStorageSettings,
-  saveStatus,
-  saveLabel,
-  autosaveDeadline,
   creating = false,
   creatingFolder = false,
   deletingName = null,
@@ -56,7 +52,6 @@ export function FileSwitcher({
   onLoadFolderText,
   binNames,
   onOpenBin,
-  onOpenSyncPanel,
   onOpenHistory,
   canSync,
   isSynced,
@@ -137,12 +132,6 @@ export function FileSwitcher({
 
   return (
     <div className="file-tab-bar">
-      <SaveStatusBadge
-        status={saveStatus}
-        label={saveLabel}
-        onOpen={onOpenSyncPanel}
-        autosaveDeadline={autosaveDeadline}
-      />
       <div className="export-menu file-switcher-menu">
         <FileBrowserModal
           open={filesOpen}
