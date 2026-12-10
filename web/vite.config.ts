@@ -1,4 +1,4 @@
-import { spawn } from 'node:child_process'
+import { execFileSync, spawn } from 'node:child_process'
 import fs from 'node:fs'
 import path from 'node:path'
 import react from '@vitejs/plugin-react'
@@ -281,6 +281,14 @@ export function workerDeployConfigPlugin(): Plugin {
 
 export default defineConfig({
   base: process.env.VITE_BASE_PATH ?? '/',
+  define: {
+    __BUILD_COMMIT__: JSON.stringify(
+      execFileSync('git', ['rev-parse', 'HEAD'], {
+        cwd: __dirname,
+        encoding: 'utf8',
+      }).trim(),
+    ),
+  },
   plugins: [
     react(),
     workerDeployConfigPlugin(),

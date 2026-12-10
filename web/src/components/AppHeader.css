@@ -17,8 +17,26 @@
 }
 
 .app-header-profile {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
   flex: none;
   margin-inline-start: auto;
+}
+
+.app-header-commit {
+  display: inline-flex;
+  align-items: center;
+  min-height: 1.75rem;
+  color: var(--muted);
+  font-family: monospace;
+  font-size: 0.75rem;
+  text-decoration: underline;
+}
+
+.app-header-commit:hover,
+.app-header-commit:focus-visible {
+  color: var(--text);
 }
 
 .app-header-file {
