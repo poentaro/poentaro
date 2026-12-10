@@ -66,6 +66,13 @@ export class RenderResultCache {
     trimOldest(this.results, CACHED_RENDERS)
   }
 
+  /** Forgets every render, kept or awaited: they were laid out with
+   * estimated text widths, before the layout fonts arrived. */
+  clear(): void {
+    this.results.clear()
+    this.keysById.clear()
+  }
+
   get(inputs: RenderInputs): RenderedPreview | undefined {
     return this.results.get(keyOf(inputs))
   }

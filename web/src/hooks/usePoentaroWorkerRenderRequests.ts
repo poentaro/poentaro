@@ -24,8 +24,11 @@ interface UsePoentaroWorkerRenderRequestsParams {
   notation: Notation
   /** A4 pages, or max view's continuous page (`usePreviewLayout`). */
   pageLayout: PageLayout
-  /** Rendered ahead into the worker's cache once edits pause. */
+  /** Rendered ahead once edits pause, and kept on the page. */
   prefetchPageLayout: PageLayout | null
+  /** Whether the worker has the fonts it measures text with. Renders before
+   * then estimate text widths, so their arrival renders again. */
+  layoutFontsLoaded: boolean
   scoreOrder: ScoreOrder
   setDocuments: (value: SvgDocument[]) => void
   setNextWavUrl: (value: string | null) => void
@@ -81,6 +84,7 @@ export function usePoentaroWorkerRenderRequests({
   notation,
   pageLayout,
   prefetchPageLayout,
+  layoutFontsLoaded,
   scoreOrder,
   setDocuments,
   setNextWavUrl,
@@ -149,7 +153,13 @@ export function usePoentaroWorkerRenderRequests({
     return () => window.clearTimeout(timer)
   }, [source, debounceMs])
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: activeFile triggers re-render after rename (content unchanged but activeFile changes); workerRef/renderRequestIdRef/latestRenderIdRef are stable refs passed in as params
+  // Runs before the render below, which then asks the worker again.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: renderResultCache is a stable ref passed in as a param
+  useEffect(() => {
+    if (layoutFontsLoaded) renderResultCache.clear()
+  }, [layoutFontsLoaded])
+
+  // biome-ignore lint/correctness/useExhaustiveDependencies: activeFile triggers re-render after rename (content unchanged but activeFile changes), and layoutFontsLoaded once the fonts land; workerRef/renderRequestIdRef/latestRenderIdRef are stable refs passed in as params
   useEffect(() => {
     const worker = workerRef.current
     if (!worker) return
@@ -170,7 +180,15 @@ export function usePoentaroWorkerRenderRequests({
       id,
       ...inputs,
     } satisfies WorkerRequest)
-  }, [source, activeFile, visibility, notation, pageLayout, scoreOrder])
+  }, [
+    source,
+    activeFile,
+    visibility,
+    notation,
+    pageLayout,
+    scoreOrder,
+    layoutFontsLoaded,
+  ])
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: workerRef/renderRequestIdRef/renderResultCache are stable refs passed in as params
   useEffect(() => {
@@ -195,7 +213,14 @@ export function usePoentaroWorkerRenderRequests({
       } satisfies WorkerRequest)
     }, PREFETCH_IDLE_MS)
     return () => window.clearTimeout(timer)
-  }, [source, visibility, notation, prefetchPageLayout, scoreOrder])
+  }, [
+    source,
+    visibility,
+    notation,
+    prefetchPageLayout,
+    scoreOrder,
+    layoutFontsLoaded,
+  ])
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: lastSelectionRef/cursorOffsetTimerRef/measureSpansRef are stable refs passed in as params
   const notifySelection = useCallback(

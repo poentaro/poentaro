@@ -51,3 +51,16 @@ describe('RenderResultCache', () => {
     expect(cache.get(inputs(400))).toMatchObject({ label: '400' })
   })
 })
+
+describe('RenderResultCache.clear', () => {
+  it('forgets kept renders and the answers still awaited', () => {
+    const cache = new RenderResultCache()
+    cache.request(1, inputs(710))
+    cache.store(1, rendered('kept'))
+    cache.request(2, inputs(1420))
+    cache.clear()
+    cache.store(2, rendered('late'))
+    expect(cache.get(inputs(710))).toBeUndefined()
+    expect(cache.get(inputs(1420))).toBeUndefined()
+  })
+})
