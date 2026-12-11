@@ -27,10 +27,6 @@ export function PageTurnBar({
 }: PageTurnBarProps) {
   if (visiblePage === null || pageCount < 2) return null
   const sections = (page: number) => pageSections[page] ?? []
-  const caption = (page: number) =>
-    sections(page)
-      .map((section) => section.text)
-      .join(' · ')
   const isFirst = visiblePage === 0
   const isLast = visiblePage === pageCount - 1
   return (
@@ -38,7 +34,7 @@ export function PageTurnBar({
       <PageTurnButton
         direction="previous"
         disabled={isFirst}
-        caption={isFirst ? '' : caption(visiblePage - 1)}
+        sections={isFirst ? [] : sections(visiblePage - 1)}
         onClick={() => turn(-1)}
       />
       <ResponsiveMenu.Root>
@@ -55,9 +51,10 @@ export function PageTurnBar({
             >
               {visiblePage + 1} / {pageCount}
             </span>
-            {caption(visiblePage) && (
-              <span className="page-turn-caption">{caption(visiblePage)}</span>
-            )}
+            <SectionList
+              className="page-turn-caption"
+              sections={sections(visiblePage)}
+            />
           </button>
         </ResponsiveMenu.Trigger>
         <ResponsiveMenu.Content
@@ -77,21 +74,10 @@ export function PageTurnBar({
                 data-current-page={page === visiblePage ? 'true' : undefined}
               >
                 <span className="page-picker-number">{page + 1}</span>
-                <span className="page-picker-caption">
-                  {sections(page).map((section, index) => (
-                    <span
-                      // biome-ignore lint/suspicious/noArrayIndexKey: sections keep their order
-                      key={index}
-                      className={
-                        section.startsOnPage
-                          ? 'page-picker-section page-picker-section--start'
-                          : 'page-picker-section'
-                      }
-                    >
-                      {section.text}
-                    </span>
-                  ))}
-                </span>
+                <SectionList
+                  className="page-picker-caption"
+                  sections={sections(page)}
+                />
                 {page === visiblePage && (
                   <CheckIcon
                     className="notation-toggle-check"
@@ -106,12 +92,47 @@ export function PageTurnBar({
       <PageTurnButton
         direction="next"
         disabled={isLast}
-        caption={isLast ? '' : caption(visiblePage + 1)}
+        sections={isLast ? [] : sections(visiblePage + 1)}
         onClick={() => turn(1)}
       />
     </nav>
   )
 }
+
+/** A page's sections in order, the ones that begin on it larger and bold:
+ * those are the pages to turn to for them. Nothing when it has none. */
+function SectionList({
+  className,
+  sections,
+  ...rest
+}: {
+  className: string
+  sections: PageSection[]
+  [dataAttribute: `data-${string}`]: string | undefined
+}) {
+  if (sections.length === 0) return null
+  return (
+    <span className={className} {...rest}>
+      {sections.map((section, index) => (
+        <span
+          // biome-ignore lint/suspicious/noArrayIndexKey: sections keep their order
+          key={index}
+          className={
+            section.startsOnPage
+              ? 'page-section page-section--start'
+              : 'page-section'
+          }
+        >
+          {section.text}
+        </span>
+      ))}
+    </span>
+  )
+}
+
+/** The sections as one line of text, for a screen reader. */
+const sectionsText = (sections: PageSection[]) =>
+  sections.map((section) => section.text).join(' · ')
 
 /** Opens the picker scrolled to the page on show, so a long score doesn't
  * start the list at page 1. */
@@ -124,12 +145,12 @@ function scrollToCurrentPage(list: HTMLDivElement | null) {
 function PageTurnButton({
   direction,
   disabled,
-  caption,
+  sections,
   onClick,
 }: {
   direction: 'previous' | 'next'
   disabled: boolean
-  caption: string
+  sections: PageSection[]
   onClick: () => void
 }) {
   const Icon = direction === 'previous' ? ChevronLeftIcon : ChevronRightIcon
@@ -137,7 +158,7 @@ function PageTurnButton({
     <button
       type="button"
       className={`page-turn-button page-turn-button--${direction}`}
-      aria-label={`${direction === 'previous' ? 'Previous' : 'Next'} page${caption ? `: ${caption}` : ''}`}
+      aria-label={`${direction === 'previous' ? 'Previous' : 'Next'} page${sections.length > 0 ? `: ${sectionsText(sections)}` : ''}`}
       data-testid={`page-turn-${direction}`}
       disabled={disabled}
       onClick={() => {
@@ -146,14 +167,11 @@ function PageTurnButton({
       }}
     >
       <Icon aria-hidden="true" />
-      {caption && (
-        <span
-          className="page-turn-caption"
-          data-testid={`page-turn-${direction}-caption`}
-        >
-          {caption}
-        </span>
-      )}
+      <SectionList
+        className="page-turn-caption"
+        sections={sections}
+        data-testid={`page-turn-${direction}-caption`}
+      />
     </button>
   )
 }

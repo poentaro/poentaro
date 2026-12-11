@@ -218,14 +218,23 @@
   font-size: 1.25rem;
 }
 
-.page-picker-section + .page-picker-section::before {
+.page-section + .page-section::before {
   content: " · ";
+  color: var(--muted);
+  font-weight: normal;
 }
 
-/* Where a section begins, the page to jump to for it. */
-.page-picker-section--start {
-  color: var(--text, inherit);
-  font-weight: 600;
+/* Where a section begins: the page to turn to for it. Sized against the
+ * caption it sits in. */
+.page-section--start {
+  color: var(--text);
+  font-size: 1.35em;
+  font-weight: 700;
+}
+
+/* Keep the separator before a larger section at the caption's size. */
+.page-section--start::before {
+  font-size: calc(1em / 1.35);
 }
 
 /* The floating trigger keeps a shadow so it reads above the page. */
