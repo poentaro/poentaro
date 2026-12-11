@@ -241,9 +241,18 @@ pub(super) fn directive_line_absolute(
     directive_font_sizes: DirectiveLineFontSizes,
 ) -> AbsoluteContent {
     let directive_line = directive_line_content(content, directive_font_sizes);
-    let annotation = match content {
-        PostArcGridContent::DirectiveLine { annotation, .. } => annotation.clone(),
-        _ => None,
+    let (annotation, directive_measure_index) = match content {
+        PostArcGridContent::DirectiveLine {
+            annotation,
+            bar_number,
+            ..
+        } => (
+            annotation.clone(),
+            bar_number
+                .and_then(|number| number.checked_sub(1))
+                .map(|index| index as usize),
+        ),
+        _ => (None, None),
     };
     AbsoluteContent::DirectiveLine {
         annotation,
@@ -263,5 +272,6 @@ pub(super) fn directive_line_absolute(
         spans_x_offset: directive_line.spans_x_offset,
         label_x_offset: directive_line.label_x_offset,
         apply_row_offset: true,
+        directive_measure_index,
     }
 }

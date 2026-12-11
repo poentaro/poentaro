@@ -1,4 +1,9 @@
-import type { NoteTiming, ScoreOrder, SvgDocument } from '../poentaroWasm'
+import type {
+  NoteTiming,
+  ScoreOrder,
+  SectionLabelTag,
+  SvgDocument,
+} from '../poentaroWasm'
 import type { LyricSpan, MeasureSelection, NoteSpan } from '../types'
 import type { StaffScore } from '../worker/messages'
 import type { LyricCell, NoteCell } from './previewSelection'
@@ -38,7 +43,7 @@ export interface PreviewProps {
    * "Download" button, instead of downloading `audioUrl` immediately —
    * see `PendingDownload` in `usePoentaroWorkerTypes.ts`. */
   onRequestAudioDownload?: (url: string, filename: string) => void
-  onSectionLabelClick?: (label: string) => void
+  onSectionLabelClick?: (label: SectionLabelTag) => void
   selectedSectionLabels?: Set<string>
   /** Fired on the commit click of a note-level click-and-click select (see
    * `getNoteAtPoint`), with every note/rest cell the gesture resolved to —

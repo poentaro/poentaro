@@ -83,11 +83,18 @@ fn expanded_order_preserves_written_measure_and_note_ids() {
     let labels = expanded_tags
         .clone()
         .filter_map(|tag| match tag {
-            Tag::SectionLabel { label } => Some(label.as_str()),
+            Tag::SectionLabel {
+                label,
+                sequence_entry_index,
+                ..
+            } => Some((label.as_str(), *sequence_entry_index)),
             _ => None,
         })
         .collect_vec();
-    assert_eq!(labels, vec!["Chorus", "Verse", "Chorus"]);
+    assert_eq!(
+        labels,
+        vec![("Chorus", Some(0)), ("Verse", Some(1)), ("Chorus", Some(2))]
+    );
 
     let note_keys = |documents: &[SvgDocument]| {
         documents

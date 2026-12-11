@@ -69,6 +69,8 @@ export const DATA_RANGE_ACTIVE_FLAG = {
   lyricLabel: 'data-lyric-label-range-active',
 } as const
 
+export const SECTION_SELECTED_ATTRIBUTE = 'data-section-selected'
+
 /** The `val` payload of the `Tag` variant `K`. */
 type TagValue<K extends Tag['tag']> = Extract<Tag, { tag: K }>['val']
 
@@ -96,7 +98,10 @@ const TAG_FIELD_ATTRIBUTES = {
     index: 'data-measure-index',
     end: 'data-measure-index-end',
   },
-  'section-label': { label: 'data-section-label' },
+  'section-label': {
+    label: 'data-section-label',
+    sequenceEntryIndex: playbackNoteFields.sequenceEntryIndex,
+  },
   note: playbackNoteFields,
   'playback-lyric': playbackNoteFields,
   'part-label': {
@@ -254,7 +259,14 @@ export function tagFromElement(el: Element): Tag | undefined {
     case 'section-label': {
       const label = el.getAttribute(tagFieldAttribute(tagType, 'label'))
       if (label === null) return undefined
-      return { tag: 'section-label', val: { label } }
+      const sequenceEntryIndex = readIntField(el, tagType, 'sequenceEntryIndex')
+      return {
+        tag: 'section-label',
+        val: {
+          label,
+          ...(sequenceEntryIndex === undefined ? {} : { sequenceEntryIndex }),
+        },
+      }
     }
     case 'note':
     case 'playback-lyric': {

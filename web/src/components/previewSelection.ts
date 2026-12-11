@@ -21,16 +21,13 @@ export function getClickableElementIdAtPoint(
   return clickableElementIdFromTag(top.target.tag)
 }
 
-export function getSectionLabelAtPoint(
-  x: number,
-  y: number,
-): string | undefined {
+export function getSectionLabelAtPoint(x: number, y: number) {
   const el = document.elementFromPoint(x, y)
   if (!el) return undefined
   const group = el.closest(tagSelector('section-label'))
   if (!group) return undefined
   const tag = tagFromElement(group)
-  return tag?.tag === 'section-label' ? tag.val.label : undefined
+  return tag?.tag === 'section-label' ? tag.val : undefined
 }
 
 export interface MeasureRange {

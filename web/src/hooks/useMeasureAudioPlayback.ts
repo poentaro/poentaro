@@ -1,7 +1,11 @@
 import type { RefObject } from 'react'
 import { useCallback, useRef, useState } from 'react'
 import type { NoteTiming, SequenceEntryRange } from '../poentaroWasm'
-import type { PitchInputPlayback, PlayScoreInputRange } from '../types'
+import type {
+  MeasureSelection,
+  PitchInputPlayback,
+  PlayScoreInputRange,
+} from '../types'
 import type { NoteCell } from '../utils/noteSpanSelection'
 import type { WorkerRequest } from '../worker/poentaro.worker'
 import type { SelectedSequenceRange } from './useSequenceNavigation'
@@ -13,7 +17,7 @@ interface UseMeasureAudioPlaybackParams {
   sourceRef: RefObject<string>
   enabledTracksRef: RefObject<string[] | undefined>
   renderedTracksRef: RefObject<string[] | undefined>
-  selectedMeasureRange: { start: number; end: number } | null
+  selectedMeasureRange: MeasureSelection | null
   /**
    * Read at click time rather than depended on directly, since the selection
    * is owned by `useSequenceNavigation` in `App.tsx`, downstream of this hook
@@ -216,7 +220,11 @@ export function useMeasureAudioPlayback({
   // biome-ignore lint/correctness/useExhaustiveDependencies: measureRangeSelectedPartNamesRef is a stable ref read at call time, not a reactive dependency
   const playSelectedMeasures = useCallback(() => {
     if (selectedMeasureRange === null) return
-    if (playSelectedSequenceEntry(selectedMeasureRange)) return
+    if (
+      selectedMeasureRange.sequenceSelection &&
+      playSelectedSequenceEntry(selectedMeasureRange)
+    )
+      return
     // Exact range: stop at the end measure's first occurrence, so a
     // single-measure selection (e.g. "play current measure") doesn't
     // overrun into a later D.C./D.S. al Coda repeat pass. Ignore

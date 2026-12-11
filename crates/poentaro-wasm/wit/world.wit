@@ -154,6 +154,7 @@ world poentaro-wasm {
 
     record section-label-tag {
         label: string,
+        sequence-entry-index: option<u32>,
     }
 
     record note-tag {

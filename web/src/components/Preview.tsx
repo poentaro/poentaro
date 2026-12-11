@@ -1,5 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
-import { tagFromElement, tagSelector } from '../dataAttributes'
+import {
+  SECTION_SELECTED_ATTRIBUTE,
+  tagFromElement,
+  tagSelector,
+} from '../dataAttributes'
 import { PageTurnBar } from './PageTurnBar'
 import type { PreviewProps } from './Preview.types'
 import { PreviewPages } from './PreviewPages'
@@ -278,13 +282,23 @@ export function Preview({
       tagSelector('section-label'),
     )) {
       const tag = tagFromElement(group)
-      group.toggleAttribute(
-        'data-section-selected',
-        tag?.tag === 'section-label' &&
-          (selectedSectionLabels?.has(tag.val.label) ?? false),
-      )
+      if (tag?.tag !== 'section-label') continue
+      const { label, sequenceEntryIndex } = tag.val
+      const selected =
+        sequenceEntryIndex === undefined
+          ? selectedSectionLabels?.has(label)
+          : selectedMeasureRange?.sequenceSelection?.entryRanges.some(
+              ({ start, end }) =>
+                start <= sequenceEntryIndex && sequenceEntryIndex <= end,
+            )
+      group.toggleAttribute(SECTION_SELECTED_ATTRIBUTE, selected ?? false)
     }
-  }, [selectedSectionLabels, documents, highlightedDocuments])
+  }, [
+    selectedSectionLabels,
+    selectedMeasureRange,
+    documents,
+    highlightedDocuments,
+  ])
 
   return (
     <div className="preview">

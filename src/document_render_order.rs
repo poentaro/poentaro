@@ -127,6 +127,15 @@ impl ExpandedScore {
                     *index = self.written_index(*index);
                     *end = self.written_index(*end);
                 }
+                Some(Tag::SectionLabel {
+                    measure_index,
+                    sequence_entry_index,
+                    ..
+                }) => {
+                    *sequence_entry_index = measure_index
+                        .and_then(|index| self.origins.get(index))
+                        .and_then(|origin| origin.sequence_entry_index);
+                }
                 Some(Tag::BarNumber { index, end }) => {
                     *index = self.written_index(*index);
                     *end = self.written_index(*end);

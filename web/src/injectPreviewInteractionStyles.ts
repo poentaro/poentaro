@@ -1,6 +1,7 @@
 import {
   DATA_RANGE_ACTIVE_FLAG,
   rectVariantSelector,
+  SECTION_SELECTED_ATTRIBUTE,
   tagSelector,
   variantSelector,
 } from './dataAttributes'
@@ -33,7 +34,7 @@ const PREVIEW_INTERACTION_RULES: FillRule[] = [
   },
   {
     selectors: [
-      `.preview-page svg g${tagSelector('section-label')}[data-section-selected] > ${rectVariantSelector('section-label-background')}`,
+      `.preview-page svg g${tagSelector('section-label')}[${SECTION_SELECTED_ATTRIBUTE}] > ${rectVariantSelector('section-label-background')}`,
     ],
     fill: SELECTED_FILL,
   },

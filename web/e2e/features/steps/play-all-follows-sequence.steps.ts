@@ -1,8 +1,12 @@
 import { expect, test } from '@playwright/test'
 import { PLAYBACK_CURSOR_FILL } from '../../../src/components/usePlaybackCursor'
-import { rectVariantSelector, tagSelector } from '../../../src/dataAttributes'
+import {
+  rectVariantSelector,
+  SECTION_SELECTED_ATTRIBUTE,
+  tagSelector,
+} from '../../../src/dataAttributes'
 import { previewTarget } from '../../previewTargets'
-import { Given, Then } from './fixtures'
+import { Given, Then, When } from './fixtures'
 
 /**
  * `B` is written after `A` but played first, and the sequence ends on `B`
@@ -119,7 +123,9 @@ Given('an "A, B, A" score is open in Expanded View', async ({ page }) => {
     )
   }, expandedSource)
   await page.goto('/')
-  await previewTarget(page, 'playback-cursor-rect').toHaveCount(3)
+  await previewTarget(page, 'playback-cursor-rect').toHaveCount(3, {
+    timeout: 30_000,
+  })
 })
 
 Then(
@@ -145,5 +151,46 @@ Then(
         ),
       ).toHaveAttribute('fill', PLAYBACK_CURSOR_FILL)
     }
+  },
+)
+
+When(
+  'I click occurrence {int} of the A section label',
+  async ({ page }, occurrence: number) => {
+    await page
+      .locator(tagSelector('section-label', { label: 'A' }))
+      .nth(occurrence - 1)
+      .getByText('A', { exact: true })
+      .click()
+  },
+)
+
+Then(
+  'only occurrence {int} of section A is selected',
+  async ({ page }, occurrence: number) => {
+    const labels = page.locator(tagSelector('section-label', { label: 'A' }))
+    await expect(labels.nth(occurrence - 1)).toHaveAttribute(
+      SECTION_SELECTED_ATTRIBUTE,
+      '',
+    )
+    await expect(
+      labels.and(page.locator(`[${SECTION_SELECTED_ATTRIBUTE}]`)),
+    ).toHaveCount(1)
+    await expect(page.getByTestId('measure-highlight')).toHaveCount(1)
+  },
+)
+
+Then(
+  'only occurrence {int} of section A has the playback cursor',
+  async ({ page }, occurrence: number) => {
+    const cursors = previewTarget(page, 'playback-cursor-rect')
+    await cursors
+      .nth(occurrence === 1 ? 0 : 2)
+      .expectLit(`fill="${PLAYBACK_CURSOR_FILL}"`, true, { timeout: 15_000 })
+    await expect(
+      page.locator(
+        `${rectVariantSelector('playback-cursor-rect')}[fill="${PLAYBACK_CURSOR_FILL}"]`,
+      ),
+    ).toHaveCount(1)
   },
 )

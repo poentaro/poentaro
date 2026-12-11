@@ -34,6 +34,7 @@ const sampleTags: Tag[] = [
   { tag: 'measure', val: { index: 1, end: 2 } },
   { tag: 'bar-number', val: { index: 3, end: 3 } },
   { tag: 'section-label', val: { label: 'Chorus' } },
+  { tag: 'section-label', val: { label: 'Chorus', sequenceEntryIndex: 0 } },
   { tag: 'note', val: { sourcePartIndex: 1, noteId: 4 } },
   {
     tag: 'part-label',

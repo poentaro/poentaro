@@ -158,6 +158,7 @@ pub enum TagOut {
     },
     SectionLabel {
         label: String,
+        sequence_entry_index: Option<usize>,
     },
     PlaybackLyric {
         source_part_index: usize,

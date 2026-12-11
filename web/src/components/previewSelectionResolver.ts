@@ -1,5 +1,9 @@
 import type { RefObject } from 'react'
-import type { ClickableElementId, StaffMeasure } from '../poentaroWasm'
+import type {
+  ClickableElementId,
+  SectionLabelTag,
+  StaffMeasure,
+} from '../poentaroWasm'
 import type { LyricSpan, NoteSpan } from '../types'
 import type { PreviewAnchorState } from './previewAnchorState'
 import type { LyricCell, NoteCell } from './previewSelection'
@@ -55,7 +59,7 @@ export interface HandlePreviewClickArgs {
   onPendingSecondClickChange: ((pending: boolean) => void) | undefined
   noteSpans: NoteSpan[]
   lyricSpans: LyricSpan[]
-  onSectionLabelClick: ((label: string) => void) | undefined
+  onSectionLabelClick: ((label: SectionLabelTag) => void) | undefined
   /** Set in the staff view: Rust's list of Verovio's measure elements,
    * which switches `handlePreviewClick` to measure-only selection (see
    * `handleStaffPreviewClick`). */

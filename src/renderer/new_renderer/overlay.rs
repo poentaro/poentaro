@@ -112,6 +112,7 @@ fn render_directive_line_overlay(
         spans_x_offset,
         label_x_offset,
         apply_row_offset,
+        directive_measure_index,
     } = content
     else {
         return Vec::new();
@@ -134,6 +135,7 @@ fn render_directive_line_overlay(
             spans_x_offset: *spans_x_offset,
             label_x_offset: *label_x_offset,
             apply_row_offset: *apply_row_offset,
+            directive_measure_index: *directive_measure_index,
             directive_row_offset,
         },
     )

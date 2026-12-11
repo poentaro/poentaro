@@ -173,6 +173,7 @@ fn grid_text_to_absolute(
                 spans_x_offset: 0.0,
                 label_x_offset: 0.0,
                 apply_row_offset: false,
+                directive_measure_index: None,
             })
         }
         _ => None,
