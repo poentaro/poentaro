@@ -3,7 +3,6 @@
 use super::escape;
 use crate::ast::grouped::{LyricsSlice, Score};
 use crate::ast::parsed::PartKind;
-use crate::pinyin::lyric_reading;
 use itertools::Itertools;
 use std::collections::HashMap;
 
@@ -74,9 +73,7 @@ fn verses_of(score: &Score, lyric_name: &str) -> Vec<TargetedVerse> {
             let measures = slices
                 .iter()
                 .map(|lyrics| match lyrics {
-                    Some(lyrics) if lyrics.target_name == target => {
-                        measure_syllables_of(lyrics, score.metadata.show_pinyin)
-                    }
+                    Some(lyrics) if lyrics.target_name == target => measure_syllables_of(lyrics),
                     _ => MeasureSyllables::default(),
                 })
                 .collect();
@@ -88,7 +85,7 @@ fn verses_of(score: &Score, lyric_name: &str) -> Vec<TargetedVerse> {
         .collect()
 }
 
-fn measure_syllables_of(lyrics: &LyricsSlice, show_pinyin: bool) -> MeasureSyllables {
+fn measure_syllables_of(lyrics: &LyricsSlice) -> MeasureSyllables {
     let slots =
         crate::lyric_slots::measure_lyric_slots(&lyrics.target_events, lyrics.entering_tied);
     let by_event_index = slots
@@ -100,12 +97,7 @@ fn measure_syllables_of(lyrics: &LyricsSlice, show_pinyin: bool) -> MeasureSylla
             if text.is_empty() || matches!(text, "-" | "_") {
                 return None;
             }
-            // Staff notation puts the reading after the character, e.g. 行(háng).
-            let text = match lyric_reading(syllable, show_pinyin) {
-                Some(reading) => format!("{text}({reading})"),
-                None => text.to_owned(),
-            };
-            Some((slot.event_index, text))
+            Some((slot.event_index, text.to_owned()))
         })
         .collect();
     MeasureSyllables { by_event_index }

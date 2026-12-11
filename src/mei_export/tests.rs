@@ -185,12 +185,12 @@ score """
     """,
 "#,
     );
-    assert!(mei.contains(r#"<verse n="1"><syl>你(nǐ)</syl></verse>"#));
-    assert!(mei.contains(r#"<verse n="1"><syl>好(hǎo)</syl></verse>"#));
+    assert!(mei.contains(r#"<verse n="1"><syl>你</syl></verse>"#));
+    assert!(mei.contains(r#"<verse n="1"><syl>好</syl></verse>"#));
 }
 
 #[test]
-fn a_given_reading_follows_its_character_in_staff_notation() {
+fn staff_lyrics_omit_explicit_readings() {
     let mei = mei_of(
         r#"parts ["Melody" [m]: notes, "Words" [w]: lyrics [m]],
 
@@ -201,7 +201,7 @@ score """
     """,
 "#,
     );
-    assert!(mei.contains(r#"<verse n="1"><syl>行(háng)</syl></verse>"#));
+    assert!(mei.contains(r#"<verse n="1"><syl>行</syl></verse>"#));
 }
 
 #[test]
@@ -260,16 +260,16 @@ score """
     assert!(mei.contains("<label>Sustain</label>"), "{mei}");
     assert!(!mei.contains("<label>Bass</label>"), "{mei}");
     assert!(
-        mei.contains(r#"<verse n="1"><syl>你(nǐ)</syl></verse>"#),
+        mei.contains(r#"<verse n="1"><syl>你</syl></verse>"#),
         "{mei}"
     );
     assert!(
-        mei.contains(r#"<verse n="1"><syl>好(hǎo)</syl></verse>"#),
+        mei.contains(r#"<verse n="1"><syl>好</syl></verse>"#),
         "{mei}"
     );
     assert!(mei.contains(r#"lines.visible="false""#), "{mei}");
     assert!(
-        mei.contains(r#"stem.visible="false" dur="4"><verse n="1"><syl>你(nǐ)</syl>"#),
+        mei.contains(r#"stem.visible="false" dur="4"><verse n="1"><syl>你</syl>"#),
         "{mei}"
     );
 }

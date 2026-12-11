@@ -1,3 +1,4 @@
+## Jianpu shows dictionary and explicit readings. Stave shows the Chinese lyrics.
 metadata {
     title "Pinyin for Chinese lyrics",
     show pinyin: yes,
