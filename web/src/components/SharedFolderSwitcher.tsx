@@ -38,13 +38,13 @@ export function SharedFolderSwitcher({
                 className="shared-preview-mobile-label"
                 aria-hidden="true"
               />
-              <span className="header-action-label file-switcher-trigger-label">
+              <span className="file-switcher-trigger-label">
                 {label && label.folderNames.length > 0 && (
                   <span className="file-switcher-folder-prefix">
                     {`${label.folderNames.join(' / ')} / `}
                   </span>
                 )}
-                {filename}
+                <span className="file-switcher-file-name">{filename}</span>
               </span>
               <ChevronDownIcon
                 className="export-menu-caret"
@@ -54,7 +54,7 @@ export function SharedFolderSwitcher({
           </ResponsiveMenu.Trigger>
           <ResponsiveMenu.Content
             className="export-menu-list file-tab-bar-files-list"
-            align="end"
+            align="start"
             sideOffset={4}
             title={viewer.folderName}
           >

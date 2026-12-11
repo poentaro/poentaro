@@ -17,7 +17,8 @@ Feature: Viewing and importing a shared folder
     And I start sync in the share dialog
     Then the share dialog shows a synced link
     When a viewer opens the synced link of the share dialog
-    Then the viewer banner says "Synced folder: ViewOne"
+    Then the viewer's folder picker is first in the top toolbar
+    And the viewer banner does not say "ViewOne"
     And the viewer banner does not say "Shared by"
     And the viewer's preview contains "O Come Emmanuel"
     When the viewer opens the file list
@@ -156,7 +157,8 @@ Feature: Viewing and importing a shared folder
     When the file tree app loads
     And I open the share dialog of the folder "Static"
     And a viewer opens the static link of the share dialog
-    Then the viewer banner says "Shared folder: Static"
+    Then the viewer's folder picker is first in the top toolbar
+    And the viewer banner does not say "Static"
     When the viewer opens the file list
     Then the viewer's file list shows the file "b"
     And the viewer's file list offers no editing actions
@@ -177,16 +179,24 @@ Feature: Viewing and importing a shared folder
     And the viewer's folder list has the folder "Static"
 
   Scenario: On a phone the folder picker, import and export fit on screen
-    Given a cloud file named "ViewEight/song.poentaro" titled "Phone Song" is seeded for the signed-in account
+    Given a cloud file named "ViewEight/Advent music/song.poentaro" titled "Phone Song" is seeded for the signed-in account
     And the cloud app is open
     When I open the share dialog of the folder "ViewEight"
     And I open the synced tab of the share dialog
     And I start sync in the share dialog
     Then the share dialog shows a synced link
     When a viewer opens the synced link of the share dialog on a phone
-    Then the viewer's folder picker is fully inside the screen
+    Then the viewer's folder picker is first in the top toolbar
+    And the viewer's folder picker is fully inside the screen
+    And the viewer banner does not say "ViewEight"
     And the viewer's export button is fully inside the screen
     And the viewer's import button is fully inside the screen before Export
+    And the viewer has a compact GitHub commit link
+    And the folder picker shows the full path "Advent music / song"
+    When the viewer resizes to a 320-pixel-wide screen
+    Then the viewer's folder picker is first in the top toolbar
+    And the viewer's export button is fully inside the screen
+    And the folder picker truncates the folder path but shows the full filename "song"
 
   Scenario: On a phone a synced file's import and export fit on screen
     Given the owner is signed in as "e2e-test-user@poentaro.test"

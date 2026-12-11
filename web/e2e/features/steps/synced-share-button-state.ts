@@ -74,3 +74,9 @@ export const syncedShareButtonState: SyncedShareButtonState = {
   viewerContext: undefined,
   lateViewerContext: undefined,
 }
+
+export function sharedViewerPage(): Page {
+  if (!syncedShareButtonState.viewerPage)
+    throw new Error('the viewer page was not opened yet')
+  return syncedShareButtonState.viewerPage
+}

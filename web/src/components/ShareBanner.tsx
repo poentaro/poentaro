@@ -15,7 +15,7 @@ export function ShareBanner({ syncedShare, importDisabled }: ShareBannerProps) {
   if (sharedFolder?.kind === 'static') {
     return (
       <SharedPreviewBanner
-        folderName={sharedFolder.folderName}
+        isFolder
         importDisabled={importDisabled}
         onImport={sharedFolder.onImport}
         onDiscard={sharedFolder.onDiscard}
@@ -37,7 +37,7 @@ export function ShareBanner({ syncedShare, importDisabled }: ShareBannerProps) {
     <SyncedShareBanner
       status={syncedShare.viewerStatus}
       filename={syncedShare.viewerFilename}
-      folderName={sharedFolder?.folderName ?? null}
+      isFolder={sharedFolder !== null}
       importDisabled={importDisabled}
       onImport={
         sharedFolder ? sharedFolder.onImport : syncedShare.onImportSyncedShare

@@ -150,3 +150,15 @@
   flex: none;
   max-width: 100%;
 }
+
+@media (max-width: 768px) {
+  .app-header[data-shared-folder] .app-header-file {
+    flex: 1;
+  }
+
+  .app-header[data-shared-folder]
+    .app-header-file
+    :is(.file-tab-bar, .file-switcher-menu, .file-switcher-trigger) {
+    width: 100%;
+  }
+}

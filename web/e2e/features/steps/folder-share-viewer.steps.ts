@@ -1,4 +1,4 @@
-import { expect, type Locator, type Page } from '@playwright/test'
+import { expect, type Page } from '@playwright/test'
 import { routeAppCall } from '../../appCalls'
 import {
   DEFAULT_CLOUD_FILE_CONTENT,
@@ -12,7 +12,10 @@ import { appClient, valueOrFail } from '../../protocolClients'
 import { currentSignedInEmail } from './cloud-account.steps'
 import { seedSignedInSession } from './cloud-account-helpers'
 import { Given, Then, When } from './fixtures'
-import { syncedShareButtonState as state } from './synced-share-button-state'
+import {
+  syncedShareButtonState as state,
+  sharedViewerPage as viewer,
+} from './synced-share-button-state'
 
 /** Releases the viewer's held-back `list files` requests; set while they are
  * held. */
@@ -24,11 +27,6 @@ const seededIds = new Map<string, string>()
 
 const contentTitled = (title: string) =>
   DEFAULT_CLOUD_FILE_CONTENT.replace('Cloud Backend Test', title)
-
-function viewer(): Page {
-  if (!state.viewerPage) throw new Error('the viewer page was not opened yet')
-  return state.viewerPage
-}
 
 async function openViewer(
   browser: import('@playwright/test').Browser,
@@ -239,10 +237,6 @@ When('the viewer clicks Discard', async () => {
   await viewer().getByRole('button', { name: 'Discard' }).click()
 })
 
-Then('the viewer banner says {string}', async ({}, text: string) => {
-  await expect(viewer().locator('.shared-preview-banner')).toContainText(text)
-})
-
 Then('the viewer banner does not say {string}', async ({}, text: string) => {
   const banner = viewer().locator('.shared-preview-banner')
   await expect(banner).toBeVisible()
@@ -316,44 +310,6 @@ Then('the viewer sees the "no longer shared" screen', async () => {
     'no longer shared',
   )
 })
-
-When('the viewer resizes to a phone screen', async () => {
-  await viewer().setViewportSize({ width: 390, height: 800 })
-})
-
-async function expectFullyInsideScreen(locator: Locator) {
-  await expect(locator).toBeVisible()
-  const box = await locator.boundingBox()
-  const width = viewer().viewportSize()?.width ?? 0
-  expect(box).not.toBeNull()
-  expect(box?.x ?? -1).toBeGreaterThanOrEqual(0)
-  expect((box?.x ?? 0) + (box?.width ?? 0)).toBeLessThanOrEqual(width)
-}
-
-Then("the viewer's export button is fully inside the screen", async () => {
-  await expectFullyInsideScreen(
-    viewer().getByRole('button', { name: 'Export', exact: true }),
-  )
-})
-
-Then("the viewer's folder picker is fully inside the screen", async () => {
-  await expectFullyInsideScreen(viewer().getByTestId('shared-folder-switcher'))
-})
-
-Then(
-  "the viewer's import button is fully inside the screen before Export",
-  async () => {
-    const importButton = viewer().getByRole('button', { name: 'Import a copy' })
-    await expectFullyInsideScreen(importButton)
-    const importBox = await importButton.boundingBox()
-    const exportBox = await viewer()
-      .getByRole('button', { name: 'Export', exact: true })
-      .boundingBox()
-    if (!importBox || !exportBox)
-      throw new Error('Viewer header actions did not render')
-    expect(importBox.x + importBox.width).toBeLessThan(exportBox.x)
-  },
-)
 
 Then('the cloud account holds the file {string}', async ({}, name: string) => {
   const client = await appClient(await seedTokenFor(currentSignedInEmail()))
