@@ -152,7 +152,7 @@ score """
             sequence_entries, ..
         } => {
             let labels: Vec<&str> = sequence_entries.iter().map(|e| e.label.as_str()).collect();
-            assert_eq!(labels, vec!["Verse", "Chorus", "Chorus"]);
+            assert_eq!(labels, vec!["Verse", "Chorus\u{2060}₁", "Chorus\u{2060}₂"]);
             assert_eq!(sequence_entries[0].start_measure_index, 0);
             assert_eq!(sequence_entries[0].end_measure_index, 0);
             assert_eq!(sequence_entries[1].start_measure_index, 1);
@@ -190,7 +190,10 @@ score """
             sequence_entries, ..
         } => {
             let labels: Vec<&str> = sequence_entries.iter().map(|e| e.label.as_str()).collect();
-            assert_eq!(labels, vec!["X", "Y (-b)", "Y", "X"]);
+            assert_eq!(
+                labels,
+                vec!["X\u{2060}₁", "Y\u{2060}₁ (-b)", "Y\u{2060}₂", "X\u{2060}₂"]
+            );
         }
         ListMeasureSpansResponse::Err => panic!("expected ok"),
     }
@@ -222,7 +225,10 @@ score """
             sequence_entries, ..
         } => {
             let labels: Vec<&str> = sequence_entries.iter().map(|e| e.label.as_str()).collect();
-            assert_eq!(labels, vec!["X", "Y (a)", "Y", "X"]);
+            assert_eq!(
+                labels,
+                vec!["X\u{2060}₁", "Y\u{2060}₁ (a)", "Y\u{2060}₂", "X\u{2060}₂"]
+            );
         }
         ListMeasureSpansResponse::Err => panic!("expected ok"),
     }
@@ -269,7 +275,14 @@ score """
             sequence_entries, ..
         } => {
             let labels: Vec<&str> = sequence_entries.iter().map(|e| e.label.as_str()).collect();
-            assert_eq!(labels, vec!["Verse", "Verse (w 2)", "Verse (w 2, -M)"]);
+            assert_eq!(
+                labels,
+                vec![
+                    "Verse\u{2060}₁",
+                    "Verse\u{2060}₂ (w 2)",
+                    "Verse\u{2060}₃ (w 2, -M)"
+                ]
+            );
         }
         ListMeasureSpansResponse::Err => panic!("expected ok"),
     }
