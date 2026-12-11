@@ -144,6 +144,23 @@
   color: var(--muted);
 }
 
+/* Next is the turn made mid-tune, so it takes most of the bar. */
+.page-turn-button--next {
+  flex-grow: 3;
+}
+
+@media (hover: hover) {
+  .page-turn-button:hover:not(:disabled) {
+    background: var(--preview-bg);
+    border-color: var(--muted);
+  }
+}
+
+.page-turn-button:active:not(:disabled) {
+  background: var(--accent-selected-bg);
+  border-color: var(--accent-selected-border);
+}
+
 .page-turn-button:disabled {
   opacity: 0.35;
   cursor: default;

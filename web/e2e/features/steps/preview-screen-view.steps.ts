@@ -148,6 +148,13 @@ When('I press {string} outside the editor', async ({ page }, key: string) => {
   await page.keyboard.press(key)
 })
 
+When(
+  'I press {string} on the focused control',
+  async ({ page }, key: string) => {
+    await page.keyboard.press(key)
+  },
+)
+
 const escapeRegExp = (text: string) =>
   text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 

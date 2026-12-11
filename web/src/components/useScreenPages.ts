@@ -13,28 +13,61 @@ export interface ScreenPages {
   showPageOf: (element: Element) => void
 }
 
-/** Keys that turn a page. Bluetooth page-turn pedals send these too. */
-const PAGE_KEYS: Record<string, number> = {
-  ArrowRight: 1,
-  ArrowDown: 1,
-  PageDown: 1,
-  ArrowLeft: -1,
-  ArrowUp: -1,
-  PageUp: -1,
+/** Where a key sends the page, given the page on show and the last page:
+ * arrows and Page Up/Down (what Bluetooth page-turn pedals send) and Space
+ * turn one page, Shift+Space one back, Home and End go to the first and last
+ * page. `undefined` for any other key. */
+function pageForKey(
+  event: KeyboardEvent,
+  page: number,
+  lastPage: number,
+): number | undefined {
+  if (event.altKey || event.ctrlKey || event.metaKey) return undefined
+  if (event.key === ' ') return event.shiftKey ? page - 1 : page + 1
+  if (event.shiftKey) return undefined
+  switch (event.key) {
+    case 'ArrowRight':
+    case 'ArrowDown':
+    case 'PageDown':
+      return page + 1
+    case 'ArrowLeft':
+    case 'ArrowUp':
+    case 'PageUp':
+      return page - 1
+    case 'Home':
+      return 0
+    case 'End':
+      return lastPage
+    default:
+      return undefined
+  }
 }
 
-/** Where keys type or move a caret rather than turn the page. */
-function isTyping(target: EventTarget | null): boolean {
+/** Where keys type, move a caret or work an open menu or dialog rather than
+ * turn the page. */
+function keysBelongElsewhere(target: EventTarget | null): boolean {
   return (
     target instanceof HTMLElement &&
     (target.isContentEditable ||
-      target.closest('input, textarea, select, .monaco-editor') !== null)
+      target.closest(
+        'input, textarea, select, .monaco-editor, [role="menu"], [role="dialog"], [role="listbox"]',
+      ) !== null)
+  )
+}
+
+/** A control Space would press: Space presses it, unless it is one of the
+ * page-turn buttons, where Space turns the page once, not twice. */
+function spacePressesControl(target: EventTarget | null): boolean {
+  return (
+    target instanceof HTMLElement &&
+    target.closest('button, a, [role="button"], summary') !== null &&
+    target.closest('.page-turn-bar') === null
   )
 }
 
 /**
  * Screen view's page turning: one page of `pageCount` shows at a time, the
- * keys in `PAGE_KEYS` turn it, and `showPageOf` turns to whatever a caret
+ * keys `pageForKey` knows turn it, and `showPageOf` turns to whatever a caret
  * move, selection or playback needs to reveal. Off (`enabled` false), every
  * page shows.
  */
@@ -73,24 +106,27 @@ export function useScreenPages(
 
   useEffect(() => {
     if (!enabled) return
+    const isPageKey = (event: KeyboardEvent) =>
+      !keysBelongElsewhere(event.target) &&
+      !(event.key === ' ' && spacePressesControl(event.target))
     const handleKeyDown = (event: KeyboardEvent) => {
-      const delta = PAGE_KEYS[event.key]
-      if (
-        delta === undefined ||
-        event.altKey ||
-        event.ctrlKey ||
-        event.metaKey ||
-        event.shiftKey ||
-        isTyping(event.target)
-      ) {
-        return
-      }
+      if (!isPageKey(event)) return
+      const target = pageForKey(event, visiblePageRef.current, lastPage)
+      if (target === undefined) return
       event.preventDefault()
-      turn(delta)
+      goTo(target)
+    }
+    // A focused page-turn button would also take Space's key-up as a press.
+    const handleKeyUp = (event: KeyboardEvent) => {
+      if (event.key === ' ' && isPageKey(event)) event.preventDefault()
     }
     document.addEventListener('keydown', handleKeyDown)
-    return () => document.removeEventListener('keydown', handleKeyDown)
-  }, [enabled, turn])
+    document.addEventListener('keyup', handleKeyUp)
+    return () => {
+      document.removeEventListener('keydown', handleKeyDown)
+      document.removeEventListener('keyup', handleKeyUp)
+    }
+  }, [enabled, goTo, lastPage])
 
   return {
     visiblePage: enabled ? visiblePage : null,

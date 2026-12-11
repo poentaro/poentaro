@@ -26,6 +26,24 @@ Feature: Preview Screen view
     When I press "ArrowLeft" outside the editor
     Then the preview shows page 2
 
+  Scenario: Space turns forward, Shift+Space back, and Home and End go to the ends
+    When I switch the preview to "screen" view
+    And I press "Space" outside the editor
+    Then the preview shows page 2
+    When I press "Shift+Space" outside the editor
+    Then the preview shows page 1
+    When I press "End" outside the editor
+    Then the preview shows the last page
+    When I press "Home" outside the editor
+    Then the preview shows page 1
+
+  Scenario: Space on a focused page-turn button turns one page, not two
+    When I switch the preview to "screen" view
+    And I press the "page-turn-next" button
+    Then the preview shows page 2
+    When I press "Space" on the focused control
+    Then the preview shows page 3
+
   Scenario: Arrow keys in the editor move the caret, not the page
     When I switch the preview to "screen" view
     And I put the editor's caret in the first measure

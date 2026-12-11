@@ -136,7 +136,7 @@ function PageTurnButton({
   return (
     <button
       type="button"
-      className="page-turn-button"
+      className={`page-turn-button page-turn-button--${direction}`}
       aria-label={`${direction === 'previous' ? 'Previous' : 'Next'} page${caption ? `: ${caption}` : ''}`}
       data-testid={`page-turn-${direction}`}
       disabled={disabled}
