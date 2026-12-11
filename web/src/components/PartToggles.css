@@ -11,6 +11,10 @@
   padding-inline: 0.5rem;
 }
 
+.part-toggle-row + .part-toggle-row {
+  margin-block-start: 0.125rem;
+}
+
 .part-toggle-name {
   overflow-wrap: anywhere;
 }
