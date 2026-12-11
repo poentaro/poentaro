@@ -107,7 +107,7 @@
 }
 
 .page-turn-button {
-  flex: 1;
+  flex: 1 1 0;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -170,11 +170,6 @@
   font-size: 1.1rem;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
-}
-
-/* Narrower than the turn buttons, which are the ones pressed mid-tune. */
-.page-turn-picker {
-  flex: 0 1 8rem;
 }
 
 /* A long score has dozens of pages. The drawer it becomes on mobile
