@@ -297,6 +297,7 @@ When(
     const input = page.locator('.file-tab--active input.file-tab-name')
     await input.fill(assignActualName(newName))
     await input.press('Enter')
+    await expect(input).toBeHidden()
     // Unlike the deleted GitHub-mock version of this step, there's no
     // in-memory seed map to keep in sync -- this is a real rename against
     // the running worker+D1 (`cloudBackend.ts`'s `renameFile`), so a later

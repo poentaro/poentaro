@@ -1,3 +1,4 @@
+@rust-core
 Feature: Note click target excludes lyric row
 
   Scenario: A note-with-lyric note click target stops above the lyric row, not covering it

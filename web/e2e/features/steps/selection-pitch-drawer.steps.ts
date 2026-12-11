@@ -115,6 +115,10 @@ function clickTarget(page: Page, noteId: number) {
 }
 
 async function selectNotes(page: Page, fromNoteId: number, toNoteId: number) {
+  // The banner moves the preview when it disappears during the click gesture.
+  await expect(page.getByTestId('asset-loading-banner')).toBeHidden({
+    timeout: 15_000,
+  })
   await clickThenStableClick(
     page,
     clickTarget(page, fromNoteId),
@@ -231,6 +235,8 @@ async function touchDrag(page: Page, fractionOfHeight: number) {
       touchPoints: [{ x, y: fromY + ((toY - fromY) * step) / steps }],
     })
   }
+  // Pause before release to exercise the drawer's drag-distance threshold.
+  await page.waitForTimeout(400)
   await client.send('Input.dispatchTouchEvent', {
     type: 'touchEnd',
     touchPoints: [],
@@ -238,14 +244,14 @@ async function touchDrag(page: Page, fractionOfHeight: number) {
 }
 
 When(
-  "I touch-drag the pitch drawer's handle down past half the drawer's height",
+  "I slowly touch-drag the pitch drawer's handle down past half the drawer's height",
   async ({ page }) => {
     await touchDrag(page, 0.75)
   },
 )
 
 When(
-  "I touch-drag the pitch drawer's handle down by less than half the drawer's height",
+  "I slowly touch-drag the pitch drawer's handle down by less than half the drawer's height",
   async ({ page }) => {
     await touchDrag(page, 0.25)
   },

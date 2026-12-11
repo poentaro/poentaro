@@ -1,3 +1,4 @@
+@rust-core
 Feature: Sequence jump toolbar play
 
   Scenario: Clicking play on a selected sequence entry starts and finishes playback

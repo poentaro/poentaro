@@ -1,0 +1,4 @@
+{
+  "coverageFileEnv": "E2E_COVERAGE_FILE",
+  "failureReportEnv": "E2E_FAILURE_REPORT"
+}

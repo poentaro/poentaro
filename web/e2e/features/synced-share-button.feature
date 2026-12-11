@@ -176,7 +176,7 @@ Feature: Synced share button
     When the owner loads the app and clicks "Sync"
     Then the synced link is copied
     When a separate browser context opens the copied sync link as a viewer
-    Then the synced viewer header keeps its banner and desktop score controls visible
+    Then the synced viewer header shows matching actions and desktop score controls
     When the synced viewer narrows to an 820px desktop viewport
     Then the synced viewer header and toolbar each fit on one row
     When the synced viewer switches to a 390px viewport

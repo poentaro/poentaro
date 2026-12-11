@@ -1,6 +1,6 @@
 name: CI
 
-# PRs and the merge queue run smoke and changed feature files.
+# PRs and the merge queue run smoke, changed and impacted features.
 # The Full e2e workflow reuses these jobs after a push to master.
 # Auto-fixing local jobs (prek, cargo fmt, biome) run here in check-only mode.
 
@@ -11,8 +11,9 @@ on:
   workflow_call:
 
 concurrency:
-  group: ci-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  # A unique group also prevents GitHub from replacing older pending master runs.
+  group: ci-${{ github.workflow }}-${{ github.ref }}-${{ github.event_name == 'push' && github.run_id || 'latest' }}
+  cancel-in-progress: ${{ github.event_name != 'push' }}
 
 env:
   CARGO_TERM_COLOR: always
@@ -155,6 +156,9 @@ jobs:
           if-no-files-found: error
 
   plan-e2e:
+    permissions:
+      actions: read
+      contents: read
     runs-on: ubuntu-latest
     outputs:
       shards: ${{ steps.select.outputs.shards }}
@@ -162,8 +166,18 @@ jobs:
       filter: ${{ steps.select.outputs.filter }}
     steps:
       - uses: actions/checkout@v4
+      - name: Fetch coverage from the latest successful Full e2e run
+        if: github.event_name == 'pull_request' || github.event_name == 'merge_group'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          run_id=$(gh run list --workflow full-e2e.yml --branch master --status success \
+            --limit 1 --json databaseId --jq '.[0].databaseId // empty') || run_id=
+          if [ -n "$run_id" ]; then
+            gh run download "$run_id" --name e2e-impact --dir "$RUNNER_TEMP/e2e-impact" || true
+          fi
       - id: select
-        run: python3 scripts/select-e2e.py
+        run: python3 scripts/select-e2e.py --impact-map "$RUNNER_TEMP/e2e-impact/e2e-impact.json"
 
   # Needs only the prebuilt worker and wasm, not the slower `rust` job.
   e2e:
@@ -236,7 +250,24 @@ jobs:
           PREBUILT_WORKER: '1'
           # Space-separated file filters, split into arguments on purpose.
           E2E_FILTER: ${{ needs.plan-e2e.outputs.filter }}
-        run: pnpm test:e2e:resolve -- --shard=${{ matrix.shard }}/${{ needs.plan-e2e.outputs.shard-total }} $E2E_FILTER
+        run: |
+          if [ "$GITHUB_REF" = refs/heads/master ]; then
+            mkdir -p "$RUNNER_TEMP/e2e"
+            coverage_env=$(jq -er .coverageFileEnv e2e/artifactConfig.json)
+            failures_env=$(jq -er .failureReportEnv e2e/artifactConfig.json)
+            export "$coverage_env=$RUNNER_TEMP/e2e/coverage-${{ matrix.shard }}.jsonl"
+            export "$failures_env=$RUNNER_TEMP/e2e/failures-${{ matrix.shard }}.json"
+          fi
+          pnpm test:e2e:resolve -- --shard=${{ matrix.shard }}/${{ needs.plan-e2e.outputs.shard-total }} $E2E_FILTER
+
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() && github.ref == 'refs/heads/master' }}
+        with:
+          name: e2e-shard-${{ matrix.shard }}
+          overwrite: true
+          path: ${{ runner.temp }}/e2e
+          if-no-files-found: ignore
+          retention-days: 7
 
   # The master ruleset requires this check on PRs and merge groups.
   ci-passed:

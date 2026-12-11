@@ -130,14 +130,16 @@ When(
     await page.getByRole('button', { name: 'Sequence', exact: true }).click()
     await page
       .getByRole('dialog', { name: 'Sequence' })
-      .getByRole('menuitem', { name: 'B', exact: true })
+      .getByRole('menuitem', { name: /^B/ })
       .last()
       .click()
   },
 )
 
-Then('the sequence trigger shows B', async ({ page }) => {
-  await expect(page.getByRole('button', { name: 'Sequence: B' })).toBeVisible()
+Then('the sequence trigger shows {string}', async ({ page }, label: string) => {
+  await expect(scoreNavigationTrigger(page)).toHaveAccessibleName(
+    `Sequence: ${label}`,
+  )
 })
 
 When('I use the Sequence checkboxes on {word}', async ({ page }, layout) => {
@@ -146,11 +148,13 @@ When('I use the Sequence checkboxes on {word}', async ({ page }, layout) => {
   }
   const trigger = page.getByRole('button', { name: /^Sequence/ })
   await trigger.click()
-  const firstB = page.getByRole('menuitem', { name: 'B', exact: true }).first()
+  const firstB = page.getByRole('menuitem', { name: /^B/ }).first()
   const firstBCheckbox = page
-    .getByRole('menuitemcheckbox', { name: 'Include B' })
+    .getByRole('menuitemcheckbox', { name: /^Include B/ })
     .first()
-  const lastB = page.getByRole('menuitemcheckbox', { name: 'Include B' }).last()
+  const lastB = page
+    .getByRole('menuitemcheckbox', { name: /^Include B/ })
+    .last()
   const firstA = page.getByRole('menuitemcheckbox', { name: 'Include A' })
   await firstA.click()
   await lastB.click()

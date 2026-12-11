@@ -1,3 +1,4 @@
+@rust-core
 Feature: Play selection follows parts hidden or shown after selecting
 
   # Hiding or showing a part after selecting notes used to leave "play

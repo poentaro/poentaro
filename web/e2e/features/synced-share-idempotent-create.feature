@@ -62,7 +62,9 @@ Feature: Idempotent Synced Share creation for cloud-backed files
     And the owner loads the app and clicks "Sync"
     Then the synced link is copied
     When the owner renames the active file to "renamed"
-    Then the share modal still shows the stop-sync button
+    And I press Escape in the file browser
+    Then the file browser is closed
+    And the share modal still shows the stop-sync button
     And the synced link is unchanged after the rename
     When a separate browser context loads the cloud-backed file at its renamed path, signed in as the same account "e2e-test-user@poentaro.test"
     And the owner clicks "Sync" in that separate browser context

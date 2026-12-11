@@ -5,6 +5,7 @@ import {
   openFileList,
   typeAtEditorEnd,
 } from '../../fileSwitcherHelpers'
+import { finishImpact } from '../../recordImpact'
 import { gotoCloudApp } from './cloud-account-helpers'
 import { installContentSaveTracking } from './cloud-content-save-tracking'
 import { Given, Then, When } from './fixtures'
@@ -71,6 +72,7 @@ When('I close the page without letting the save land', async ({ page }) => {
     dialogShown = true
     void dialog.dismiss()
   })
+  await finishImpact(page)
   await page.close({ runBeforeUnload: true })
 })
 
@@ -80,6 +82,7 @@ When('I close the page after the save has landed', async ({ page }) => {
     dialogShown = true
     void dialog.dismiss()
   })
+  await finishImpact(page)
   await page.close({ runBeforeUnload: true })
 })
 
