@@ -7,6 +7,8 @@ export interface ScreenPages {
   pageCount: number
   /** Turns `delta` pages forward (or back, when negative). */
   turn: (delta: number) => void
+  /** Turns straight to `page` (0-based). */
+  goTo: (page: number) => void
   /** Turns to the page holding `element`, so a reveal of it can land. */
   showPageOf: (element: Element) => void
 }
@@ -47,10 +49,13 @@ export function useScreenPages(
   const visiblePageRef = useRef(visiblePage)
   visiblePageRef.current = visiblePage
 
-  const turn = useCallback(
-    (delta: number) =>
-      setPage(Math.min(Math.max(visiblePageRef.current + delta, 0), lastPage)),
+  const goTo = useCallback(
+    (target: number) => setPage(Math.min(Math.max(target, 0), lastPage)),
     [lastPage],
+  )
+  const turn = useCallback(
+    (delta: number) => goTo(visiblePageRef.current + delta),
+    [goTo],
   )
 
   const showPageOf = useCallback(
@@ -91,6 +96,7 @@ export function useScreenPages(
     visiblePage: enabled ? visiblePage : null,
     pageCount,
     turn,
+    goTo,
     showPageOf,
   }
 }

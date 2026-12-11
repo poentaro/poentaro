@@ -89,6 +89,7 @@ fn render_page(page: &AbsolutePage, config: &RenderConfig) -> SvgDocument {
         .collect();
 
     SvgDocument {
+        sections: vec![],
         width_pt: page.width_pt,
         height_pt: page.height_pt,
         elements,

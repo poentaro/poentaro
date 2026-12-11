@@ -51,13 +51,30 @@ Feature: Preview Screen view
     And the window shortens to 600 pixels
     Then the preview shows more pages than it counted
 
-  Scenario: Screen view is remembered after a reload
-    When I switch the preview to "screen" view
-    And I reload the page
+  @default-preview-view
+  Scenario: The preview opens in Screen view
     Then the page view toggle reads "Screen"
+    And the preview shows page 1 of more than 1
+
+  Scenario: A4 view is remembered after a reload
     When I switch the preview to "pages" view
     Then the preview shows more than 1 page
     And every page shows
+    When I reload the page
+    Then the page view toggle reads "A4"
+
+  Scenario: The page-turn buttons name the sections on the pages they turn to
+    When I switch the preview to "screen" view
+    Then the "page-turn-next" button's caption starts with "…Opening"
+    When I put the editor's caret in the last measure
+    Then the "page-turn-previous" button's caption ends with "Closing…"
+
+  Scenario: The page picker jumps to a page and names each page's sections
+    When I switch the preview to "screen" view
+    And I open the page picker
+    Then the page picker lists page 1 as "Opening…"
+    When I pick page 3 from the page picker
+    Then the preview shows page 3
 
   Scenario: A preview last left in max view opens in Screen view
     Given the preview was last left in max view

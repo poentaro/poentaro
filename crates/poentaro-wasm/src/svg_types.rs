@@ -5,6 +5,13 @@ pub struct SvgDocumentOut {
     pub width_pt: f32,
     pub height_pt: f32,
     pub elements: Vec<SvgElementOut>,
+    pub sections: Vec<PageSectionOut>,
+}
+
+#[derive(Debug, Clone, Serialize)]
+pub struct PageSectionOut {
+    pub text: String,
+    pub starts_on_page: bool,
 }
 
 #[derive(Debug, Clone, Serialize)]

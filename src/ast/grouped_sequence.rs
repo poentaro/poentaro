@@ -91,16 +91,16 @@ pub fn sequence_entry_suffix(
 }
 
 impl SequenceSpan {
-    /// The entry as one line of text, e.g. `Verse (w 2, -S)`: its label
-    /// followed by the same suffix the "Sequence: ..." line shows.
-    pub fn display_label(&self) -> String {
+    /// What the Sequence picker shows after the entry's label: the
+    /// occurrence's lines and part filter, e.g. ` (w 2, -S)`, the same suffix
+    /// the "Sequence: ..." line shows.
+    pub fn display_suffix(&self) -> String {
         let filter = self
             .part_filter_display
             .as_ref()
             .map(|display| part_filter_items(display.kind, &display.parts))
             .unwrap_or_default();
-        let suffix = sequence_entry_suffix(&self.line_choices_display, filter).unwrap_or_default();
-        format!("{}{suffix}", self.label)
+        sequence_entry_suffix(&self.line_choices_display, filter).unwrap_or_default()
     }
 }
 

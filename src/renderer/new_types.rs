@@ -127,6 +127,9 @@ pub struct SvgDocument {
     pub width_pt: f32,
     pub height_pt: f32,
     pub elements: Vec<SvgElement>,
+    /// The page's sections, for the preview's Screen view page turns. Empty
+    /// when the page has none, or the renderer that made it doesn't say.
+    pub sections: Vec<crate::grid_layout::PageSection>,
 }
 
 #[derive(Debug, PartialEq)]

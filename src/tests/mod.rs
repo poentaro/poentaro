@@ -9,6 +9,7 @@ mod dynamics;
 mod lyrics;
 mod measure_audio;
 mod navigation_sequence_entry_range;
+mod occurrence;
 mod render;
 mod tempo_extender;
 

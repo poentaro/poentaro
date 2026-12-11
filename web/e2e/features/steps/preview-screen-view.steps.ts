@@ -1,4 +1,5 @@
 import { expect, type Page } from '@playwright/test'
+import { PREVIEW_VIEW_STORAGE_KEY } from '../../../src/hooks/usePreviewLayout'
 import { previewTarget } from '../../previewTargets'
 import { Given, Then, When } from './fixtures'
 
@@ -11,14 +12,20 @@ const SOURCE = [
   'parts ["Soprano" [S]: notes],',
   '',
   'score """',
-  '    (bpm=120 key=C4 time=4/4)',
-  ...Array.from({ length: MEASURE_COUNT }, () => [MEASURE, '']).flat(),
+  '    bpm=120 key=C4 time=4/4 label="Opening"',
+  ...Array.from({ length: MEASURE_COUNT }, (_, i) => [
+    ...(i === MEASURE_COUNT / 2 ? ['    label="Closing"'] : []),
+    MEASURE,
+    '',
+  ]).flat(),
   '    """,',
 ].join('\n')
 
 /** `SOURCE`'s line holding measure `n` (1-based): six header lines, then
- * each measure followed by a blank line. */
-const measureLine = (n: number) => 7 + 2 * (n - 1)
+ * each measure followed by a blank line, with the second half's label line
+ * before it. */
+const measureLine = (n: number) =>
+  7 + 2 * (n - 1) + (n > MEASURE_COUNT / 2 ? 1 : 0)
 
 /** One part, so one part label per system. */
 const systemLabels = (page: Page) =>
@@ -52,8 +59,9 @@ Given('the window is {int} pixels tall', async ({ page }, height: number) => {
 })
 
 Given('the preview was last left in max view', async ({ page }) => {
-  await page.evaluate(() =>
-    localStorage.setItem('poentaro:preview-view', 'max'),
+  await page.evaluate(
+    (key) => localStorage.setItem(key, 'max'),
+    PREVIEW_VIEW_STORAGE_KEY,
   )
 })
 
@@ -136,8 +144,49 @@ Then('the {string} button is disabled', async ({ page }, testId: string) => {
 })
 
 When('I press {string} outside the editor', async ({ page }, key: string) => {
-  await page.getByTestId('page-turn-position').click()
+  await page.locator('.preview-pages').click({ position: { x: 4, y: 4 } })
   await page.keyboard.press(key)
+})
+
+const escapeRegExp = (text: string) =>
+  text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+
+const captionOf = (page: Page, testId: string) =>
+  page.getByTestId(`${testId}-caption`)
+
+Then(
+  "the {string} button's caption starts with {string}",
+  async ({ page }, testId: string, text: string) => {
+    await expect
+      .poll(async () => (await captionOf(page, testId).textContent()) ?? '')
+      .toMatch(new RegExp(`^${escapeRegExp(text)}`))
+  },
+)
+
+Then(
+  "the {string} button's caption ends with {string}",
+  async ({ page }, testId: string, text: string) => {
+    await expect
+      .poll(async () => (await captionOf(page, testId).textContent()) ?? '')
+      .toMatch(new RegExp(`${escapeRegExp(text)}$`))
+  },
+)
+
+When('I open the page picker', async ({ page }) => {
+  await page.getByTestId('page-turn-picker').click()
+})
+
+Then(
+  'the page picker lists page {int} as {string}',
+  async ({ page }, n: number, caption: string) => {
+    await expect(page.getByTestId(`page-picker-page-${n}`)).toContainText(
+      caption,
+    )
+  },
+)
+
+When('I pick page {int} from the page picker', async ({ page }, n: number) => {
+  await page.getByTestId(`page-picker-page-${n}`).click()
 })
 
 const putCaretOnMeasure = (page: Page, n: number) =>

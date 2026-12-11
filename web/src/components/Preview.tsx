@@ -356,7 +356,10 @@ export function Preview({
             visiblePage={screenPages.visiblePage}
           />
         </div>
-        <PageTurnBar {...screenPages} />
+        <PageTurnBar
+          {...screenPages}
+          pageSections={staffScore ? [] : activeDocs.map((doc) => doc.sections)}
+        />
         {rendering ? (
           <div
             className="preview-render-spinner"

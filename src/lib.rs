@@ -9,6 +9,7 @@
 
 #[macro_use]
 mod keyword_enum;
+pub mod occurrence;
 
 pub mod ast;
 #[cfg(feature = "midi")]
@@ -286,6 +287,7 @@ fn render_svg_docs_with_parts(
     let grid_layout::LayoutOutput {
         pages: grid_pages,
         diagnostics,
+        ..
     } = grid_layout::layout(
         &compile_result,
         &config,

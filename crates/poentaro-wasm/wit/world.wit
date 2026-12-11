@@ -370,6 +370,17 @@ world poentaro-wasm {
         root-element-indices: list<u32>,
         fingerprint: u64,
         hit-targets: list<hit-target>,
+        /// The sections on this page, in order, for Screen view's page
+        /// turns. Empty when the page has none.
+        sections: list<page-section>,
+    }
+
+    record page-section {
+        /// `Intro`, `…Verse` (begun on an earlier page), `Chorus…` (going
+        /// on to a later one); `Chorus₂` when the sequence repeats it.
+        text: string,
+        /// Whether the section's first measure is on this page.
+        starts-on-page: bool,
     }
 
     // What an invisible hit target on a page is for. The preview draws no

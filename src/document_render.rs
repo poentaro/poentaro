@@ -1,5 +1,7 @@
 #[path = "document_render_order.rs"]
 mod order;
+use crate::renderer::new_renderer::render_new;
+use crate::renderer::new_types::SvgDocument;
 use order::ExpandedScore;
 
 #[cfg(feature = "midi")]
@@ -27,7 +29,7 @@ use std::ops::RangeInclusive;
 #[derive(Debug)]
 pub struct RenderDocumentOutput {
     /// One typed SVG document per page.
-    pub documents: Vec<crate::renderer::new_types::SvgDocument>,
+    pub documents: Vec<SvgDocument>,
     /// Diagnostics collected during grouping (e.g. lyrics underflow).
     pub diagnostics: Vec<crate::error::Diagnostic>,
 }
@@ -36,7 +38,7 @@ pub struct RenderDocumentOutput {
 /// `WarningKind::MeasureOverflow`) — merged by callers on top of
 /// `collect_measure_diagnostics`'s pre-layout, grouped-`Score` diagnostics.
 struct DocumentsResult {
-    documents: Vec<crate::renderer::new_types::SvgDocument>,
+    documents: Vec<SvgDocument>,
     diagnostics: Vec<crate::error::Diagnostic>,
 }
 
@@ -133,6 +135,7 @@ fn render_documents(
     let crate::grid_layout::LayoutOutput {
         pages: mut grid_pages,
         diagnostics,
+        sections,
     } = crate::grid_layout::layout(
         &compile_result,
         &config,
@@ -177,9 +180,24 @@ fn render_documents(
         },
     )?;
     Ok(DocumentsResult {
-        documents: crate::renderer::new_renderer::render_new(&abs, &config),
+        documents: with_sections(render_new(&abs, &config), sections),
         diagnostics,
     })
+}
+
+/// `documents`, each with its page's sections.
+fn with_sections(
+    documents: Vec<SvgDocument>,
+    sections: Vec<Vec<crate::grid_layout::PageSection>>,
+) -> Vec<SvgDocument> {
+    documents
+        .into_iter()
+        .zip(sections)
+        .map(|(document, sections)| SvgDocument {
+            sections,
+            ..document
+        })
+        .collect()
 }
 
 #[cfg(feature = "pdf")]

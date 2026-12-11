@@ -19,18 +19,16 @@ export interface PreviewLayout {
   pageLayout: PageLayout
 }
 
-const STORAGE_KEY = 'poentaro:preview-view'
-/** What Screen view was stored as when it was called max view. */
-const LEGACY_SCREEN_VALUE = 'max'
+export const PREVIEW_VIEW_STORAGE_KEY = 'poentaro:preview-view'
 
+/** Screen view unless A4 pages were chosen last time. */
 function storedView(): PreviewView {
   try {
-    const stored = localStorage.getItem(STORAGE_KEY)
-    return stored === 'screen' || stored === LEGACY_SCREEN_VALUE
-      ? 'screen'
-      : 'pages'
+    return localStorage.getItem(PREVIEW_VIEW_STORAGE_KEY) === 'pages'
+      ? 'pages'
+      : 'screen'
   } catch {
-    return 'pages'
+    return 'screen'
   }
 }
 
@@ -49,7 +47,7 @@ export function usePreviewLayout(): PreviewLayout {
   const setView = useCallback((next: PreviewView) => {
     setViewState(next)
     try {
-      localStorage.setItem(STORAGE_KEY, next)
+      localStorage.setItem(PREVIEW_VIEW_STORAGE_KEY, next)
     } catch {
       // A remembered view is a convenience; the choice still applies now.
     }

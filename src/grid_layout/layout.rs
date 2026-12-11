@@ -64,6 +64,9 @@ pub(crate) use systems::{
 mod decoration;
 #[path = "layout_page_heights.rs"]
 mod page_heights;
+#[path = "layout_page_sections.rs"]
+mod page_sections;
+pub use page_sections::PageSection;
 #[path = "layout_running_title.rs"]
 mod running_title;
 pub(crate) use super::expand::expand_system_to_rows;
@@ -269,6 +272,9 @@ fn pack_page_systems(
 pub struct LayoutOutput {
     pub pages: Vec<GridPage>,
     pub diagnostics: Vec<Diagnostic>,
+    /// Each page's sections, for Screen view's page turns
+    /// (`page_sections::page_sections`).
+    pub sections: Vec<Vec<PageSection>>,
 }
 
 /// Public entry point: convert compiler blocks to GridPages laid out on
@@ -301,6 +307,8 @@ pub fn layout(
         config.hide_system_dividers,
         config.lyric_sizing(),
     );
+
+    let sections = page_sections::page_sections(&page_systems);
 
     let highlight_and_click_infos =
         compute_highlight_and_click_infos(&HighlightAndClickInfosParams {
@@ -358,7 +366,11 @@ pub fn layout(
             bar_line_click_targets: page_targets.bar_line_click_targets,
         });
     }
-    LayoutOutput { pages, diagnostics }
+    LayoutOutput {
+        pages,
+        diagnostics,
+        sections,
+    }
 }
 
 #[path = "layout_page_targets.rs"]
