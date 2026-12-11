@@ -261,6 +261,7 @@ fn build_header(score: &Score, parts: &[PartInfo]) -> grid_layout::types::Header
         running_title_underline: score.metadata.running_title.underline,
         running_title_font_family: score.metadata.running_title.font_family,
         running_title_vertical_padding_pt: score.metadata.running_title.vertical_padding_pt as f32,
+        hide_running_title: false,
     }
 }
 

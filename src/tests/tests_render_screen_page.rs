@@ -84,3 +84,21 @@ fn a_system_taller_than_the_screen_gets_a_page_as_tall_as_itself() {
         documents.iter().map(|page| page.height_pt).collect_vec()
     );
 }
+
+#[test]
+fn only_the_first_screen_page_shows_the_title() {
+    let documents = pages(&source(120, 1), screen(400.0, 600.0));
+    let svgs = serializer::serialize(&documents, None);
+    assert!(svgs[0].contains(">Screen View<"), "{}", svgs[0]);
+    assert!(
+        svgs[1..].iter().all(|svg| !svg.contains(">Screen View<")),
+        "{}",
+        svgs[1]
+    );
+}
+
+#[test]
+fn a4_pages_after_the_first_keep_the_running_title() {
+    let svgs = serializer::serialize(&pages(&source(120, 1), PageLayout::A4), None);
+    assert!(svgs[1].contains(">Screen View<"), "{}", svgs[1]);
+}

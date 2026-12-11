@@ -43,8 +43,9 @@ impl PageLayout {
 
     /// `header` as this layout shows it, `content_width_pt` wide: a fixed-size
     /// page keeps the score's own sizes, which print as written, while a
-    /// continuous page, often as narrow as a phone, shrinks the title and part
-    /// legend to fit.
+    /// continuous or screen page, often as narrow as a phone, shrinks the
+    /// title and part legend to fit. Screen pages after the first drop the
+    /// running title too.
     pub(crate) fn fit_header<'a>(
         &self,
         header: &'a Header,
@@ -52,9 +53,11 @@ impl PageLayout {
     ) -> Cow<'a, Header> {
         match self {
             PageLayout::Paged(_) => Cow::Borrowed(header),
-            PageLayout::Continuous(_) | PageLayout::Screen(_) => {
-                Cow::Owned(fit_header_to_width(header, content_width_pt))
-            }
+            PageLayout::Continuous(_) => Cow::Owned(fit_header_to_width(header, content_width_pt)),
+            PageLayout::Screen(_) => Cow::Owned(Header {
+                hide_running_title: true,
+                ..fit_header_to_width(header, content_width_pt)
+            }),
         }
     }
 }

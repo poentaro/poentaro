@@ -30,8 +30,12 @@ fn make_running_title_row(header: &Header) -> Option<GridRow> {
 }
 
 /// Every header row of a page after the first: the running title and the
-/// blank gap below it; nothing when the score has no title.
+/// blank gap below it; nothing when the score has no title or the running
+/// title is hidden.
 pub(super) fn make_running_title_rows(header: &Header, base: f32) -> Vec<GridRow> {
+    if header.hide_running_title {
+        return vec![];
+    }
     make_running_title_row(header)
         .into_iter()
         .chain(header.title.as_ref().map(|_| GridRow {
