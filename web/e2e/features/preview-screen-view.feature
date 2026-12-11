@@ -8,6 +8,7 @@ Feature: Preview Screen view
     When I switch the preview to "screen" view
     Then the preview shows page 1 of more than 1
     And the shown page fills the preview
+    And the preview doesn't scroll
 
   Scenario: The page-turn buttons turn the pages
     When I switch the preview to "screen" view
@@ -61,6 +62,12 @@ Feature: Preview Screen view
     And I count the preview's systems
     And the window narrows to 900 pixels
     Then the preview shows more systems than it counted
+
+  Scenario: A page taller than the preview shrinks to fit instead of scrolling
+    Given the window is 900 pixels tall
+    When I switch the preview to "screen" view
+    And the window becomes 400 pixels tall
+    Then the preview doesn't scroll
 
   Scenario: A shorter preview splits the score into more pages
     Given the window is 1000 pixels tall

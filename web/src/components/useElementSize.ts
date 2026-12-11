@@ -25,7 +25,13 @@ export function useElementSize(
       const { width, height } = entry.contentRect
       window.clearTimeout(timer)
       timer = window.setTimeout(
-        () => onSizeChange({ widthPx: width, heightPx: height }),
+        // Whole pixels, rounded down: a page a fraction of a pixel taller
+        // than the preview would overflow it.
+        () =>
+          onSizeChange({
+            widthPx: Math.floor(width),
+            heightPx: Math.floor(height),
+          }),
         SETTLE_MS,
       )
     })

@@ -81,15 +81,34 @@
 /* Screen view: pages the size of this area, flush to its edges, one shown
    at a time. The stable gutter keeps a scrollbar, for a system taller than
    the screen, from narrowing the page and triggering another layout. */
+/* Screen view never scrolls: the page-turn buttons and keys move through
+ * the score instead. */
 .preview-pages--screen {
   padding: 0;
   gap: 0;
   align-items: stretch;
-  scrollbar-gutter: stable;
+  overflow: hidden;
 }
 
+/* The page on show fills the preview. A page taller than it (one system
+ * that doesn't fit, or a render made for a taller preview that hasn't caught
+ * up yet) shrinks to fit rather than scroll. */
 .preview-pages--screen .preview-page {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  justify-content: center;
   box-shadow: none;
+}
+
+.preview-pages--screen .preview-page[hidden] {
+  display: none;
+}
+
+.preview-pages--screen .preview-page > svg {
+  width: auto;
+  max-width: 100%;
+  max-height: 100%;
 }
 
 .preview-pages--screen .preview-page--staff > svg {

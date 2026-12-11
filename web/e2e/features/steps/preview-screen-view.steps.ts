@@ -130,6 +130,35 @@ Then('the shown page fills the preview', async ({ page }) => {
     .toBeLessThan(3)
 })
 
+Then("the preview doesn't scroll", async ({ page }) => {
+  const pages = page.locator('.preview-pages--screen')
+  await expect
+    .poll(() =>
+      pages.evaluate((element) => getComputedStyle(element).overflowY),
+    )
+    .toBe('hidden')
+  // The page on show ends inside the preview, so nothing is cut off either.
+  await expect
+    .poll(() =>
+      pages.evaluate((element) => {
+        const svg = element.querySelector('.preview-page:not([hidden]) svg')
+        if (!svg) return Number.POSITIVE_INFINITY
+        return (
+          svg.getBoundingClientRect().bottom -
+          element.getBoundingClientRect().bottom
+        )
+      }),
+    )
+    .toBeLessThanOrEqual(1)
+})
+
+When(
+  'the window becomes {int} pixels tall',
+  async ({ page }, height: number) => {
+    await page.setViewportSize({ width: 1280, height })
+  },
+)
+
 Then('every page shows', async ({ page }) => {
   await expect(page.locator('.preview-page[hidden]')).toHaveCount(0)
   await expect(page.getByTestId('page-turn-position')).toHaveCount(0)
