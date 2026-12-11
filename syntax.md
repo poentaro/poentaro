@@ -981,9 +981,9 @@ Mismatch is a non-fatal **warning** (rendering continues, with empty-string syll
 
 By default, Chinese lyric characters with a dictionary reading get tone-marked
 pinyin above them in numbered notation. Set `show pinyin: no` in `metadata`
-or uncheck **Show Pinyin** in **Edit Metadata** to hide all lyric readings.
-This setting affects display and exports. Singing still uses explicit
-readings.
+or uncheck **Show Pinyin** in **Edit Metadata** to hide lyric readings in
+numbered notation and its exports. Stave view and staff notation exports
+display the lyric text alone. Singing still uses explicit readings.
 
 A pinyin syllable in parentheses right after a Chinese character, with no space between, says which reading of a polyphonic character (多音字) to use:
 
@@ -999,7 +999,7 @@ score """
 
 - Tone marks (`háng`), a tone number (`hang2`) or no tone (`hang`, the neutral tone) are all accepted; `ü` may be written `v` (`lv4`). Full-width `（ ）` work too.
 - The character and its parentheses are **one syllable**, so the lyrics–notes tally is unchanged.
-- The pinyin is printed above the character in a smaller font, always with tone marks (`hang2` prints `háng`). A lyric row grows to fit it only in the systems where it has one. In staff notation, which has no room above the words, readings follow the character when enabled: `行(háng)`.
+- The pinyin is printed above the character in a smaller font, always with tone marks (`hang2` prints `háng`). A lyric row grows to fit it only in the systems where it has one.
 - A singing part sings the character with this reading instead of guessing from the words around it.
 - Text inside that isn't one pinyin syllable (`行(hello)`) is an error, and the reading is ignored.
 - Parentheses not attached to a Chinese character (`(la)`, `oh(hang)`, `行 (háng)`) stay ordinary lyric text. Under a chord part they are bracketed items as before, and so is an attached bracket that doesn't hold pinyin (`我(陪)`).
