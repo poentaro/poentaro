@@ -134,10 +134,9 @@
   justify-content: center;
   gap: 0.25rem;
   min-width: 0;
-  /* Scales with the screen's shorter side: 6rem on a landscape iPad,
-   * about 3.5rem on a portrait phone, which is as tall as an iPad but much
-   * narrower. */
-  min-height: clamp(3.5rem, 13vmin, 6rem);
+  /* Scales with the screen's shorter side: 4rem on a landscape iPad or a
+   * desktop, 3rem (still a comfortable tap target) on a portrait phone. */
+  min-height: clamp(3rem, 9vmin, 4rem);
   padding: clamp(0.25rem, 1vmin, 0.5rem);
   border: 1px solid var(--border);
   border-radius: 0.75rem;
@@ -149,8 +148,8 @@
 
 .page-turn-button svg {
   flex: none;
-  width: clamp(1.25rem, 4.5vmin, 2.25rem);
-  height: clamp(1.25rem, 4.5vmin, 2.25rem);
+  width: clamp(1.25rem, 3.5vmin, 1.75rem);
+  height: clamp(1.25rem, 3.5vmin, 1.75rem);
 }
 
 /* Next is the turn made mid-tune, so it takes most of the bar. */
