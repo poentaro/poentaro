@@ -229,6 +229,7 @@ function Item({
 interface CheckboxItemProps {
   className?: string
   label: string
+  tooltip?: string
   checked: boolean
   onCheckedChange: (checked: boolean) => void
   children: ReactNode
@@ -238,6 +239,7 @@ interface CheckboxItemProps {
 function CheckboxItem({
   className,
   label,
+  tooltip = label,
   checked,
   onCheckedChange,
   children,
@@ -249,7 +251,7 @@ function CheckboxItem({
         type="button"
         role="menuitemcheckbox"
         aria-label={label}
-        tooltip={label}
+        tooltip={tooltip}
         aria-checked={checked}
         className={className}
         onClick={() => onCheckedChange(!checked)}
@@ -260,7 +262,7 @@ function CheckboxItem({
   }
 
   return (
-    <ToolbarTooltip label={label}>
+    <ToolbarTooltip label={tooltip}>
       <DropdownMenu.CheckboxItem
         aria-label={label}
         className={className}

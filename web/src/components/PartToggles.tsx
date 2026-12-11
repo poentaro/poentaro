@@ -80,6 +80,7 @@ export function PartToggles({
               <ResponsiveMenu.CheckboxItem
                 className="export-menu-item part-toggle-button part-toggle-button--show"
                 label={`Show ${abbreviation}`}
+                tooltip={`Show ${displayName}`}
                 checked={visible}
                 onCheckedChange={(checked) =>
                   onPartToggle(abbreviation, checked)
@@ -90,6 +91,7 @@ export function PartToggles({
               <ResponsiveMenu.CheckboxItem
                 className="export-menu-item part-toggle-button part-toggle-button--solo"
                 label={`Solo ${abbreviation}`}
+                tooltip={`Solo ${displayName}`}
                 checked={soloed}
                 onCheckedChange={(checked) =>
                   onSoloToggle(abbreviation, checked)
