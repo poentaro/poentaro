@@ -138,7 +138,9 @@
   overflow: hidden;
   max-width: 100%;
   font-size: 0.85rem;
-  line-height: 1.2;
+  /* Room below the baseline, or the clamp clips subscripts (Chorus₂). */
+  line-height: 1.45;
+  padding-bottom: 0.1em;
   text-align: center;
   overflow-wrap: anywhere;
   color: var(--muted);
@@ -146,7 +148,7 @@
 
 /* Next is the turn made mid-tune, so it takes most of the bar. */
 .page-turn-button--next {
-  flex-grow: 3;
+  flex-grow: 5;
 }
 
 @media (hover: hover) {

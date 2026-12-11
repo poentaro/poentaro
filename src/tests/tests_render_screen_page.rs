@@ -203,7 +203,10 @@ fn a_section_the_sequence_repeats_is_numbered_by_occurrence() {
         .iter()
         .map(|section| &section.text)
         .join(" · ");
-    assert_eq!(caption, "Verse₁ · Chorus₁ · Verse₂ · Chorus₂");
+    assert_eq!(
+        caption,
+        "Verse\u{2060}₁ · Chorus\u{2060}₁ · Verse\u{2060}₂ · Chorus\u{2060}₂"
+    );
 }
 
 #[test]
@@ -218,7 +221,7 @@ fn the_sequence_picker_numbers_a_repeated_section_like_the_page_turns() {
         .sequence
         .unwrap();
     let labels = crate::occurrence::numbered_sequence_labels(&sequence);
-    assert_eq!(labels[0], "Verse₁");
+    assert_eq!(labels[0], "Verse\u{2060}₁");
     assert_eq!(labels[1], "Chorus");
-    assert!(labels[2].starts_with("Verse₂"), "{labels:?}");
+    assert!(labels[2].starts_with("Verse\u{2060}₂"), "{labels:?}");
 }

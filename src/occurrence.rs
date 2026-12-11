@@ -5,7 +5,8 @@ use std::collections::HashMap;
 
 /// `labels` with a subscript occurrence number on every one that appears
 /// more than once: `[Verse, Chorus, Chorus]` gives
-/// `[Verse, Chorus₁, Chorus₂]`.
+/// `[Verse, Chorus₁, Chorus₂]`, with an invisible `WORD_JOINER` before
+/// each number.
 pub fn number_repeats<'a>(labels: impl IntoIterator<Item = &'a str>) -> Vec<String> {
     let labels = labels.into_iter().collect_vec();
     let counts = labels.iter().copied().counts();
@@ -18,7 +19,7 @@ pub fn number_repeats<'a>(labels: impl IntoIterator<Item = &'a str>) -> Vec<Stri
             }
             let occurrence = seen.entry(label).or_insert(0);
             *occurrence += 1;
-            format!("{label}{}", subscript(*occurrence))
+            format!("{label}{WORD_JOINER}{}", subscript(*occurrence))
         })
         .collect()
 }
@@ -33,6 +34,11 @@ pub fn numbered_sequence_labels(entries: &[crate::ast::grouped::SequenceSpan]) -
         .map(|(entry, label)| format!("{label}{}", entry.display_suffix()))
         .collect()
 }
+
+/// Joins the number to its label, so a line never breaks between them: text
+/// may break between any two CJK characters, which would leave `₂` alone on
+/// the next line, and a clamped caption hides that line.
+const WORD_JOINER: char = '\u{2060}';
 
 /// `n` in Unicode subscript digits: 12 is `₁₂`.
 fn subscript(n: usize) -> String {
