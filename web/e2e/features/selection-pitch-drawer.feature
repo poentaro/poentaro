@@ -118,7 +118,7 @@ Feature: Show the selected note/chord's letter names in a bottom drawer
     Given the viewport is a mobile phone
     And a score in key C4 with "[M] 1 2 3 4" is loaded
     When I click-and-click select the note "1" on the M line
-    And I touch-drag the pitch drawer's handle down past half the drawer's height
+    And I slowly touch-drag the pitch drawer's handle down past half the drawer's height
     Then the pitch drawer slides down and is hidden
     And the note "1" on the M line is still range-selected
 
@@ -126,7 +126,7 @@ Feature: Show the selected note/chord's letter names in a bottom drawer
     Given the viewport is a mobile phone
     And a score in key C4 with "[M] 1 2 3 4" is loaded
     When I click-and-click select the note "1" on the M line
-    And I touch-drag the pitch drawer's handle down by less than half the drawer's height
+    And I slowly touch-drag the pitch drawer's handle down by less than half the drawer's height
     Then the pitch drawer snaps back fully open
     And the pitch drawer shows the letter names "C"
 
@@ -140,7 +140,7 @@ Feature: Show the selected note/chord's letter names in a bottom drawer
     Given the viewport is a mobile phone
     And a score in key C4 with "[M] 1 2 3 4" is loaded
     When I click-and-click select the note "1" on the M line
-    And I touch-drag the pitch drawer's handle down past half the drawer's height
+    And I slowly touch-drag the pitch drawer's handle down past half the drawer's height
     And I click-and-click select the note "3" on the M line
     Then the pitch drawer slides up
     And the pitch drawer shows the letter names "E"

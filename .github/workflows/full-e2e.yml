@@ -7,4 +7,75 @@ on:
 
 jobs:
   full-e2e:
+    permissions:
+      actions: read
+      contents: read
     uses: ./.github/workflows/ci.yml
+
+  publish-impact:
+    needs: full-e2e
+    if: github.ref == 'refs/heads/master'
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: e2e-shard-*
+          path: shards
+          merge-multiple: true
+      - run: python3 scripts/merge-e2e-impact.py shards/coverage-*.jsonl --output e2e-impact.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: e2e-impact
+          path: e2e-impact.json
+          overwrite: true
+          if-no-files-found: error
+
+  report-master-red:
+    needs: full-e2e
+    if: failure() && github.ref == 'refs/heads/master'
+    permissions:
+      actions: read
+      issues: write
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          pattern: e2e-shard-*
+          path: shards
+          merge-multiple: true
+      - name: Open or update the issue for this commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          title="master-red: Full e2e failed on ${GITHUB_SHA:0:12}"
+          body="$RUNNER_TEMP/master-red.md"
+          {
+            echo "Full e2e failed on commit \`$GITHUB_SHA\`."
+            echo
+            echo "[Workflow run]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/attempts/$GITHUB_RUN_ATTEMPT)"
+            echo
+            shopt -s nullglob
+            reports=(shards/failures-*.json)
+            failures=
+            if (( ${#reports[@]} )); then
+              failures=$(jq -rs 'add | unique | .[] | "- " + .' "${reports[@]}") || failures=
+            fi
+            if [ -n "$failures" ]; then
+              printf 'Failing scenarios\n\n%s\n' "$failures"
+            else
+              echo "No failing scenarios were reported. See the run for failed jobs and setup errors."
+            fi
+          } > "$body"
+          number=$(gh api --method GET search/issues \
+            -f "q=repo:$GITHUB_REPOSITORY is:issue \"$title\" in:title" \
+            --jq "[.items[] | select(.title == \"$title\")] | first | .number // empty")
+          issues="repos/$GITHUB_REPOSITORY/issues"
+          if [ -n "$number" ]; then
+            gh api --method PATCH "$issues/$number" -F "body=@$body" --jq .html_url
+          else
+            gh api --method POST "$issues" -f "title=$title" -F "body=@$body" --jq .html_url
+          fi

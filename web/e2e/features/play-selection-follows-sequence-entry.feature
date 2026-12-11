@@ -1,3 +1,4 @@
+@rust-core
 Feature: Play Selection plays the selected sequence entry
 
   Scenario: Play Selection on a repeated entry plays that occurrence

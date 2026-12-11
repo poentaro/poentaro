@@ -183,9 +183,18 @@ Then(
   'the preview toolbar spans the workspace above both panes',
   async ({ page }) => {
     const toolbar = page.getByRole('toolbar', { name: 'Preview', exact: true })
-    const bounds = await toolbar.boundingBox()
-    const panes = await page.locator('.workspace-panes').boundingBox()
-    expect(bounds?.width).toBe(page.viewportSize()?.width)
-    expect((bounds?.y ?? 0) + (bounds?.height ?? 0)).toBe(panes?.y)
+    // The asset loading banner can disappear between independent layout reads.
+    await expect
+      .poll(() =>
+        toolbar.evaluate((element) => {
+          const bounds = element.getBoundingClientRect()
+          const panes = document.querySelector('.workspace-panes')
+          return {
+            fullWidth: bounds.width === window.innerWidth,
+            abovePanes: bounds.bottom === panes?.getBoundingClientRect().top,
+          }
+        }),
+      )
+      .toEqual({ fullWidth: true, abovePanes: true })
   },
 )

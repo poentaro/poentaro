@@ -1,3 +1,4 @@
+@rust-core
 Feature: Click-and-click in the staff notation view selects exactly the clicked span
 
   # A property test: whichever two measures are clicked, and wherever on

@@ -35,7 +35,7 @@ Given(
 )
 
 Then(
-  'the synced viewer header keeps its banner and desktop score controls visible',
+  'the synced viewer header shows matching actions and desktop score controls',
   async () => {
     const page = viewer()
     await page.setViewportSize({ width: 1280, height: 800 })
@@ -54,18 +54,22 @@ Then(
       exact: true,
     })
     await expect(importButton.getByText('Import a copy')).toBeVisible()
-    for (const property of [
-      'color',
-      'font-size',
-      'height',
-      'background-color',
-    ]) {
-      const exportStyle = await exportButton.evaluate(
-        (button, key) => getComputedStyle(button).getPropertyValue(key),
-        property,
+    const properties = ['color', 'font-size', 'height', 'background-color']
+    await expect
+      .poll(() =>
+        importButton.or(exportButton).evaluateAll((buttons, keys) => {
+          const [first, second] = buttons
+          if (buttons.length !== 2 || !first || !second)
+            return ['waiting for both header actions']
+          const firstStyle = getComputedStyle(first)
+          const secondStyle = getComputedStyle(second)
+          return keys.filter((key) => {
+            const value = firstStyle.getPropertyValue(key)
+            return !value || value !== secondStyle.getPropertyValue(key)
+          })
+        }, properties),
       )
-      await expect(importButton).toHaveCSS(property, exportStyle)
-    }
+      .toEqual([])
     const discardButton = header.getByRole('button', { name: 'Discard' })
     const [exportBounds, importBounds, discardBounds] = await Promise.all([
       exportButton.boundingBox(),

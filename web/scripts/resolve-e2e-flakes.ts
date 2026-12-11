@@ -36,10 +36,12 @@ import {
 } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { Command } from 'commander'
+import artifactConfig from '../e2e/artifactConfig.json' with { type: 'json' }
 
 const LAST_RUN_FILE = join('test-results', '.last-run.json')
 const PASS_CACHE_DIR = '.e2e-pass-cache'
 const PASS_CACHE_REPORTER = './scripts/e2e-pass-cache-reporter.ts'
+const FAILURE_REPORTER = './scripts/e2e-failure-reporter.ts'
 const STABLE_STREAK_TO_CONFIRM = 3
 const MAX_PASSES = 15
 // Written into LAST_RUN_FILE before every pass, so a file still carrying it
@@ -74,13 +76,16 @@ function fail(message: string): never {
 }
 
 function run(args: string[], passCacheFile: string): number | null {
+  const reporters = ['list', PASS_CACHE_REPORTER]
+  if (process.env[artifactConfig.failureReportEnv])
+    reporters.push(FAILURE_REPORTER)
   const result = spawnSync(
     'pnpm',
     [
       'exec',
       'playwright',
       'test',
-      `--reporter=list,${PASS_CACHE_REPORTER}`,
+      `--reporter=${reporters.join(',')}`,
       ...args,
     ],
     {
