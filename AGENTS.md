@@ -65,7 +65,7 @@ Prefer Radix UI primitives over DIY implementations for interactive controls (sl
 
 Reuse the shared components in `web/src/components/` before building a new control. That folder is flat (shared primitives sit next to feature components), so these are the ones to know:
 
-- **`ResponsiveMenu`**: every dropdown or menu, including pickers like the notation view. It renders a Radix `DropdownMenu` on desktop and a full-screen `vaul` drawer on mobile, so mobile is handled for you. Style the trigger with `.preview-export-btn` and the content with `.export-menu-list` / `.export-menu-item` (`web/src/preview-toolbar.css`). See `ExportMenuButton` and `NotationToggle` for examples. Don't use a native `<select>` or a bare Radix `DropdownMenu` for these.
+- **`ResponsiveMenu`**: every dropdown or menu, including pickers like the notation view. It renders a Radix `DropdownMenu` on desktop and a `vaul` bottom sheet on mobile, so mobile is handled for you. Style the trigger with `.preview-export-btn` and the content with `.export-menu-list` / `.export-menu-item` (`web/src/preview-toolbar.css`). See `ExportMenuButton` and `NotationToggle` for examples. Don't use a native `<select>` or a bare Radix `DropdownMenu` for these.
 - **`ResponsiveMenu.CheckboxItem`**: a keyboard-accessible toggle that keeps its dropdown or drawer open after changing a setting.
 - **`CheckboxPickerRow`**: a menu row with separate actions for selecting it alone and toggling its checkbox.
 - **`ExportMenuButton`**: a button that opens a sectioned menu of actions (built on `ResponsiveMenu`).

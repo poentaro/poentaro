@@ -77,10 +77,15 @@ Then('the mobile header fits all controls on one row', async ({ page }) => {
 
 When('I open the Sections drawer and select Verse', async ({ page }) => {
   await page.getByRole('button', { name: 'Sections', exact: true }).click()
-  await page
-    .getByRole('dialog', { name: 'Sections' })
-    .getByRole('menuitem', { name: 'Verse' })
-    .click()
+  const sheet = page.getByRole('dialog', { name: 'Sections' })
+  const verse = sheet.getByRole('menuitem', { name: 'Verse' })
+  await expect(verse).toBeInViewport({ ratio: 1 })
+  const sheetBox = await sheet.boundingBox()
+  expect(sheetBox?.height).toBeLessThan(350)
+  expect(
+    await verse.evaluate((el) => el.getBoundingClientRect().height),
+  ).toBeGreaterThanOrEqual(48)
+  await verse.click()
 })
 
 Then('the section trigger shows Verse', async ({ page }) => {
@@ -186,19 +191,28 @@ When('I open the Export dropdown menu', async ({ page }) => {
   await menuButton.click()
 })
 
-Then(
-  'every export menu item is within the mobile viewport',
-  async ({ page }) => {
-    const menu = page.getByRole('dialog')
-    await expect(menu).toBeVisible()
+Given('a short mobile viewport', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 250 })
+})
 
-    const items = await menu.getByRole('menuitem').all()
-    expect(items.length).toBeGreaterThan(0)
-    for (const item of items) {
-      await expect(item).toBeInViewport()
-    }
-  },
-)
+Then('every export menu item can be scrolled into view', async ({ page }) => {
+  const menu = page.getByRole('dialog')
+  await expect(menu).toBeVisible()
+  const sheetHeight = await menu.evaluate(
+    (el) => el.getBoundingClientRect().height,
+  )
+  expect(sheetHeight).toBeLessThanOrEqual(212.5)
+  await expect(menu.getByRole('heading', { name: 'Export' })).toBeInViewport()
+
+  const items = await menu.getByRole('menuitem').all()
+  expect(items.length).toBeGreaterThan(0)
+  await expect(menu.getByRole('menuitem').last()).not.toBeInViewport()
+  for (const item of items) {
+    await item.scrollIntoViewIfNeeded()
+    await expect(item).toBeInViewport({ ratio: 1 })
+  }
+  await expect(menu.getByRole('heading', { name: 'Export' })).toBeInViewport()
+})
 
 Then(
   'the Parts drawer shows changes to visibility and solo',
