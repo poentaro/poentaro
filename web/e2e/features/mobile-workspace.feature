@@ -16,9 +16,10 @@ Feature: Mobile workspace layout
     When I click the pane-divider toggle again
     Then the editor pane is collapsed and the preview pane is shown again
 
-  Scenario: Export dropdown items are reachable on a mobile viewport
+  Scenario: The Export sheet scrolls on a short mobile viewport
+    Given a short mobile viewport
     When I open the Export dropdown menu
-    Then every export menu item is within the mobile viewport
+    Then every export menu item can be scrolled into view
 
   Scenario: Only the score scrolls, never the page around the toolbars
     Given the mobile browser's 100vh is taller than its visible area

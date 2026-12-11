@@ -14,9 +14,8 @@ import './ResponsiveMenu.css'
 
 /**
  * A dropdown menu that renders as a Radix `DropdownMenu` on desktop and, on
- * narrow viewports, as a full-screen `vaul` drawer instead — the small
- * floating panel a `DropdownMenu` renders doesn't work as a touch target on
- * mobile. Mirrors just the slice of the `DropdownMenu` API this codebase
+ * narrow viewports, as a `vaul` bottom sheet with larger touch targets.
+ * Mirrors just the slice of the `DropdownMenu` API this codebase
  * actually uses (`Root`/`Trigger`/`Content`/`Item`/`Label`), so call sites
  * that already use `DropdownMenu` can switch over with a find/replace.
  */
@@ -141,7 +140,10 @@ function Content({
               {title}
             </Drawer.Title>
           </div>
-          <div className={`responsive-menu-drawer-body ${className ?? ''}`}>
+          <div
+            className={`responsive-menu-drawer-body ${className ?? ''}`}
+            data-vaul-no-drag
+          >
             {children}
           </div>
         </Drawer.Content>

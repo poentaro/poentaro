@@ -40,7 +40,7 @@ function OptionLabel({ icon, label }: { icon: ReactNode; label: string }) {
  * a chord diagram at each chord symbol), and Harmonica
  * (the numbered layout with chromatic harmonica tabs). A dropdown rather than a
  * row of buttons so it stays compact as views are added; `ResponsiveMenu`
- * opens it as a full-screen drawer on mobile. */
+ * opens it as a bottom sheet on mobile. */
 export function NotationToggle({ notation, onChange }: NotationToggleProps) {
   const current = OPTIONS.find((option) => option.value === notation)
   const triggerLabel = `Notation: ${current?.label ?? notation}`
