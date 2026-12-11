@@ -6,6 +6,7 @@ use crate::renderer::new_types::{
 
 fn text_doc(content: &str) -> SvgDocument {
     SvgDocument {
+        sections: vec![],
         width_pt: 595.0,
         height_pt: 842.0,
         elements: vec![SvgElement {
@@ -43,6 +44,7 @@ fn xml_special_chars_are_escaped() {
 #[test]
 fn circle_serializes_correctly() {
     let doc = SvgDocument {
+        sections: vec![],
         width_pt: 100.0,
         height_pt: 100.0,
         elements: vec![SvgElement {
@@ -60,6 +62,7 @@ fn circle_serializes_correctly() {
 #[test]
 fn line_serializes_correctly() {
     let doc = SvgDocument {
+        sections: vec![],
         width_pt: 100.0,
         height_pt: 100.0,
         elements: vec![SvgElement {
@@ -80,6 +83,7 @@ fn line_serializes_correctly() {
 #[test]
 fn path_serializes_correctly() {
     let doc = SvgDocument {
+        sections: vec![],
         width_pt: 100.0,
         height_pt: 100.0,
         elements: vec![SvgElement {
@@ -109,6 +113,7 @@ fn text_element_has_data_variant() {
 #[test]
 fn circle_element_has_data_variant() {
     let doc = SvgDocument {
+        sections: vec![],
         width_pt: 100.0,
         height_pt: 100.0,
         elements: vec![SvgElement {
@@ -128,6 +133,7 @@ fn circle_element_has_data_variant() {
 #[test]
 fn line_element_has_data_variant() {
     let doc = SvgDocument {
+        sections: vec![],
         width_pt: 100.0,
         height_pt: 100.0,
         elements: vec![SvgElement {
@@ -151,6 +157,7 @@ fn line_element_has_data_variant() {
 #[test]
 fn path_element_has_data_variant() {
     let doc = SvgDocument {
+        sections: vec![],
         width_pt: 100.0,
         height_pt: 100.0,
         elements: vec![SvgElement {
@@ -176,6 +183,7 @@ fn path_element_has_data_variant() {
 #[test]
 fn rect_serializes_with_amber_fill() {
     let doc = SvgDocument {
+        sections: vec![],
         width_pt: 100.0,
         height_pt: 100.0,
         elements: vec![SvgElement {
@@ -212,6 +220,7 @@ fn rect_serializes_with_amber_fill() {
 #[test]
 fn error_rect_serializes_with_red_fill() {
     let doc = SvgDocument {
+        sections: vec![],
         width_pt: 595.0,
         height_pt: 842.0,
         elements: vec![SvgElement {
@@ -250,6 +259,7 @@ fn playback_cursor_rect_has_no_rounded_corners() {
     // shared edge, leaving a visible gap between the two fills even though
     // their `x`/`width` numbers touch exactly.
     let doc = SvgDocument {
+        sections: vec![],
         width_pt: 100.0,
         height_pt: 100.0,
         elements: vec![SvgElement {
@@ -274,6 +284,7 @@ fn playback_cursor_rect_has_no_rounded_corners() {
 #[test]
 fn transparent_rect_serializes_with_data_variant_and_rx() {
     let doc = SvgDocument {
+        sections: vec![],
         width_pt: 100.0,
         height_pt: 100.0,
         elements: vec![SvgElement {
@@ -307,6 +318,7 @@ fn bar_number_group_serializes_with_its_own_data_tag() {
     // must not fold into that tag even though both resolve a click to the
     // same measure in the frontend.
     let doc = SvgDocument {
+        sections: vec![],
         width_pt: 100.0,
         height_pt: 100.0,
         elements: vec![SvgElement {

@@ -64,15 +64,17 @@ pub(crate) use systems::{
 mod decoration;
 #[path = "layout_page_heights.rs"]
 mod page_heights;
+#[path = "layout_page_sections.rs"]
+mod page_sections;
+pub use page_sections::PageSection;
 #[path = "layout_running_title.rs"]
 mod running_title;
 pub(crate) use super::expand::expand_system_to_rows;
-use super::expand::make_footer_row;
 pub(crate) use decoration::{
     directive_line_rod_width, directive_line_should_emit, make_header_rows,
 };
 use decoration::{make_decoration_row, make_separator_row};
-use page_heights::PageUsableHeights;
+use page_heights::{finish_page, page_width_pt as page_width_for, PageUsableHeights};
 
 fn system_total_height(
     system: &[MeasureBlock],
@@ -270,6 +272,9 @@ fn pack_page_systems(
 pub struct LayoutOutput {
     pub pages: Vec<GridPage>,
     pub diagnostics: Vec<Diagnostic>,
+    /// Each page's sections, for Screen view's page picker
+    /// (`page_sections::page_sections`).
+    pub sections: Vec<Vec<PageSection>>,
 }
 
 /// Public entry point: convert compiler blocks to GridPages laid out on
@@ -303,6 +308,8 @@ pub fn layout(
         config.lyric_sizing(),
     );
 
+    let sections = page_sections::page_sections(&page_systems);
+
     let highlight_and_click_infos =
         compute_highlight_and_click_infos(&HighlightAndClickInfosParams {
             blocks,
@@ -320,6 +327,7 @@ pub fn layout(
     let mut pages: Vec<GridPage> = Vec::new();
     let mut diagnostics: Vec<Diagnostic> = Vec::new();
     for (page_idx, page_sys) in page_systems.into_iter().enumerate() {
+        let page_width_pt = page_width_for(&page_sys, page_layout, config);
         let PageRowsResult {
             mut rows,
             diagnostics: page_diagnostics,
@@ -359,33 +367,10 @@ pub fn layout(
             bar_line_click_targets: page_targets.bar_line_click_targets,
         });
     }
-    LayoutOutput { pages, diagnostics }
-}
-
-/// Adds a fixed-size page's footer, the page number, to `rows`, and
-/// returns the page's height: the page size's, or a continuous page's
-/// content plus its margins.
-fn finish_page(
-    rows: &mut Vec<GridRow>,
-    page_layout: PageLayout,
-    config: &RenderConfig,
-    page_num: u32,
-    total_pages: u32,
-) -> f32 {
-    let frame = config.page_frame();
-    let body_height: f32 = rows.iter().map(|r| r.height_pt).sum();
-    match page_layout {
-        PageLayout::Paged(size) => {
-            let remaining_height = frame.usable_height_pt(size.height_pt) - body_height;
-            rows.push(make_footer_row(
-                config,
-                page_num,
-                total_pages,
-                remaining_height,
-            ));
-            size.height_pt
-        }
-        PageLayout::Continuous(_) => body_height + 2.0 * frame.margin_pt,
+    LayoutOutput {
+        pages,
+        diagnostics,
+        sections,
     }
 }
 

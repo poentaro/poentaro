@@ -354,6 +354,10 @@ pub struct Header {
     pub running_title_underline: bool,
     pub running_title_font_family: crate::compositor::types::FontFamily,
     pub running_title_vertical_padding_pt: f32,
+    /// Leaves pages after the first with no header at all: Screen view's
+    /// pages are turned one at a time on a music stand, where the room is
+    /// worth more than a reminder of the title.
+    pub hide_running_title: bool,
 }
 
 #[derive(Debug, Clone)]

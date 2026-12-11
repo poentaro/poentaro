@@ -19,6 +19,14 @@ pub(crate) fn svg_document_to_out(doc: &SvgDocument) -> SvgDocumentOut {
         width_pt: doc.width_pt,
         height_pt: doc.height_pt,
         elements: doc.elements.iter().map(svg_element_to_out).collect(),
+        sections: doc
+            .sections
+            .iter()
+            .map(|section| crate::svg_types::PageSectionOut {
+                text: section.text.clone(),
+                starts_on_page: section.starts_on_page,
+            })
+            .collect(),
     }
 }
 

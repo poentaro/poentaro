@@ -12,10 +12,12 @@
   flex: 1;
   min-height: 0;
   display: flex;
+  flex-direction: column;
 }
 
 .preview-pages {
   flex: 1;
+  min-height: 0;
   overflow: auto;
   padding: 1rem;
   display: flex;
@@ -76,21 +78,179 @@
   height: auto;
 }
 
-/* Max view: one page laid out to this area's width, flush to its edges.
-   The stable gutter keeps a scrollbar appearing from narrowing the page
-   and triggering another layout. */
-.preview-pages--max {
+/* Screen view: pages the size of this area, flush to its edges, one shown
+   at a time. The stable gutter keeps a scrollbar, for a system taller than
+   the screen, from narrowing the page and triggering another layout. */
+/* Screen view never scrolls: the page-turn buttons and keys move through
+ * the score instead. */
+.preview-pages--screen {
   padding: 0;
+  gap: 0;
   align-items: stretch;
-  scrollbar-gutter: stable;
+  overflow: hidden;
 }
 
-.preview-pages--max .preview-page {
+/* The page on show fills the preview. A page taller than it (one system
+ * that doesn't fit, or a render made for a taller preview that hasn't caught
+ * up yet) shrinks to fit rather than scroll. */
+.preview-pages--screen .preview-page {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  justify-content: center;
   box-shadow: none;
 }
 
-.preview-pages--max .preview-page--staff > svg {
+.preview-pages--screen .preview-page[hidden] {
+  display: none;
+}
+
+.preview-pages--screen .preview-page > svg {
+  width: auto;
+  max-width: 100%;
+  max-height: 100%;
+}
+
+.preview-pages--screen .preview-page--staff > svg {
   width: 100%;
+}
+
+/* Big enough to hit with a finger on a tablet or phone on a music stand. */
+.page-turn-bar {
+  display: flex;
+  /* One height for all three buttons. */
+  align-items: stretch;
+  gap: clamp(0.25rem, 1vmin, 0.5rem);
+  padding: clamp(0.25rem, 1vmin, 0.5rem);
+  border-top: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.page-turn-button {
+  flex: 1 1 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  min-width: 0;
+  /* Scales with the screen's shorter side: 4rem on a landscape iPad or a
+   * desktop, 3rem (still a comfortable tap target) on a portrait phone. */
+  min-height: clamp(3rem, 9vmin, 4rem);
+  padding: clamp(0.25rem, 1vmin, 0.5rem);
+  border: 1px solid var(--border);
+  border-radius: 0.75rem;
+  background: white;
+  color: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.page-turn-button svg {
+  flex: none;
+  width: clamp(1.25rem, 3.5vmin, 1.75rem);
+  height: clamp(1.25rem, 3.5vmin, 1.75rem);
+}
+
+/* Next is the turn made mid-tune, so it takes most of the bar. */
+.page-turn-button--next {
+  flex-grow: 5;
+}
+
+@media (hover: hover) {
+  .page-turn-button:hover:not(:disabled) {
+    background: var(--preview-bg);
+    border-color: var(--muted);
+  }
+}
+
+.page-turn-button:active:not(:disabled) {
+  background: var(--accent-selected-bg);
+  border-color: var(--accent-selected-border);
+}
+
+.page-turn-button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.page-turn-position {
+  white-space: nowrap;
+  font-size: 1.1rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+/* A long score has dozens of pages. The drawer it becomes on mobile
+ * scrolls on its own. */
+.page-picker-list:not(.responsive-menu-drawer-body) {
+  max-height: min(60vh, 28rem);
+  overflow-y: auto;
+}
+
+.page-picker-item {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 3rem;
+}
+
+.page-picker-item[data-current-page] {
+  background: var(--accent-selected-bg);
+  color: var(--accent-selected-text);
+}
+
+.page-picker-number {
+  flex: none;
+  min-width: 2.5ch;
+  font-size: 1.05rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+}
+
+.page-picker-caption {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  color: var(--muted);
+}
+
+/* On a phone, rows big enough to hit with a thumb. */
+.responsive-menu-drawer-body .page-picker-item {
+  min-height: 3.5rem;
+  border-radius: 0.5rem;
+  font-size: 1rem;
+}
+
+.responsive-menu-drawer-body .page-picker-number {
+  font-size: 1.25rem;
+}
+
+/* A section that only carries on from or to another page is small, so the
+ * ones that begin on the page stand out. A line breaks between sections,
+ * never inside one, so `Intro…` keeps its ellipsis. */
+.page-section {
+  font-size: 0.75em;
+  white-space: nowrap;
+}
+
+.page-section + .page-section::before {
+  content: " · ";
+  color: var(--muted);
+  font-weight: normal;
+}
+
+/* Where a section begins: the page to turn to for it. */
+.page-section--start {
+  color: var(--text);
+  font-size: 1em;
+  font-weight: 700;
+}
+
+/* Its separator stays the size of its small neighbours'. */
+.page-section--start::before {
+  font-size: 0.75em;
 }
 
 /* The floating trigger keeps a shadow so it reads above the page. */

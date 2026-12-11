@@ -48,11 +48,7 @@ function loadToolkit(): Promise<VerovioToolkit> {
  * `scale: 40` one CSS pixel of rendered width is 2.5 of them. */
 const PAGE_UNITS_PER_CSS_PIXEL = 100 / VEROVIO_OPTIONS.scale
 
-/** Verovio's largest page height: tall enough for max view's single page. */
-const MAX_PAGE_HEIGHT = 60000
-
-/** A4 pages, or max view's one page as wide as the preview and as tall as
- * the score. */
+/** A4 pages, or Screen view's pages the size of the preview. */
 function pageOptions(pageLayout: PageLayout) {
   if (pageLayout.tag === 'a4') {
     return { ...VEROVIO_OPTIONS, adjustPageHeight: false }
@@ -60,8 +56,8 @@ function pageOptions(pageLayout: PageLayout) {
   return {
     ...VEROVIO_OPTIONS,
     pageWidth: Math.round(pageLayout.val.widthPx * PAGE_UNITS_PER_CSS_PIXEL),
-    pageHeight: MAX_PAGE_HEIGHT,
-    adjustPageHeight: true,
+    pageHeight: Math.round(pageLayout.val.heightPx * PAGE_UNITS_PER_CSS_PIXEL),
+    adjustPageHeight: false,
   }
 }
 

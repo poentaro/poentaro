@@ -1,9 +1,10 @@
 import { useCallback, useMemo, useState } from 'react'
+import type { ElementSize } from '../components/useElementSize'
 import type { PageLayout, ScoreOrder } from '../poentaroWasm'
 
-/** `pages`: the score on A4 pages, as it prints. `max`: one continuous page
- * as wide as the preview, so systems wrap to the screen. */
-export type PreviewView = 'pages' | 'max'
+/** `pages`: the score on A4 pages, as it prints. `screen`: pages the size of
+ * the preview, turned one at a time, so systems wrap to the screen. */
+export type PreviewView = 'pages' | 'screen'
 
 export interface PreviewLayout {
   view: PreviewView
@@ -13,49 +14,65 @@ export interface PreviewLayout {
   scoreOrder: ScoreOrder
   setScoreOrder: (order: ScoreOrder) => void
   /** Reported by `Preview` whenever its pages area resizes. */
-  setContainerWidth: (widthPx: number) => void
+  setContainerSize: (size: ElementSize) => void
   /** What the preview renders on; exports always use A4. */
   pageLayout: PageLayout
 }
 
-const STORAGE_KEY = 'poentaro:preview-view'
+export const PREVIEW_VIEW_STORAGE_KEY = 'poentaro:preview-view:v2'
 
+/** Where the view was remembered while A4 pages were the default. A choice
+ * stored there was mostly that old default, so it is dropped rather than
+ * read, and everyone opens in Screen view once. */
+export const LEGACY_PREVIEW_VIEW_STORAGE_KEY = 'poentaro:preview-view'
+
+/** Screen view unless A4 pages were chosen last time. */
 function storedView(): PreviewView {
   try {
-    return localStorage.getItem(STORAGE_KEY) === 'max' ? 'max' : 'pages'
+    localStorage.removeItem(LEGACY_PREVIEW_VIEW_STORAGE_KEY)
+    return localStorage.getItem(PREVIEW_VIEW_STORAGE_KEY) === 'pages'
+      ? 'pages'
+      : 'screen'
   } catch {
-    return 'pages'
+    return 'screen'
   }
 }
 
 const A4: PageLayout = { tag: 'a4' }
+const NO_SIZE: ElementSize = { widthPx: 0, heightPx: 0 }
 
 /** The preview's page view, remembered across visits, plus the page layout
- * to render it on. Only max view follows the preview's width, so resizing
+ * to render it on. Only Screen view follows the preview's size, so resizing
  * re-renders nothing on A4 pages. */
 export function usePreviewLayout(): PreviewLayout {
   const [preferredView, setViewState] = useState<PreviewView>(storedView)
   const [fullscreen, setFullscreen] = useState(false)
-  const view = fullscreen ? 'max' : preferredView
+  const view = fullscreen ? 'screen' : preferredView
   const [scoreOrder, setScoreOrder] = useState<ScoreOrder>('expanded')
-  const [containerWidth, setContainerWidthState] = useState(0)
+  const [containerSize, setContainerSizeState] = useState(NO_SIZE)
   const setView = useCallback((next: PreviewView) => {
     setViewState(next)
     try {
-      localStorage.setItem(STORAGE_KEY, next)
+      localStorage.setItem(PREVIEW_VIEW_STORAGE_KEY, next)
     } catch {
       // A remembered view is a convenience; the choice still applies now.
     }
   }, [])
-  const setContainerWidth = useCallback(
-    (widthPx: number) => setContainerWidthState(Math.floor(widthPx)),
+  const setContainerSize = useCallback(
+    ({ widthPx, heightPx }: ElementSize) =>
+      setContainerSizeState({
+        widthPx: Math.floor(widthPx),
+        heightPx: Math.floor(heightPx),
+      }),
     [],
   )
-  const maxWidth = view === 'max' ? containerWidth : 0
+  const { widthPx, heightPx } = view === 'screen' ? containerSize : NO_SIZE
   const pageLayout = useMemo<PageLayout>(
     () =>
-      maxWidth > 0 ? { tag: 'continuous', val: { widthPx: maxWidth } } : A4,
-    [maxWidth],
+      widthPx > 0 && heightPx > 0
+        ? { tag: 'screen', val: { widthPx, heightPx } }
+        : A4,
+    [widthPx, heightPx],
   )
   return {
     view,
@@ -64,7 +81,7 @@ export function usePreviewLayout(): PreviewLayout {
     setView,
     scoreOrder,
     setScoreOrder,
-    setContainerWidth,
+    setContainerSize,
     pageLayout,
   }
 }

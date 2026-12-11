@@ -258,6 +258,6 @@ export interface PoentaroWorkerState {
   /** The numbered/staff preview toggle and, while it's on staff, the
    * Verovio-engraved pages. */
   staffNotation: StaffNotation
-  /** A4 pages or max view, and the page layout the preview renders on. */
+  /** A4 or Screen view, and the page layout the preview renders on. */
   previewLayout: PreviewLayout
 }

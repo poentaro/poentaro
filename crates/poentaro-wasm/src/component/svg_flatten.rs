@@ -170,16 +170,30 @@ pub(super) fn svg_document_to_wit(document: &crate::svg_types::SvgDocumentOut) -
         root_element_indices,
         fingerprint: fingerprint_of(document),
         hit_targets: page.hit_targets,
+        sections: document
+            .sections
+            .iter()
+            .map(|section| PageSection {
+                text: section.text.clone(),
+                starts_on_page: section.starts_on_page,
+            })
+            .collect(),
     }
 }
 
-/// Hashes everything the page draws. `SvgDocumentOut` holds `f32`s, so it
-/// can't derive `Hash`; its `Debug` text spells out every field instead.
+/// Hashes everything the page draws, so not its sections, which the page
+/// turns show outside the page. `SvgDocumentOut` holds `f32`s,
+/// so it can't derive `Hash`; its `Debug` text spells out every field
+/// instead.
 /// `DefaultHasher::new()` uses fixed keys, so one worker gives equal pages
 /// equal fingerprints across renders.
 fn fingerprint_of(document: &crate::svg_types::SvgDocumentOut) -> u64 {
     use std::hash::{Hash, Hasher};
     let mut hasher = std::collections::hash_map::DefaultHasher::new();
-    format!("{document:?}").hash(&mut hasher);
+    format!(
+        "{:?}{:?}{:?}",
+        document.width_pt, document.height_pt, document.elements
+    )
+    .hash(&mut hasher);
     hasher.finish()
 }

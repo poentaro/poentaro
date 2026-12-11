@@ -32,7 +32,7 @@ interface UseStaffNotationParams {
   workerRef: RefObject<Worker | null>
   source: string
   visibility: ResolvedPartVisibility
-  /** A4 pages, or max view's continuous page (`usePreviewLayout`). */
+  /** A4 pages, or Screen view's pages (`usePreviewLayout`). */
   pageLayout: PageLayout
   scoreOrder: ScoreOrder
   staffRenderTracker: StaffRenderRequestTracker

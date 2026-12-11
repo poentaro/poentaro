@@ -181,12 +181,13 @@ pub(crate) fn list_measure_spans_response(source: &str) -> ListMeasureSpansRespo
                 })
                 .collect();
             let section_ranges = compute_section_ranges(&spans);
-            let sequence_entries = result
-                .sequence
-                .unwrap_or_default()
+            let sequence = result.sequence.unwrap_or_default();
+            let labels = poentaro::occurrence::numbered_sequence_labels(&sequence);
+            let sequence_entries = sequence
                 .into_iter()
-                .map(|entry| SequenceEntryOut {
-                    label: entry.display_label(),
+                .zip(labels)
+                .map(|(entry, label)| SequenceEntryOut {
+                    label,
                     start_measure_index: entry.start,
                     end_measure_index: entry.end,
                 })

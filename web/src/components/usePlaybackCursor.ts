@@ -59,6 +59,8 @@ export function usePlaybackCursor(
   noteTimings: NoteTiming[] | undefined,
   expanded: boolean,
   revealNote?: (container: HTMLElement, target: SVGRectElement) => void,
+  /** Screen view: turns to the page holding the sounding note. */
+  showPageOf?: (element: Element) => void,
 ) {
   useEffect(() => {
     const container = containerRef.current
@@ -75,6 +77,7 @@ export function usePlaybackCursor(
     let rafId: number | null = null
 
     const reveal = (rect: SVGRectElement) => {
+      showPageOf?.(rect)
       if (revealNote) {
         revealNote(container, rect)
         return
@@ -137,5 +140,5 @@ export function usePlaybackCursor(
       audio.removeEventListener('ended', stop)
       stop()
     }
-  }, [containerRef, audio, noteTimings, expanded, revealNote])
+  }, [containerRef, audio, noteTimings, expanded, revealNote, showPageOf])
 }

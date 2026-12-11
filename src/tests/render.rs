@@ -30,6 +30,8 @@ mod tests_render_page_margin;
 mod tests_render_rendering;
 #[path = "tests_render_rendering_tuplets.rs"]
 mod tests_render_rendering_tuplets;
+#[path = "tests_render_screen_page.rs"]
+mod tests_render_screen_page;
 #[cfg(feature = "pdf")]
 #[path = "tests_render_split_pdf.rs"]
 mod tests_render_split_pdf;

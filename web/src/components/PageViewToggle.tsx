@@ -1,8 +1,8 @@
 import {
   CheckIcon,
   ChevronDownIcon,
+  DesktopIcon,
   FileIcon,
-  WidthIcon,
 } from '@radix-ui/react-icons'
 import type { ReactNode } from 'react'
 import type { PreviewView } from '../hooks/usePreviewLayout'
@@ -17,7 +17,7 @@ interface PageViewToggleProps {
 
 const OPTIONS: { value: PreviewView; icon: ReactNode; label: string }[] = [
   { value: 'pages', icon: <FileIcon />, label: 'A4' },
-  { value: 'max', icon: <WidthIcon />, label: 'Max' },
+  { value: 'screen', icon: <DesktopIcon />, label: 'Screen' },
 ]
 
 function OptionLabel({ icon, label }: { icon: ReactNode; label: string }) {
@@ -31,8 +31,8 @@ function OptionLabel({ icon, label }: { icon: ReactNode; label: string }) {
   )
 }
 
-/** Switches the preview between A4 pages and max view, one continuous page
- * as wide as the preview. Sits beside `NotationToggle` and shares its look. */
+/** Switches the preview between A4 pages and Screen view, pages the size of
+ * the preview, turned one at a time. Sits beside `NotationToggle` and shares its look. */
 export function PageViewToggle({
   view,
   onChange,

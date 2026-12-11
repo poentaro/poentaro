@@ -76,16 +76,18 @@ world poentaro-wasm {
     }
 
     /// The page(s) the preview lays the numbered layout out on
-    /// (`poentaro::grid_layout::PageLayout`): A4 pages, or max view's one
-    /// continuous page as wide as the preview.
+    /// (`poentaro::grid_layout::PageLayout`): A4 pages, or Screen view's
+    /// pages the size of the preview, turned one at a time.
     variant page-layout {
         a4,
-        continuous(continuous-page),
+        screen(screen-page),
     }
 
-    record continuous-page {
+    record screen-page {
         /// The preview's content width in CSS pixels.
         width-px: f32,
+        /// The preview's content height in CSS pixels.
+        height-px: f32,
     }
 
     /// Which instrument the staff view is engraved for
@@ -368,6 +370,17 @@ world poentaro-wasm {
         root-element-indices: list<u32>,
         fingerprint: u64,
         hit-targets: list<hit-target>,
+        /// The sections on this page, in order, for Screen view's page
+        /// picker. Empty when the page has none.
+        sections: list<page-section>,
+    }
+
+    record page-section {
+        /// `Intro`, `…Verse` (begun on an earlier page), `Chorus…` (going
+        /// on to a later one); `Chorus₂` when the sequence repeats it.
+        text: string,
+        /// Whether the section's first measure is on this page.
+        starts-on-page: bool,
     }
 
     // What an invisible hit target on a page is for. The preview draws no

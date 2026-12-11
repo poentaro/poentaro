@@ -45,6 +45,7 @@ pub fn render_pitch_key(
         head_label: None,
     };
     let document = SvgDocument {
+        sections: vec![],
         width_pt: accidental_width + width + 4.0,
         height_pt: half_height * 2.0,
         elements: render_note_head(

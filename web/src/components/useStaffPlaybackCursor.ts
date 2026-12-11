@@ -25,6 +25,8 @@ export function useStaffPlaybackCursor(
   noteTimings: NoteTiming[] | undefined,
   staffMeasures: StaffMeasure[] | undefined,
   expanded: boolean,
+  /** Screen view: turns to the page holding the playing measure. */
+  showPageOf?: (element: Element) => void,
 ) {
   useEffect(() => {
     const container = containerRef.current
@@ -61,6 +63,7 @@ export function useStaffPlaybackCursor(
         expanded,
       )
       if (element && key !== paintedKey) {
+        showPageOf?.(element)
         scrollIntoViewIfNeeded(container, element)
       }
       paintedKey = key
@@ -93,5 +96,5 @@ export function useStaffPlaybackCursor(
       audio.removeEventListener('ended', stop)
       stop()
     }
-  }, [containerRef, audio, noteTimings, staffMeasures, expanded])
+  }, [containerRef, audio, noteTimings, staffMeasures, expanded, showPageOf])
 }
