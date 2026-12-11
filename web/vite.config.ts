@@ -27,7 +27,19 @@ const JCO_TRANSPILE_ARGS = [
   '--instantiation',
   'async',
   '-o',
-  '../crates/poentaro-wasm/pkg-component',
+  'node_modules/.cache/jco/poentaro-wasm',
+] as const
+
+/** Copies the transpiled files into place only where they changed, each
+ * whole (rsync writes a temporary file and renames it), so a dev server
+ * never loads a half-written module and an unchanged rebuild reloads
+ * nothing. */
+const SYNC_TRANSPILED_ARGS = [
+  // Not `-a`: copying times would touch every unchanged file too.
+  '-r',
+  '--checksum',
+  'node_modules/.cache/jco/poentaro-wasm/',
+  '../crates/poentaro-wasm/pkg-component/',
 ] as const
 
 const WASM_COMPONENT_JS = path.resolve(
@@ -96,6 +108,21 @@ function wasmDevPlugin(): Plugin {
     })
   }
 
+  function runSyncTranspiled(): Promise<void> {
+    return new Promise((resolve, reject) => {
+      const child = spawn('rsync', [...SYNC_TRANSPILED_ARGS], {
+        cwd: __dirname,
+        stdio: 'inherit',
+      })
+      child.on('exit', (code) =>
+        code === 0
+          ? resolve()
+          : reject(new Error(`rsync exited with code ${code ?? 'unknown'}`)),
+      )
+      child.on('error', reject)
+    })
+  }
+
   async function rebuild() {
     if (building) {
       queued = true
@@ -107,6 +134,7 @@ function wasmDevPlugin(): Plugin {
       console.log('[poentaro-wasm] Rebuilding...')
       await runCargoComponentBuild()
       await runJcoTranspile()
+      await runSyncTranspiled()
       console.log('[poentaro-wasm] Rebuild complete')
 
       const wasmModule = server?.moduleGraph.getModuleById(WASM_COMPONENT_JS)

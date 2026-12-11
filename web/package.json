@@ -5,10 +5,10 @@
   "type": "module",
   "packageManager": "pnpm@10.12.1",
   "scripts": {
-    "build:wasm-component": "cargo component build --manifest-path ../crates/poentaro-wasm/Cargo.toml --profile release-wasm --no-default-features --features wav,mp3,pdf,midi --target wasm32-unknown-unknown && jco transpile ../target/wasm32-unknown-unknown/release-wasm/poentaro_wasm.wasm --instantiation async -o ../crates/poentaro-wasm/pkg-component && pnpm run build:wasm-singer",
-    "build:wasm-singer": "cargo component build --manifest-path ../crates/poentaro-singer-wasm/Cargo.toml --profile release-wasm --target wasm32-unknown-unknown && jco transpile ../target/wasm32-unknown-unknown/release-wasm/poentaro_singer_wasm.wasm --instantiation async -o ../crates/poentaro-singer-wasm/pkg-component",
+    "build:wasm-component": "cargo component build --manifest-path ../crates/poentaro-wasm/Cargo.toml --profile release-wasm --no-default-features --features wav,mp3,pdf,midi --target wasm32-unknown-unknown && jco transpile ../target/wasm32-unknown-unknown/release-wasm/poentaro_wasm.wasm --instantiation async -o node_modules/.cache/jco/poentaro-wasm && rsync -r --checksum node_modules/.cache/jco/poentaro-wasm/ ../crates/poentaro-wasm/pkg-component/ && pnpm run build:wasm-singer",
+    "build:wasm-singer": "cargo component build --manifest-path ../crates/poentaro-singer-wasm/Cargo.toml --profile release-wasm --target wasm32-unknown-unknown && jco transpile ../target/wasm32-unknown-unknown/release-wasm/poentaro_singer_wasm.wasm --instantiation async -o node_modules/.cache/jco/poentaro-singer-wasm && rsync -r --checksum node_modules/.cache/jco/poentaro-singer-wasm/ ../crates/poentaro-singer-wasm/pkg-component/",
     "build:worker-types": "cargo test -q -p live-share-worker --test export_web_config && pnpm run build:protocol",
-    "build:protocol": "rm -rf src/generated/protocol && cargo run -q -p poentaro-protocol --bin poentaro-protocol-typescript -- src/generated/protocol",
+    "build:protocol": "cargo run -q -p poentaro-protocol --bin poentaro-protocol-typescript -- src/generated/protocol",
     "predev": "pnpm run build:wasm-component && pnpm run build:worker-types",
     "dev": "vite",
     "prebuild": "pnpm run build:wasm-component && pnpm run build:worker-types",
