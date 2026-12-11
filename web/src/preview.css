@@ -153,22 +153,6 @@
   height: clamp(1.25rem, 4.5vmin, 2.25rem);
 }
 
-/* Two lines at most, so the buttons keep their size. */
-.page-turn-caption {
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  overflow: hidden;
-  max-width: 100%;
-  font-size: 0.85rem;
-  /* Room below the baseline, or the clamp clips subscripts (Chorus₂). */
-  line-height: 1.45;
-  padding-bottom: 0.1em;
-  text-align: center;
-  overflow-wrap: anywhere;
-  color: var(--muted);
-}
-
 /* Next is the turn made mid-tune, so it takes most of the bar. */
 .page-turn-button--next {
   flex-grow: 5;
@@ -334,18 +318,4 @@
 
 .preview-page--staff g:hover > .staff-measure-hit-target {
   fill: rgba(100, 160, 255, 0.2);
-}
-
-/* The page on show is in view already, so its sections get one line, which
- * keeps the picker no taller than the turn buttons. */
-.page-turn-picker .page-turn-caption {
-  -webkit-line-clamp: 1;
-}
-
-/* A phone has no room for section names on the buttons; the page picker
- * still lists them. */
-@media (max-width: 768px) {
-  .page-turn-bar .page-turn-caption {
-    display: none;
-  }
 }

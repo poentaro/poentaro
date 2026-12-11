@@ -19,11 +19,17 @@ export interface PreviewLayout {
   pageLayout: PageLayout
 }
 
-export const PREVIEW_VIEW_STORAGE_KEY = 'poentaro:preview-view'
+export const PREVIEW_VIEW_STORAGE_KEY = 'poentaro:preview-view:v2'
+
+/** Where the view was remembered while A4 pages were the default. A choice
+ * stored there was mostly that old default, so it is dropped rather than
+ * read, and everyone opens in Screen view once. */
+export const LEGACY_PREVIEW_VIEW_STORAGE_KEY = 'poentaro:preview-view'
 
 /** Screen view unless A4 pages were chosen last time. */
 function storedView(): PreviewView {
   try {
+    localStorage.removeItem(LEGACY_PREVIEW_VIEW_STORAGE_KEY)
     return localStorage.getItem(PREVIEW_VIEW_STORAGE_KEY) === 'pages'
       ? 'pages'
       : 'screen'

@@ -88,12 +88,6 @@ Feature: Preview Screen view
     When I reload the page
     Then the page view toggle reads "A4"
 
-  Scenario: The page-turn buttons name the sections on the pages they turn to
-    When I switch the preview to "screen" view
-    Then the "page-turn-next" button's caption starts with "…Opening"
-    When I put the editor's caret in the last measure
-    Then the "page-turn-previous" button's caption ends with "Closing…"
-
   Scenario: The page picker jumps to a page and names each page's sections
     When I switch the preview to "screen" view
     And I open the page picker
@@ -101,8 +95,9 @@ Feature: Preview Screen view
     When I pick page 3 from the page picker
     Then the preview shows page 3
 
-  Scenario: A preview last left in max view opens in Screen view
-    Given the preview was last left in max view
+  @default-preview-view
+  Scenario: A view chosen while A4 was the default no longer applies
+    Given the preview was left in A4 view before Screen view became the default
     When I reload the page
     Then the page view toggle reads "Screen"
 

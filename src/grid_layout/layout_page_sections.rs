@@ -1,7 +1,7 @@
 use crate::compiler::types::{Decoration, MeasureBlock};
 
-/// One section on a page, as Screen view's page-turn buttons and page
-/// picker name it (`page_sections`).
+/// One section on a page, as Screen view's page picker names it
+/// (`page_sections`).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct PageSection {
     /// The label, numbered by occurrence when the sequence repeats it
@@ -12,8 +12,8 @@ pub struct PageSection {
     pub starts_on_page: bool,
 }
 
-/// Each page's sections, in order, as the page-turn buttons and page picker
-/// name them. An ellipsis before a label marks a section that
+/// Each page's sections, in order, as the page picker names them. An
+/// ellipsis before a label marks a section that
 /// started on an earlier page, and one after it a section that goes on to a
 /// later page, so `…Intro…` is the middle of the intro. A section the
 /// sequence plays more than once is numbered by occurrence, `Chorus₁`,

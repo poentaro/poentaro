@@ -371,7 +371,7 @@ world poentaro-wasm {
         fingerprint: u64,
         hit-targets: list<hit-target>,
         /// The sections on this page, in order, for Screen view's page
-        /// turns. Empty when the page has none.
+        /// picker. Empty when the page has none.
         sections: list<page-section>,
     }
 

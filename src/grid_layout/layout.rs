@@ -272,7 +272,7 @@ fn pack_page_systems(
 pub struct LayoutOutput {
     pub pages: Vec<GridPage>,
     pub diagnostics: Vec<Diagnostic>,
-    /// Each page's sections, for Screen view's page turns
+    /// Each page's sections, for Screen view's page picker
     /// (`page_sections::page_sections`).
     pub sections: Vec<Vec<PageSection>>,
 }

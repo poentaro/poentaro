@@ -1,5 +1,5 @@
 import { expect, type Page } from '@playwright/test'
-import { PREVIEW_VIEW_STORAGE_KEY } from '../../../src/hooks/usePreviewLayout'
+import { LEGACY_PREVIEW_VIEW_STORAGE_KEY } from '../../../src/hooks/usePreviewLayout'
 import { previewTarget } from '../../previewTargets'
 import { Given, Then, When } from './fixtures'
 
@@ -58,12 +58,15 @@ Given('the window is {int} pixels tall', async ({ page }, height: number) => {
   await page.setViewportSize({ width: 1280, height })
 })
 
-Given('the preview was last left in max view', async ({ page }) => {
-  await page.evaluate(
-    (key) => localStorage.setItem(key, 'max'),
-    PREVIEW_VIEW_STORAGE_KEY,
-  )
-})
+Given(
+  'the preview was left in A4 view before Screen view became the default',
+  async ({ page }) => {
+    await page.evaluate(
+      (key) => localStorage.setItem(key, 'pages'),
+      LEGACY_PREVIEW_VIEW_STORAGE_KEY,
+    )
+  },
+)
 
 When(
   'I switch the preview to {string} view',
@@ -116,16 +119,20 @@ Then('the preview shows the last page', async ({ page }) => {
 Then('the shown page fills the preview', async ({ page }) => {
   await expect
     .poll(() =>
-      page.evaluate(() => {
-        const pages = document.querySelector('.preview-pages--screen')
-        const svg = document.querySelector('.preview-page:not([hidden]) svg')
-        if (!pages || !svg) return Number.POSITIVE_INFINITY
-        const box = svg.getBoundingClientRect()
-        return Math.max(
-          Math.abs(box.width - pages.clientWidth),
-          Math.abs(box.height - pages.clientHeight),
-        )
-      }),
+      page
+        .evaluate(() => {
+          const pages = document.querySelector('.preview-pages--screen')
+          const svg = document.querySelector('.preview-page:not([hidden]) svg')
+          if (!pages || !svg) return Number.POSITIVE_INFINITY
+          const box = svg.getBoundingClientRect()
+          return Math.max(
+            Math.abs(box.width - pages.clientWidth),
+            Math.abs(box.height - pages.clientHeight),
+          )
+        })
+        // A reload (Vite re-optimizing on a fresh server) ends this poll's
+        // page; the next poll reads the reloaded one.
+        .catch(() => Number.POSITIVE_INFINITY),
     )
     .toBeLessThan(3)
 })
@@ -134,20 +141,24 @@ Then("the preview doesn't scroll", async ({ page }) => {
   const pages = page.locator('.preview-pages--screen')
   await expect
     .poll(() =>
-      pages.evaluate((element) => getComputedStyle(element).overflowY),
+      pages
+        .evaluate((element) => getComputedStyle(element).overflowY)
+        .catch(() => 'unknown'),
     )
     .toBe('hidden')
   // The page on show ends inside the preview, so nothing is cut off either.
   await expect
     .poll(() =>
-      pages.evaluate((element) => {
-        const svg = element.querySelector('.preview-page:not([hidden]) svg')
-        if (!svg) return Number.POSITIVE_INFINITY
-        return (
-          svg.getBoundingClientRect().bottom -
-          element.getBoundingClientRect().bottom
-        )
-      }),
+      pages
+        .evaluate((element) => {
+          const svg = element.querySelector('.preview-page:not([hidden]) svg')
+          if (!svg) return Number.POSITIVE_INFINITY
+          return (
+            svg.getBoundingClientRect().bottom -
+            element.getBoundingClientRect().bottom
+          )
+        })
+        .catch(() => Number.POSITIVE_INFINITY),
     )
     .toBeLessThanOrEqual(1)
 })
@@ -181,30 +192,6 @@ When(
   'I press {string} on the focused control',
   async ({ page }, key: string) => {
     await page.keyboard.press(key)
-  },
-)
-
-const escapeRegExp = (text: string) =>
-  text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
-
-const captionOf = (page: Page, testId: string) =>
-  page.getByTestId(`${testId}-caption`)
-
-Then(
-  "the {string} button's caption starts with {string}",
-  async ({ page }, testId: string, text: string) => {
-    await expect
-      .poll(async () => (await captionOf(page, testId).textContent()) ?? '')
-      .toMatch(new RegExp(`^${escapeRegExp(text)}`))
-  },
-)
-
-Then(
-  "the {string} button's caption ends with {string}",
-  async ({ page }, testId: string, text: string) => {
-    await expect
-      .poll(async () => (await captionOf(page, testId).textContent()) ?? '')
-      .toMatch(new RegExp(`${escapeRegExp(text)}$`))
   },
 )
 
