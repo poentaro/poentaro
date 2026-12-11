@@ -118,7 +118,8 @@
 /* Big enough to hit with a finger on a tablet or phone on a music stand. */
 .page-turn-bar {
   display: flex;
-  align-items: center;
+  /* One height for all three buttons. */
+  align-items: stretch;
   gap: clamp(0.25rem, 1vmin, 0.5rem);
   padding: clamp(0.25rem, 1vmin, 0.5rem);
   border-top: 1px solid var(--border);
@@ -333,4 +334,10 @@
 
 .preview-page--staff g:hover > .staff-measure-hit-target {
   fill: rgba(100, 160, 255, 0.2);
+}
+
+/* The page on show is in view already, so its sections get one line, which
+ * keeps the picker no taller than the turn buttons. */
+.page-turn-picker .page-turn-caption {
+  -webkit-line-clamp: 1;
 }
