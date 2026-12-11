@@ -80,3 +80,30 @@ pub(super) fn finish_page(
             .max(body_height + 2.0 * frame.margin_pt),
     }
 }
+
+/// How wide a page holding `systems` is. A screen page is as wide as the
+/// preview, or as wide as its widest system when a measure is too wide for
+/// the screen, so nothing is cut off; the preview then shrinks the page to
+/// fit, as it does a page taller than the screen. Paged and continuous pages
+/// keep their width.
+pub(super) fn page_width_pt(
+    systems: &[Vec<crate::compiler::types::MeasureBlock>],
+    page_layout: PageLayout,
+    config: &RenderConfig,
+) -> f32 {
+    let width_pt = page_layout.width_pt();
+    if !matches!(page_layout, PageLayout::Screen(_)) {
+        return width_pt;
+    }
+    let beside_music_pt = width_pt - config.page_frame().usable_music_width_pt(width_pt);
+    systems
+        .iter()
+        .map(|system| {
+            super::build_measure_column_layout(system, config)
+                .iter()
+                .map(|measure| measure.rod_pt)
+                .sum::<f32>()
+                + beside_music_pt
+        })
+        .fold(width_pt, f32::max)
+}

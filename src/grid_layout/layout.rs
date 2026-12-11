@@ -74,7 +74,7 @@ pub(crate) use decoration::{
     directive_line_rod_width, directive_line_should_emit, make_header_rows,
 };
 use decoration::{make_decoration_row, make_separator_row};
-use page_heights::{finish_page, PageUsableHeights};
+use page_heights::{finish_page, page_width_pt as page_width_for, PageUsableHeights};
 
 fn system_total_height(
     system: &[MeasureBlock],
@@ -327,6 +327,7 @@ pub fn layout(
     let mut pages: Vec<GridPage> = Vec::new();
     let mut diagnostics: Vec<Diagnostic> = Vec::new();
     for (page_idx, page_sys) in page_systems.into_iter().enumerate() {
+        let page_width_pt = page_width_for(&page_sys, page_layout, config);
         let PageRowsResult {
             mut rows,
             diagnostics: page_diagnostics,

@@ -86,6 +86,18 @@ fn a_system_taller_than_the_screen_gets_a_page_as_tall_as_itself() {
 }
 
 #[test]
+fn a_measure_wider_than_the_screen_widens_its_page_instead_of_being_cut_off() {
+    let narrow = pages(&source(3, 1), screen(120.0, 2000.0));
+    assert!(
+        narrow.iter().all(|page| page.width_pt > 120.0),
+        "{:?}",
+        narrow.iter().map(|page| page.width_pt).collect_vec()
+    );
+    let roomy = pages(&source(3, 1), screen(2000.0, 2000.0));
+    assert!(roomy.iter().all(|page| page.width_pt == 2000.0));
+}
+
+#[test]
 fn only_the_first_screen_page_shows_the_title() {
     let documents = pages(&source(120, 1), screen(400.0, 600.0));
     let svgs = serializer::serialize(&documents, None);
