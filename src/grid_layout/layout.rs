@@ -67,12 +67,11 @@ mod page_heights;
 #[path = "layout_running_title.rs"]
 mod running_title;
 pub(crate) use super::expand::expand_system_to_rows;
-use super::expand::make_footer_row;
 pub(crate) use decoration::{
     directive_line_rod_width, directive_line_should_emit, make_header_rows,
 };
 use decoration::{make_decoration_row, make_separator_row};
-use page_heights::PageUsableHeights;
+use page_heights::{finish_page, PageUsableHeights};
 
 fn system_total_height(
     system: &[MeasureBlock],
@@ -360,33 +359,6 @@ pub fn layout(
         });
     }
     LayoutOutput { pages, diagnostics }
-}
-
-/// Adds a fixed-size page's footer, the page number, to `rows`, and
-/// returns the page's height: the page size's, or a continuous page's
-/// content plus its margins.
-fn finish_page(
-    rows: &mut Vec<GridRow>,
-    page_layout: PageLayout,
-    config: &RenderConfig,
-    page_num: u32,
-    total_pages: u32,
-) -> f32 {
-    let frame = config.page_frame();
-    let body_height: f32 = rows.iter().map(|r| r.height_pt).sum();
-    match page_layout {
-        PageLayout::Paged(size) => {
-            let remaining_height = frame.usable_height_pt(size.height_pt) - body_height;
-            rows.push(make_footer_row(
-                config,
-                page_num,
-                total_pages,
-                remaining_height,
-            ));
-            size.height_pt
-        }
-        PageLayout::Continuous(_) => body_height + 2.0 * frame.margin_pt,
-    }
 }
 
 #[path = "layout_page_targets.rs"]

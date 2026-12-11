@@ -21,7 +21,7 @@ interface UsePoentaroWorkerRenderRequestsParams {
   visibility: ResolvedPartVisibility
   /** The preview's notation; the ABC view renders letter names. */
   notation: Notation
-  /** A4 pages, or max view's continuous page (`usePreviewLayout`). */
+  /** A4 pages, or Screen view's pages (`usePreviewLayout`). */
   pageLayout: PageLayout
   scoreOrder: ScoreOrder
   setDocuments: (value: SvgDocument[]) => void

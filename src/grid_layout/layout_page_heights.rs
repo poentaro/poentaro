@@ -1,11 +1,14 @@
 use super::make_header_rows;
+use crate::grid_layout::expand::make_footer_row;
 use crate::grid_layout::page_layout::PageLayout;
+use crate::grid_layout::types::GridRow;
 use crate::grid_layout::types::Header;
 use crate::render_config::RenderConfig;
 
 /// Height (points) available to systems on the first page versus every later
 /// page, which differ because later pages carry only the small running title.
-/// A continuous page has no height limit, so every system lands on it.
+/// A continuous page has no height limit, so every system lands on it. A
+/// screen page is as tall as the preview, minus its thin margins.
 #[derive(Clone, Copy)]
 pub(super) struct PageUsableHeights {
     first_page: f32,
@@ -17,14 +20,20 @@ impl PageUsableHeights {
         let page_height_pt = match page_layout {
             PageLayout::Paged(size) => size.height_pt,
             PageLayout::Continuous(_) => f32::INFINITY,
+            PageLayout::Screen(page) => page.page_height_pt(),
         };
         let base = config.row_height as f32;
+        // Only a fixed-size page has a footer, the page number.
+        let footer_h = match page_layout {
+            PageLayout::Paged(_) => base * 0.40,
+            PageLayout::Continuous(_) | PageLayout::Screen(_) => 0.0,
+        };
         let below_header = |is_first_page: bool| {
             let header_h: f32 = make_header_rows(header, base, is_first_page)
                 .iter()
                 .map(|r| r.height_pt)
                 .sum();
-            config.page_frame().usable_height_pt(page_height_pt) - header_h - base * 0.40
+            config.page_frame().usable_height_pt(page_height_pt) - header_h - footer_h
         };
         Self {
             first_page: below_header(true),
@@ -38,5 +47,36 @@ impl PageUsableHeights {
         } else {
             self.later_pages
         }
+    }
+}
+
+/// Adds a fixed-size page's footer, the page number, to `rows`, and
+/// returns the page's height: the page size's, a continuous page's content
+/// plus its margins, or a screen page's own height, unless one system is
+/// taller.
+pub(super) fn finish_page(
+    rows: &mut Vec<GridRow>,
+    page_layout: PageLayout,
+    config: &RenderConfig,
+    page_num: u32,
+    total_pages: u32,
+) -> f32 {
+    let frame = config.page_frame();
+    let body_height: f32 = rows.iter().map(|r| r.height_pt).sum();
+    match page_layout {
+        PageLayout::Paged(size) => {
+            let remaining_height = frame.usable_height_pt(size.height_pt) - body_height;
+            rows.push(make_footer_row(
+                config,
+                page_num,
+                total_pages,
+                remaining_height,
+            ));
+            size.height_pt
+        }
+        PageLayout::Continuous(_) => body_height + 2.0 * frame.margin_pt,
+        PageLayout::Screen(page) => page
+            .page_height_pt()
+            .max(body_height + 2.0 * frame.margin_pt),
     }
 }

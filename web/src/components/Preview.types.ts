@@ -2,6 +2,7 @@ import type { NoteTiming, ScoreOrder, SvgDocument } from '../poentaroWasm'
 import type { LyricSpan, MeasureSelection, NoteSpan } from '../types'
 import type { StaffScore } from '../worker/messages'
 import type { LyricCell, NoteCell } from './previewSelection'
+import type { ElementSize } from './useElementSize'
 
 export interface PreviewProps {
   scoreOrder?: ScoreOrder
@@ -9,10 +10,11 @@ export interface PreviewProps {
   /** Verovio's staff notation (`useStaffNotation`); replaces `documents`. */
   staffScore?: StaffScore | null
   /** Playback and view controls above the scrollable pages. */
-  /** Max view: one edge-to-edge page instead of A4 pages on a backdrop. */
-  maxView?: boolean
-  /** Hears the pages area's content width, which max view lays out to. */
-  onPagesWidthChange?: (widthPx: number) => void
+  /** Screen view: edge-to-edge pages the size of the preview, turned one at
+   * a time, instead of A4 pages on a scrolling backdrop. */
+  screenView?: boolean
+  /** Hears the pages area's content size, which Screen view lays out to. */
+  onPagesSizeChange?: (size: ElementSize) => void
   highlightedDocuments?: SvgDocument[]
   rendering: boolean
   audioGenerating?: boolean

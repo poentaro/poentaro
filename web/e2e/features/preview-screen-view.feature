@@ -1,0 +1,69 @@
+Feature: Preview Screen view
+
+  Background:
+    Given a score several A4 pages long is loaded for the Screen view
+
+  Scenario: Screen view shows one page the size of the preview at a time
+    Then the preview shows more than 1 page
+    When I switch the preview to "screen" view
+    Then the preview shows page 1 of more than 1
+    And the shown page fills the preview
+
+  Scenario: The page-turn buttons turn the pages
+    When I switch the preview to "screen" view
+    And I press the "page-turn-next" button
+    Then the preview shows page 2
+    When I press the "page-turn-previous" button
+    Then the preview shows page 1
+    And the "page-turn-previous" button is disabled
+
+  Scenario: Arrow and Page keys turn the pages, as page-turn pedals send them
+    When I switch the preview to "screen" view
+    And I press "PageDown" outside the editor
+    Then the preview shows page 2
+    When I press "ArrowRight" outside the editor
+    Then the preview shows page 3
+    When I press "ArrowLeft" outside the editor
+    Then the preview shows page 2
+
+  Scenario: Arrow keys in the editor move the caret, not the page
+    When I switch the preview to "screen" view
+    And I put the editor's caret in the first measure
+    And I press "ArrowRight" in the editor
+    Then the preview shows page 1
+
+  Scenario: The page follows the editor's caret
+    When I switch the preview to "screen" view
+    And I put the editor's caret in the last measure
+    Then the preview shows the last page
+
+  Scenario: Screen view re-wraps the score when the preview narrows
+    Given the window is 1600 pixels wide
+    When I switch the preview to "screen" view
+    And I count the preview's systems
+    And the window narrows to 900 pixels
+    Then the preview shows more systems than it counted
+
+  Scenario: A shorter preview splits the score into more pages
+    Given the window is 1000 pixels tall
+    When I switch the preview to "screen" view
+    And I count the preview's pages
+    And the window shortens to 600 pixels
+    Then the preview shows more pages than it counted
+
+  Scenario: Screen view is remembered after a reload
+    When I switch the preview to "screen" view
+    And I reload the page
+    Then the page view toggle reads "Screen"
+    When I switch the preview to "pages" view
+    Then the preview shows more than 1 page
+    And every page shows
+
+  Scenario: A preview last left in max view opens in Screen view
+    Given the preview was last left in max view
+    When I reload the page
+    Then the page view toggle reads "Screen"
+
+  Scenario: Screen view keeps the toolbar in place when a reveal scrolls
+    When I switch the preview to "screen" view
+    Then the preview pane itself can't scroll

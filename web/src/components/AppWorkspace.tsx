@@ -317,8 +317,8 @@ export function AppWorkspace(props: AppWorkspaceProps) {
             <Preview
               documents={documents}
               scoreOrder={previewLayout.scoreOrder}
-              maxView={previewLayout.view === 'max'}
-              onPagesWidthChange={previewLayout.setContainerWidth}
+              screenView={previewLayout.view === 'screen'}
+              onPagesSizeChange={previewLayout.setContainerSize}
               staffScore={staffView ? staffNotation.score : null}
               highlightedDocuments={highlightedDocuments}
               rendering={

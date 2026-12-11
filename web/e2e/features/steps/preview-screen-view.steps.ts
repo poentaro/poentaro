@@ -1,0 +1,217 @@
+import { expect, type Page } from '@playwright/test'
+import { previewTarget } from '../../previewTargets'
+import { Given, Then, When } from './fixtures'
+
+const MEASURE_COUNT = 80
+const MEASURE = "    [S] 1_ 2_ 3_ 4_ 5_ 6_ 7_ 1'_"
+
+const SOURCE = [
+  'metadata { title "Screen View Test" },',
+  '',
+  'parts ["Soprano" [S]: notes],',
+  '',
+  'score """',
+  '    (bpm=120 key=C4 time=4/4)',
+  ...Array.from({ length: MEASURE_COUNT }, () => [MEASURE, '']).flat(),
+  '    """,',
+].join('\n')
+
+/** `SOURCE`'s line holding measure `n` (1-based): six header lines, then
+ * each measure followed by a blank line. */
+const measureLine = (n: number) => 7 + 2 * (n - 1)
+
+/** One part, so one part label per system. */
+const systemLabels = (page: Page) =>
+  previewTarget(page, 'part-label-click-target')
+
+Given(
+  'a score several A4 pages long is loaded for the Screen view',
+  async ({ page }) => {
+    await page.addInitScript((src) => {
+      localStorage.setItem(
+        'poentaro:files:v1',
+        JSON.stringify({
+          active: 'screen-view.poentaro',
+          userFiles: { 'screen-view.poentaro': src },
+          bin: {},
+          fileIds: { 'screen-view.poentaro': crypto.randomUUID() },
+        }),
+      )
+    }, SOURCE)
+    await page.goto('/')
+    await page.waitForSelector('.preview-page', { timeout: 15_000 })
+  },
+)
+
+Given('the window is {int} pixels wide', async ({ page }, width: number) => {
+  await page.setViewportSize({ width, height: 900 })
+})
+
+Given('the window is {int} pixels tall', async ({ page }, height: number) => {
+  await page.setViewportSize({ width: 1280, height })
+})
+
+Given('the preview was last left in max view', async ({ page }) => {
+  await page.evaluate(() =>
+    localStorage.setItem('poentaro:preview-view', 'max'),
+  )
+})
+
+When(
+  'I switch the preview to {string} view',
+  async ({ page }, view: string) => {
+    // A click that lands while the app is still settling can miss the
+    // menu, so open it again until the option shows.
+    await expect(async () => {
+      await page.getByTestId('page-view-toggle').click()
+      await page
+        .getByTestId(`page-view-toggle-${view}`)
+        .click({ timeout: 2_000 })
+    }).toPass({ timeout: 15_000 })
+  },
+)
+
+Then(
+  'the preview shows more than {int} page(s)',
+  async ({ page }, count: number) => {
+    await expect
+      .poll(() => page.locator('.preview-page').count())
+      .toBeGreaterThan(count)
+  },
+)
+
+const pagePosition = (page: Page) => page.getByTestId('page-turn-position')
+
+Then('the preview shows page 1 of more than 1', async ({ page }) => {
+  await expect(pagePosition(page)).toHaveText(/^1 \/ ([2-9]|\d\d+)$/)
+  await expect(page.locator('.preview-page:not([hidden])')).toHaveCount(1)
+})
+
+Then('the preview shows page {int}', async ({ page }, n: number) => {
+  await expect(pagePosition(page)).toHaveText(new RegExp(`^${n} / \\d+$`))
+  await expect(page.locator('.preview-page:not([hidden])')).toHaveCount(1)
+  await expect(page.locator('.preview-page').nth(n - 1)).toBeVisible()
+})
+
+// The page count can change as the caret's selection controls take room
+// from the preview, so the last page is read afresh on every poll.
+Then('the preview shows the last page', async ({ page }) => {
+  await expect
+    .poll(async () => {
+      const count = await page.locator('.preview-page').count()
+      return (await pagePosition(page).textContent()) === `${count} / ${count}`
+    })
+    .toBe(true)
+  await expect(page.locator('.preview-page').last()).toBeVisible()
+})
+
+Then('the shown page fills the preview', async ({ page }) => {
+  await expect
+    .poll(() =>
+      page.evaluate(() => {
+        const pages = document.querySelector('.preview-pages--screen')
+        const svg = document.querySelector('.preview-page:not([hidden]) svg')
+        if (!pages || !svg) return Number.POSITIVE_INFINITY
+        const box = svg.getBoundingClientRect()
+        return Math.max(
+          Math.abs(box.width - pages.clientWidth),
+          Math.abs(box.height - pages.clientHeight),
+        )
+      }),
+    )
+    .toBeLessThan(3)
+})
+
+Then('every page shows', async ({ page }) => {
+  await expect(page.locator('.preview-page[hidden]')).toHaveCount(0)
+  await expect(page.getByTestId('page-turn-position')).toHaveCount(0)
+})
+
+When('I press the {string} button', async ({ page }, testId: string) => {
+  await page.getByTestId(testId).click()
+})
+
+Then('the {string} button is disabled', async ({ page }, testId: string) => {
+  await expect(page.getByTestId(testId)).toBeDisabled()
+})
+
+When('I press {string} outside the editor', async ({ page }, key: string) => {
+  await page.getByTestId('page-turn-position').click()
+  await page.keyboard.press(key)
+})
+
+const putCaretOnMeasure = (page: Page, n: number) =>
+  page.evaluate((lineNumber) => {
+    const editor = window.monaco?.editor.getEditors()[0]
+    editor?.focus()
+    editor?.setPosition({ lineNumber, column: 9 })
+  }, measureLine(n))
+
+When("I put the editor's caret in the first measure", async ({ page }) => {
+  await putCaretOnMeasure(page, 1)
+})
+
+When("I put the editor's caret in the last measure", async ({ page }) => {
+  await putCaretOnMeasure(page, MEASURE_COUNT)
+})
+
+When('I press {string} in the editor', async ({ page }, key: string) => {
+  await page.keyboard.press(key)
+})
+
+let countedSystems = 0
+
+When("I count the preview's systems", async ({ page }) => {
+  await expect(pagePosition(page)).toBeVisible()
+  await expect.poll(() => systemLabels(page).count()).toBeGreaterThan(0)
+  countedSystems = await systemLabels(page).count()
+})
+
+When('the window narrows to {int} pixels', async ({ page }, width: number) => {
+  await page.setViewportSize({ width, height: 900 })
+})
+
+Then('the preview shows more systems than it counted', async ({ page }) => {
+  await expect
+    .poll(() => systemLabels(page).count())
+    .toBeGreaterThan(countedSystems)
+})
+
+let countedPages = 0
+
+When("I count the preview's pages", async ({ page }) => {
+  await expect(pagePosition(page)).toBeVisible()
+  countedPages = await page.locator('.preview-page').count()
+})
+
+When(
+  'the window shortens to {int} pixels',
+  async ({ page }, height: number) => {
+    await page.setViewportSize({ width: 1280, height })
+  },
+)
+
+Then('the preview shows more pages than it counted', async ({ page }) => {
+  await expect
+    .poll(() => page.locator('.preview-page').count())
+    .toBeGreaterThan(countedPages)
+})
+
+Then('the page view toggle reads {string}', async ({ page }, label: string) => {
+  await expect(page.getByTestId('page-view-toggle')).toHaveText(label)
+})
+
+Then("the preview pane itself can't scroll", async ({ page }) => {
+  await expect(pagePosition(page)).toBeVisible()
+  // Browser-driven reveals can scroll overflow:hidden ancestors. Try that
+  // same programmatic scroll on the pane containing the floating controls.
+  const paneOffset = await page
+    .locator('.preview-pages--screen')
+    .evaluate((pages) => {
+      const pane = pages.closest<HTMLElement>('.pane--preview')
+      if (!pane) throw new Error('Preview pane is missing')
+      pane.scrollTop = pane.scrollHeight
+      return pane.scrollTop
+    })
+  expect(paneOffset).toBe(0)
+})

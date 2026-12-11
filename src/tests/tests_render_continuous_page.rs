@@ -1,4 +1,4 @@
-// ── `PageLayout::Continuous`: the preview's max view ────────────────────────
+// ── `PageLayout::Continuous`: one page as tall as the score ──────────────────
 
 use super::*;
 use grid_layout::{ContinuousPage, PageLayout};

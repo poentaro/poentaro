@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { tagFromElement, tagSelector } from '../dataAttributes'
+import { PageTurnBar } from './PageTurnBar'
 import type { PreviewProps } from './Preview.types'
 import { PreviewPages } from './PreviewPages'
 import { handlePreviewClick } from './previewClickHandler'
@@ -12,9 +13,10 @@ import {
   applyPersistedNoteHighlights,
 } from './previewRangeHighlights'
 import { findRevealTarget } from './previewRevealTarget'
-import { useElementWidth } from './useElementWidth'
+import { useElementSize } from './useElementSize'
 import { usePlaybackCursor } from './usePlaybackCursor'
 import { usePreviewClickSelection } from './usePreviewClickSelection'
+import { useScreenPages } from './useScreenPages'
 import { useStaffPlaybackCursor } from './useStaffPlaybackCursor'
 
 export type { LyricCell, NoteCell } from './previewSelection'
@@ -23,8 +25,8 @@ export function Preview({
   documents,
   scoreOrder = 'written',
   staffScore = null,
-  maxView = false,
-  onPagesWidthChange,
+  screenView = false,
+  onPagesSizeChange,
   highlightedDocuments = [],
   rendering,
   audioGenerating = false,
@@ -51,7 +53,15 @@ export function Preview({
   onPendingSecondClickChange,
 }: PreviewProps) {
   const previewPagesRef = useRef<HTMLDivElement>(null)
-  useElementWidth(previewPagesRef, onPagesWidthChange)
+  useElementSize(previewPagesRef, onPagesSizeChange)
+  const activeDocs =
+    highlightedDocuments.length > 0 ? highlightedDocuments : documents
+  const screenPages = useScreenPages(
+    previewPagesRef,
+    (staffScore?.pages ?? activeDocs).length,
+    screenView,
+  )
+  const { showPageOf } = screenPages
   const [audioElement, setAudioElement] = useState<HTMLAudioElement | null>(
     null,
   )
@@ -79,12 +89,16 @@ export function Preview({
     audioElement,
     audioNoteTimings,
     scoreOrder === 'expanded',
+    undefined,
+    showPageOf,
   )
   usePlaybackCursor(
     previewPagesRef,
     measureAudioElement,
     measureAudioNoteTimings,
     scoreOrder === 'expanded',
+    undefined,
+    showPageOf,
   )
   useStaffPlaybackCursor(
     previewPagesRef,
@@ -92,6 +106,7 @@ export function Preview({
     audioNoteTimings,
     staffScore?.measures,
     scoreOrder === 'expanded',
+    showPageOf,
   )
   useStaffPlaybackCursor(
     previewPagesRef,
@@ -99,6 +114,7 @@ export function Preview({
     measureAudioNoteTimings,
     staffScore?.measures,
     scoreOrder === 'expanded',
+    showPageOf,
   )
   const {
     anchorStateRef,
@@ -192,7 +208,9 @@ export function Preview({
         staffScore,
         scoreOrder,
       )
-      target?.scrollIntoView({
+      if (!target) return
+      showPageOf(target)
+      target.scrollIntoView({
         block: 'center',
         inline: 'nearest',
       })
@@ -205,6 +223,7 @@ export function Preview({
     highlightedDocuments,
     staffScore,
     scoreOrder,
+    showPageOf,
   ])
 
   // A sequence selection is painted by occurrence. The editor's note and
@@ -267,9 +286,6 @@ export function Preview({
     }
   }, [selectedSectionLabels, documents, highlightedDocuments])
 
-  const activeDocs =
-    highlightedDocuments.length > 0 ? highlightedDocuments : documents
-
   return (
     <div className="preview">
       {audioUrl ? (
@@ -312,7 +328,7 @@ export function Preview({
         {/* biome-ignore lint/a11y/noStaticElementInteractions: click-and-click select notes uses mousedown (not the browser's synthesized `click` — see `handlePreviewClick`'s doc comment for why) plus a document-level mousemove for the hover preview — not a standard interactive role */}
         <div
           className={
-            maxView ? 'preview-pages preview-pages--max' : 'preview-pages'
+            screenView ? 'preview-pages preview-pages--screen' : 'preview-pages'
           }
           ref={previewPagesRef}
           onMouseDown={(e) =>
@@ -334,8 +350,13 @@ export function Preview({
           {(staffScore?.pages ?? activeDocs).length === 0 && !rendering ? (
             <p className="preview-empty">{emptyMessage}</p>
           ) : null}
-          <PreviewPages documents={activeDocs} staffScore={staffScore} />
+          <PreviewPages
+            documents={activeDocs}
+            staffScore={staffScore}
+            visiblePage={screenPages.visiblePage}
+          />
         </div>
+        <PageTurnBar {...screenPages} />
         {rendering ? (
           <div
             className="preview-render-spinner"

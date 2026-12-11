@@ -11,7 +11,7 @@ pub(crate) mod tuplet_placement;
 pub mod types;
 
 pub use layout::{layout, LayoutOutput};
-pub use page_layout::{ContinuousPage, PageLayout, PageSize};
+pub use page_layout::{ContinuousPage, PageLayout, PageSize, ScreenPage};
 pub use types::{
     GridContent, GridElement, GridPage, GridRow, HAlign, Header, MeasureRange, PostArcGridContent,
     VAlign,

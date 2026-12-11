@@ -12,10 +12,12 @@
   flex: 1;
   min-height: 0;
   display: flex;
+  flex-direction: column;
 }
 
 .preview-pages {
   flex: 1;
+  min-height: 0;
   overflow: auto;
   padding: 1rem;
   display: flex;
@@ -76,21 +78,64 @@
   height: auto;
 }
 
-/* Max view: one page laid out to this area's width, flush to its edges.
-   The stable gutter keeps a scrollbar appearing from narrowing the page
-   and triggering another layout. */
-.preview-pages--max {
+/* Screen view: pages the size of this area, flush to its edges, one shown
+   at a time. The stable gutter keeps a scrollbar, for a system taller than
+   the screen, from narrowing the page and triggering another layout. */
+.preview-pages--screen {
   padding: 0;
+  gap: 0;
   align-items: stretch;
   scrollbar-gutter: stable;
 }
 
-.preview-pages--max .preview-page {
+.preview-pages--screen .preview-page {
   box-shadow: none;
 }
 
-.preview-pages--max .preview-page--staff > svg {
+.preview-pages--screen .preview-page--staff > svg {
   width: 100%;
+}
+
+/* Big enough to hit with a finger on a tablet or phone on a music stand. */
+.page-turn-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem;
+  border-top: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.page-turn-button {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 3.5rem;
+  border: 1px solid var(--border);
+  border-radius: 0.75rem;
+  background: white;
+  color: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.page-turn-button svg {
+  width: 2rem;
+  height: 2rem;
+}
+
+.page-turn-button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.page-turn-position {
+  min-width: 4.5rem;
+  text-align: center;
+  font-size: 1rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
 }
 
 /* The floating trigger keeps a shadow so it reads above the page. */
