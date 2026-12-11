@@ -218,23 +218,28 @@
   font-size: 1.25rem;
 }
 
+/* A section that only carries on from or to another page is small, so the
+ * ones that begin on the page stand out. */
+.page-section {
+  font-size: 0.75em;
+}
+
 .page-section + .page-section::before {
   content: " · ";
   color: var(--muted);
   font-weight: normal;
 }
 
-/* Where a section begins: the page to turn to for it. Sized against the
- * caption it sits in. */
+/* Where a section begins: the page to turn to for it. */
 .page-section--start {
   color: var(--text);
-  font-size: 1.35em;
+  font-size: 1em;
   font-weight: 700;
 }
 
-/* Keep the separator before a larger section at the caption's size. */
+/* Its separator stays the size of its small neighbours'. */
 .page-section--start::before {
-  font-size: calc(1em / 1.35);
+  font-size: 0.75em;
 }
 
 /* The floating trigger keeps a shadow so it reads above the page. */
