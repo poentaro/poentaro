@@ -105,3 +105,15 @@ Then(
     expect(importBox.x + importBox.width).toBeLessThan(exportBox.x)
   },
 )
+
+Then('the viewer has a compact GitHub commit link', async () => {
+  const link = viewer().getByRole('link', { name: /^View deployed commit/ })
+  await expectFullyInsideScreen(link)
+  await expect(link).toHaveAttribute(
+    'href',
+    /^https:\/\/github\.com\/poentaro\/poentaro\/commit\//,
+  )
+  const box = await link.boundingBox()
+  if (!box) throw new Error('Commit link did not render')
+  expect(box.width).toBeCloseTo(box.height, 0)
+})

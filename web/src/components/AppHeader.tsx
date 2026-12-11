@@ -1,4 +1,4 @@
-import { Link2Icon } from '@radix-ui/react-icons'
+import { CommitIcon, Link2Icon } from '@radix-ui/react-icons'
 import { useLayoutEffect, useRef, useState } from 'react'
 import type { FileStoreState } from '../fileStore'
 import { sortedBinNames } from '../fileStore'
@@ -335,14 +335,18 @@ export function AppHeader({
       </div>
       <div className="app-header-profile">
         <a
-          className="app-header-commit"
+          className={mobile ? 'preview-export-btn' : 'app-header-commit'}
           href={`https://github.com/poentaro/poentaro/commit/${__BUILD_COMMIT__}`}
           aria-label={`View deployed commit ${__BUILD_COMMIT__.slice(0, 7)} on GitHub`}
           title={__BUILD_COMMIT__}
           target="_blank"
           rel="noopener noreferrer"
         >
-          {__BUILD_COMMIT__.slice(0, 7)}
+          {mobile ? (
+            <CommitIcon aria-hidden="true" />
+          ) : (
+            __BUILD_COMMIT__.slice(0, 7)
+          )}
         </a>
         <ProfileControl
           isSignedIn={syncedShare.isSignedIn}

@@ -191,6 +191,7 @@ Feature: Viewing and importing a shared folder
     And the viewer banner does not say "ViewEight"
     And the viewer's export button is fully inside the screen
     And the viewer's import button is fully inside the screen before Export
+    And the viewer has a compact GitHub commit link
     And the folder picker shows the full path "Advent music / song"
     When the viewer resizes to a 320-pixel-wide screen
     Then the viewer's folder picker is first in the top toolbar
