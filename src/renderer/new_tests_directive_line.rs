@@ -24,6 +24,7 @@ fn labelless_directive_line_shifts_by_directive_row_offset() {
         spans_x_offset: 0.0,
         label_x_offset: 0.0,
         apply_row_offset: true,
+        directive_measure_index: None,
     });
     let docs = render_new(&[page], &cfg_with_directive_row_offset(offset));
     let text_element = docs[0]
@@ -54,6 +55,7 @@ fn sequence_header_ignores_directive_row_offset() {
         spans_x_offset: 0.0,
         label_x_offset: 0.0,
         apply_row_offset: false,
+        directive_measure_index: None,
     });
     let docs = render_new(&[page], &cfg_with_directive_row_offset(offset));
     let text_element = docs[0]
@@ -84,6 +86,7 @@ fn labeled_directive_line_moves_label_background_and_text_together() {
         spans_x_offset: 0.0,
         label_x_offset: 0.0,
         apply_row_offset: true,
+        directive_measure_index: None,
     });
     let docs = render_new(&[page], &cfg_with_directive_row_offset(offset));
     let group = docs[0]
@@ -134,6 +137,7 @@ fn label_background_starts_past_a_preceding_bar_number() {
         spans_x_offset: 0.0,
         label_x_offset: 30.0,
         apply_row_offset: false,
+        directive_measure_index: None,
     });
     let docs = render_new(&[page], &cfg());
     let group = docs[0]
@@ -190,6 +194,7 @@ fn cjk_label_gets_a_wider_background_than_an_equal_length_ascii_label() {
         spans_x_offset: 0.0,
         label_x_offset: 0.0,
         apply_row_offset: false,
+        directive_measure_index: None,
     });
     let page_cjk = make_page(AbsoluteContent::DirectiveLine {
         annotation: None,
@@ -207,6 +212,7 @@ fn cjk_label_gets_a_wider_background_than_an_equal_length_ascii_label() {
         spans_x_offset: 0.0,
         label_x_offset: 0.0,
         apply_row_offset: false,
+        directive_measure_index: None,
     });
 
     let background_width = |page: AbsolutePage| -> f32 {
@@ -281,6 +287,7 @@ fn label_background_width_matches_real_font_metrics() {
         spans_x_offset: 0.0,
         label_x_offset: 0.0,
         apply_row_offset: false,
+        directive_measure_index: None,
     });
     let docs = render_new(&[page], &cfg());
     let group = docs[0]

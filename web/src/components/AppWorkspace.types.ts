@@ -7,6 +7,7 @@ import type {
   MetadataFields,
   NoteTiming,
   PartToggleState,
+  SectionLabelTag,
   SvgDocument,
 } from '../poentaroWasm'
 import type {
@@ -121,7 +122,7 @@ export interface AppWorkspaceProps {
   documents: SvgDocument[]
   highlightedDocuments: SvgDocument[]
   rendering: boolean
-  handleSectionJump: (label: string) => void
+  handleSectionJump: (label: SectionLabelTag) => void
   handleNoteRangeSelect: (selectedCells: NoteCell[]) => void
   /** Keeps the preview's note highlight in sync with the editor's own
    * current selection (see `useNoteSelection`'s

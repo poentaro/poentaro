@@ -266,6 +266,7 @@ pub enum AbsoluteContent {
         /// `true` for ordinary directive lines; `false` for the `sequence`
         /// summary header, which must not move.
         apply_row_offset: bool,
+        directive_measure_index: Option<usize>,
     },
 }
 

@@ -1,5 +1,9 @@
 import { expect } from '@playwright/test'
-import { rectVariantSelector, tagSelector } from '../../../src/dataAttributes'
+import {
+  rectVariantSelector,
+  SECTION_SELECTED_ATTRIBUTE,
+  tagSelector,
+} from '../../../src/dataAttributes'
 import { waitForAssetLoadingBannerGone } from '../../assetLoadingHelpers'
 import { previewTarget } from '../../previewTargets'
 import {
@@ -168,12 +172,12 @@ Then(
     const selected = page
       .locator(`.preview-pages g${tagSelector('section-label', { label })}`)
       .first()
-    await expect(selected).toHaveAttribute('data-section-selected', '')
+    await expect(selected).toHaveAttribute(SECTION_SELECTED_ATTRIBUTE, '')
     const other = page
       .locator(
         `.preview-pages g${tagSelector('section-label', { label: 'A' })}`,
       )
       .first()
-    await expect(other).not.toHaveAttribute('data-section-selected')
+    await expect(other).not.toHaveAttribute(SECTION_SELECTED_ATTRIBUTE)
   },
 )

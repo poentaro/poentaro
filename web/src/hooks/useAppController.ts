@@ -277,6 +277,10 @@ export function useAppController() {
     measureRangeSelectedPartNamesRef,
   )
 
+  const notePlaybackSelectionActive =
+    selectedMeasureRange?.sequenceSelection === undefined &&
+    selectedNoteRangePlaybackInfo !== null
+
   useKeyboardShortcuts({
     measureAudioPlaying: measurePlaybackMode !== null,
     measureAudioGenerating,
@@ -285,7 +289,7 @@ export function useAppController() {
     selectedSequenceRange,
     playSelectedMeasures,
     playFromCurrentMeasure,
-    notePlaybackSelectionActive: selectedNoteRangePlaybackInfo !== null,
+    notePlaybackSelectionActive,
     playNoteSelection: handlePlayNoteSelection,
     stopMeasurePlayback,
     forceSave,
@@ -380,7 +384,7 @@ export function useAppController() {
     sectionJumpToolbarProps,
     handleNoteRangeSelect,
     handleEditorSelectionChange,
-    selectedNoteRangePlaybackInfo,
+    notePlaybackSelectionActive,
     selectedNoteCells,
     selectedNoteByteRanges,
     handleLyricRangeSelect,

@@ -121,8 +121,13 @@ fn tag_to_out(tag: &Tag) -> TagOut {
             index: *index,
             end: *end,
         },
-        Tag::SectionLabel { label } => TagOut::SectionLabel {
+        Tag::SectionLabel {
+            label,
+            sequence_entry_index,
+            ..
+        } => TagOut::SectionLabel {
             label: label.clone(),
+            sequence_entry_index: *sequence_entry_index,
         },
         Tag::Note {
             source_part_index,

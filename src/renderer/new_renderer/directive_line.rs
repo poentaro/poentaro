@@ -40,6 +40,7 @@ pub(super) struct DirectiveLineArgs<'a> {
     pub spans_x_offset: f32,
     pub label_x_offset: f32,
     pub apply_row_offset: bool,
+    pub directive_measure_index: Option<usize>,
     pub directive_row_offset: Offset,
 }
 
@@ -95,6 +96,7 @@ pub(super) fn render_directive_line(
                 elem,
                 &SectionLabelGroupArgs {
                     label_str,
+                    measure_index: args.directive_measure_index,
                     row_x,
                     row_y,
                     label_x: row_x + args.label_x_offset,
@@ -177,6 +179,7 @@ struct SectionLabelSiblingElements {
 /// relative to the row.
 struct SectionLabelGroupArgs<'a> {
     label_str: &'a str,
+    measure_index: Option<usize>,
     row_x: f32,
     row_y: f32,
     label_x: f32,
@@ -256,6 +259,8 @@ fn render_section_label_group(
         kind: SvgKind::Group {
             tag: Some(Tag::SectionLabel {
                 label: args.label_str.to_string(),
+                measure_index: args.measure_index,
+                sequence_entry_index: None,
             }),
             children,
         },

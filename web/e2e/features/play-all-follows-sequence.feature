@@ -11,3 +11,16 @@ Feature: Play All follows the sequence order
     And the Play All button becomes enabled once the soundfont loads
     When I click the Play All button
     Then the playback cursor highlights only the first A, then only the repeated A
+
+  Scenario Outline: Clicking a repeated section label selects and plays only that occurrence
+    Given an "A, B, A" score is open in Expanded View
+    And the Play All button becomes enabled once the soundfont loads
+    When I click occurrence <occurrence> of the A section label
+    Then only occurrence <occurrence> of section A is selected
+    When I click Play Selection
+    Then only occurrence <occurrence> of section A has the playback cursor
+
+    Examples:
+      | occurrence |
+      | 1          |
+      | 2          |

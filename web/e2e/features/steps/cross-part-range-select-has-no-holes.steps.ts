@@ -1,4 +1,5 @@
 import type { Page } from '@playwright/test'
+import { waitForAssetLoadingBannerGone } from '../../assetLoadingHelpers'
 import { previewTarget } from '../../previewTargets'
 import { stableBoundingBox } from '../../rangeSelectHelpers'
 import { Given, Then, When } from './fixtures'
@@ -82,6 +83,9 @@ Given('the score:', async ({ page }, body: string) => {
   await previewTarget(page, 'note-click-target')
     .first()
     .waitFor({ timeout: 10_000 })
+  // The loading banner sits above the score and can move both endpoints
+  // while the coordinate-based gesture is in progress.
+  await waitForAssetLoadingBannerGone(page)
   await page.evaluate(() => document.fonts.ready)
 })
 

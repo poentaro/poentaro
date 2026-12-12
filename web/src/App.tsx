@@ -139,7 +139,7 @@ export default function App() {
     sectionJumpToolbarProps,
     handleNoteRangeSelect,
     handleEditorSelectionChange,
-    selectedNoteRangePlaybackInfo,
+    notePlaybackSelectionActive,
     selectedNoteCells,
     selectedNoteByteRanges,
     handleLyricRangeSelect,
@@ -335,7 +335,7 @@ export default function App() {
           measureAudioGenerating={measureAudioGenerating}
           soundfontReady={soundfontReady}
           playSelectedMeasures={playSelectedMeasures}
-          notePlaybackSelectionActive={selectedNoteRangePlaybackInfo !== null}
+          notePlaybackSelectionActive={notePlaybackSelectionActive}
           playNoteSelection={handlePlayNoteSelection}
           editPartsOpen={panels.editPartsOpen}
           partDeclarations={partDeclarations}
@@ -356,7 +356,10 @@ export default function App() {
           documents={previewInteractive ? documents : []}
           highlightedDocuments={previewInteractive ? highlightedDocuments : []}
           rendering={rendering || !previewInteractive}
-          handleSectionJump={handleSectionJump}
+          handleSectionJump={({ label, sequenceEntryIndex }) => {
+            if (sequenceEntryIndex === undefined) handleSectionJump(label)
+            else sequenceJumpToolbarProps.onJump(sequenceEntryIndex)
+          }}
           handleNoteRangeSelect={handleNoteRangeSelect}
           handleEditorSelectionChange={handleEditorSelectionChange}
           selectedNoteCells={selectedNoteCells}

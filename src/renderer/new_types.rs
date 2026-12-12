@@ -156,12 +156,11 @@ pub enum Tag {
     /// one-element-per-measure DOM shape (several e2e tests key off it via
     /// index) stays unaffected. `index`/`end` mean the same thing as
     /// `Tag::Measure`'s.
-    BarNumber {
-        index: usize,
-        end: usize,
-    },
+    BarNumber { index: usize, end: usize },
     SectionLabel {
         label: String,
+        measure_index: Option<usize>,
+        sequence_entry_index: Option<usize>,
     },
     /// A syllable and its pinyin, keyed by the note played with them.
     PlaybackLyric {
@@ -216,10 +215,7 @@ pub enum Tag {
     /// One guitar chord diagram (the guitar chord view). `frets` is its
     /// absolute frets low E to high E (`"x 3 2 0 1 0"`), for tests to read
     /// without parsing geometry.
-    GuitarDiagram {
-        frets: String,
-        base_fret: u8,
-    },
+    GuitarDiagram { frets: String, base_fret: u8 },
 }
 
 #[derive(Debug, PartialEq)]
