@@ -42,6 +42,10 @@
   cursor: pointer;
 }
 
+:where(.app-header, .preview-toolbar) .preview-export-btn {
+  background: var(--toolbar-button-bg);
+}
+
 .preview-export-btn:disabled {
   opacity: 0.5;
   cursor: not-allowed;
