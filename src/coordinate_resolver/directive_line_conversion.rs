@@ -227,8 +227,21 @@ pub(super) fn directive_line_absolute(
         ),
         _ => (None, None),
     };
+    let key_text_width = match content {
+        PostArcGridContent::DirectiveLine { key: Some(_), .. } => {
+            directive_line.spans.first().map(|span| {
+                span.content
+                    .trim_start()
+                    .chars()
+                    .map(|c| crate::font_metrics::char_advance_width(c, span.font_size, span.bold))
+                    .sum()
+            })
+        }
+        _ => None,
+    };
     AbsoluteContent::DirectiveLine {
         annotation,
+        key_text_width,
         bar_number: directive_line.bar_number,
         bar_number_font_family: directive_font_sizes.measure_number_font_family,
         label: label.clone(),

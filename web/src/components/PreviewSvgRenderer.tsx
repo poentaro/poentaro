@@ -163,6 +163,18 @@ function renderSvgElement(doc: SvgDocument, index: number): ReactNode {
           rx={2}
         />
       )
+    case 'filled-rect':
+      return (
+        <rect
+          key={key}
+          x={el.x}
+          y={el.y}
+          width={kind.width}
+          height={kind.height}
+          fill={kind.fill}
+          pointerEvents="none"
+        />
+      )
     case 'error-rect':
       return (
         <rect

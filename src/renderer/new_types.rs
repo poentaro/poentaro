@@ -267,6 +267,11 @@ pub enum SvgKind {
         width: f32,
         height: f32,
     },
+    FilledRect {
+        width: f32,
+        height: f32,
+        fill: &'static str,
+    },
     /// Red semi-transparent overlay for erroneous measures (15% opacity).
     ErrorRect {
         width: f32,
