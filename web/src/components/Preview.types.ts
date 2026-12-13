@@ -14,7 +14,8 @@ export interface PreviewProps {
   documents: SvgDocument[]
   /** Verovio's staff notation (`useStaffNotation`); replaces `documents`. */
   staffScore?: StaffScore | null
-  /** Playback and view controls above the scrollable pages. */
+  /** Score preview scale, where 1 is the default. */
+  zoom?: number
   /** Screen view: edge-to-edge pages the size of the preview, turned one at
    * a time, instead of A4 pages on a scrolling backdrop. */
   screenView?: boolean

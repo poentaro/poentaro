@@ -13,7 +13,7 @@
   padding: 0.2rem 0.6rem;
   border-radius: 999px;
   border: 1px solid var(--border);
-  background: var(--surface);
+  background: var(--toolbar-button-bg);
   color: var(--muted);
   font: inherit;
   font-size: 0.75rem;

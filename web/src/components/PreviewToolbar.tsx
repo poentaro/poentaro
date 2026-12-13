@@ -1,4 +1,4 @@
-import { ChevronDownIcon } from '@radix-ui/react-icons'
+import { ChevronDownIcon, ZoomInIcon, ZoomOutIcon } from '@radix-ui/react-icons'
 import { ListStart, ListVideo } from 'lucide-react'
 import { useLayoutEffect, useRef } from 'react'
 import { MOBILE_BREAKPOINT_QUERY, useMediaQuery } from '../hooks/useMediaQuery'
@@ -205,6 +205,28 @@ export function PreviewToolbar({
           onChange={staffNotation.setNotation}
         />
         <ScoreOrderToggle layout={previewLayout} />
+        <TooltipButton
+          type="button"
+          className="preview-export-btn notation-toggle-trigger"
+          aria-label="Zoom out"
+          tooltip="Zoom out"
+          disabled={!previewLayout.canZoomOut}
+          onClick={previewLayout.zoomOut}
+        >
+          <ZoomOutIcon aria-hidden="true" />
+          <span className="preview-toolbar-label">Zoom out</span>
+        </TooltipButton>
+        <TooltipButton
+          type="button"
+          className="preview-export-btn notation-toggle-trigger"
+          aria-label="Zoom in"
+          tooltip="Zoom in"
+          disabled={!previewLayout.canZoomIn}
+          onClick={previewLayout.zoomIn}
+        >
+          <ZoomInIcon aria-hidden="true" />
+          <span className="preview-toolbar-label">Zoom in</span>
+        </TooltipButton>
         <PreviewFullscreenButton
           fullscreen={fullscreen}
           onToggle={() => setFullscreen(!fullscreen)}

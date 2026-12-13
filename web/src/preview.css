@@ -26,6 +26,10 @@
   gap: 1.5rem;
 }
 
+.preview-pages[data-zoomed]:not(.preview-pages--screen) {
+  align-items: safe center;
+}
+
 .pending-second-click-banner {
   position: absolute;
   top: 0.5rem;
@@ -101,6 +105,12 @@
   box-shadow: none;
 }
 
+.preview-pages[data-zoomed]:not(.preview-pages--screen) .preview-page {
+  width: max-content;
+  max-width: calc(100% * var(--preview-zoom));
+  zoom: var(--preview-zoom);
+}
+
 .preview-pages--screen .preview-page[hidden] {
   display: none;
 }
@@ -111,6 +121,7 @@
   max-height: 100%;
 }
 
+.preview-pages--screen[data-zoomed] .preview-page > svg,
 .preview-pages--screen .preview-page--staff > svg {
   width: 100%;
 }
@@ -253,9 +264,7 @@
   font-size: 0.75em;
 }
 
-/* The floating trigger keeps a shadow so it reads above the page. */
 .notation-toggle-trigger {
-  box-shadow: 0 1px 3px rgb(0 0 0 / 0.15);
   font-size: 0.8rem;
   font-weight: 600;
 }

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { type CSSProperties, useEffect, useRef, useState } from 'react'
 import {
   SECTION_SELECTED_ATTRIBUTE,
   tagFromElement,
@@ -30,6 +30,7 @@ export function Preview({
   scoreOrder = 'written',
   staffScore = null,
   screenView = false,
+  zoom = 1,
   onPagesSizeChange,
   highlightedDocuments = [],
   rendering,
@@ -344,6 +345,12 @@ export function Preview({
           className={
             screenView ? 'preview-pages preview-pages--screen' : 'preview-pages'
           }
+          style={
+            zoom === 1
+              ? undefined
+              : ({ '--preview-zoom': zoom } as CSSProperties)
+          }
+          data-zoomed={zoom === 1 ? undefined : ''}
           ref={previewPagesRef}
           onMouseDown={(e) =>
             handlePreviewClick(e, {
