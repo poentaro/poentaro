@@ -98,6 +98,7 @@ fn serialize_element(el: &SvgElement, out: &mut String) {
             ));
         }
         SvgKind::Rect { .. }
+        | SvgKind::FilledRect { .. }
         | SvgKind::ErrorRect { .. }
         | SvgKind::PlaybackCursorRect { .. }
         | SvgKind::TransparentRect { .. } => serialize_rect_element(el, out, &el.kind),

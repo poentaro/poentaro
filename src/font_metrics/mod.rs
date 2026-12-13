@@ -343,7 +343,9 @@ pub(crate) fn section_label_box_width(label: &str, font_size: f32, bold: bool) -
 pub(crate) const DIRECTIVE_LINE_ELEMENT_GAP: f32 = 20.0;
 
 mod directive_line;
-pub(crate) use directive_line::{annotation_x_offset, directive_line_width, ANNOTATION_FONT_SIZE};
+pub(crate) use directive_line::{
+    annotation_x_offset, directive_line_width, musical_directive_spans, ANNOTATION_FONT_SIZE,
+};
 
 /// Gap (in points) kept between a directive line and the row above it.
 /// Larger than `DIRECTIVE_LINE_BOTTOM_PADDING` so the line reads as

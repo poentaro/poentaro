@@ -168,6 +168,7 @@ fn grid_text_to_absolute(
                 label_underline: false,
                 label_font_family: FontFamily::SansSerif,
                 label_box_height: 0.0,
+                key_text_width: None,
                 spans: sequence_line_content(entries, *font_size, directive_font_sizes),
                 spans_font_family: directive_font_sizes.sequence_font_family,
                 spans_x_offset: 0.0,

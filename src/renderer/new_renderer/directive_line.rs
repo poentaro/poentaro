@@ -36,6 +36,7 @@ pub(super) struct DirectiveLineArgs<'a> {
     pub label_font_family: FontFamily,
     pub label_box_height: f32,
     pub spans: &'a [TextSpan],
+    pub key_text_width: Option<f32>,
     pub spans_font_family: FontFamily,
     pub spans_x_offset: f32,
     pub label_x_offset: f32,
@@ -70,19 +71,7 @@ pub(super) fn render_directive_line(
         },
     });
 
-    let text_element = SvgElement {
-        x: row_x + args.spans_x_offset,
-        y: row_y,
-        variant: Some(SvgVariant::DirectiveLine),
-        kind: SvgKind::TextWithTspans {
-            font_size: 12.0,
-            anchor: TextAnchor::Start,
-            baseline: DominantBaseline::Middle,
-            font: args.spans_font_family,
-            spans: spans_to_tspans(args.spans),
-        },
-    };
-
+    let directive_elements = render_musical_directives(args, row_x, row_y);
     let line_width = directive_line_width(
         args.bar_number.as_ref(),
         args.label.as_deref(),
@@ -110,13 +99,13 @@ pub(super) fn render_directive_line(
                 },
                 SectionLabelSiblingElements {
                     bar_number_element,
-                    text_element,
+                    directive_elements,
                 },
             )]
         }
         None => bar_number_element
             .into_iter()
-            .chain(std::iter::once(text_element))
+            .chain(directive_elements)
             .collect(),
     };
     if let Some(text) = args.annotation {
@@ -127,6 +116,41 @@ pub(super) fn render_directive_line(
         ));
     }
     elements
+}
+
+fn render_musical_directives(args: &DirectiveLineArgs, row_x: f32, row_y: f32) -> Vec<SvgElement> {
+    let text_element = SvgElement {
+        x: row_x + args.spans_x_offset,
+        y: row_y,
+        variant: Some(SvgVariant::DirectiveLine),
+        kind: SvgKind::TextWithTspans {
+            font_size: 12.0,
+            anchor: TextAnchor::Start,
+            baseline: DominantBaseline::Middle,
+            font: args.spans_font_family,
+            spans: spans_to_tspans(args.spans),
+        },
+    };
+    args.key_text_width
+        .map(|width| key_highlight(&text_element, width))
+        .into_iter()
+        .chain(std::iter::once(text_element))
+        .collect()
+}
+
+fn key_highlight(text: &SvgElement, width: f32) -> SvgElement {
+    const PADDING: f32 = 2.0;
+    const HEIGHT: f32 = 14.0;
+    SvgElement {
+        x: text.x - PADDING,
+        y: text.y - HEIGHT / 2.0,
+        variant: None,
+        kind: SvgKind::FilledRect {
+            width: width + 2.0 * PADDING,
+            height: HEIGHT,
+            fill: "#ffe08a",
+        },
+    }
 }
 
 fn render_annotation(text: &str, x: f32, y: f32) -> SvgElement {
@@ -172,7 +196,7 @@ pub(super) fn render_tempo_extender(
 /// label's own text/box, so they move together under `directive_row_offset`.
 struct SectionLabelSiblingElements {
     bar_number_element: Option<SvgElement>,
-    text_element: SvgElement,
+    directive_elements: Vec<SvgElement>,
 }
 
 /// Where a section label's own text/box and its full-line click target sit,
@@ -251,7 +275,7 @@ fn render_section_label_group(
         },
     });
     children.push(label_element);
-    children.push(siblings.text_element);
+    children.extend(siblings.directive_elements);
     SvgElement {
         x: elem.x,
         y: elem.y,

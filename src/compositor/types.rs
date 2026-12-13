@@ -248,6 +248,8 @@ pub enum AbsoluteContent {
         /// Key/bpm/time-signature spans, i.e. everything on the line except
         /// `bar_number` and `label`.
         spans: Vec<TextSpan>,
+        /// Width of the opening key span, without leading whitespace.
+        key_text_width: Option<f32>,
         /// Font family for `spans`. `SansSerif` for an ordinary directive
         /// line's key/bpm/time-signature text (not a configurable text-style
         /// kind); `Metadata::sequence.font_family` for the `sequence`

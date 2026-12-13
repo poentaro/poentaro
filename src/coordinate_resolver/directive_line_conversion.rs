@@ -144,34 +144,7 @@ fn build_directive_line_spans(
             font_sizes.measure_number_underline,
         )
     });
-    let mut spans: Vec<TextSpan> = Vec::new();
-    if let Some(key_str) = key {
-        spans.push(TextSpan {
-            content: format!("  {key_str}"),
-            bold: false,
-            italic: false,
-            underline: false,
-            font_size: 12.0,
-        });
-    }
-    if let Some(b) = bpm {
-        spans.push(TextSpan {
-            content: format!("  \u{2669}={b}"),
-            bold: false,
-            italic: false,
-            underline: false,
-            font_size: 12.0,
-        });
-    }
-    if let Some((n, d)) = time_signature {
-        spans.push(TextSpan {
-            content: format!("  {n}/{d}"),
-            bold: false,
-            italic: false,
-            underline: false,
-            font_size: 12.0,
-        });
-    }
+    let spans = crate::font_metrics::musical_directive_spans(key.as_deref(), *bpm, *time_signature);
     (bar_number_span, spans)
 }
 
@@ -254,8 +227,21 @@ pub(super) fn directive_line_absolute(
         ),
         _ => (None, None),
     };
+    let key_text_width = match content {
+        PostArcGridContent::DirectiveLine { key: Some(_), .. } => {
+            directive_line.spans.first().map(|span| {
+                span.content
+                    .trim_start()
+                    .chars()
+                    .map(|c| crate::font_metrics::char_advance_width(c, span.font_size, span.bold))
+                    .sum()
+            })
+        }
+        _ => None,
+    };
     AbsoluteContent::DirectiveLine {
         annotation,
+        key_text_width,
         bar_number: directive_line.bar_number,
         bar_number_font_family: directive_font_sizes.measure_number_font_family,
         label: label.clone(),
