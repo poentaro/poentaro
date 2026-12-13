@@ -207,7 +207,7 @@ export function PreviewToolbar({
         <ScoreOrderToggle layout={previewLayout} />
         <TooltipButton
           type="button"
-          className="preview-export-btn"
+          className="preview-export-btn notation-toggle-trigger"
           aria-label="Zoom out"
           tooltip="Zoom out"
           disabled={!previewLayout.canZoomOut}
@@ -218,7 +218,7 @@ export function PreviewToolbar({
         </TooltipButton>
         <TooltipButton
           type="button"
-          className="preview-export-btn"
+          className="preview-export-btn notation-toggle-trigger"
           aria-label="Zoom in"
           tooltip="Zoom in"
           disabled={!previewLayout.canZoomIn}
