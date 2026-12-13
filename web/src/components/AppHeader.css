@@ -6,7 +6,7 @@
   padding-block: 0.6rem;
   padding-inline: var(--toolbar-padding-inline);
   border-bottom: 1px solid var(--border);
-  background: var(--surface);
+  background: var(--toolbar-bg);
 }
 
 .app-header-actions {
