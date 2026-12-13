@@ -11,6 +11,11 @@ export interface PreviewLayout {
   fullscreen: boolean
   setFullscreen: (fullscreen: boolean) => void
   setView: (view: PreviewView) => void
+  zoom: number
+  canZoomIn: boolean
+  canZoomOut: boolean
+  zoomIn: () => void
+  zoomOut: () => void
   scoreOrder: ScoreOrder
   setScoreOrder: (order: ScoreOrder) => void
   /** Reported by `Preview` whenever its pages area resizes. */
@@ -38,6 +43,10 @@ function storedView(): PreviewView {
   }
 }
 
+const ZOOM_STEP = 0.25
+const MIN_ZOOM = 0.75
+const MAX_ZOOM = 2
+
 const A4: PageLayout = { tag: 'a4' }
 const NO_SIZE: ElementSize = { widthPx: 0, heightPx: 0 }
 
@@ -47,6 +56,7 @@ const NO_SIZE: ElementSize = { widthPx: 0, heightPx: 0 }
 export function usePreviewLayout(): PreviewLayout {
   const [preferredView, setViewState] = useState<PreviewView>(storedView)
   const [fullscreen, setFullscreen] = useState(false)
+  const [zoom, setZoom] = useState(1)
   const view = fullscreen ? 'screen' : preferredView
   const [scoreOrder, setScoreOrder] = useState<ScoreOrder>('expanded')
   const [containerSize, setContainerSizeState] = useState(NO_SIZE)
@@ -66,7 +76,12 @@ export function usePreviewLayout(): PreviewLayout {
       }),
     [],
   )
-  const { widthPx, heightPx } = view === 'screen' ? containerSize : NO_SIZE
+  // Reflow Screen pages at the requested scale so they still fit the pane
+  // and can be turned without scrolling.
+  const widthPx =
+    view === 'screen' ? Math.floor(containerSize.widthPx / zoom) : 0
+  const heightPx =
+    view === 'screen' ? Math.floor(containerSize.heightPx / zoom) : 0
   const pageLayout = useMemo<PageLayout>(
     () =>
       widthPx > 0 && heightPx > 0
@@ -79,6 +94,11 @@ export function usePreviewLayout(): PreviewLayout {
     fullscreen,
     setFullscreen,
     setView,
+    zoom,
+    canZoomIn: zoom < MAX_ZOOM,
+    canZoomOut: zoom > MIN_ZOOM,
+    zoomIn: () => setZoom((scale) => Math.min(scale + ZOOM_STEP, MAX_ZOOM)),
+    zoomOut: () => setZoom((scale) => Math.max(scale - ZOOM_STEP, MIN_ZOOM)),
     scoreOrder,
     setScoreOrder,
     setContainerSize,

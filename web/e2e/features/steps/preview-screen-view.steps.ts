@@ -287,3 +287,19 @@ Then("the preview pane itself can't scroll", async ({ page }) => {
     })
   expect(paneOffset).toBe(0)
 })
+
+When(
+  'I click {string} in the preview toolbar',
+  async ({ page }, name: string) => {
+    await page
+      .getByRole('toolbar', { name: 'Preview', exact: true })
+      .getByRole('button', { name, exact: true })
+      .click()
+  },
+)
+
+Then('the preview shows fewer pages than it counted', async ({ page }) => {
+  await expect
+    .poll(() => page.locator('.preview-page').count())
+    .toBeLessThan(countedPages)
+})

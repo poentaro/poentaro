@@ -63,6 +63,19 @@ Feature: Preview Screen view
     And the window narrows to 900 pixels
     Then the preview shows more systems than it counted
 
+  Scenario: Zooming in reflows the score across more Screen pages
+    Given the window is 900 pixels tall
+    When I switch the preview to "screen" view
+    Then the shown page fills the preview
+    When I count the preview's pages
+    And I click "Zoom in" in the preview toolbar
+    Then the preview shows more pages than it counted
+    And the shown page fills the preview
+    And the preview doesn't scroll
+    When I count the preview's pages
+    And I click "Zoom out" in the preview toolbar
+    Then the preview shows fewer pages than it counted
+
   Scenario: A page taller than the preview shrinks to fit instead of scrolling
     Given the window is 900 pixels tall
     When I switch the preview to "screen" view

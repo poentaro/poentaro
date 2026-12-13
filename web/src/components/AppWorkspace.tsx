@@ -318,6 +318,7 @@ export function AppWorkspace(props: AppWorkspaceProps) {
               documents={documents}
               scoreOrder={previewLayout.scoreOrder}
               screenView={previewLayout.view === 'screen'}
+              zoom={previewLayout.zoom}
               onPagesSizeChange={previewLayout.setContainerSize}
               staffScore={staffView ? staffNotation.score : null}
               highlightedDocuments={highlightedDocuments}
