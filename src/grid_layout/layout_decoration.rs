@@ -32,14 +32,7 @@ pub(crate) fn directive_line_should_emit(index: usize, dec: &Decoration) -> bool
     }
 }
 
-/// The rendered width (points) `dec`'s directive line will need once drawn
-/// — computed the same way `content_conversion::directive_line_content`
-/// positions the actual line, just against `Decoration`'s pre-render fields
-/// instead of the resolved `PostArcGridContent`. Keep the span text built
-/// here in sync with `build_directive_line_spans` in
-/// `coordinate_resolver/content_conversion.rs` if a directive field is ever
-/// added/changed — both build the same line from the same source data, one
-/// before layout, one after.
+/// The width (points) reserved for the directive line and its annotation.
 pub(crate) fn directive_line_rod_width(
     dec: &Decoration,
     measure_number_font_size: f32,
@@ -63,34 +56,7 @@ pub(crate) fn directive_line_rod_width(
         underline: false,
         font_size: measure_number_font_size,
     });
-    let mut spans = Vec::new();
-    if let Some(key_str) = key {
-        spans.push(TextSpan {
-            content: format!("  {key_str}"),
-            bold: false,
-            italic: false,
-            underline: false,
-            font_size: 12.0,
-        });
-    }
-    if let Some(b) = bpm {
-        spans.push(TextSpan {
-            content: format!("  \u{2669}={b}"),
-            bold: false,
-            italic: false,
-            underline: false,
-            font_size: 12.0,
-        });
-    }
-    if let Some((n, d)) = time_signature {
-        spans.push(TextSpan {
-            content: format!("  {n}/{d}"),
-            bold: false,
-            italic: false,
-            underline: false,
-            font_size: 12.0,
-        });
-    }
+    let spans = crate::font_metrics::musical_directive_spans(key.as_deref(), *bpm, *time_signature);
     let directives_width = if show_directives {
         crate::font_metrics::directive_line_width(
             bar_number_span.as_ref(),

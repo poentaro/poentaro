@@ -107,6 +107,11 @@ pub enum SvgKindOut {
         width: f32,
         height: f32,
     },
+    FilledRect {
+        width: f32,
+        height: f32,
+        fill: String,
+    },
     ErrorRect {
         width: f32,
         height: f32,

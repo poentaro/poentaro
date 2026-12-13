@@ -258,6 +258,12 @@ world poentaro-wasm {
         height: f32,
     }
 
+    record svg-filled-rect-kind {
+        width: f32,
+        height: f32,
+        fill: string,
+    }
+
     record svg-error-rect-kind {
         width: f32,
         height: f32,
@@ -307,6 +313,7 @@ world poentaro-wasm {
         filled-outline(svg-filled-outline-kind),
         path(svg-path-kind),
         rect(svg-rect-kind),
+        filled-rect(svg-filled-rect-kind),
         error-rect(svg-error-rect-kind),
         playback-cursor-rect(svg-playback-cursor-rect-kind),
         transparent-rect(svg-transparent-rect-kind),

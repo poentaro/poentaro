@@ -106,6 +106,15 @@ pub(super) fn svg_kind_out_to_wit(kind: &crate::svg_types::SvgKindOut) -> SvgKin
             *stroke_width,
         )),
         SvgKindOut::Rect { width, height } => SvgKind::Rect(svg_rect_kind_to_wit(*width, *height)),
+        SvgKindOut::FilledRect {
+            width,
+            height,
+            fill,
+        } => SvgKind::FilledRect(SvgFilledRectKind {
+            width: *width,
+            height: *height,
+            fill: fill.clone(),
+        }),
         SvgKindOut::ErrorRect { width, height } => {
             SvgKind::ErrorRect(svg_error_rect_kind_to_wit(*width, *height))
         }

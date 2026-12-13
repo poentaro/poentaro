@@ -204,6 +204,38 @@ fn transparent_rect_role_to_out(role: &TransparentRectRole) -> TransparentRectRo
     }
 }
 
+fn path_to_out(
+    control_x: f32,
+    control_y: f32,
+    end_x: f32,
+    end_y: f32,
+    stroke_width: f32,
+) -> SvgKindOut {
+    SvgKindOut::Path {
+        control_x,
+        control_y,
+        end_x,
+        end_y,
+        stroke_width,
+    }
+}
+
+fn filled_rect_to_out(width: f32, height: f32, fill: &str) -> SvgKindOut {
+    SvgKindOut::FilledRect {
+        width,
+        height,
+        fill: fill.to_owned(),
+    }
+}
+
+fn transparent_rect_to_out(width: f32, height: f32, role: &TransparentRectRole) -> SvgKindOut {
+    SvgKindOut::TransparentRect {
+        width,
+        height,
+        role: transparent_rect_role_to_out(role),
+    }
+}
+
 fn svg_kind_to_out(kind: &SvgKind) -> SvgKindOut {
     match kind {
         SvgKind::Text {
@@ -244,17 +276,16 @@ fn svg_kind_to_out(kind: &SvgKind) -> SvgKindOut {
             end_x,
             end_y,
             stroke_width,
-        } => SvgKindOut::Path {
-            control_x: *control_x,
-            control_y: *control_y,
-            end_x: *end_x,
-            end_y: *end_y,
-            stroke_width: *stroke_width,
-        },
+        } => path_to_out(*control_x, *control_y, *end_x, *end_y, *stroke_width),
         SvgKind::Rect { width, height } => SvgKindOut::Rect {
             width: *width,
             height: *height,
         },
+        SvgKind::FilledRect {
+            width,
+            height,
+            fill,
+        } => filled_rect_to_out(*width, *height, fill),
         SvgKind::ErrorRect { width, height } => SvgKindOut::ErrorRect {
             width: *width,
             height: *height,
@@ -267,11 +298,7 @@ fn svg_kind_to_out(kind: &SvgKind) -> SvgKindOut {
             width,
             height,
             role,
-        } => SvgKindOut::TransparentRect {
-            width: *width,
-            height: *height,
-            role: transparent_rect_role_to_out(role),
-        },
+        } => transparent_rect_to_out(*width, *height, role),
         SvgKind::TextWithTspans {
             font_size,
             anchor,

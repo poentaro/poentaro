@@ -10,6 +10,16 @@ pub(super) fn serialize_rect_element(el: &SvgElement, out: &mut String, kind: &S
                 el.x, el.y, width, height
             ));
         }
+        SvgKind::FilledRect {
+            width,
+            height,
+            fill,
+        } => {
+            out.push_str(&format!(
+                r#"<rect x="{:.1}" y="{:.1}" width="{width:.1}" height="{height:.1}" fill="{}" pointer-events="none"/>"#,
+                el.x, el.y, super::escape_xml(fill)
+            ));
+        }
         SvgKind::ErrorRect { width, height } => {
             out.push_str(&format!(
                 r#"<rect data-testid="error-highlight" x="{:.1}" y="{:.1}" width="{:.1}" height="{:.1}" fill="rgba(255,0,0,0.15)" rx="2"/>"#,
