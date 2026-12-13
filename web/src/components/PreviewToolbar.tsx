@@ -214,6 +214,7 @@ export function PreviewToolbar({
           onClick={previewLayout.zoomOut}
         >
           <ZoomOutIcon aria-hidden="true" />
+          <span className="preview-toolbar-label">Zoom out</span>
         </TooltipButton>
         <TooltipButton
           type="button"
@@ -224,6 +225,7 @@ export function PreviewToolbar({
           onClick={previewLayout.zoomIn}
         >
           <ZoomInIcon aria-hidden="true" />
+          <span className="preview-toolbar-label">Zoom in</span>
         </TooltipButton>
         <PreviewFullscreenButton
           fullscreen={fullscreen}
