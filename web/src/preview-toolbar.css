@@ -210,15 +210,23 @@
   gap: 0.25rem;
 }
 
+@container (max-width: 350px) {
+  .preview-toolbar[data-compact],
+  .preview-toolbar[data-compact] > div {
+    gap: 0.125rem;
+  }
+}
+
 /* Compact: every control stays on the toolbar as a square icon. When the
  * row runs out of room the squares shrink, down to a 24px tap target,
  * instead of folding into a menu. */
 .preview-toolbar[data-compact] > div {
   flex: 0 1 auto;
-  min-width: 0;
+  min-width: min-content;
 }
 
-.preview-toolbar:where([data-compact]) .preview-export-btn {
+.preview-toolbar:where([data-compact])
+  :is(.preview-export-btn, .toolbar-tooltip-disabled-trigger) {
   justify-content: center;
   gap: 0.125rem;
   flex: 0 1 2.25rem;
@@ -227,6 +235,12 @@
   height: auto;
   aspect-ratio: 1;
   padding: 0;
+}
+
+.preview-toolbar:where([data-compact])
+  .toolbar-tooltip-disabled-trigger
+  > .preview-export-btn {
+  flex-basis: 100%;
 }
 
 .preview-toolbar[data-compact] .preview-toolbar-label,
