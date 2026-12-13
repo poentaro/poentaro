@@ -144,34 +144,7 @@ fn build_directive_line_spans(
             font_sizes.measure_number_underline,
         )
     });
-    let mut spans: Vec<TextSpan> = Vec::new();
-    if let Some(key_str) = key {
-        spans.push(TextSpan {
-            content: format!("  {key_str}"),
-            bold: false,
-            italic: false,
-            underline: false,
-            font_size: 12.0,
-        });
-    }
-    if let Some(b) = bpm {
-        spans.push(TextSpan {
-            content: format!("  \u{2669}={b}"),
-            bold: false,
-            italic: false,
-            underline: false,
-            font_size: 12.0,
-        });
-    }
-    if let Some((n, d)) = time_signature {
-        spans.push(TextSpan {
-            content: format!("  {n}/{d}"),
-            bold: false,
-            italic: false,
-            underline: false,
-            font_size: 12.0,
-        });
-    }
+    let spans = crate::font_metrics::musical_directive_spans(key.as_deref(), *bpm, *time_signature);
     (bar_number_span, spans)
 }
 

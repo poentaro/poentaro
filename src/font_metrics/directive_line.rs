@@ -1,5 +1,43 @@
 use super::{section_label_box_width, span_width, TextSpan, DIRECTIVE_LINE_ELEMENT_GAP};
 
+/// The musical directives that follow the bar number and section label.
+/// Use the same styled spans for measuring and rendering the line.
+pub(crate) fn musical_directive_spans(
+    key: Option<&str>,
+    bpm: Option<u32>,
+    time_signature: Option<(u32, u32)>,
+) -> Vec<TextSpan> {
+    let mut spans = Vec::new();
+    if let Some(key_str) = key {
+        spans.push(TextSpan {
+            content: format!("  {key_str}"),
+            bold: true,
+            italic: false,
+            underline: false,
+            font_size: 12.0,
+        });
+    }
+    if let Some(b) = bpm {
+        spans.push(TextSpan {
+            content: format!("  \u{2669}={b}"),
+            bold: false,
+            italic: false,
+            underline: false,
+            font_size: 12.0,
+        });
+    }
+    if let Some((n, d)) = time_signature {
+        spans.push(TextSpan {
+            content: format!("  {n}/{d}"),
+            bold: false,
+            italic: false,
+            underline: false,
+            font_size: 12.0,
+        });
+    }
+    spans
+}
+
 /// Total rendered width (points) of a directive line's bar number, section
 /// label box, and trailing spans, laid out left-to-right in that order.
 /// Mirrors the offset math in
