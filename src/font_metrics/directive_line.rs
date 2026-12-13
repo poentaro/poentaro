@@ -17,9 +17,12 @@ pub(crate) fn musical_directive_spans(
             font_size: 12.0,
         });
     }
+    // Keep two spaces beside the highlighted key, even in SVG viewers
+    // that collapse ordinary whitespace across adjacent spans.
+    let gap = if key.is_some() { "\u{a0}\u{a0}" } else { "  " };
     if let Some(b) = bpm {
         spans.push(TextSpan {
-            content: format!("  \u{2669}={b}"),
+            content: format!("{gap}\u{2669}={b}"),
             bold: false,
             italic: false,
             underline: false,
@@ -28,7 +31,7 @@ pub(crate) fn musical_directive_spans(
     }
     if let Some((n, d)) = time_signature {
         spans.push(TextSpan {
-            content: format!("  {n}/{d}"),
+            content: format!("{gap}{n}/{d}"),
             bold: false,
             italic: false,
             underline: false,

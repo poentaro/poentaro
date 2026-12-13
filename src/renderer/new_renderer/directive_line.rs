@@ -119,9 +119,8 @@ pub(super) fn render_directive_line(
 }
 
 fn render_musical_directives(args: &DirectiveLineArgs, row_x: f32, row_y: f32) -> Vec<SvgElement> {
-    let x = row_x + args.spans_x_offset;
-    let text = |x, spans| SvgElement {
-        x,
+    let text_element = SvgElement {
+        x: row_x + args.spans_x_offset,
         y: row_y,
         variant: Some(SvgVariant::DirectiveLine),
         kind: SvgKind::TextWithTspans {
@@ -129,18 +128,14 @@ fn render_musical_directives(args: &DirectiveLineArgs, row_x: f32, row_y: f32) -
             anchor: TextAnchor::Start,
             baseline: DominantBaseline::Middle,
             font: args.spans_font_family,
-            spans: spans_to_tspans(spans),
+            spans: spans_to_tspans(args.spans),
         },
     };
-    let (Some(width), Some((key, rest))) = (args.key_text_width, args.spans.split_first()) else {
-        return vec![text(x, args.spans)];
-    };
-    let key_text = text(x, std::slice::from_ref(key));
-    let mut elements = vec![key_highlight(&key_text, width), key_text];
-    if !rest.is_empty() {
-        elements.push(text(x + crate::font_metrics::span_width(key), rest));
-    }
-    elements
+    args.key_text_width
+        .map(|width| key_highlight(&text_element, width))
+        .into_iter()
+        .chain(std::iter::once(text_element))
+        .collect()
 }
 
 fn key_highlight(text: &SvgElement, width: f32) -> SvgElement {
