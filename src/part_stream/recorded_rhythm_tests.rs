@@ -1,3 +1,13 @@
+fn apply_selected_rhythm(
+    source: &str,
+    part: &str,
+    range: std::ops::RangeInclusive<usize>,
+    onsets: &[f64],
+    grid: u32,
+) -> Option<super::recorded_rhythm::RecordedRhythmTake> {
+    super::apply_recorded_rhythm(source, part, range, onsets, grid, true)
+}
+
 const MELODY_AND_BASS: &str = r#"parts ["Melody" [M]: notes, "Bass" [B]: notes],
 
 score """
@@ -11,8 +21,7 @@ score """
 
 #[test]
 fn recorded_rhythm_uses_playback_seconds_and_rewrites_only_the_target_measure() {
-    let take =
-        super::apply_recorded_rhythm(MELODY_AND_BASS, "M", 0..=0, &[0.25, 0.625], 1).unwrap();
+    let take = apply_selected_rhythm(MELODY_AND_BASS, "M", 0..=0, &[0.25, 0.625], 1).unwrap();
     assert_eq!(
         take.source,
         MELODY_AND_BASS.replace("1  2 3 4", "0_ 1_. 2_. - -")
@@ -24,7 +33,7 @@ fn recorded_rhythm_uses_playback_seconds_and_rewrites_only_the_target_measure() 
 
 #[test]
 fn a_recorded_onset_crossing_a_barline_reenters_as_one_tied_pitch() {
-    let take = super::apply_recorded_rhythm(MELODY_AND_BASS, "M", 0..=1, &[1.5, 2.5], 2).unwrap();
+    let take = apply_selected_rhythm(MELODY_AND_BASS, "M", 0..=1, &[1.5, 2.5], 2).unwrap();
     assert_eq!(take.onsets.len(), 2);
     assert_eq!(take.onsets[0].len(), 2);
     let pitched = crate::source_edit::reenter_pitch(
@@ -46,7 +55,7 @@ fn a_recorded_onset_crossing_a_barline_reenters_as_one_tied_pitch() {
 #[test]
 fn pitch_entry_finds_recorded_rests_hidden_by_engraving() {
     let rests = MELODY_AND_BASS.replace("1  2 3 4", "0 - - -");
-    let take = super::apply_recorded_rhythm(&rests, "M", 0..=0, &[0.25], 2).unwrap();
+    let take = apply_selected_rhythm(&rests, "M", 0..=0, &[0.25], 2).unwrap();
     let onset = take.onsets[0][0].start_byte as usize;
     let visible =
         crate::note_spans::list_note_spans_from_source(&take.source, "take.poentaro", None)
@@ -59,7 +68,7 @@ fn pitch_entry_finds_recorded_rests_hidden_by_engraving() {
 
 #[test]
 fn recorded_rhythm_preview_and_playback_follow_the_quantized_grid() {
-    let take = super::apply_recorded_rhythm(MELODY_AND_BASS, "M", 0..=0, &[0.24, 0.76], 2).unwrap();
+    let take = apply_selected_rhythm(MELODY_AND_BASS, "M", 0..=0, &[0.24, 0.76], 2).unwrap();
     assert_eq!(take.playback.onsets_seconds, vec![0.25, 0.75]);
     assert_eq!(take.playback.duration_seconds, 2.0);
     assert!(!take.preview("M", 0, 0).unwrap().is_empty());
@@ -68,7 +77,7 @@ fn recorded_rhythm_preview_and_playback_follow_the_quantized_grid() {
 #[test]
 fn extra_taps_become_rests_after_the_written_pitches_are_used() {
     let source = MELODY_AND_BASS.replace("1  2 3 4", "6b,~ 6b, 0 1'");
-    let take = super::apply_recorded_rhythm(&source, "M", 0..=0, &[0.0, 0.5, 1.0, 1.5], 2).unwrap();
+    let take = apply_selected_rhythm(&source, "M", 0..=0, &[0.0, 0.5, 1.0, 1.5], 2).unwrap();
     assert!(take.source.contains("[M]   6b, 1' 0 0   // intro"));
     assert_eq!(take.onsets.len(), 4);
     assert!(!take.preview("M", 0, 0).unwrap().is_empty());
@@ -79,7 +88,7 @@ fn a_cross_bar_take_on_rests_keeps_its_tie_in_the_applied_score() {
     let source = MELODY_AND_BASS
         .replace("1  2 3 4", "0 - - -")
         .replace("5 6 7 1", "0 - - -");
-    let take = super::apply_recorded_rhythm(&source, "M", 0..=1, &[1.5, 2.5], 2).unwrap();
+    let take = apply_selected_rhythm(&source, "M", 0..=1, &[1.5, 2.5], 2).unwrap();
     assert!(take.source.contains("[M]   0 - - 1~   // intro"));
     assert!(take.source.contains("[M] 1 0 - - // second"));
     let spans = crate::note_spans::list_pitch_input_spans(&take.source, "take.poentaro").unwrap();
@@ -119,7 +128,7 @@ fn rhythm_and_pitch_previews_keep_written_measure_numbers() {
         })
     }
 
-    let take = super::apply_recorded_rhythm(MELODY_AND_BASS, "M", 1..=1, &[0.25], 2).unwrap();
+    let take = apply_selected_rhythm(MELODY_AND_BASS, "M", 1..=1, &[0.25], 2).unwrap();
     let rhythm = take.preview("M", 1, 1).unwrap();
     let pitch = crate::render_pitch_input(&take.source, "M", 1, 1)
         .unwrap()
@@ -133,7 +142,7 @@ fn rhythm_and_pitch_previews_keep_written_measure_numbers() {
 #[test]
 fn a_take_keeps_each_attacks_accent_and_fermata() {
     let source = MELODY_AND_BASS.replace("1  2 3 4", "1> 2^ 3 4");
-    let take = super::apply_recorded_rhythm(&source, "M", 0..=0, &[0.0, 0.5, 1.0, 1.5], 2).unwrap();
+    let take = apply_selected_rhythm(&source, "M", 0..=0, &[0.0, 0.5, 1.0, 1.5], 2).unwrap();
     assert!(
         take.source.contains("[M]   1> 2^ 3 4   // intro"),
         "{}",
@@ -144,7 +153,7 @@ fn a_take_keeps_each_attacks_accent_and_fermata() {
 #[test]
 fn replacing_rhythm_removes_slurs_inside_the_take() {
     let source = MELODY_AND_BASS.replace("1  2 3 4", "(1 2) 3 4");
-    let take = super::apply_recorded_rhythm(&source, "M", 0..=0, &[0.0, 0.5, 1.0, 1.5], 2).unwrap();
+    let take = apply_selected_rhythm(&source, "M", 0..=0, &[0.0, 0.5, 1.0, 1.5], 2).unwrap();
     assert_eq!(take.source, MELODY_AND_BASS.replace("1  2 3 4", "1 2 3 4"));
 }
 
@@ -154,9 +163,8 @@ fn replacing_rhythm_clears_the_other_end_of_a_slur() {
         .replace("1  2 3 4", "1 2 3 (4")
         .replace("5 6 7 1", "5) 6 7 1");
     for measure in 0..=1 {
-        let take =
-            super::apply_recorded_rhythm(&source, "M", measure..=measure, &[0.0, 0.5, 1.0, 1.5], 2)
-                .unwrap();
+        let take = apply_selected_rhythm(&source, "M", measure..=measure, &[0.0, 0.5, 1.0, 1.5], 2)
+            .unwrap();
         assert_eq!(take.source, MELODY_AND_BASS.replace("1  2 3 4", "1 2 3 4"));
     }
 }
@@ -167,9 +175,8 @@ fn replacing_rhythm_clears_a_tie_at_either_edge() {
         .replace("1  2 3 4", "1 2 3 4~")
         .replace("5 6 7 1", "4 6 7 1");
     for measure in 0..=1 {
-        let take =
-            super::apply_recorded_rhythm(&source, "M", measure..=measure, &[0.0, 0.5, 1.0, 1.5], 2)
-                .unwrap();
+        let take = apply_selected_rhythm(&source, "M", measure..=measure, &[0.0, 0.5, 1.0, 1.5], 2)
+            .unwrap();
         assert_eq!(take.source, source.replace('~', ""));
     }
 }
@@ -188,7 +195,7 @@ score """
 """,
 "#;
     assert!(super::extract_part_stream(source, "s").is_ok());
-    let take = super::apply_recorded_rhythm(source, "s", 0..=1, &[0.0, 0.5], 2).unwrap();
+    let take = apply_selected_rhythm(source, "s", 0..=1, &[0.0, 0.5], 2).unwrap();
     assert_eq!(take.onsets.len(), 2);
     assert!(!take.preview("s", 0, 1).unwrap().is_empty());
 }
@@ -196,7 +203,7 @@ score """
 #[test]
 fn consecutive_dotted_eighths_keep_their_timing_without_diagnostics() {
     let onsets = [0.0, 0.375, 0.75, 1.125, 1.5];
-    let take = super::apply_recorded_rhythm(MELODY_AND_BASS, "M", 0..=0, &onsets, 1).unwrap();
+    let take = apply_selected_rhythm(MELODY_AND_BASS, "M", 0..=0, &onsets, 1).unwrap();
     assert!(take.source.contains("[M]   1_. 2=~ 2_ 3_~ 3= 4_. 0"));
     assert_eq!(take.playback.onsets_seconds, onsets);
     assert_eq!(take.playback.duration_seconds, 2.0);
@@ -209,7 +216,7 @@ fn consecutive_dotted_eighths_keep_their_timing_without_diagnostics() {
 #[test]
 fn normalized_rest_fragments_stay_silent_and_accept_one_pitch() {
     let source = MELODY_AND_BASS.replace("1  2 3 4", "0 - - -");
-    let take = super::apply_recorded_rhythm(&source, "M", 0..=0, &[0.0, 0.375, 0.625], 1).unwrap();
+    let take = apply_selected_rhythm(&source, "M", 0..=0, &[0.0, 0.375, 0.625], 1).unwrap();
     assert!(take.source.contains("[M]   0_. 0= 0= 0_. - -"));
     let pitched = crate::source_edit::reenter_pitch(
         &take.source,
@@ -228,8 +235,24 @@ fn normalized_rest_fragments_stay_silent_and_accept_one_pitch() {
 
 #[test]
 fn a_dotted_eighth_with_a_sixteenth_tail_keeps_its_spelling() {
-    let take =
-        super::apply_recorded_rhythm(MELODY_AND_BASS, "M", 0..=0, &[0.0, 0.375, 0.5], 1).unwrap();
+    let take = apply_selected_rhythm(MELODY_AND_BASS, "M", 0..=0, &[0.0, 0.375, 0.5], 1).unwrap();
     assert!(take.source.contains("[M]   1_. 2= 3 - -"));
     assert_eq!(take.onsets[0].len(), 1);
+}
+
+#[test]
+fn recording_can_extend_past_the_selection_through_the_last_attack() {
+    let source = MELODY_AND_BASS.replace(
+        "    \"\"\",",
+        "\n    [M] 3 3 3 3\n    [B] 1 1 1 1\n    \"\"\",",
+    );
+    let taps = [0.25, 2.5];
+    let bounded = apply_selected_rhythm(&source, "M", 0..=0, &taps, 1).unwrap();
+    let extended = super::apply_recorded_rhythm(&source, "M", 0..=0, &taps, 1, false).unwrap();
+
+    assert_eq!(bounded.last_measure, 0);
+    assert_eq!(bounded.onsets.len(), 1);
+    assert_eq!(extended.last_measure, 1);
+    assert_eq!(extended.onsets.len(), 2);
+    assert!(extended.source.contains("[M] 3 3 3 3"));
 }

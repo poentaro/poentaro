@@ -3,9 +3,12 @@ use crate::ast::parsed::Accidental;
 use crate::source_edit::{ByteRange, RecordedRhythmEvent, RecordedRhythmEventKind};
 use itertools::Itertools;
 
+use super::document::ScoreDocument;
+
 pub struct RecordedRhythmTake {
     pub source: String,
     pub onsets: Vec<Vec<ByteRange>>,
+    pub last_measure: usize,
     pub playback: RhythmPlayback,
     pub(super) timeline: crate::midi::PlaybackTimeline,
 }
@@ -343,7 +346,38 @@ impl RhythmClock {
         }
         Some(RhythmPlayback {
             onsets_seconds,
-            duration_seconds: *self.boundaries.last()?,
+            duration_seconds: *self.boundaries.get(position)?,
         })
     }
+}
+
+pub(super) fn recorded_onset_ranges(
+    document: &ScoreDocument,
+    part: usize,
+    first_measure: usize,
+    rhythm: &[Vec<RecordedRhythmEvent>],
+    chunks: &[Vec<String>],
+) -> Option<Vec<Vec<ByteRange>>> {
+    let mut onsets: Vec<Vec<ByteRange>> = Vec::new();
+    for (offset, (events, tokens)) in rhythm.iter().zip(chunks).enumerate() {
+        let line = document
+            .measures
+            .get(first_measure + offset)?
+            .written_line(part)?;
+        let mut start = line.content_start;
+        for (event, token) in events.iter().zip(tokens) {
+            let end = start + token.len();
+            let range = ByteRange {
+                start_byte: u32::try_from(start).ok()?,
+                end_byte: u32::try_from(end).ok()?,
+            };
+            match event.kind {
+                RecordedRhythmEventKind::Silence => {}
+                RecordedRhythmEventKind::Onset => onsets.push(vec![range]),
+                RecordedRhythmEventKind::Continuation => onsets.last_mut()?.push(range),
+            }
+            start = end + 1;
+        }
+    }
+    Some(onsets)
 }

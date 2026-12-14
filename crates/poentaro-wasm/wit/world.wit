@@ -1458,6 +1458,7 @@ world poentaro-wasm {
     }
 
     record rhythm-take {
+        last-measure: u32,
         source: string,
         onsets: list<rhythm-onset>,
         preview: list<svg-document>,
@@ -1467,6 +1468,7 @@ world poentaro-wasm {
     }
 
     record rhythm-recording {
+        stop-at-selection-end: bool,
         part: string,
         first-measure: u32,
         last-measure: u32,

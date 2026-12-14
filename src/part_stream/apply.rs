@@ -9,7 +9,8 @@ use super::document::{ScoreDocument, ScoreLine, ScoreMeasure};
 use super::editable::{editable_part, EditablePart};
 #[cfg(feature = "midi")]
 use super::recorded_rhythm::{
-    normalize_recorded_rhythm, recorded_chunks, RecordedRhythmTake, RhythmClock,
+    normalize_recorded_rhythm, recorded_chunks, recorded_onset_ranges, RecordedRhythmTake,
+    RhythmClock,
 };
 use super::{
     find_part, PartStreamApplyResult, PartStreamError, StreamDiagnostic, StreamDiagnosticSeverity,
@@ -79,7 +80,8 @@ pub(super) fn apply(source: &str, abbreviation: &str, stream: &str) -> PartStrea
     }
 }
 
-/// Splices a rhythm take into the selected part's existing measure range.
+/// Splices a rhythm take into the selected part, extending to the last
+/// quantized attack in the written score when the selection does not limit it.
 #[cfg(feature = "midi")]
 pub fn apply_recorded_rhythm(
     source: &str,
@@ -87,8 +89,9 @@ pub fn apply_recorded_rhythm(
     range: std::ops::RangeInclusive<usize>,
     onsets: &[f64],
     grid: u32,
+    stop_at_selection_end: bool,
 ) -> Option<RecordedRhythmTake> {
-    use crate::source_edit::quantize_recorded_rhythm;
+    use crate::source_edit::{quantize_recorded_rhythm, RecordedRhythmEventKind};
 
     let (first_measure, last_measure) = (*range.start(), *range.end());
     let document = ScoreDocument::load(source).ok()?;
@@ -100,14 +103,32 @@ pub fn apply_recorded_rhythm(
         return None;
     }
     let part = editable_part(&document, index).ok()?;
-    let measures = document.measures.get(range.clone())?;
+    let capture_end = if stop_at_selection_end {
+        last_measure
+    } else {
+        document.measures.len().checked_sub(1)?
+    };
+    let measures = document.measures.get(first_measure..=capture_end)?;
     let durations = measures
         .iter()
         .map(|measure| measure.capacity)
         .collect_vec();
     let score = crate::compile(source, "input.poentaro", &[]).ok()?;
-    let clock = RhythmClock::new(&score, first_measure, last_measure, &durations)?;
+    let clock = RhythmClock::new(&score, first_measure, capture_end, &durations)?;
     let mut rhythm = quantize_recorded_rhythm(&durations, &clock.score_onsets(onsets), grid)?;
+    let last_measure = if stop_at_selection_end {
+        last_measure
+    } else {
+        let last_attack = rhythm.iter().rposition(|measure| {
+            measure
+                .iter()
+                .any(|event| event.kind == RecordedRhythmEventKind::Onset)
+        })?;
+        last_measure.max(first_measure + last_attack)
+    };
+    let range = first_measure..=last_measure;
+    let measures = document.measures.get(range.clone())?;
+    rhythm.truncate(measures.len());
     normalize_recorded_rhythm(&mut rhythm, &score, first_measure);
     let chunks = recorded_chunks(source, &score, abbreviation, range, &rhythm)?;
     let edits = measures
@@ -141,6 +162,7 @@ pub fn apply_recorded_rhythm(
     Some(RecordedRhythmTake {
         source,
         onsets,
+        last_measure,
         playback: clock.playback(&rhythm)?,
         timeline: clock.timeline,
     })
@@ -194,40 +216,6 @@ fn rhythm_boundary_edits(
             .map(|span| SourceEdit::new(span.start, span.end, ""))
             .collect(),
     )
-}
-
-#[cfg(feature = "midi")]
-fn recorded_onset_ranges(
-    document: &ScoreDocument,
-    part: usize,
-    first_measure: usize,
-    rhythm: &[Vec<crate::source_edit::RecordedRhythmEvent>],
-    chunks: &[Vec<String>],
-) -> Option<Vec<Vec<crate::source_edit::ByteRange>>> {
-    use crate::source_edit::{ByteRange, RecordedRhythmEventKind};
-
-    let mut onsets: Vec<Vec<ByteRange>> = Vec::new();
-    for (offset, (events, tokens)) in rhythm.iter().zip(chunks).enumerate() {
-        let line = document
-            .measures
-            .get(first_measure + offset)?
-            .written_line(part)?;
-        let mut start = line.content_start;
-        for (event, token) in events.iter().zip(tokens) {
-            let end = start + token.len();
-            let range = ByteRange {
-                start_byte: u32::try_from(start).ok()?,
-                end_byte: u32::try_from(end).ok()?,
-            };
-            match event.kind {
-                RecordedRhythmEventKind::Silence => {}
-                RecordedRhythmEventKind::Onset => onsets.push(vec![range]),
-                RecordedRhythmEventKind::Continuation => onsets.last_mut()?.push(range),
-            }
-            start = end + 1;
-        }
-    }
-    Some(onsets)
 }
 
 /// New measures past the last one, indented like the score's lines. A score

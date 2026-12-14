@@ -340,7 +340,7 @@ export function useMeasureAudioPlayback({
       playMeasureRange(
         'selection',
         start,
-        end,
+        end ?? totalMeasures - 1,
         false,
         false,
         undefined,
@@ -351,7 +351,7 @@ export function useMeasureAudioPlayback({
         draft,
       )
     },
-    [playMeasureRange, renderedTracksRef, stopMeasurePlayback],
+    [playMeasureRange, renderedTracksRef, stopMeasurePlayback, totalMeasures],
   )
 
   return {

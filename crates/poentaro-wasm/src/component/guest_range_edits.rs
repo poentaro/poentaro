@@ -234,15 +234,17 @@ pub(super) fn apply_recorded_rhythm(
         recording.first_measure as usize..=recording.last_measure as usize,
         &recording.onsets_seconds,
         grid,
+        recording.stop_at_selection_end,
     )?;
     let preview = take
         .preview_with_playback(
             &recording.part,
             recording.first_measure as usize,
-            recording.last_measure as usize,
+            take.last_measure,
         )
         .unwrap_or_default();
     Some(RhythmTake {
+        last_measure: u32::try_from(take.last_measure).ok()?,
         preview: preview
             .documents
             .iter()

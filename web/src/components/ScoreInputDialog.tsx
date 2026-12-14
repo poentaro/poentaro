@@ -93,6 +93,7 @@ export function ScoreInputDialog({
   const [phase, setPhase] = useState<'setup' | 'capture' | 'review'>('setup')
   const [ready, setReady] = useState(false)
   const [container, setContainer] = useState<HTMLDivElement | null>(null)
+  const [stopAtSelectionEnd, setStopAtSelectionEnd] = useState(true)
   const [grid, setGrid] = useState<RhythmGrid>('sixteenth')
   const [taps, setTaps] = useState<number[]>([])
   const [error, setError] = useState('')
@@ -157,7 +158,12 @@ export function ScoreInputDialog({
       setTaps([])
       heardAudio.current = false
       tapSound.prepare()
-      onPlay(range.start, range.end, metronome, true)
+      onPlay(
+        range.start,
+        stopAtSelectionEnd ? range.end : undefined,
+        metronome,
+        true,
+      )
       container?.focus({ preventScroll: true })
     } else if (note) {
       if (!pitchEntry.start()) {
@@ -185,10 +191,11 @@ export function ScoreInputDialog({
       part,
       firstMeasure: range.start,
       lastMeasure: range.end,
+      stopAtSelectionEnd,
       onsetsSeconds: Float64Array.from(taps),
       grid,
     })
-  }, [rhythm, phase, range, taps, source, part, grid])
+  }, [rhythm, phase, range, taps, source, part, grid, stopAtSelectionEnd])
 
   return (
     <Dialog.Root open modal={!pane} onOpenChange={cancel.request}>
@@ -269,6 +276,8 @@ export function ScoreInputDialog({
                   onPartChange={setPart}
                   metronome={metronome}
                   onMetronomeChange={onMetronomeChange}
+                  stopAtSelectionEnd={stopAtSelectionEnd}
+                  onStopAtSelectionEndChange={setStopAtSelectionEnd}
                   preview={writtenPreview}
                   pitchTarget={pitchEntry.setupTarget}
                   disabled={!part || !ready}
@@ -343,7 +352,14 @@ export function ScoreInputDialog({
                   take={take}
                   audio={audio}
                   generating={generating}
-                  onPlay={() => onPlay(range.start, range.end, false, false)}
+                  onPlay={() =>
+                    onPlay(
+                      range.start,
+                      take?.lastMeasure ?? range.end,
+                      false,
+                      false,
+                    )
+                  }
                   onStop={onStop}
                   onRestart={start}
                   onGridChange={setGrid}
@@ -356,6 +372,7 @@ export function ScoreInputDialog({
                         {
                           source: currentTake.source,
                           onsets: currentTake.onsets,
+                          lastMeasure: currentTake.lastMeasure,
                           part,
                         },
                         enterPitches,

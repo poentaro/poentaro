@@ -45,7 +45,7 @@ export interface PitchInputPlayback {
 
 export type PlayScoreInputRange = (
   start: number,
-  end: number,
+  end: number | undefined,
   metronome: boolean,
   countIn: boolean,
   draft?: { source: string; part: string },
