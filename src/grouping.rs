@@ -61,16 +61,18 @@ fn is_accepted_beat_two_syncopation(check: &HalfBarCrossingCheck) -> bool {
     !check.is_rest && check.pos == beat && [3 * beat, 4 * beat].contains(&check.end)
 }
 
+pub(crate) fn head_crosses_half_bar(pos: u32, head_duration: u32, multiplier: u32) -> bool {
+    let boundary = HALF_BAR_BOUNDARY * multiplier;
+    pos > 0 && pos < boundary && pos + head_duration > boundary
+}
+
 fn push_half_bar_crossing_warning(
     check: &HalfBarCrossingCheck,
     recoverable_errors: &mut Vec<Diagnostic>,
 ) {
-    let half_bar_boundary = HALF_BAR_BOUNDARY * check.multiplier;
     if check.group_membership == 0
         && !check.tied_from_previous
-        && check.pos > 0
-        && check.pos < half_bar_boundary
-        && check.pos + check.head_duration > half_bar_boundary
+        && head_crosses_half_bar(check.pos, check.head_duration, check.multiplier)
         && !is_accepted_beat_two_syncopation(check)
     {
         recoverable_errors.push(Diagnostic::Warning(Warning::half_bar_boundary_crossed(

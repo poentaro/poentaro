@@ -107,6 +107,40 @@ fn note_marks(source: &str, note: &GroupedNote) -> String {
     format!("{}{fermata}", if note.accent { ">" } else { "" })
 }
 
+/// Preserve attack timing while making beat three visible in the written notes.
+fn split_at_half_bar(measure: &[RecordedRhythmEvent]) -> Vec<RecordedRhythmEvent> {
+    use crate::grouping::{head_crosses_half_bar, HALF_BAR_BOUNDARY};
+    use RecordedRhythmEventKind::{Continuation, Silence};
+
+    let mut position = 0;
+    measure
+        .iter()
+        .flat_map(|event| {
+            let start = position;
+            position += event.duration;
+            let head_duration = (event.duration - 1) % 4 + 1;
+            if !head_crosses_half_bar(start, head_duration, 1) {
+                return [Some(*event), None].into_iter().flatten();
+            }
+
+            let head_duration = HALF_BAR_BOUNDARY - start;
+            let head = RecordedRhythmEvent {
+                duration: head_duration,
+                kind: event.kind,
+            };
+            let tail = RecordedRhythmEvent {
+                duration: event.duration - head_duration,
+                kind: if event.kind == Silence {
+                    Silence
+                } else {
+                    Continuation
+                },
+            };
+            [Some(head), Some(tail)].into_iter().flatten()
+        })
+        .collect_vec()
+}
+
 /// Preserve a dotted eighth on the beat by splitting the next attack at
 /// the beat boundary. Show the midpoint of 4/4 with a tie when necessary.
 pub(super) fn normalize_recorded_rhythm(
@@ -114,7 +148,6 @@ pub(super) fn normalize_recorded_rhythm(
     score: &Score,
     first_measure: usize,
 ) {
-    use crate::grouping::HALF_BAR_BOUNDARY;
     use RecordedRhythmEventKind::{Continuation, Silence};
 
     let common_time = score
@@ -131,9 +164,10 @@ pub(super) fn normalize_recorded_rhythm(
         if !common_time {
             continue;
         }
+        let split_measure = split_at_half_bar(measure);
         let mut position = 0;
         let mut needs_sixteenth = false;
-        *measure = measure
+        *measure = split_measure
             .iter()
             .map(Some)
             .chain(std::iter::once(None))
@@ -144,15 +178,10 @@ pub(super) fn normalize_recorded_rhythm(
                 let start = position + u32::from(split_at_start);
                 position += event.duration;
                 let duration = position - start;
-                let crosses_half_bar = (HALF_BAR_BOUNDARY - 2..HALF_BAR_BOUNDARY).contains(&start);
                 let dotted_head = event.kind != Silence && duration % 4 == 3;
                 let on_beat = start % 4 == 0;
                 let split_at_end = dotted_head && on_beat && (duration != 3 || next.is_none());
-                let head_duration = if dotted_head && crosses_half_bar {
-                    HALF_BAR_BOUNDARY - start
-                } else {
-                    duration - u32::from(split_at_end)
-                };
+                let head_duration = duration - u32::from(split_at_end);
                 needs_sixteenth = event.kind != Silence && on_beat && head_duration == 3;
 
                 let sixteenth = split_at_start.then_some(RecordedRhythmEvent {
