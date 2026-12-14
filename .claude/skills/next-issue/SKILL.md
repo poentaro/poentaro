@@ -1,6 +1,6 @@
 ---
 name: next-issue
-description: Work on the next open GitHub issue that no agent has taken yet — claim it with a comment, implement it in a worktree, and open a PR whose description has annotated desktop and mobile before/after screenshots for UI changes, then hand over a local server with production data and a fixture that demonstrates the change, and respond to PR comments until it is merged. Use when asked to "work on the next issue" or when the user approves its PR for CI follow-through and merge.
+description: Work on the next open GitHub issue that no agent has taken yet — claim it with a comment, implement it in a reusable worktree slot, and open a PR whose description has annotated desktop and mobile before/after screenshots for UI changes, then hand over a local server with production data and a fixture that demonstrates the change, and respond to PR comments until it is merged. Use when asked to "work on the next issue" or when the user approves its PR for CI follow-through and merge.
 ---
 
 # Next issue
@@ -8,7 +8,12 @@ description: Work on the next open GitHub issue that no agent has taken yet — 
 1. Pick the next open issue that isn't already being worked on by an agent
    (no "taken" comment, no open PR for it).
 2. Leave a comment on the issue saying it's taken.
-3. Implement it in a git worktree, then open a PR from that worktree.
+3. Run `just slot-claim <issue>` from a checkout that contains the pool
+   recipes. Record the returned path and slot number. If all slots are
+   busy, wait or report that the pool is full. Implement the issue in
+   the claimed slot and open the PR from its `issue-<issue>` branch.
+   See “Building in multiple worktrees” in `AGENTS.md` for setup and
+   stale claim recovery.
 4. For UI changes, include two annotated before/after screenshot pairs in the
    PR description, one captured at a desktop viewport and one at a mobile
    viewport. Label each view and each before/after image. Use the same viewport
@@ -47,13 +52,17 @@ JSON. Keep waiting until the cleanup below is done.
 
 Do this for the initial PR handoff and whenever the user asks to start or
 restart the dev server to try the PR. Start both the web app and the local
-live-share worker from the PR worktree. Confirm any instance you reuse serves
-that worktree, and leave the verified instance running for the user. Follow “Running the app locally”
+live-share worker from the claimed slot. Use `lsof -nP -iTCP:<port> -sTCP:LISTEN` and inspect the
+listener’s working directory and command before reusing it. A matching
+slot path can belong to a previous issue, so check the claim’s issue
+number and current branch too. Leave the verified instance running for the user. Follow “Running the app locally”
 and “Set up the test fixture for the user” in that worktree’s `AGENTS.md`.
 
-1. Once the worker is ready, run `just copy-prod-db` from the worktree on
-   every startup. The recipe reuses an existing local copy. Read from
-   production and write fixture changes only to the worktree’s local database.
+1. Before the first server startup, run `just slot-setup <issue> <slot> prod`
+   from outside the slot. It prepares the build and restores the slot’s
+   production data baseline for the current schema. Run it before creating
+   fixtures, since it replaces local data. For a restart during the same
+   claim, reuse the prepared database. Write fixtures only to the local copy.
 2. Prepare the local state that demonstrates the PR. Reuse the screenshot or
    regression fixture when possible. Create or update the relevant local file,
    records, or settings as needed. Automatically sign

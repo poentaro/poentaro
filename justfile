@@ -36,14 +36,30 @@ dev-web:
 # installs both packages' dependencies, builds the wasm component and the
 # worker's generated types, builds the worker (so `cf dev` starts in
 # seconds rather than compiling first) and applies the local D1 migrations.
-worktree-setup:
-    #!/usr/bin/env bash
-    set -euo pipefail
-    (cd web && pnpm install && pnpm run predev)
-    cd crates/live-share-worker
-    pnpm install
-    worker-build --release
-    scripts/apply-local-migrations.sh
+worktree-setup: worktree-install worktree-build
+    cd crates/live-share-worker && scripts/apply-local-migrations.sh
+
+[private]
+worktree-install:
+    cd web && pnpm install
+    cd crates/live-share-worker && pnpm install
+
+[private]
+worktree-build:
+    cd web && pnpm run predev
+    cd crates/live-share-worker && worker-build --release
+
+# Claim a reusable slot for an issue and print its absolute path.
+slot-claim $issue:
+    @bash scripts/worktree-slot.sh claim "$issue"
+
+# Prepare a claimed slot before starting its servers or creating fixtures.
+slot-setup $issue $slot $seed="local":
+    @bash scripts/worktree-slot.sh setup "$issue" "$slot" "$seed"
+
+# Discard issue state after review and return the slot to the pool.
+slot-release $issue $slot:
+    @bash scripts/worktree-slot.sh release "$issue" "$slot"
 
 # Replaces the local D1 database's rows (what `just dev`'s worker serves)
 # with production's, so local dev runs against real accounts and files.
