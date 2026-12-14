@@ -154,6 +154,39 @@ in `sqruff-cli-lib`) and newer releases require a rustc ahead of this repo's.
 
 ### Building in multiple worktrees
 
+The next-issue workflow reuses `.worktrees/slot-1` through
+`.worktrees/slot-4`. Set `WORKTREE_POOL_SIZE` on claim to change the
+number of slots considered. Run the pool commands from a checkout with
+these recipes, outside the slot being prepared or released.
+
+- `just slot-claim <issue>` atomically takes a slot, updates `origin/master`,
+  and checks out `issue-<issue>`. It prints the slot path. If the pool is
+  full, wait for a release.
+- `just slot-setup <issue> <slot> [local|prod]` prepares app builds before
+  a server starts. It reuses installed dependencies until their inputs
+  change and rebuilds generated outputs incrementally. It restores the
+  schema-only or production-data baseline, keyed to the migration and
+  worker database configuration. Run setup before writing fixtures.
+- `just slot-release <issue> <slot>` is destructive to issue files and
+  local fixtures. Run it after the PR is resolved and all slot processes
+  have stopped. It detaches the slot at `origin/master`, cleans source
+  files, restores the clean D1 baseline if one was prepared, and deletes
+  the local issue branch. The slot keeps `target/` and installed packages.
+
+A `slot-N.lock/owner` file records the issue, session, claiming PID, and
+UTC timestamp. A short-lived command's PID can exit while its session is
+still active. Reclaim a stale slot only after verifying that the session
+is gone, that the PR is merged or closed, and that no slot process is
+running. Use the regular release command with the recorded issue number.
+If interrupted setup or release left a `.slot-N-operation` directory,
+remove that empty directory after verifying the command has exited, then
+retry. If an interrupted claim left only an `issue-N.lock` directory,
+remove it after verifying the claim command has exited and checking any
+matching slot owner record. If slot creation failed before Git registered
+the worktree, inspect the slot path and Git branch before removing its
+owner record and empty lock directory. Keep slot caches private because a
+production baseline contains the same sensitive data as `just copy-prod-db`.
+
 On a shared development machine, set `CARGO_BUILD_JOBS=2` in each
 agent's shell before running Cargo or `just worktree-setup`. If you have
 sccache installed, opt in with `RUSTC_WRAPPER=sccache` and
