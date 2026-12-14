@@ -218,6 +218,29 @@ pub(super) fn reenter_rest(
     })
 }
 
+pub(super) fn rhythm_recording_tail_timing(
+    source: String,
+    part: String,
+    first_measure: u32,
+) -> Option<RhythmRecordingTail> {
+    #[cfg(feature = "midi")]
+    {
+        let timing =
+            poentaro::part_stream::rhythm_recording_tail(&source, &part, first_measure as usize)?;
+        Some(RhythmRecordingTail {
+            last_written_measure: u32::try_from(timing.last_written_measure).ok()?,
+            start_seconds: timing.start_seconds,
+            measure_seconds: timing.measure_seconds,
+            click_offsets_seconds: timing.click_offsets_seconds,
+        })
+    }
+    #[cfg(not(feature = "midi"))]
+    {
+        let _ = (source, part, first_measure);
+        None
+    }
+}
+
 #[cfg(feature = "midi")]
 pub(super) fn apply_recorded_rhythm(
     source: String,

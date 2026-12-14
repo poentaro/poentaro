@@ -48,7 +48,7 @@ export type PlayScoreInputRange = (
   end: number | undefined,
   metronome: boolean,
   countIn: boolean,
-  draft?: { source: string; part: string },
+  draft?: { source: string; part?: string },
 ) => void
 
 export interface MeasureSelection extends MeasureRangeIn {

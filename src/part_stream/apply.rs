@@ -7,11 +7,6 @@ use crate::error::Span;
 use super::diagnostics::has_error;
 use super::document::{ScoreDocument, ScoreLine, ScoreMeasure};
 use super::editable::{editable_part, EditablePart};
-#[cfg(feature = "midi")]
-use super::recorded_rhythm::{
-    normalize_recorded_rhythm, recorded_chunks, recorded_onset_ranges, RecordedRhythmTake,
-    RhythmClock,
-};
 use super::{
     find_part, PartStreamApplyResult, PartStreamError, StreamDiagnostic, StreamDiagnosticSeverity,
     FOLLOW_PLACEHOLDER,
@@ -19,7 +14,7 @@ use super::{
 
 /// Replace `span` of the source with `replacement`.
 pub(super) struct SourceEdit {
-    span: Span,
+    pub(super) span: Span,
     replacement: String,
 }
 
@@ -80,148 +75,10 @@ pub(super) fn apply(source: &str, abbreviation: &str, stream: &str) -> PartStrea
     }
 }
 
-/// Splices a rhythm take into the selected part, extending to the last
-/// quantized attack in the written score when the selection does not limit it.
-#[cfg(feature = "midi")]
-pub fn apply_recorded_rhythm(
-    source: &str,
-    abbreviation: &str,
-    range: std::ops::RangeInclusive<usize>,
-    onsets: &[f64],
-    grid: u32,
-    stop_at_selection_end: bool,
-) -> Option<RecordedRhythmTake> {
-    use crate::source_edit::{quantize_recorded_rhythm, RecordedRhythmEventKind};
-
-    let (first_measure, last_measure) = (*range.start(), *range.end());
-    let document = ScoreDocument::load(source).ok()?;
-    let index = find_part(&document, abbreviation).ok()?;
-    let declaration = document.declarations.get(index)?;
-    if declaration.kind != crate::ast::parsed::PartKind::Notes
-        || declaration.follow_target.is_some()
-    {
-        return None;
-    }
-    let part = editable_part(&document, index).ok()?;
-    let capture_end = if stop_at_selection_end {
-        last_measure
-    } else {
-        document.measures.len().checked_sub(1)?
-    };
-    let measures = document.measures.get(first_measure..=capture_end)?;
-    let durations = measures
-        .iter()
-        .map(|measure| measure.capacity)
-        .collect_vec();
-    let score = crate::compile(source, "input.poentaro", &[]).ok()?;
-    let clock = RhythmClock::new(&score, first_measure, capture_end, &durations)?;
-    let mut rhythm = quantize_recorded_rhythm(&durations, &clock.score_onsets(onsets), grid)?;
-    let last_measure = if stop_at_selection_end {
-        last_measure
-    } else {
-        let last_attack = rhythm.iter().rposition(|measure| {
-            measure
-                .iter()
-                .any(|event| event.kind == RecordedRhythmEventKind::Onset)
-        })?;
-        last_measure.max(first_measure + last_attack)
-    };
-    let range = first_measure..=last_measure;
-    let measures = document.measures.get(range.clone())?;
-    rhythm.truncate(measures.len());
-    normalize_recorded_rhythm(&mut rhythm, &score, first_measure);
-    let chunks = recorded_chunks(source, &score, abbreviation, range, &rhythm)?;
-    let edits = measures
-        .iter()
-        .zip(&chunks)
-        .enumerate()
-        .filter_map(|(offset, (measure, events))| {
-            measure_edit(
-                source,
-                measure,
-                &part,
-                abbreviation,
-                measure
-                    .written_line(index)
-                    .and_then(|_| part.chunks.get(first_measure + offset)),
-                Some(&events.join(" ")),
-            )
-        })
-        .chain(rhythm_boundary_edits(
-            source,
-            &score,
-            abbreviation,
-            first_measure,
-            measures,
-        )?)
-        .unique_by(|edit| (edit.span.start, edit.span.end))
-        .collect();
-    let source = splice(source, edits);
-    let updated = ScoreDocument::load(&source).ok()?;
-    let onsets = recorded_onset_ranges(&updated, index, first_measure, &rhythm, &chunks)?;
-    Some(RecordedRhythmTake {
-        source,
-        onsets,
-        last_measure,
-        playback: clock.playback(&rhythm)?,
-        timeline: clock.timeline,
-    })
-}
-
-/// Remove the markers outside the rewritten measures that would otherwise
-/// remain attached to notes in the old rhythm.
-#[cfg(feature = "midi")]
-fn rhythm_boundary_edits(
-    source: &str,
-    score: &crate::ast::grouped::Score,
-    part: &str,
-    first_measure: usize,
-    measures: &[ScoreMeasure],
-) -> Option<Vec<SourceEdit>> {
-    use crate::ast::grouped::NoteEvent;
-    use crate::ast::parsed::ParsedTrack;
-
-    let start = measures.first()?.start;
-    let end = measures.last()?.end;
-    let parsed = crate::parser::parse(source, "input.poentaro", &[]).ok()?;
-    let slur_markers = parsed
-        .tracks
-        .into_iter()
-        .map(|ParsedTrack::Timed(track)| track)
-        .filter(|track| track.abbreviation == part)
-        .flat_map(|track| track.slur_groups)
-        .filter(move |group| {
-            group.open_paren_span.start < end && group.close_paren_span.end > start
-        })
-        .flat_map(|group| [group.open_paren_span, group.close_paren_span])
-        .filter(move |span| span.end <= start || span.start >= end);
-    let incoming_tie = first_measure
-        .checked_sub(1)
-        .and_then(|index| score.measures.get(index))
-        .and_then(|measure| {
-            measure
-                .parts
-                .iter()
-                .find(|row| row.name().is_some_and(|name| name == part))
-        })
-        .and_then(|row| row.slice().notes.events.last())
-        .and_then(|event| match event {
-            NoteEvent::Note(note) => note.tie_to_next_span,
-            _ => None,
-        })
-        .filter(|span| span.end <= start);
-    Some(
-        slur_markers
-            .chain(incoming_tie)
-            .map(|span| SourceEdit::new(span.start, span.end, ""))
-            .collect(),
-    )
-}
-
 /// New measures past the last one, indented like the score's lines. A score
 /// with no measures may be an empty raw string, whose closing quotes keep their
 /// own line, or `""`, which becomes a raw string since measures span lines.
-fn appended_measures(
+pub(super) fn appended_measures(
     source: &str,
     document: &ScoreDocument,
     key: &str,
@@ -295,7 +152,7 @@ enum MeasureTarget<'a> {
 }
 
 /// The edit that turns `original` into `edited` in one measure, if any.
-fn measure_edit(
+pub(super) fn measure_edit(
     source: &str,
     measure: &ScoreMeasure,
     part: &EditablePart,

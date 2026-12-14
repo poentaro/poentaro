@@ -325,6 +325,7 @@ impl Guest for Component {
         pitch_keys(shift: i8) -> PitchKeyboard;
         greet(name: String) -> String;
         list_measure_spans(source: String) -> ListMeasureSpansResponse;
+        rhythm_recording_tail_timing(source: String, part: String, first_measure: u32) -> Option<RhythmRecordingTail>;
         apply_recorded_rhythm(source: String, recording: RhythmRecording) -> Option<RhythmTake>;
         apply_part_stream(source: String, abbreviation: String, edited_stream: String) -> PartStreamApplyResult;
         apply_written_part_lines(source: String, abbreviation: String, text: String) -> PartStreamApplyResult;

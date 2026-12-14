@@ -1476,6 +1476,15 @@ world poentaro-wasm {
         grid: rhythm-grid,
     }
 
+    record rhythm-recording-tail {
+        last-written-measure: u32,
+        start-seconds: f64,
+        measure-seconds: f64,
+        click-offsets-seconds: list<f64>,
+    }
+
+    export rhythm-recording-tail-timing: func(source: string, part: string, first-measure: u32) -> option<rhythm-recording-tail>;
+
     export apply-recorded-rhythm: func(source: string, recording: rhythm-recording) -> option<rhythm-take>;
 
     export format-score: func(source: string) -> string;

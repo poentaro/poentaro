@@ -217,3 +217,50 @@ When(
     await page.keyboard.press('Space')
   },
 )
+
+When('I start an unrestricted recording', async ({ page }) => {
+  const dialog = page.getByRole('dialog', { name: 'Record Rhythm' })
+  const stopAtSelectionEnd = dialog.getByRole('checkbox', {
+    name: 'Stop at selection end',
+  })
+  await expect(stopAtSelectionEnd).toBeChecked()
+  await stopAtSelectionEnd.uncheck()
+  await page.evaluate(() => {
+    const nativePlay = HTMLMediaElement.prototype.play
+    HTMLMediaElement.prototype.play = function () {
+      HTMLMediaElement.prototype.play = nativePlay
+      this.addEventListener(
+        'ended',
+        () => {
+          document.documentElement.dataset.scoreAudioEnded = 'true'
+        },
+        { once: true },
+      )
+      return nativePlay.call(this)
+    }
+  })
+  await dialog.getByRole('button', { name: 'Record', exact: true }).click()
+})
+
+When('I tap Space after the score audio ends', async ({ page }) => {
+  await expect(page.locator('html')).toHaveAttribute(
+    'data-score-audio-ended',
+    'true',
+    { timeout: 20_000 },
+  )
+  await page.keyboard.press('Space')
+  await expect(page.getByRole('dialog').getByRole('status')).toContainText(
+    '· 1 taps',
+  )
+})
+
+Then('applying the take adds a third measure', async ({ page }) => {
+  const dialog = page.getByRole('dialog', { name: 'Record Rhythm' })
+  await dialog
+    .getByRole('button', { name: 'Apply Rhythm', exact: true })
+    .click()
+  await expect(dialog).toBeHidden()
+  await previewTarget(page, 'bar-number-click-target', { index: 2 }).waitFor({
+    timeout: 10_000,
+  })
+})

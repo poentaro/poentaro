@@ -256,3 +256,33 @@ fn recording_can_extend_past_the_selection_through_the_last_attack() {
     assert_eq!(extended.onsets.len(), 2);
     assert!(extended.source.contains("[M] 3 3 3 3"));
 }
+
+#[test]
+fn recording_appends_measures_through_the_last_tap() {
+    let take =
+        super::apply_recorded_rhythm(MELODY_AND_BASS, "M", 1..=1, &[0.25, 2.5, 4.5], 1, false)
+            .unwrap();
+
+    assert_eq!(take.last_measure, 3);
+    assert_eq!(take.onsets.len(), 3);
+    assert_eq!(take.playback.onsets_seconds, [0.25, 2.5, 4.5]);
+    assert_eq!(take.playback.duration_seconds, 6.0);
+    assert!(take.source.contains("[M]   1  2 3 4   // intro"));
+    let score = crate::compile(&take.source, "input.poentaro", &[]).unwrap();
+    assert_eq!(score.measures.len(), 4);
+    assert!(take.preview("M", 1, 3).is_some());
+}
+
+#[test]
+fn tail_clicks_follow_the_final_written_meter_and_tempo() {
+    let source = MELODY_AND_BASS.replace(
+        "[M] 5 6 7 1 // second\n    [B] 1 1 1 1",
+        "time=6/8 bpm=60\n    [M] 5 6 7\n    [B] 1 1 1",
+    );
+    let tail = super::rhythm_recording_tail(&source, "M", 1).unwrap();
+
+    assert_eq!(tail.last_written_measure, 1);
+    assert_eq!(tail.start_seconds, 3.0);
+    assert_eq!(tail.measure_seconds, 3.0);
+    assert_eq!(tail.click_offsets_seconds, [0.0, 1.5]);
+}

@@ -70,3 +70,13 @@ Feature: Record Rhythm
     And I tap Space 200 milliseconds before the first beat
     And I tap Space 20 milliseconds before the first beat
     Then the captured rhythm preview is shown
+
+  Scenario: Recording continues after the last written measure
+    Given "the two-part rhythm practice score" is loaded
+    When I plain-click the bar number for measure 0
+    Then the play-measure button becomes enabled once the soundfont loads
+    When I open the "Record Rhythm" dialog
+    And I start an unrestricted recording
+    And I tap Space after the score audio ends
+    And I stop recording
+    Then applying the take adds a third measure
