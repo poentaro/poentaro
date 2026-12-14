@@ -233,3 +233,15 @@ fn a_dotted_eighth_with_a_sixteenth_tail_keeps_its_spelling() {
     assert!(take.source.contains("[M]   1_. 2= 3 - -"));
     assert_eq!(take.onsets[0].len(), 1);
 }
+
+#[test]
+fn a_recorded_quarter_starting_a_sixteenth_before_midbar_is_tied() {
+    let onsets = [0.0, 0.5, 0.75, 0.875, 1.375];
+    let take = super::apply_recorded_rhythm(MELODY_AND_BASS, "M", 0..=0, &onsets, 1).unwrap();
+
+    assert!(take.source.contains("4=~ 4_."));
+    assert_eq!(take.playback.onsets_seconds, onsets);
+    assert_eq!(take.onsets[3].len(), 2);
+    let score = crate::compile(&take.source, "take.poentaro", &[]).unwrap();
+    assert!(crate::collect_measure_diagnostics(&score).is_empty());
+}
