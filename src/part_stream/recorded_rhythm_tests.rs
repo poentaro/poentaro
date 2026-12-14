@@ -286,3 +286,15 @@ fn tail_clicks_follow_the_final_written_meter_and_tempo() {
     assert_eq!(tail.measure_seconds, 3.0);
     assert_eq!(tail.click_offsets_seconds, [0.0, 1.5]);
 }
+
+#[test]
+fn a_recorded_quarter_starting_a_sixteenth_before_midbar_is_tied() {
+    let onsets = [0.0, 0.5, 0.75, 0.875, 1.375];
+    let take = apply_selected_rhythm(MELODY_AND_BASS, "M", 0..=0, &onsets, 1).unwrap();
+
+    assert!(take.source.contains("4=~ 4_."));
+    assert_eq!(take.playback.onsets_seconds, onsets);
+    assert_eq!(take.onsets[3].len(), 2);
+    let score = crate::compile(&take.source, "take.poentaro", &[]).unwrap();
+    assert!(crate::collect_measure_diagnostics(&score).is_empty());
+}

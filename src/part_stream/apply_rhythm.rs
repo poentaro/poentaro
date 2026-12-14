@@ -1,12 +1,13 @@
 use itertools::Itertools;
 
+use crate::source_edit::{ByteRange, RecordedRhythmEvent, RecordedRhythmEventKind};
+
 use super::apply::{appended_measures, measure_edit, splice, SourceEdit};
 use super::document::{ScoreDocument, ScoreMeasure};
 use super::editable::{editable_part, EditablePart};
 use super::find_part;
 use super::recorded_rhythm::{
-    normalize_recorded_rhythm, recorded_chunks, recorded_onset_ranges, RecordedRhythmTake,
-    RhythmClock,
+    normalize_recorded_rhythm, recorded_chunks, RecordedRhythmTake, RhythmClock,
 };
 
 /// Timing after the last written measure, measured from the recording start.
@@ -210,12 +211,11 @@ fn write_recorded_chunks(
 }
 
 fn captured_end(
-    rhythm: &[Vec<crate::source_edit::RecordedRhythmEvent>],
+    rhythm: &[Vec<RecordedRhythmEvent>],
     first_measure: usize,
     selected_end: usize,
     stop_at_selection_end: bool,
 ) -> Option<usize> {
-    use crate::source_edit::RecordedRhythmEventKind;
     if stop_at_selection_end {
         return Some(selected_end);
     }
@@ -274,4 +274,35 @@ fn rhythm_boundary_edits(
             .map(|span| SourceEdit::new(span.start, span.end, ""))
             .collect(),
     )
+}
+
+fn recorded_onset_ranges(
+    document: &ScoreDocument,
+    part: usize,
+    first_measure: usize,
+    rhythm: &[Vec<RecordedRhythmEvent>],
+    chunks: &[Vec<String>],
+) -> Option<Vec<Vec<ByteRange>>> {
+    let mut onsets: Vec<Vec<ByteRange>> = Vec::new();
+    for (offset, (events, tokens)) in rhythm.iter().zip(chunks).enumerate() {
+        let line = document
+            .measures
+            .get(first_measure + offset)?
+            .written_line(part)?;
+        let mut start = line.content_start;
+        for (event, token) in events.iter().zip(tokens) {
+            let end = start + token.len();
+            let range = ByteRange {
+                start_byte: u32::try_from(start).ok()?,
+                end_byte: u32::try_from(end).ok()?,
+            };
+            match event.kind {
+                RecordedRhythmEventKind::Silence => {}
+                RecordedRhythmEventKind::Onset => onsets.push(vec![range]),
+                RecordedRhythmEventKind::Continuation => onsets.last_mut()?.push(range),
+            }
+            start = end + 1;
+        }
+    }
+    Some(onsets)
 }
