@@ -14,6 +14,8 @@ import type {
 const VEROVIO_OPTIONS = {
   pageWidth: 2100,
   pageHeight: 2970,
+  pageMarginTop: 50,
+  pageMarginBottom: 50,
   scale: 40,
   svgViewBox: true,
   breaks: 'smart',
@@ -48,10 +50,22 @@ function loadToolkit(): Promise<VerovioToolkit> {
  * `scale: 40` one CSS pixel of rendered width is 2.5 of them. */
 const PAGE_UNITS_PER_CSS_PIXEL = 100 / VEROVIO_OPTIONS.scale
 
-/** A4 pages, or Screen view's pages the size of the preview. */
+/** Size the engraving for the selected preview layout. */
 function pageOptions(pageLayout: PageLayout) {
   if (pageLayout.tag === 'a4') {
     return { ...VEROVIO_OPTIONS, adjustPageHeight: false }
+  }
+  if (pageLayout.tag === 'continuous') {
+    return {
+      ...VEROVIO_OPTIONS,
+      pageWidth: Math.round(pageLayout.val.widthPx * PAGE_UNITS_PER_CSS_PIXEL),
+      // Verovio's maximum page height keeps a long score together where
+      // possible. Content-sized SVGs avoid blank space on every output page.
+      pageHeight: 60_000,
+      pageMarginTop: 0,
+      pageMarginBottom: 0,
+      adjustPageHeight: true,
+    }
   }
   return {
     ...VEROVIO_OPTIONS,

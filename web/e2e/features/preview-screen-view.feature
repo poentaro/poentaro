@@ -4,7 +4,6 @@ Feature: Preview Screen view
     Given a score several A4 pages long is loaded for the Screen view
 
   Scenario: Screen view shows one page the size of the preview at a time
-    Then the preview shows more than 1 page
     When I switch the preview to "screen" view
     Then the preview shows page 1 of more than 1
     And the shown page fills the preview
@@ -89,32 +88,32 @@ Feature: Preview Screen view
     And the window shortens to 600 pixels
     Then the preview shows more pages than it counted
 
-  @default-preview-view
-  Scenario: The preview opens in scrolling Screen view
+  Scenario: The preview opens as one continuous score
     Then the page view toggle reads "Screen (scroll)"
-    And every page shows
+    And the preview shows one continuous page
     And I can scroll to the bottom of the preview
 
-  Scenario: Screen scrolling is remembered and can switch back to pagination
-    When I switch the preview to "screen-scroll" view
-    Then every page shows
+  Scenario: Staff notation also scrolls continuously
+    When I switch the preview notation to "violin"
+    Then the preview shows a staff notation page
+    And the preview shows one continuous page
     And I can scroll to the bottom of the preview
-    When I reload the page
-    Then the page view toggle reads "Screen (scroll)"
-    And every page shows
+
+  Scenario: Screen pagination resets to scrolling after a reload
     When I switch the preview to "screen" view
     Then the preview shows page 1 of more than 1
     And the preview doesn't scroll
     When I reload the page
-    Then the page view toggle reads "Screen (pages)"
-    And the preview shows page 1 of more than 1
+    Then the page view toggle reads "Screen (scroll)"
+    And the preview shows one continuous page
 
-  Scenario: A4 view is remembered after a reload
+  Scenario: A4 view resets to scrolling after a reload
     When I switch the preview to "pages" view
     Then the preview shows more than 1 page
     And every page shows
     When I reload the page
-    Then the page view toggle reads "A4"
+    Then the page view toggle reads "Screen (scroll)"
+    And the preview shows one continuous page
 
   Scenario: The page picker jumps to a page and names each page's sections
     When I switch the preview to "screen" view
@@ -122,12 +121,6 @@ Feature: Preview Screen view
     Then the page picker lists page 1 as "Opening…"
     When I pick page 3 from the page picker
     Then the preview shows page 3
-
-  @default-preview-view
-  Scenario: A view chosen while A4 was the default no longer applies
-    Given the preview was left in A4 view before Screen view became the default
-    When I reload the page
-    Then the page view toggle reads "Screen (scroll)"
 
   Scenario: Screen view keeps the toolbar in place when a reveal scrolls
     When I switch the preview to "screen" view

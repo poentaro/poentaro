@@ -197,6 +197,11 @@ pub(super) fn note_labels_from_wit(labels: NoteLabels) -> poentaro::NoteLabels {
 pub(super) fn page_layout_from_wit(layout: PageLayout) -> poentaro::grid_layout::PageLayout {
     match layout {
         PageLayout::A4 => poentaro::grid_layout::PageLayout::A4,
+        PageLayout::Continuous(page) => {
+            poentaro::grid_layout::PageLayout::Continuous(poentaro::grid_layout::ContinuousPage {
+                width_pt: page.width_px,
+            })
+        }
         PageLayout::Screen(page) => {
             poentaro::grid_layout::PageLayout::Screen(poentaro::grid_layout::ScreenPage {
                 // One point per CSS pixel, so Screen view draws the score at
