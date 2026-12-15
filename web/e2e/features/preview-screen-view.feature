@@ -91,8 +91,19 @@ Feature: Preview Screen view
 
   @default-preview-view
   Scenario: The preview opens in Screen view
-    Then the page view toggle reads "Screen"
+    Then the page view toggle reads "Screen (pages)"
     And the preview shows page 1 of more than 1
+
+  Scenario: Screen scrolling is remembered and can switch back to pagination
+    When I switch the preview to "screen-scroll" view
+    Then every page shows
+    And I can scroll to the bottom of the preview
+    When I reload the page
+    Then the page view toggle reads "Screen (scroll)"
+    And every page shows
+    When I switch the preview to "screen" view
+    Then the preview shows page 1 of more than 1
+    And the preview doesn't scroll
 
   Scenario: A4 view is remembered after a reload
     When I switch the preview to "pages" view
@@ -112,7 +123,7 @@ Feature: Preview Screen view
   Scenario: A view chosen while A4 was the default no longer applies
     Given the preview was left in A4 view before Screen view became the default
     When I reload the page
-    Then the page view toggle reads "Screen"
+    Then the page view toggle reads "Screen (pages)"
 
   Scenario: Screen view keeps the toolbar in place when a reveal scrolls
     When I switch the preview to "screen" view
