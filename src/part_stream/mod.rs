@@ -16,6 +16,8 @@
 //!   can't be stream-edited, if any.
 
 mod apply;
+#[cfg(feature = "midi")]
+mod apply_rhythm;
 mod chord_lyrics;
 mod diagnostics;
 mod document;
@@ -38,7 +40,7 @@ mod timing;
 use crate::ast::parsed::{PartDecl, PartKind};
 use crate::error::Span;
 #[cfg(feature = "midi")]
-pub use apply::apply_recorded_rhythm;
+pub use apply_rhythm::{apply_recorded_rhythm, rhythm_recording_tail, RhythmRecordingTail};
 use document::ScoreDocument;
 use editable::editable_part;
 pub use focus::{part_focus_measures, FocusMeasure};

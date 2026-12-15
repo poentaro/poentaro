@@ -1,5 +1,7 @@
+import * as Checkbox from '@radix-ui/react-checkbox'
 import * as Dialog from '@radix-ui/react-dialog'
-import { DotFilledIcon } from '@radix-ui/react-icons'
+import { CheckIcon, DotFilledIcon } from '@radix-ui/react-icons'
+import { useId } from 'react'
 import type {
   PartDeclaration,
   PitchInputPreview,
@@ -16,6 +18,8 @@ interface ScoreInputSetupProps {
   onPartChange: (part: string) => void
   metronome: boolean
   onMetronomeChange: (enabled: boolean) => void
+  stopAtSelectionEnd: boolean
+  onStopAtSelectionEndChange: (enabled: boolean) => void
   preview: PitchInputPreview | undefined
   pitchTarget: PitchStep | undefined
   disabled: boolean
@@ -30,11 +34,14 @@ export function ScoreInputSetup({
   onPartChange,
   metronome,
   onMetronomeChange,
+  stopAtSelectionEnd,
+  onStopAtSelectionEndChange,
   preview,
   pitchTarget,
   disabled,
   onStart,
 }: ScoreInputSetupProps) {
+  const stopAtSelectionEndId = useId()
   return (
     <>
       <div className="score-input-options">
@@ -44,11 +51,31 @@ export function ScoreInputSetup({
           onChange={onPartChange}
         />
         {rhythm && (
-          <MetronomeToggleButton
-            enabled={metronome}
-            disabled={false}
-            onChange={onMetronomeChange}
-          />
+          <>
+            <MetronomeToggleButton
+              enabled={metronome}
+              disabled={false}
+              onChange={onMetronomeChange}
+            />
+            <label
+              className="score-input-checkbox-label"
+              htmlFor={stopAtSelectionEndId}
+            >
+              <Checkbox.Root
+                id={stopAtSelectionEndId}
+                className="score-input-checkbox"
+                checked={stopAtSelectionEnd}
+                onCheckedChange={(checked) =>
+                  onStopAtSelectionEndChange(checked === true)
+                }
+              >
+                <Checkbox.Indicator>
+                  <CheckIcon />
+                </Checkbox.Indicator>
+              </Checkbox.Root>
+              Stop at selection end
+            </label>
+          </>
         )}
       </div>
       {preview && (

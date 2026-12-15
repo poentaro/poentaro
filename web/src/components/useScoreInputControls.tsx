@@ -132,7 +132,10 @@ export function useScoreInputControls(
             if (note) {
               setScoreInput({
                 mode: 'pitch',
-                range: scoreInput.range,
+                range: scoreInput.range && {
+                  ...scoreInput.range,
+                  end: take.lastMeasure,
+                },
                 note,
                 fileId,
                 source: next,

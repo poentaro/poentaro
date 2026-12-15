@@ -11,7 +11,7 @@ mod channel_volume;
 mod chord_voicing;
 mod event_processing;
 mod fermata;
-mod metronome;
+pub(crate) mod metronome;
 mod midi_notes;
 mod navigation;
 mod score_events;

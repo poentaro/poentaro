@@ -336,11 +336,13 @@ export function useMeasureAudioPlayback({
       stopMeasurePlayback()
       const visible = renderedTracksRef.current
       const tracks =
-        draft && visible ? [...new Set([...visible, draft.part])] : visible
+        draft?.part && visible
+          ? [...new Set([...visible, draft.part])]
+          : visible
       playMeasureRange(
         'selection',
         start,
-        end,
+        end ?? totalMeasures - 1,
         false,
         false,
         undefined,
@@ -351,7 +353,7 @@ export function useMeasureAudioPlayback({
         draft,
       )
     },
-    [playMeasureRange, renderedTracksRef, stopMeasurePlayback],
+    [playMeasureRange, renderedTracksRef, stopMeasurePlayback, totalMeasures],
   )
 
   return {

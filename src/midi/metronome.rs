@@ -94,7 +94,7 @@ fn clicks(
 }
 
 /// Length of one beat in ticks. Compound meters (6/8, 9/8, 12/8) beat on the dotted quarter.
-fn beat_ticks(time_signature: Option<&TimeSignature>) -> usize {
+pub(crate) fn beat_ticks(time_signature: Option<&TimeSignature>) -> usize {
     let (numerator, denominator) = meter(time_signature);
     let denominator_unit_ticks = u32::from(TPQ) * 4 / u32::from(denominator.max(1));
     let is_compound = denominator == 8 && numerator > 3 && numerator % 3 == 0;

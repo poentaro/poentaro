@@ -1,7 +1,7 @@
 import * as Dialog from '@radix-ui/react-dialog'
 import { ResetIcon } from '@radix-ui/react-icons'
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { useRhythmTapSound } from '../hooks/useRhythmTapSound'
+import { useRhythmRecordingClock } from '../hooks/useRhythmRecordingClock'
 import type { PartDeclaration, RhythmGrid } from '../poentaroWasm'
 import { poentaroWasm } from '../poentaroWasm'
 import type {
@@ -11,7 +11,11 @@ import type {
   PitchInputPlayback,
   PlayScoreInputRange,
 } from '../types'
-import type { RhythmInputTake } from '../utils/scorePitchInput'
+import {
+  applyRhythmTake,
+  playRhythmTake,
+  type RhythmInputTake,
+} from '../utils/scorePitchInput'
 import { ensureWasmInit } from '../wasmInit'
 import { PitchTakeCapture } from './PitchTakeCapture'
 import { PitchTakePreview } from './PitchTakePreview'
@@ -32,8 +36,6 @@ export interface ScoreInputSelection {
   note: NoteSpan | undefined
   enterPitches?: boolean
 }
-
-const FIRST_BEAT_EARLY_TAP_SECONDS = 0.05
 
 interface ScoreInputDialogProps {
   selection: ScoreInputSelection
@@ -93,6 +95,7 @@ export function ScoreInputDialog({
   const [phase, setPhase] = useState<'setup' | 'capture' | 'review'>('setup')
   const [ready, setReady] = useState(false)
   const [container, setContainer] = useState<HTMLDivElement | null>(null)
+  const [stopAtSelectionEnd, setStopAtSelectionEnd] = useState(true)
   const [grid, setGrid] = useState<RhythmGrid>('sixteenth')
   const [taps, setTaps] = useState<number[]>([])
   const [error, setError] = useState('')
@@ -103,7 +106,24 @@ export function ScoreInputDialog({
   }
   const cancel = useScoreInputCancel()
   const heardAudio = useRef(false)
-  const tapSound = useRhythmTapSound()
+  const tail = useMemo(
+    () =>
+      ready && rhythm && range && !stopAtSelectionEnd
+        ? poentaroWasm().rhythmRecordingTailTiming(source, part, range.start)
+        : undefined,
+    [ready, rhythm, range, stopAtSelectionEnd, source, part],
+  )
+  const {
+    start: startClock,
+    stop: stopClock,
+    continues,
+    tap,
+  } = useRhythmRecordingClock(
+    audio,
+    countIn,
+    phase === 'capture' ? tail : undefined,
+    metronome,
+  )
   const pitchEntry = usePitchEntry({
     source,
     part,
@@ -140,15 +160,22 @@ export function ScoreInputDialog({
       heardAudio.current = true
       return
     }
-    if (heardAudio.current) setPhase('review')
-    else if (!generating) {
+    if (heardAudio.current) {
+      if (!continues()) setPhase('review')
+    } else if (!generating) {
       setError('Playback could not start.')
       setPhase('setup')
     }
-  }, [audio, generating, phase, rhythm])
+  }, [audio, generating, phase, rhythm, continues])
+
+  const stopRecording = () => {
+    stopClock()
+    onStop()
+    setPhase('review')
+  }
 
   const close = () => {
-    if (rhythm && phase === 'capture') onStop()
+    if (rhythm && phase === 'capture') stopRecording()
     onClose()
   }
 
@@ -156,8 +183,13 @@ export function ScoreInputDialog({
     if (rhythm && range) {
       setTaps([])
       heardAudio.current = false
-      tapSound.prepare()
-      onPlay(range.start, range.end, metronome, true)
+      startClock()
+      onPlay(
+        range.start,
+        stopAtSelectionEnd ? range.end : undefined,
+        metronome,
+        true,
+      )
       container?.focus({ preventScroll: true })
     } else if (note) {
       if (!pitchEntry.start()) {
@@ -172,11 +204,8 @@ export function ScoreInputDialog({
   }
 
   const recordTap = () => {
-    if (!audio || audio.paused) return
-    const onset = audio.currentTime - countIn
-    if (onset < -FIRST_BEAT_EARLY_TAP_SECONDS) return
-    setTaps((previous) => [...previous, Math.max(0, onset)])
-    tapSound.play()
+    const onset = tap()
+    if (onset !== undefined) setTaps((previous) => [...previous, onset])
   }
 
   const take = useMemo(() => {
@@ -185,10 +214,11 @@ export function ScoreInputDialog({
       part,
       firstMeasure: range.start,
       lastMeasure: range.end,
+      stopAtSelectionEnd,
       onsetsSeconds: Float64Array.from(taps),
       grid,
     })
-  }, [rhythm, phase, range, taps, source, part, grid])
+  }, [rhythm, phase, range, taps, source, part, grid, stopAtSelectionEnd])
 
   return (
     <Dialog.Root open modal={!pane} onOpenChange={cancel.request}>
@@ -269,6 +299,8 @@ export function ScoreInputDialog({
                   onPartChange={setPart}
                   metronome={metronome}
                   onMetronomeChange={onMetronomeChange}
+                  stopAtSelectionEnd={stopAtSelectionEnd}
+                  onStopAtSelectionEndChange={setStopAtSelectionEnd}
                   preview={writtenPreview}
                   pitchTarget={pitchEntry.setupTarget}
                   disabled={!part || !ready}
@@ -309,10 +341,7 @@ export function ScoreInputDialog({
                       <button
                         type="button"
                         className="preview-export-btn"
-                        onClick={() => {
-                          onStop()
-                          setPhase('review')
-                        }}
+                        onClick={stopRecording}
                       >
                         Stop
                       </button>
@@ -343,25 +372,13 @@ export function ScoreInputDialog({
                   take={take}
                   audio={audio}
                   generating={generating}
-                  onPlay={() => onPlay(range.start, range.end, false, false)}
+                  onPlay={() => playRhythmTake(onPlay, range, take, tail)}
                   onStop={onStop}
                   onRestart={start}
                   onGridChange={setGrid}
-                  onApply={(currentTake, enterPitches) => {
-                    const first = currentTake.onsets[0]?.fragments[0]
-                    if (first) {
-                      apply(
-                        currentTake.source,
-                        [{ start: first.startByte, end: first.endByte }],
-                        {
-                          source: currentTake.source,
-                          onsets: currentTake.onsets,
-                          part,
-                        },
-                        enterPitches,
-                      )
-                    }
-                  }}
+                  onApply={(currentTake, enterPitches) =>
+                    applyRhythmTake(apply, part, currentTake, enterPitches)
+                  }
                 />
               )}
             </ResponsiveMenuContainerContext.Provider>

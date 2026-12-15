@@ -6,6 +6,7 @@ use itertools::Itertools;
 pub struct RecordedRhythmTake {
     pub source: String,
     pub onsets: Vec<Vec<ByteRange>>,
+    pub last_measure: usize,
     pub playback: RhythmPlayback,
     pub(super) timeline: crate::midi::PlaybackTimeline,
 }
@@ -372,7 +373,7 @@ impl RhythmClock {
         }
         Some(RhythmPlayback {
             onsets_seconds,
-            duration_seconds: *self.boundaries.last()?,
+            duration_seconds: *self.boundaries.get(position)?,
         })
     }
 }
