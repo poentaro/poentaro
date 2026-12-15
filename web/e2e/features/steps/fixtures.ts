@@ -10,9 +10,8 @@ export const test = base.extend<{
   focusEditor: () => Promise<void>
   typeAtEditorEnd: (text: string) => Promise<void>
 }>({
-  // The preview opens in Screen view, which shows one page at a time. Most
-  // scenarios check notes across the whole score, so they start in A4 view,
-  // where every page shows, unless a scenario chose a view itself.
+  // Most scenarios use fixed A4 geometry. Default-view scenarios leave the
+  // preference unset so the app can choose its own layout.
   page: async ({ page, $tags, $bddContext }, use) => {
     if (!$tags.includes(DEFAULT_VIEW_TAG)) {
       await page.addInitScript((key) => {

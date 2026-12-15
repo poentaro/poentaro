@@ -4,6 +4,8 @@ import type { PageLayout, ScoreOrder } from '../poentaroWasm'
 
 export type PreviewView = 'pages' | 'screen' | 'screen-scroll'
 
+const DEFAULT_VIEW: PreviewView = 'screen-scroll'
+
 export interface PreviewLayout {
   view: PreviewView
   fullscreen: boolean
@@ -29,15 +31,17 @@ export const PREVIEW_VIEW_STORAGE_KEY = 'poentaro:preview-view:v2'
  * read, and everyone opens in Screen view once. */
 export const LEGACY_PREVIEW_VIEW_STORAGE_KEY = 'poentaro:preview-view'
 
-/** Paginated Screen view is the default. */
 function storedView(): PreviewView {
   try {
     localStorage.removeItem(LEGACY_PREVIEW_VIEW_STORAGE_KEY)
     const view = localStorage.getItem(PREVIEW_VIEW_STORAGE_KEY)
-    return view === 'pages' || view === 'screen-scroll' ? view : 'screen'
+    if (view === 'pages' || view === 'screen' || view === 'screen-scroll') {
+      return view
+    }
   } catch {
-    return 'screen'
+    // Storage can be unavailable.
   }
+  return DEFAULT_VIEW
 }
 
 const ZOOM_STEP = 0.25
@@ -55,7 +59,7 @@ export function usePreviewLayout(): PreviewLayout {
   const [fullscreen, setFullscreen] = useState(false)
   const [zoom, setZoom] = useState(1)
   const view =
-    fullscreen && preferredView === 'pages' ? 'screen' : preferredView
+    fullscreen && preferredView === 'pages' ? DEFAULT_VIEW : preferredView
   const [scoreOrder, setScoreOrder] = useState<ScoreOrder>('expanded')
   const [containerSize, setContainerSizeState] = useState(NO_SIZE)
   const setView = useCallback((next: PreviewView) => {
