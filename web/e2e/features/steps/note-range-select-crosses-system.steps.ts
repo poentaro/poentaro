@@ -1,5 +1,5 @@
+import { expect } from '@playwright/test'
 import { previewTarget } from '../../previewTargets'
-import { stableBoundingBox } from '../../rangeSelectHelpers'
 import { Given, Then, When } from './fixtures'
 
 /**
@@ -76,31 +76,19 @@ Given(
 When(
   'I click-and-click select the note at index {int} then the note at index {int}',
   async ({ page }, from: number, to: number) => {
-    const box0 = await stableBoundingBox(noteRects(page).nth(from))
-    if (!box0) {
-      throw new Error(`Could not get bounding box for note ${from}.`)
-    }
-    await page.mouse.move(box0.x + box0.width / 2, box0.y + box0.height / 2)
-    await page.mouse.down()
-    await page.mouse.up() // click #1 — anchors
+    const anchor = noteRects(page).nth(from)
+    const endpoint = noteRects(page).nth(to)
+    const pending = page.getByTestId('pending-second-click-banner')
 
-    // The anchoring click self-commits into a Monaco selection, whose
-    // cursor-change listener debounces (300ms) into a worker round-trip that
-    // swaps in fresh "highlighted documents" SVG DOM (see
-    // `note-range-select-highlight.steps.ts`'s doc comment) — wait for that to
-    // settle before re-querying the target note's rect, so its bounding box
-    // isn't captured mid-swap.
-    await page.waitForTimeout(400)
+    await anchor.click()
+    await expect(pending).toBeVisible()
+    await anchor.expectLit('data-note-range-selected')
 
-    const box1 = await stableBoundingBox(noteRects(page).nth(to))
-    if (!box1) {
-      throw new Error(`Could not get bounding box for note ${to}.`)
-    }
-    await page.mouse.move(box1.x + box1.width / 2, box1.y + box1.height / 2, {
-      steps: 10,
-    })
-    await page.mouse.down()
-    await page.mouse.up() // click #2 — commits
+    // The self-selection can repaint the preview. Resolve the endpoint again
+    // for the committing click so it uses the current SVG and scroll position.
+    await endpoint.hover()
+    await endpoint.click()
+    await expect(pending).toBeHidden()
   },
 )
 

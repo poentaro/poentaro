@@ -1,8 +1,7 @@
 import { type RefObject, useCallback, useEffect, useRef, useState } from 'react'
 
 export interface ScreenPages {
-  /** The page on show, or `null` outside Screen view, where every page
-   * shows and the preview scrolls. */
+  /** The page on show, or `null` when the preview scrolls. */
   visiblePage: number | null
   pageCount: number
   /** Turns `delta` pages forward (or back, when negative). */

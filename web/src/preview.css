@@ -26,7 +26,10 @@
   gap: 1.5rem;
 }
 
-.preview-pages[data-zoomed]:not(.preview-pages--screen) {
+.preview-pages[data-zoomed]:not(
+  .preview-pages--screen,
+  .preview-pages--screen-scroll
+) {
   align-items: safe center;
 }
 
@@ -82,16 +85,29 @@
   height: auto;
 }
 
-/* Screen view: pages the size of this area, flush to its edges, one shown
-   at a time. The stable gutter keeps a scrollbar, for a system taller than
-   the screen, from narrowing the page and triggering another layout. */
-/* Screen view never scrolls: the page-turn buttons and keys move through
- * the score instead. */
-.preview-pages--screen {
+/* Both Screen views fit systems to the preview width. */
+.preview-pages--screen,
+.preview-pages--screen-scroll {
   padding: 0;
   gap: 0;
   align-items: stretch;
+}
+
+.preview-pages--screen {
   overflow: hidden;
+}
+
+.preview-pages--screen-scroll {
+  scrollbar-gutter: stable;
+}
+
+.preview-pages--screen-scroll .preview-page {
+  flex: none;
+  box-shadow: none;
+}
+
+.preview-pages--screen-scroll .preview-page > svg {
+  width: 100%;
 }
 
 /* The page on show fills the preview. A page taller than it (one system
@@ -105,7 +121,11 @@
   box-shadow: none;
 }
 
-.preview-pages[data-zoomed]:not(.preview-pages--screen) .preview-page {
+.preview-pages[data-zoomed]:not(
+    .preview-pages--screen,
+    .preview-pages--screen-scroll
+  )
+  .preview-page {
   width: max-content;
   max-width: calc(100% * var(--preview-zoom));
   zoom: var(--preview-zoom);

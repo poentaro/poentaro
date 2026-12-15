@@ -29,7 +29,7 @@ export function Preview({
   documents,
   scoreOrder = 'written',
   staffScore = null,
-  screenView = false,
+  view = 'pages',
   zoom = 1,
   onPagesSizeChange,
   highlightedDocuments = [],
@@ -64,7 +64,7 @@ export function Preview({
   const screenPages = useScreenPages(
     previewPagesRef,
     (staffScore?.pages ?? activeDocs).length,
-    screenView,
+    view === 'screen',
   )
   const { showPageOf } = screenPages
   const [audioElement, setAudioElement] = useState<HTMLAudioElement | null>(
@@ -343,7 +343,9 @@ export function Preview({
         {/* biome-ignore lint/a11y/noStaticElementInteractions: click-and-click select notes uses mousedown (not the browser's synthesized `click` — see `handlePreviewClick`'s doc comment for why) plus a document-level mousemove for the hover preview — not a standard interactive role */}
         <div
           className={
-            screenView ? 'preview-pages preview-pages--screen' : 'preview-pages'
+            view === 'pages'
+              ? 'preview-pages'
+              : `preview-pages preview-pages--${view}`
           }
           style={
             zoom === 1

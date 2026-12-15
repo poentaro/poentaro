@@ -317,7 +317,7 @@ export function AppWorkspace(props: AppWorkspaceProps) {
             <Preview
               documents={documents}
               scoreOrder={previewLayout.scoreOrder}
-              screenView={previewLayout.view === 'screen'}
+              view={previewLayout.view}
               zoom={previewLayout.zoom}
               onPagesSizeChange={previewLayout.setContainerSize}
               staffScore={staffView ? staffNotation.score : null}
