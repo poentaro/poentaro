@@ -1,6 +1,6 @@
 name: CI
 
-# PRs and the merge queue run smoke, changed and impacted features.
+# PRs run smoke, changed and impacted features. The merge queue runs smoke features.
 # The Full e2e workflow reuses these jobs after a push to master.
 # Auto-fixing local jobs (prek, cargo fmt, biome) run here in check-only mode.
 
@@ -167,7 +167,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Fetch coverage from the latest successful Full e2e run
-        if: github.event_name == 'pull_request' || github.event_name == 'merge_group'
+        if: github.event_name == 'pull_request'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
