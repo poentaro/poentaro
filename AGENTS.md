@@ -7,7 +7,8 @@
 
 **Never commit directly to `master`.** Always work on a feature branch and open a pull request. The e2e suite is too large to run in the pre-commit hook, so it runs in CI (`.github/workflows/ci.yml`) instead:
 
-- **On PRs and in the merge queue:** run the features tagged `@smoke` and any changed `.feature` files. `scripts/select-e2e.py` selects the features.
+- **On PRs:** run smoke, changed and impacted features. `scripts/select-e2e.py` selects the features.
+- **In the merge queue:** run the features tagged `@smoke`.
 - **After a push to `master`:** the Full e2e workflow runs the entire suite independently of deployment. It can also run on demand.
 - The ruleset requires `ci-passed` on PRs and merge groups. Add new required CI jobs to its `needs`.
 
