@@ -2,9 +2,9 @@ import { useCallback, useMemo, useState } from 'react'
 import type { ElementSize } from '../components/useElementSize'
 import type { PageLayout, ScoreOrder } from '../poentaroWasm'
 
-/** `pages`: the score on A4 pages, as it prints. `screen`: pages the size of
- * the preview, turned one at a time, so systems wrap to the screen. */
-export type PreviewView = 'pages' | 'screen'
+export type PreviewView = 'pages' | 'screen' | 'screen-scroll'
+
+const DEFAULT_VIEW: PreviewView = 'screen-scroll'
 
 export interface PreviewLayout {
   view: PreviewView
@@ -31,16 +31,17 @@ export const PREVIEW_VIEW_STORAGE_KEY = 'poentaro:preview-view:v2'
  * read, and everyone opens in Screen view once. */
 export const LEGACY_PREVIEW_VIEW_STORAGE_KEY = 'poentaro:preview-view'
 
-/** Screen view unless A4 pages were chosen last time. */
 function storedView(): PreviewView {
   try {
     localStorage.removeItem(LEGACY_PREVIEW_VIEW_STORAGE_KEY)
-    return localStorage.getItem(PREVIEW_VIEW_STORAGE_KEY) === 'pages'
-      ? 'pages'
-      : 'screen'
+    const view = localStorage.getItem(PREVIEW_VIEW_STORAGE_KEY)
+    if (view === 'pages' || view === 'screen' || view === 'screen-scroll') {
+      return view
+    }
   } catch {
-    return 'screen'
+    // Storage can be unavailable.
   }
+  return DEFAULT_VIEW
 }
 
 const ZOOM_STEP = 0.25
@@ -57,7 +58,8 @@ export function usePreviewLayout(): PreviewLayout {
   const [preferredView, setViewState] = useState<PreviewView>(storedView)
   const [fullscreen, setFullscreen] = useState(false)
   const [zoom, setZoom] = useState(1)
-  const view = fullscreen ? 'screen' : preferredView
+  const view =
+    fullscreen && preferredView === 'pages' ? DEFAULT_VIEW : preferredView
   const [scoreOrder, setScoreOrder] = useState<ScoreOrder>('expanded')
   const [containerSize, setContainerSizeState] = useState(NO_SIZE)
   const setView = useCallback((next: PreviewView) => {
@@ -76,12 +78,11 @@ export function usePreviewLayout(): PreviewLayout {
       }),
     [],
   )
-  // Reflow Screen pages at the requested scale so they still fit the pane
-  // and can be turned without scrolling.
+  // Reflow Screen pages at the requested scale so systems wrap to the pane.
   const widthPx =
-    view === 'screen' ? Math.floor(containerSize.widthPx / zoom) : 0
+    view !== 'pages' ? Math.floor(containerSize.widthPx / zoom) : 0
   const heightPx =
-    view === 'screen' ? Math.floor(containerSize.heightPx / zoom) : 0
+    view !== 'pages' ? Math.floor(containerSize.heightPx / zoom) : 0
   const pageLayout = useMemo<PageLayout>(
     () =>
       widthPx > 0 && heightPx > 0

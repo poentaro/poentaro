@@ -198,7 +198,7 @@ export function PreviewToolbar({
         <PageViewToggle
           view={previewLayout.view}
           onChange={previewLayout.setView}
-          disabled={fullscreen}
+          fullscreen={fullscreen}
         />
         <NotationToggle
           notation={staffNotation.notation}

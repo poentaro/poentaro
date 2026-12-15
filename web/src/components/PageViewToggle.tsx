@@ -3,6 +3,7 @@ import {
   ChevronDownIcon,
   DesktopIcon,
   FileIcon,
+  RowsIcon,
 } from '@radix-ui/react-icons'
 import type { ReactNode } from 'react'
 import type { PreviewView } from '../hooks/usePreviewLayout'
@@ -11,13 +12,14 @@ import { TooltipButton } from './ToolbarTooltip'
 
 interface PageViewToggleProps {
   view: PreviewView
-  disabled?: boolean
+  fullscreen: boolean
   onChange: (view: PreviewView) => void
 }
 
 const OPTIONS: { value: PreviewView; icon: ReactNode; label: string }[] = [
   { value: 'pages', icon: <FileIcon />, label: 'A4' },
-  { value: 'screen', icon: <DesktopIcon />, label: 'Screen' },
+  { value: 'screen', icon: <DesktopIcon />, label: 'Screen (pages)' },
+  { value: 'screen-scroll', icon: <RowsIcon />, label: 'Screen (scroll)' },
 ]
 
 function OptionLabel({ icon, label }: { icon: ReactNode; label: string }) {
@@ -31,12 +33,10 @@ function OptionLabel({ icon, label }: { icon: ReactNode; label: string }) {
   )
 }
 
-/** Switches the preview between A4 pages and Screen view, pages the size of
- * the preview, turned one at a time. Sits beside `NotationToggle` and shares its look. */
 export function PageViewToggle({
   view,
   onChange,
-  disabled,
+  fullscreen,
 }: PageViewToggleProps) {
   const current = OPTIONS.find((option) => option.value === view)
   const triggerLabel = `Page view: ${current?.label ?? view}`
@@ -45,7 +45,6 @@ export function PageViewToggle({
       <ResponsiveMenu.Trigger asChild>
         <TooltipButton
           type="button"
-          disabled={disabled}
           className="preview-export-btn notation-toggle-trigger"
           aria-label={triggerLabel}
           tooltip={triggerLabel}
@@ -65,6 +64,7 @@ export function PageViewToggle({
           <ResponsiveMenu.Item
             key={value}
             className="export-menu-item notation-toggle-item"
+            disabled={fullscreen && value === 'pages'}
             onSelect={() => onChange(value)}
             data-testid={`page-view-toggle-${value}`}
           >

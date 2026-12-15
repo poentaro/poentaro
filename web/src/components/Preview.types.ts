@@ -1,3 +1,4 @@
+import type { PreviewView } from '../hooks/usePreviewLayout'
 import type {
   NoteTiming,
   ScoreOrder,
@@ -16,9 +17,7 @@ export interface PreviewProps {
   staffScore?: StaffScore | null
   /** Score preview scale, where 1 is the default. */
   zoom?: number
-  /** Screen view: edge-to-edge pages the size of the preview, turned one at
-   * a time, instead of A4 pages on a scrolling backdrop. */
-  screenView?: boolean
+  view?: PreviewView
   /** Hears the pages area's content size, which Screen view lays out to. */
   onPagesSizeChange?: (size: ElementSize) => void
   highlightedDocuments?: SvgDocument[]

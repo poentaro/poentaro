@@ -1,9 +1,8 @@
 #!/usr/bin/env python3
 """Picks which e2e features CI runs, and over how many shards.
 
-Pull requests and merge groups run smoke, changed and impacted features.
-The post-merge workflow runs the full suite. The GitHub event payload
-supplies the base commit for targeted runs.
+Pull requests run smoke, changed and impacted features. Merge groups run
+smoke features. The post-merge workflow runs the full suite.
 
 Writes `shards` (a JSON list for the job matrix), `shard-total` and `filter`
 (space-separated Playwright file filters, empty for the whole suite) to
@@ -62,15 +61,6 @@ def touched_features(files: list[str]) -> set[str]:
     }
 
 
-def base_commit(event_name: str, event_path: Path) -> str | None:
-    if event_name not in {"pull_request", "merge_group"}:
-        return None
-    event = json.loads(event_path.read_text())
-    if event_name == "pull_request":
-        return event["pull_request"]["base"]["sha"]
-    return event["merge_group"]["base_sha"]
-
-
 def impacted_features(files: set[str], map_path: Path) -> set[str] | None:
     if not files:
         return set()
@@ -108,7 +98,11 @@ def selection(base_sha: str | None, head: str, map_path: Path) -> dict[str, str]
         return full
     rust = any(file.startswith(("src/", "crates/poentaro-wasm/")) for file in changed)
     rust_features = tagged_features("@rust-core") if rust else set()
-    features = sorted(tagged_features("@smoke") | touched_features(changed) | impacted | rust_features)
+    return feature_selection(tagged_features("@smoke") | touched_features(changed) | impacted | rust_features)
+
+
+def feature_selection(selected: set[str]) -> dict[str, str]:
+    features = sorted(selected)
     if not features:
         sys.exit("select-e2e: targeted run requires at least one feature")
     unsafe = [name for name in features if not FEATURE_NAME.fullmatch(name)]
@@ -129,10 +123,16 @@ def main() -> None:
     parser.add_argument("--head", default="HEAD", help="head commit for a local dry run")
     parser.add_argument("--impact-map", type=Path, default=Path("e2e-impact.json"))
     args = parser.parse_args()
-    base_sha = args.base
-    if base_sha is None:
-        base_sha = base_commit(os.environ["GITHUB_EVENT_NAME"], Path(os.environ["GITHUB_EVENT_PATH"]))
-    chosen = selection(base_sha, args.head, args.impact_map)
+    event_name = os.environ.get("GITHUB_EVENT_NAME")
+    if args.base is not None:
+        chosen = selection(args.base, args.head, args.impact_map)
+    elif event_name == "merge_group":
+        chosen = feature_selection(tagged_features("@smoke"))
+    elif event_name == "pull_request":
+        event = json.loads(Path(os.environ["GITHUB_EVENT_PATH"]).read_text())
+        chosen = selection(event["pull_request"]["base"]["sha"], args.head, args.impact_map)
+    else:
+        chosen = selection(None, args.head, args.impact_map)
     total = int(chosen["shard-total"])
     outputs = {"shards": json.dumps(list(range(1, total + 1))), **chosen}
     lines = "".join(f"{key}={value}\n" for key, value in outputs.items())

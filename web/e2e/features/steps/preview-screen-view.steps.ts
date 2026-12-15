@@ -303,3 +303,15 @@ Then('the preview shows fewer pages than it counted', async ({ page }) => {
     .poll(() => page.locator('.preview-page').count())
     .toBeLessThan(countedPages)
 })
+
+Then('I can scroll to the bottom of the preview', async ({ page }) => {
+  const pages = page.locator('.preview-pages')
+  await expect
+    .poll(() =>
+      pages.evaluate((element) => {
+        element.scrollTop = element.scrollHeight
+        return element.scrollTop
+      }),
+    )
+    .toBeGreaterThan(0)
+})
