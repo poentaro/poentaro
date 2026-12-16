@@ -43,6 +43,7 @@ export function SoundfontSearchRow({
   label,
   tags,
   activeTags,
+  isActive,
   isSelected,
   isPreviewing,
   onPlay,
@@ -57,6 +58,7 @@ export function SoundfontSearchRow({
     articulation: InstrumentArticulation
   } | null
   activeTags: Map<string, ActiveTag>
+  isActive: boolean
   isSelected: boolean
   isPreviewing: boolean
   onPlay: (() => void) | null
@@ -70,6 +72,8 @@ export function SoundfontSearchRow({
         alignItems: 'center',
         padding: '4px 8px',
         background: isSelected ? '#e8f0fe' : undefined,
+        outline: isActive ? '2px solid #1d4ed8' : undefined,
+        outlineOffset: -2,
         fontSize: '12px',
         fontFamily: 'var(--mono, monospace)',
         gap: '6px',

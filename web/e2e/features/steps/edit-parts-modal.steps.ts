@@ -333,3 +333,63 @@ Then(
     expect(selectionAfter).toEqual(capturedSelectionBefore)
   },
 )
+
+Given(
+  'the browser reports the platform {string}',
+  async ({ page }, platform: string) => {
+    await page.addInitScript((value) => {
+      Object.defineProperty(navigator, 'platform', { get: () => value })
+    }, platform)
+  },
+)
+
+When(
+  'I search, preview with {string}, and select {string} with the keyboard for part {string}',
+  async (
+    { page },
+    modifier: string,
+    instrumentLabel: string,
+    abbreviation: string,
+  ) => {
+    const trigger = page.getByTestId(`soundfont-select-${abbreviation}`)
+    await trigger.focus()
+    await page.keyboard.press('Enter')
+    const picker = page.getByRole('dialog', { name: 'Select soundfont' })
+    const search = picker.getByRole('combobox', { name: 'Search soundfonts' })
+    await expect(search).toBeFocused()
+    await expect(
+      picker.locator('kbd').getByText(`${modifier}+Enter`, { exact: true }),
+    ).toBeVisible()
+    await search.pressSequentially('40 violin')
+
+    const choice = picker.getByRole('row').filter({
+      has: page.getByRole('button', { name: instrumentLabel, exact: true }),
+    })
+    await expect(choice).toBeVisible()
+    await page.keyboard.press('ArrowDown')
+    await expect(choice).toHaveAttribute('aria-selected', 'true')
+    await expect(search).toBeFocused()
+    await page.keyboard.press('ArrowUp')
+    await expect(
+      picker.getByRole('row', { name: 'default sound' }),
+    ).toHaveAttribute('aria-selected', 'true')
+
+    await search.press('Backspace')
+    await search.pressSequentially('n ')
+    await expect(search).toHaveValue('40 violin ')
+    await search.press('Backspace')
+    await page.keyboard.press('ArrowDown')
+    await expect(choice).toHaveAttribute('aria-selected', 'true')
+
+    const previewShortcut = modifier === 'Cmd' ? 'Meta+Enter' : 'Control+Enter'
+    await page.keyboard.press(previewShortcut)
+    await expect(picker.getByTitle('Pause preview')).toBeVisible()
+    await page.keyboard.press(previewShortcut)
+    await expect(picker.getByTitle('Pause preview')).toHaveCount(0)
+    await expect(search).toBeFocused()
+
+    await page.keyboard.press('Enter')
+    await expect(picker).toBeHidden()
+    await expect(trigger).toBeFocused()
+  },
+)
