@@ -2,8 +2,8 @@ import {
   CheckIcon,
   ChevronDownIcon,
   DesktopIcon,
+  DoubleArrowDownIcon,
   FileIcon,
-  RowsIcon,
 } from '@radix-ui/react-icons'
 import type { ReactNode } from 'react'
 import type { PreviewView } from '../hooks/usePreviewLayout'
@@ -19,7 +19,7 @@ interface PageViewToggleProps {
 const OPTIONS: { value: PreviewView; icon: ReactNode; label: string }[] = [
   { value: 'pages', icon: <FileIcon />, label: 'A4' },
   { value: 'screen', icon: <DesktopIcon />, label: 'Screen' },
-  { value: 'screen-scroll', icon: <RowsIcon />, label: 'Scroll' },
+  { value: 'screen-scroll', icon: <DoubleArrowDownIcon />, label: 'Scroll' },
 ]
 
 function OptionLabel({ icon, label }: { icon: ReactNode; label: string }) {
