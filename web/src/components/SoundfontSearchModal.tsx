@@ -335,7 +335,7 @@ export function SoundfontSearchModal({
               <kbd aria-label="Down arrow">↓</kbd> Navigate
             </span>
             <span>
-              <kbd>{shortcutModifierLabel}</kbd> + <kbd>Enter</kbd> Preview
+              <kbd>{shortcutModifierLabel}+Enter</kbd> Preview
             </span>
             <span>
               <kbd>Enter</kbd> Select

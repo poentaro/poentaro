@@ -358,7 +358,7 @@ When(
     const search = picker.getByRole('combobox', { name: 'Search soundfonts' })
     await expect(search).toBeFocused()
     await expect(
-      picker.getByText(`${modifier} + Enter Preview`, { exact: true }),
+      picker.locator('kbd').getByText(`${modifier}+Enter`, { exact: true }),
     ).toBeVisible()
     await search.pressSequentially('40 violin')
 
