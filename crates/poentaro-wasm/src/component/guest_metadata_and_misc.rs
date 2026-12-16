@@ -236,8 +236,11 @@ fn offsets_to_wit(offsets: &[usize]) -> Vec<u32> {
     offsets.iter().map(|&offset| offset as u32).collect()
 }
 
-pub(super) fn format_score(source: String) -> String {
-    poentaro::format_anyx::format_anyx(&source)
+pub(super) fn format_score(source: String, mode: ScoreFormatMode) -> String {
+    match mode {
+        ScoreFormatMode::Manual => poentaro::format_anyx::format_anyx(&source),
+        ScoreFormatMode::Save => poentaro::format_anyx::format_anyx_for_save(&source),
+    }
 }
 
 // Same underlying `crate::part_declarations::list_part_declarations_response`/

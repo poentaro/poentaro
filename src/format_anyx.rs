@@ -12,7 +12,7 @@
 //! score string holding a `//` comment is left as it is, since the measure
 //! cleanups would drop the comment.
 
-use crate::format_source::format_measures;
+use crate::format_source::{format_measures, normalize_directive_line};
 use crate::parser;
 use crate::parser::anyx::decoded::{decode, span};
 
@@ -28,6 +28,37 @@ pub fn format_anyx(source: &str) -> String {
         return formatted;
     };
     anyx::format(&with_measures).unwrap_or(formatted)
+}
+
+/// Formats for keyboard save only when every measure retains its explicit lines,
+/// in order, with the same text apart from whitespace outside quoted values.
+pub fn format_anyx_for_save(source: &str) -> String {
+    let formatted = format_anyx(source);
+    if formatted == source {
+        return formatted;
+    }
+
+    let score_lines = |document: &str| {
+        let score = decode(document).document.score?;
+        Some(
+            parser::score::measure_group::collect_groups(&score.text.value.value)
+                .into_iter()
+                .map(|group| {
+                    group
+                        .into_iter()
+                        .map(|(line, _)| normalize_directive_line(&line))
+                        .collect::<Vec<_>>()
+                })
+                .collect::<Vec<_>>(),
+        )
+    };
+    if score_lines(source) == score_lines(&formatted)
+        && crate::document::anyx_errors(&formatted, &[]).is_empty()
+    {
+        formatted
+    } else {
+        source.to_string()
+    }
 }
 
 /// `source` with the score string's measures formatted, or `None` when

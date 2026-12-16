@@ -66,6 +66,7 @@ async function setEditorPosition(
 
 Given('the format-score-toolbar test fixture is loaded', async ({ page }) => {
   await page.addInitScript((src) => {
+    if (localStorage.getItem('poentaro:files:v1')) return
     localStorage.setItem(
       'poentaro:files:v1',
       JSON.stringify({
@@ -127,5 +128,30 @@ Then(
         return pos.column <= lineContent.length + 1
       })
       .toBe(true)
+  },
+)
+
+When('I replace the explicit rest line with notes', async ({ page }) => {
+  await page.evaluate(
+    (source) =>
+      window.monaco?.editor.getEditors()[0]?.getModel()?.setValue(source),
+    SOURCE.replace('[Melody] 0 0 0 0', '[Melody] 1 1 1 1'),
+  )
+})
+
+When('I use the keyboard save shortcut', async ({ page }) => {
+  await page.keyboard.press('ControlOrMeta+s')
+})
+
+Then(
+  'keyboard save preserves the new notes and normalizes score spacing',
+  async ({ page }) => {
+    const expected = FORMATTED.replace(
+      '[Bass] 3 3 3 3',
+      '[Melody] 1 1 1 1\n    [Bass] 3 3 3 3',
+    )
+    await expect.poll(() => getEditorValue(page)).toBe(expected)
+    await page.reload()
+    await expect.poll(() => getEditorValue(page)).toBe(expected)
   },
 )

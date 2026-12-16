@@ -70,7 +70,6 @@ export interface EditorProps {
   ) => void
   onCursorLineChange?: (line: number) => void
   onPlayMeasure?: () => void
-  onForceSave?: () => void
   onEditPartsClick?: () => void
   onEditMetadataClick?: () => void
 }
@@ -91,7 +90,6 @@ export const Editor = forwardRef<EditorHandle, EditorProps>(function Editor(
     onSelectionOffsetChange,
     onCursorLineChange,
     onPlayMeasure,
-    onForceSave,
     onEditPartsClick,
     onEditMetadataClick,
   },
@@ -105,7 +103,6 @@ export const Editor = forwardRef<EditorHandle, EditorProps>(function Editor(
   const onSelectionOffsetChangeRef = useRef(onSelectionOffsetChange)
   const onCursorLineChangeRef = useRef(onCursorLineChange)
   const onPlayMeasureRef = useRef(onPlayMeasure)
-  const onForceSaveRef = useRef(onForceSave)
   const onEditPartsClickRef = useRef(onEditPartsClick)
   const onEditMetadataClickRef = useRef(onEditMetadataClick)
   const codeLensProviderRef = useRef<IDisposable | null>(null)
@@ -115,7 +112,6 @@ export const Editor = forwardRef<EditorHandle, EditorProps>(function Editor(
     onSelectionOffsetChangeRef.current = onSelectionOffsetChange
     onCursorLineChangeRef.current = onCursorLineChange
     onPlayMeasureRef.current = onPlayMeasure
-    onForceSaveRef.current = onForceSave
     onEditPartsClickRef.current = onEditPartsClick
     onEditMetadataClickRef.current = onEditMetadataClick
   })
@@ -212,10 +208,6 @@ export const Editor = forwardRef<EditorHandle, EditorProps>(function Editor(
 
     ed.addCommand(monacoApi.KeyMod.CtrlCmd | monacoApi.KeyCode.Enter, () =>
       onPlayMeasureRef.current?.(),
-    )
-
-    ed.addCommand(monacoApi.KeyMod.CtrlCmd | monacoApi.KeyCode.KeyS, () =>
-      onForceSaveRef.current?.(),
     )
 
     const editPartsCommandId = ed.addCommand(0, () => {

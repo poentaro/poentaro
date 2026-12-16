@@ -17,3 +17,10 @@ Feature: Format score toolbar
     And I click the format-score toolbar toggle
     Then the editor source is reformatted to the expected output
     And the caret is clamped to a valid position within the formatted source
+
+  Scenario: Keyboard save formats a score when it preserves the written lines
+    Given the format-score-toolbar test fixture is loaded
+    When I replace the explicit rest line with notes
+    And I focus the editor and place the caret at line 4 column 5
+    And I use the keyboard save shortcut
+    Then keyboard save preserves the new notes and normalizes score spacing

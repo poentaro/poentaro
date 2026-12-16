@@ -50,3 +50,18 @@ fn a_document_that_does_not_parse_comes_back_unchanged() {
         "parts [ \"S\" : notes"
     );
 }
+
+#[test]
+fn keyboard_save_formats_whitespace() {
+    let source = format!("{PARTS}\nscore \"\"\"\n  [S] 1   2 3 4\n  \"\"\"");
+    let formatted = super::format_anyx_for_save(&source);
+    assert_eq!(formatted, format_anyx(&source));
+    assert!(formatted.contains("[S] 1 2 3 4"));
+}
+
+#[test]
+fn keyboard_save_keeps_explicit_rests() {
+    let source = format!("{PARTS}\nscore \"\"\"\n  [S] 1 2 3 4\n  [A] 0-- 0\n  \"\"\"");
+    assert!(!format_anyx(&source).contains("[A] 0-- 0"));
+    assert_eq!(super::format_anyx_for_save(&source), source);
+}

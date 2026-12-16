@@ -1,5 +1,5 @@
 import type { RefObject } from 'react'
-import type { NoteTiming, SvgDocument } from '../poentaroWasm'
+import type { NoteTiming, ScoreFormatMode, SvgDocument } from '../poentaroWasm'
 import type {
   Diagnostic,
   DiagnosticViewZone,
@@ -210,7 +210,7 @@ export interface PoentaroWorkerState {
    * entirely redundant with implicit-fill, and collapses whitespace on
    * every surviving directive/data line (see `format_source::format_score`).
    */
-  formatScore: (source: string) => Promise<string>
+  formatScore: (source: string, mode: ScoreFormatMode) => Promise<string>
   /**
    * Rewrites the `'`/`,` octave marker on every note in the named part by
    * `delta` octaves (see `source_edit::shift_part_octave`) — the "notation

@@ -66,12 +66,19 @@ export function useKeyboardShortcuts({
       } else if (modifier && event.key === 'Enter') {
         event.preventDefault()
         playMeasureRef.current?.()
-      } else if (modifier && event.key.toLowerCase() === 's') {
-        event.preventDefault()
-        forceSaveRef.current()
       }
     }
+    const onSaveKeyDown = (event: KeyboardEvent) => {
+      const modifier = isMac ? event.metaKey : event.ctrlKey
+      if (!modifier || event.key.toLowerCase() !== 's') return
+      event.preventDefault()
+      if (!event.repeat) forceSaveRef.current()
+    }
     window.addEventListener('keydown', onKeyDown)
-    return () => window.removeEventListener('keydown', onKeyDown)
+    window.addEventListener('keydown', onSaveKeyDown, true)
+    return () => {
+      window.removeEventListener('keydown', onKeyDown)
+      window.removeEventListener('keydown', onSaveKeyDown, true)
+    }
   }, [])
 }

@@ -247,8 +247,8 @@ impl Guest for Component {
         set_measure_annotation(source: String, measure: u32, text: String) -> Option<String>;
     }
 
-    fn format_score(source: String) -> String {
-        format_score(source)
+    fn format_score(source: String, mode: ScoreFormatMode) -> String {
+        format_score(source, mode)
     }
 
     fn describe_selection(source: String, ranges: Vec<ByteRange>) -> Option<PitchDescription> {
