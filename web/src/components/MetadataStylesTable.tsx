@@ -103,6 +103,7 @@ const styleToggleButtonDisabledStyle: React.CSSProperties = {
 const fontFamilyButtonStyle: React.CSSProperties = {
   width: '100%',
   justifyContent: 'space-between',
+  whiteSpace: 'nowrap',
   paddingInline: '4px',
   height: '22px',
   fontSize: '11px',
