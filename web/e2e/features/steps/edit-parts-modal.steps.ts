@@ -334,9 +334,23 @@ Then(
   },
 )
 
+Given(
+  'the browser reports the platform {string}',
+  async ({ page }, platform: string) => {
+    await page.addInitScript((value) => {
+      Object.defineProperty(navigator, 'platform', { get: () => value })
+    }, platform)
+  },
+)
+
 When(
-  'I search, preview and select {string} with the keyboard for part {string}',
-  async ({ page }, instrumentLabel: string, abbreviation: string) => {
+  'I search, preview with {string}, and select {string} with the keyboard for part {string}',
+  async (
+    { page },
+    modifier: string,
+    instrumentLabel: string,
+    abbreviation: string,
+  ) => {
     const trigger = page.getByTestId(`soundfont-select-${abbreviation}`)
     await trigger.focus()
     await page.keyboard.press('Enter')
@@ -344,7 +358,7 @@ When(
     const search = picker.getByRole('combobox', { name: 'Search soundfonts' })
     await expect(search).toBeFocused()
     await expect(
-      picker.getByText('Cmd/Ctrl + Enter Preview', { exact: true }),
+      picker.getByText(`${modifier} + Enter Preview`, { exact: true }),
     ).toBeVisible()
     await search.pressSequentially('40 violin')
 
@@ -367,9 +381,10 @@ When(
     await page.keyboard.press('ArrowDown')
     await expect(choice).toHaveAttribute('aria-selected', 'true')
 
-    await page.keyboard.press('Control+Enter')
+    const previewShortcut = modifier === 'Cmd' ? 'Meta+Enter' : 'Control+Enter'
+    await page.keyboard.press(previewShortcut)
     await expect(picker.getByTitle('Pause preview')).toBeVisible()
-    await page.keyboard.press('Meta+Enter')
+    await page.keyboard.press(previewShortcut)
     await expect(picker.getByTitle('Pause preview')).toHaveCount(0)
     await expect(search).toBeFocused()
 

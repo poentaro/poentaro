@@ -8,6 +8,7 @@ import {
 } from 'react'
 import { useSoundChoices } from '../hooks/useSoundChoices'
 import { GM_INSTRUMENTS } from '../utils/gmInstruments'
+import { shortcutModifierLabel } from '../utils/shortcutLabels'
 import { SoundfontSearchRow } from './SoundfontSearchRow'
 import './soundfont-search.css'
 import {
@@ -334,7 +335,7 @@ export function SoundfontSearchModal({
               <kbd aria-label="Down arrow">↓</kbd> Navigate
             </span>
             <span>
-              <kbd>Cmd</kbd>/<kbd>Ctrl</kbd> + <kbd>Enter</kbd> Preview
+              <kbd>{shortcutModifierLabel}</kbd> + <kbd>Enter</kbd> Preview
             </span>
             <span>
               <kbd>Enter</kbd> Select

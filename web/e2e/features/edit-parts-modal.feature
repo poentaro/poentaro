@@ -81,9 +81,15 @@ Feature: Edit Parts modal
       | Soprano   | soprano    | C4 (soprano) | G5 (soprano) |
       | Rangeless | chimera    | none         | none         |
 
-  Scenario: Search, preview and select a soundfont with the keyboard
-    Given the edit-parts-modal test fixture is loaded
+  Scenario Outline: Search, preview and select a soundfont with the keyboard on <platform>
+    Given the browser reports the platform "<platform>"
+    And the edit-parts-modal test fixture is loaded
     And the Play All button becomes enabled once the soundfont loads
     When I open the Edit Parts modal, as seen in edit parts modal
-    And I search, preview and select "40: Violin" with the keyboard for part "M"
+    And I search, preview with "<modifier>", and select "40: Violin" with the keyboard for part "M"
     Then the soundfont select for part "M" shows "40: Violin", as seen in edit parts modal
+
+    Examples:
+      | platform | modifier |
+      | MacIntel | Cmd      |
+      | Win32    | Ctrl     |
