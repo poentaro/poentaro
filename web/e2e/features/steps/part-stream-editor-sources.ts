@@ -61,6 +61,9 @@ export const OVER_BRACKETED_CHORD_LYRICS_SOURCE = `parts ["Harmony" [H]: chords,
 score """
     [H] 1 - 4 -
     [C] (a) (b) (c)
+
+    [H] 1 - 4 -
+    [C] (d) (e)
     """,
 `
 

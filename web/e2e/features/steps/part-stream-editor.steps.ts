@@ -150,9 +150,12 @@ When(
   async ({ page }, abbreviation: string) => {
     await page.click(MENU_BUTTON)
     await menuItem(page, abbreviation).click()
-    await expect
-      .poll(() => editorValue(page, 'focus'), { timeout: 15_000 })
-      .not.toBeNull()
+    await expect(
+      page
+        .locator(FOCUS_EDITOR)
+        .locator('.view-lines, .part-focus-written-lines textarea')
+        .first(),
+    ).toBeVisible({ timeout: 15_000 })
   },
 )
 
