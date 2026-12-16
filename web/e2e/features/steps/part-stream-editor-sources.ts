@@ -56,6 +56,17 @@ const APPENDED_CHORD_LYRICS_SOURCE = CHORD_BOUND_LYRICS_SOURCE.replace(
   '\n    [C] g h\n    """,',
 )
 
+export const UNDERFLOWING_LYRICS_SOURCE = `parts ["Melody" [M]: notes, "Words" [W]: lyrics [M]],
+
+score """
+    [M] 1 2 3 4
+    [W] a b c
+
+    [M] 5 6 7 1
+    [W] e f g h
+    """,
+`
+
 export const OVER_BRACKETED_CHORD_LYRICS_SOURCE = `parts ["Harmony" [H]: chords, "Chant" [C]: lyrics [H]],
 
 score """
@@ -124,6 +135,10 @@ score """
 export const TIE_MELODY_SOURCE = SOURCE.replace('[M] 1 2 3 4', '[M] 1 1 3 4')
 
 export const EXPECTED_SOURCES: Record<string, string> = {
+  'repaired lyric underflow': UNDERFLOWING_LYRICS_SOURCE.replace(
+    '[W] a b c',
+    '[W] a b c d',
+  ),
   'repaired chord lyrics': OVER_BRACKETED_CHORD_LYRICS_SOURCE.replace(
     '(a) (b) (c)',
     '(a) (b)',

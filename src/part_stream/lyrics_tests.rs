@@ -270,11 +270,48 @@ score """
 }
 
 #[test]
-fn a_lyric_tally_mismatch_makes_the_part_ineligible_except_for_underscore() {
-    let mismatched = TWO_MEASURES.replace("[W] e f g h", "[W] e f g");
+fn a_lyric_underflow_round_trips_without_taking_syllables_from_the_next_measure() {
+    let source = TWO_MEASURES.replace("[W] a b c d", "[W] a b c");
+    assert_eq!(ineligible_reason(&source, "W"), None);
+    let stream = extract_part_stream(&source, "W").unwrap();
+    assert_eq!(stream.text, "a b c |\ne f g h");
+
+    let unchanged = apply_part_stream(&source, "W", &stream.text);
+    assert_eq!(unchanged.changed_measure_count, 0);
+    assert_eq!(unchanged.measure_starts, stream.measure_starts);
+    assert_eq!(unchanged.source.as_deref(), Some(source.as_str()));
+    assert_eq!(
+        with_severity(&unchanged, StreamDiagnosticSeverity::Warning).len(),
+        1
+    );
+
+    let repaired = apply_part_stream(&source, "W", "a b c d |\ne f g h");
+    assert_eq!(repaired.changed_measure_count, 1);
+    assert!(repaired.diagnostics.is_empty());
+    assert_eq!(applied(repaired), TWO_MEASURES);
+}
+
+#[test]
+fn the_last_underfilled_lyric_measure_needs_no_barline() {
+    let source = TWO_MEASURES.replace("[W] e f g h", "[W] e f g");
+    let stream = extract_part_stream(&source, "W").unwrap();
+    assert_eq!(stream.text, "a b c d\ne f g");
+    assert_eq!(
+        applied(apply_part_stream(&source, "W", &stream.text)),
+        source
+    );
+    assert_eq!(
+        applied(apply_part_stream(&source, "W", "a b c d\ne f g h")),
+        TWO_MEASURES
+    );
+}
+
+#[test]
+fn a_lyric_overflow_makes_the_part_ineligible_except_for_underscore() {
+    let mismatched = TWO_MEASURES.replace("[W] e f g h", "[W] e f g h i");
     let reason = ineligible_reason(&mismatched, "W").unwrap();
     assert!(reason.contains("measure 2"), "{reason}");
-    assert!(reason.contains("3 syllables for 4 notes"), "{reason}");
+    assert!(reason.contains("5 syllables for 4 notes"), "{reason}");
 
     let skipped = TWO_MEASURES.replace("[W] e f g h", "[W] _");
     assert_eq!(ineligible_reason(&skipped, "W"), None);

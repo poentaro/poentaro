@@ -9,6 +9,7 @@ import {
   OVERFLOWING_MELODY_SOURCE,
   SOURCE,
   TIE_MELODY_SOURCE,
+  UNDERFLOWING_LYRICS_SOURCE,
   UNWRITTEN_LYRICS_SOURCE,
 } from './part-stream-editor-sources'
 
@@ -132,6 +133,10 @@ Given('the overflowing melody fixture is loaded instead', async ({ page }) => {
 
 Given('the held note melody fixture is loaded instead', async ({ page }) => {
   await loadSource(page, HELD_NOTE_MELODY_SOURCE)
+})
+
+Given('the lyric underflow fixture is loaded instead', async ({ page }) => {
+  await loadSource(page, UNDERFLOWING_LYRICS_SOURCE)
 })
 
 Given('the unwritten lyrics fixture is loaded instead', async ({ page }) => {
