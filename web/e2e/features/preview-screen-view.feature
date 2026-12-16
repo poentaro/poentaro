@@ -89,7 +89,7 @@ Feature: Preview Screen view
     Then the preview shows more pages than it counted
 
   Scenario: The preview opens as one continuous score
-    Then the page view toggle reads "Screen (scroll)"
+    Then the page view toggle reads "Scroll"
     And the preview shows one continuous page
     And I can scroll to the bottom of the preview
 
@@ -104,7 +104,7 @@ Feature: Preview Screen view
     Then the preview shows page 1 of more than 1
     And the preview doesn't scroll
     When I reload the page
-    Then the page view toggle reads "Screen (scroll)"
+    Then the page view toggle reads "Scroll"
     And the preview shows one continuous page
 
   Scenario: A4 view resets to scrolling after a reload
@@ -112,7 +112,7 @@ Feature: Preview Screen view
     Then the preview shows more than 1 page
     And every page shows
     When I reload the page
-    Then the page view toggle reads "Screen (scroll)"
+    Then the page view toggle reads "Scroll"
     And the preview shows one continuous page
 
   Scenario: The page picker jumps to a page and names each page's sections

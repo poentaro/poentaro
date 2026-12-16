@@ -3,8 +3,8 @@ import {
   ChevronDownIcon,
   DesktopIcon,
   FileIcon,
-  RowsIcon,
 } from '@radix-ui/react-icons'
+import { ArrowUpDown } from 'lucide-react'
 import type { ReactNode } from 'react'
 import type { PreviewView } from '../hooks/usePreviewLayout'
 import { ResponsiveMenu } from './ResponsiveMenu'
@@ -18,8 +18,8 @@ interface PageViewToggleProps {
 
 const OPTIONS: { value: PreviewView; icon: ReactNode; label: string }[] = [
   { value: 'pages', icon: <FileIcon />, label: 'A4' },
-  { value: 'screen', icon: <DesktopIcon />, label: 'Screen (pages)' },
-  { value: 'screen-scroll', icon: <RowsIcon />, label: 'Screen (scroll)' },
+  { value: 'screen', icon: <DesktopIcon />, label: 'Screen' },
+  { value: 'screen-scroll', icon: <ArrowUpDown />, label: 'Scroll' },
 ]
 
 function OptionLabel({ icon, label }: { icon: ReactNode; label: string }) {
