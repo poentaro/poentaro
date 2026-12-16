@@ -1,8 +1,0 @@
-.soundfont-search-row:has([data-soundfont-choice]:focus-visible) {
-  outline: 2px solid #1d4ed8;
-  outline-offset: -2px;
-}
-
-.soundfont-search-row [data-soundfont-choice]:focus-visible {
-  outline: none;
-}

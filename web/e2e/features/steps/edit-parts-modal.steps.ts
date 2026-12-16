@@ -341,28 +341,34 @@ When(
     await trigger.focus()
     await page.keyboard.press('Enter')
     const picker = page.getByRole('dialog', { name: 'Select soundfont' })
-    const search = picker.getByRole('textbox', { name: 'Search soundfonts' })
+    const search = picker.getByRole('combobox', { name: 'Search soundfonts' })
     await expect(search).toBeFocused()
     await search.pressSequentially('40 violin')
 
-    const choice = picker.getByRole('button', {
-      name: instrumentLabel,
-      exact: true,
+    const choice = picker.getByRole('row').filter({
+      has: page.getByRole('button', { name: instrumentLabel, exact: true }),
     })
     await expect(choice).toBeVisible()
     await page.keyboard.press('ArrowDown')
-    await expect(choice).toBeFocused()
+    await expect(choice).toHaveAttribute('aria-selected', 'true')
+    await expect(search).toBeFocused()
     await page.keyboard.press('ArrowUp')
     await expect(
-      picker.getByRole('button', { name: 'default sound' }),
-    ).toBeFocused()
-    await page.keyboard.press('ArrowDown')
-    await expect(choice).toBeFocused()
+      picker.getByRole('row', { name: 'default sound' }),
+    ).toHaveAttribute('aria-selected', 'true')
 
-    await page.keyboard.press('Space')
+    await search.press('Backspace')
+    await search.pressSequentially('n ')
+    await expect(search).toHaveValue('40 violin ')
+    await search.press('Backspace')
+    await page.keyboard.press('ArrowDown')
+    await expect(choice).toHaveAttribute('aria-selected', 'true')
+
+    await page.keyboard.press('Control+Enter')
     await expect(picker.getByTitle('Pause preview')).toBeVisible()
-    await page.keyboard.press('Space')
+    await page.keyboard.press('Meta+Enter')
     await expect(picker.getByTitle('Pause preview')).toHaveCount(0)
+    await expect(search).toBeFocused()
 
     await page.keyboard.press('Enter')
     await expect(picker).toBeHidden()

@@ -7,7 +7,6 @@ import type {
 } from '../utils/gmInstruments'
 import type { ActiveTag } from './soundfontSearchHelpers'
 import { tagKey } from './soundfontSearchHelpers'
-import './soundfont-search.css'
 
 export function InlineTag({
   label,
@@ -44,6 +43,7 @@ export function SoundfontSearchRow({
   label,
   tags,
   activeTags,
+  isActive,
   isSelected,
   isPreviewing,
   onPlay,
@@ -58,6 +58,7 @@ export function SoundfontSearchRow({
     articulation: InstrumentArticulation
   } | null
   activeTags: Map<string, ActiveTag>
+  isActive: boolean
   isSelected: boolean
   isPreviewing: boolean
   onPlay: (() => void) | null
@@ -66,12 +67,13 @@ export function SoundfontSearchRow({
 }) {
   return (
     <div
-      className="soundfont-search-row"
       style={{
         display: 'flex',
         alignItems: 'center',
         padding: '4px 8px',
         background: isSelected ? '#e8f0fe' : undefined,
+        outline: isActive ? '2px solid #1d4ed8' : undefined,
+        outlineOffset: -2,
         fontSize: '12px',
         fontFamily: 'var(--mono, monospace)',
         gap: '6px',
@@ -111,16 +113,7 @@ export function SoundfontSearchRow({
       )}
       <button
         type="button"
-        data-soundfont-choice
         onClick={onSelect}
-        onKeyDown={(event) => {
-          if (event.key !== ' ' || event.nativeEvent.isComposing) return
-          event.preventDefault()
-          if (!event.repeat) onPlay?.()
-        }}
-        onKeyUp={(event) => {
-          if (event.key === ' ') event.preventDefault()
-        }}
         style={{
           background: 'none',
           border: 'none',

@@ -1,5 +1,11 @@
 import * as Dialog from '@radix-ui/react-dialog'
-import { type KeyboardEvent, type ReactElement, useRef, useState } from 'react'
+import {
+  type KeyboardEvent,
+  type ReactElement,
+  useId,
+  useRef,
+  useState,
+} from 'react'
 import { useSoundChoices } from '../hooks/useSoundChoices'
 import { GM_INSTRUMENTS } from '../utils/gmInstruments'
 import { SoundfontSearchRow } from './SoundfontSearchRow'
@@ -34,7 +40,8 @@ export function SoundfontSearchModal({
   previewAudioPlaying: boolean
 }) {
   const searchRef = useRef<HTMLInputElement>(null)
-  const resultsRef = useRef<HTMLDivElement>(null)
+  const resultsId = useId()
+  const [activeIndex, setActiveIndex] = useState<number | null>(null)
   const [query, setQuery] = useState('')
   const [activeTags, setActiveTags] = useState<Map<string, ActiveTag>>(
     new Map(),
@@ -49,6 +56,7 @@ export function SoundfontSearchModal({
   )
 
   function toggleTag(tag: ActiveTag) {
+    setActiveIndex(null)
     const key = tagKey(tag)
     setActiveTags((prev) => {
       const next = new Map(prev)
@@ -111,56 +119,65 @@ export function SoundfontSearchModal({
     }
   }
 
-  function handleNavigation(event: KeyboardEvent) {
-    if (
-      event.nativeEvent.isComposing ||
-      event.altKey ||
-      event.ctrlKey ||
-      event.metaKey ||
-      event.shiftKey
-    )
-      return
+  const results = [
+    { program: null, label: 'default sound', tags: null },
+    ...filteredInstruments.map(({ instrument, label }) => ({
+      program: instrument.program,
+      label,
+      tags: instrument,
+    })),
+    ...filteredPercussion.map(({ choice }) => ({
+      program: choice.program,
+      label: choice.label,
+      tags: null,
+    })),
+  ]
 
-    const { key, target } = event
-    const isArrow = key === 'ArrowDown' || key === 'ArrowUp'
-    const isSearching = target === searchRef.current
-    if (!isArrow && !(isSearching && key === 'Enter')) return
+  function resultId(index: number) {
+    return `${resultsId}-${index}`
+  }
 
-    const choices = Array.from(
-      resultsRef.current?.querySelectorAll<HTMLButtonElement>(
-        '[data-soundfont-choice]',
-      ) ?? [],
-    )
-    if (isSearching) {
-      // The default sound stays visible while filtering, but isn't a search match.
-      const firstResult = choices[query.trim() === '' ? 0 : 1]
-      if (key === 'Enter' && query.trim() !== '') {
-        event.preventDefault()
-        if (!event.repeat) firstResult?.click()
-      } else if (isArrow) {
-        event.preventDefault()
-        const nextChoice = key === 'ArrowDown' ? firstResult : choices.at(-1)
-        nextChoice?.focus()
+  function handleNavigation(event: KeyboardEvent<HTMLInputElement>) {
+    const { key, ctrlKey, metaKey } = event
+    if (event.nativeEvent.isComposing || event.altKey || event.shiftKey) return
+
+    // The default sound stays visible while filtering, but isn't a search match.
+    const firstMatch = query.trim() === '' ? 0 : 1
+    if (key === 'Enter') {
+      event.preventDefault()
+      event.stopPropagation()
+      if (event.repeat || (activeIndex === null && firstMatch === 0)) return
+      const result = results[activeIndex ?? firstMatch]
+      if (!result) return
+
+      if (ctrlKey || metaKey) {
+        if (result.program !== null) handlePlay(result.program)
+      } else {
+        onSelect(result.program)
       }
       return
     }
 
-    if (!(target instanceof HTMLButtonElement)) return
-    const choiceIndex = choices.indexOf(target)
-    if (choiceIndex < 0) return
-
+    if (ctrlKey || metaKey || (key !== 'ArrowDown' && key !== 'ArrowUp')) return
     event.preventDefault()
-    const nextChoice = choices[choiceIndex + (key === 'ArrowDown' ? 1 : -1)]
-    if (nextChoice) {
-      nextChoice.focus()
-    } else if (key === 'ArrowUp') {
-      searchRef.current?.focus()
-    }
+    const lastIndex = results.length - 1
+    const movingDown = key === 'ArrowDown'
+    const startIndex = movingDown ? firstMatch : lastIndex
+    const nextIndex =
+      activeIndex === null
+        ? startIndex
+        : Math.max(0, Math.min(lastIndex, activeIndex + (movingDown ? 1 : -1)))
+    if (nextIndex > lastIndex) return
+    setActiveIndex(nextIndex)
+    document
+      .getElementById(resultId(nextIndex))
+      ?.scrollIntoView({ block: 'nearest' })
   }
 
   function handleOpenChange(nextOpen: boolean) {
     if (nextOpen) {
       setQuery('')
+      setActiveIndex(null)
       setActiveTags(new Map())
     }
     onOpenChange(nextOpen)
@@ -183,7 +200,6 @@ export function SoundfontSearchModal({
             event.preventDefault()
             searchRef.current?.focus()
           }}
-          onKeyDown={handleNavigation}
           style={{
             position: 'fixed',
             top: '50%',
@@ -238,6 +254,15 @@ export function SoundfontSearchModal({
             <input
               ref={searchRef}
               type="text"
+              role="combobox"
+              aria-expanded={open}
+              aria-autocomplete="list"
+              aria-haspopup="grid"
+              aria-controls={resultsId}
+              aria-activedescendant={
+                activeIndex === null ? undefined : resultId(activeIndex)
+              }
+              onKeyDown={handleNavigation}
               aria-label={
                 mode === 'percussion'
                   ? 'Search percussion sounds'
@@ -245,7 +270,10 @@ export function SoundfontSearchModal({
               }
               placeholder="Search..."
               value={query}
-              onChange={(e) => setQuery(e.target.value)}
+              onChange={(event) => {
+                setQuery(event.target.value)
+                setActiveIndex(null)
+              }}
               style={{
                 width: '100%',
                 boxSizing: 'border-box',
@@ -258,47 +286,47 @@ export function SoundfontSearchModal({
             />
           </div>
 
-          <div ref={resultsRef} style={{ overflowY: 'auto', flex: 1 }}>
-            <SoundfontSearchRow
-              label="default sound"
-              tags={null}
-              activeTags={activeTags}
-              isSelected={currentProgram === null}
-              isPreviewing={false}
-              onPlay={null}
-              onSelect={() => onSelect(null)}
-              onTagClick={toggleTag}
-            />
-            {filteredInstruments.map(({ instrument, label }) => (
-              <SoundfontSearchRow
-                key={instrument.program}
-                label={label}
-                tags={instrument}
-                activeTags={activeTags}
-                isSelected={currentProgram === instrument.program}
-                isPreviewing={
-                  previewingNumber === instrument.program && previewAudioPlaying
-                }
-                onPlay={() => handlePlay(instrument.program)}
-                onSelect={() => onSelect(instrument.program)}
-                onTagClick={toggleTag}
-              />
-            ))}
-            {filteredPercussion.map(({ choice }) => (
-              <SoundfontSearchRow
-                key={choice.program}
-                label={choice.label}
-                tags={null}
-                activeTags={activeTags}
-                isSelected={currentProgram === choice.program}
-                isPreviewing={
-                  previewingNumber === choice.program && previewAudioPlaying
-                }
-                onPlay={() => handlePlay(choice.program)}
-                onSelect={() => onSelect(choice.program)}
-                onTagClick={toggleTag}
-              />
-            ))}
+          <div style={{ overflowY: 'auto', flex: 1 }}>
+            <table
+              id={resultsId}
+              // biome-ignore lint/a11y/noNoninteractiveElementToInteractiveRole: The search combobox navigates this interactive results grid.
+              role="grid"
+              aria-label="Search results"
+              style={{
+                width: '100%',
+                borderCollapse: 'collapse',
+                tableLayout: 'fixed',
+              }}
+            >
+              <tbody>
+                {results.map(({ program, label, tags }, index) => (
+                  <tr
+                    key={program ?? 'default'}
+                    id={resultId(index)}
+                    aria-selected={activeIndex === index}
+                    tabIndex={-1}
+                  >
+                    <td style={{ padding: 0 }}>
+                      <SoundfontSearchRow
+                        label={label}
+                        tags={tags}
+                        activeTags={activeTags}
+                        isActive={activeIndex === index}
+                        isSelected={currentProgram === program}
+                        isPreviewing={
+                          previewingNumber === program && previewAudioPlaying
+                        }
+                        onPlay={
+                          program === null ? null : () => handlePlay(program)
+                        }
+                        onSelect={() => onSelect(program)}
+                        onTagClick={toggleTag}
+                      />
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           </div>
         </Dialog.Content>
       </Dialog.Portal>
