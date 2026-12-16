@@ -18,8 +18,8 @@ interface PageViewToggleProps {
 
 const OPTIONS: { value: PreviewView; icon: ReactNode; label: string }[] = [
   { value: 'pages', icon: <FileIcon />, label: 'A4' },
-  { value: 'screen', icon: <DesktopIcon />, label: 'Screen (pages)' },
-  { value: 'screen-scroll', icon: <RowsIcon />, label: 'Screen (scroll)' },
+  { value: 'screen', icon: <DesktopIcon />, label: 'Screen' },
+  { value: 'screen-scroll', icon: <RowsIcon />, label: 'Scroll' },
 ]
 
 function OptionLabel({ icon, label }: { icon: ReactNode; label: string }) {
