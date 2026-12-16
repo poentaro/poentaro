@@ -12,6 +12,8 @@ Feature: Idempotent Synced Share creation for cloud-backed files
   Background:
     Given clipboard permissions are granted
 
+  # Allow for two independent app startups on CI.
+  @timeout:60_000
   Scenario: A second browser context signed in as the same account already shows the file's live link
     Given a cloud file named "idempotent.poentaro" is seeded for idempotent sharing
     And the owner is signed in as "e2e-test-user@poentaro.test"
@@ -24,6 +26,7 @@ Feature: Idempotent Synced Share creation for cloud-backed files
     When the owner clicks "Sync" in that separate browser context
     Then the synced link copied in the separate browser context is identical to the original link
 
+  @timeout:60_000
   Scenario: A different account cannot start a share on someone else's cloud file
     Given a cloud file named "idempotent.poentaro" is seeded for idempotent sharing
     And the owner is signed in as "e2e-test-user@poentaro.test"
@@ -54,6 +57,7 @@ Feature: Idempotent Synced Share creation for cloud-backed files
     When the owner loads the app and clicks "Sync"
     Then the share modal shows the cloud-only message
 
+  @timeout:60_000
   Scenario: Renaming a cloud-backed file after sharing keeps the same link, including from a fresh session elsewhere
     Given a cloud file named "idempotent.poentaro" is seeded for idempotent sharing
     And the owner is signed in as "e2e-test-user@poentaro.test"
