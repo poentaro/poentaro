@@ -7,6 +7,7 @@ import type {
 } from '../utils/gmInstruments'
 import type { ActiveTag } from './soundfontSearchHelpers'
 import { tagKey } from './soundfontSearchHelpers'
+import './soundfont-search.css'
 
 export function InlineTag({
   label,
@@ -65,6 +66,7 @@ export function SoundfontSearchRow({
 }) {
   return (
     <div
+      className="soundfont-search-row"
       style={{
         display: 'flex',
         alignItems: 'center',
@@ -109,7 +111,16 @@ export function SoundfontSearchRow({
       )}
       <button
         type="button"
+        data-soundfont-choice
         onClick={onSelect}
+        onKeyDown={(event) => {
+          if (event.key !== ' ' || event.nativeEvent.isComposing) return
+          event.preventDefault()
+          if (!event.repeat) onPlay?.()
+        }}
+        onKeyUp={(event) => {
+          if (event.key === ' ') event.preventDefault()
+        }}
         style={{
           background: 'none',
           border: 'none',

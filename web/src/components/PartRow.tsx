@@ -185,29 +185,30 @@ export function PartRow({
         )}
       </td>
       <td style={tdStyle}>
-        <button
-          type="button"
-          onClick={() => setSearchOpen(true)}
-          data-testid={`soundfont-select-${declaration.abbreviation}`}
-          style={{
-            display: 'inline-flex',
-            alignItems: 'center',
-            fontSize: '12px',
-            fontFamily: 'var(--mono, monospace)',
-            border: '1px solid #cbd5e0',
-            borderRadius: '3px',
-            background: '#fff',
-            color: '#2d3748',
-            padding: '2px 6px',
-            cursor: 'pointer',
-            height: '22px',
-            whiteSpace: 'nowrap',
-            minWidth: '80px',
-          }}
-        >
-          {declaration.soundLabel ?? 'default sound'}
-        </button>
         <SoundfontSearchModal
+          trigger={
+            <button
+              type="button"
+              data-testid={`soundfont-select-${declaration.abbreviation}`}
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                fontSize: '12px',
+                fontFamily: 'var(--mono, monospace)',
+                border: '1px solid #cbd5e0',
+                borderRadius: '3px',
+                background: '#fff',
+                color: '#2d3748',
+                padding: '2px 6px',
+                cursor: 'pointer',
+                height: '22px',
+                whiteSpace: 'nowrap',
+                minWidth: '80px',
+              }}
+            >
+              {declaration.soundLabel ?? 'default sound'}
+            </button>
+          }
           open={searchOpen}
           onOpenChange={setSearchOpen}
           mode={

@@ -80,3 +80,9 @@ Feature: Edit Parts modal
       | voice     | instrument | lowest       | highest      |
       | Soprano   | soprano    | C4 (soprano) | G5 (soprano) |
       | Rangeless | chimera    | none         | none         |
+
+  Scenario: Search, preview and select a soundfont with the keyboard
+    Given the edit-parts-modal test fixture is loaded
+    When I open the Edit Parts modal, as seen in edit parts modal
+    And I search, preview and select "40: Violin" with the keyboard for part "M"
+    Then the soundfont select for part "M" shows "40: Violin", as seen in edit parts modal

@@ -1,5 +1,5 @@
 import * as Dialog from '@radix-ui/react-dialog'
-import { useState } from 'react'
+import { type KeyboardEvent, type ReactElement, useRef, useState } from 'react'
 import { useSoundChoices } from '../hooks/useSoundChoices'
 import { GM_INSTRUMENTS } from '../utils/gmInstruments'
 import { SoundfontSearchRow } from './SoundfontSearchRow'
@@ -11,6 +11,7 @@ import {
 } from './soundfontSearchHelpers'
 
 export function SoundfontSearchModal({
+  trigger,
   open,
   onOpenChange,
   mode,
@@ -21,6 +22,7 @@ export function SoundfontSearchModal({
   stopPreviewInstrument,
   previewAudioPlaying,
 }: {
+  trigger: ReactElement
   open: boolean
   onOpenChange: (open: boolean) => void
   mode: 'instrument' | 'percussion'
@@ -31,6 +33,8 @@ export function SoundfontSearchModal({
   stopPreviewInstrument: () => void
   previewAudioPlaying: boolean
 }) {
+  const searchRef = useRef<HTMLInputElement>(null)
+  const resultsRef = useRef<HTMLDivElement>(null)
   const [query, setQuery] = useState('')
   const [activeTags, setActiveTags] = useState<Map<string, ActiveTag>>(
     new Map(),
@@ -107,6 +111,53 @@ export function SoundfontSearchModal({
     }
   }
 
+  function handleNavigation(event: KeyboardEvent) {
+    if (
+      event.nativeEvent.isComposing ||
+      event.altKey ||
+      event.ctrlKey ||
+      event.metaKey ||
+      event.shiftKey
+    )
+      return
+
+    const { key, target } = event
+    const isArrow = key === 'ArrowDown' || key === 'ArrowUp'
+    const isSearching = target === searchRef.current
+    if (!isArrow && !(isSearching && key === 'Enter')) return
+
+    const choices = Array.from(
+      resultsRef.current?.querySelectorAll<HTMLButtonElement>(
+        '[data-soundfont-choice]',
+      ) ?? [],
+    )
+    if (isSearching) {
+      // The default sound stays visible while filtering, but isn't a search match.
+      const firstResult = choices[query.trim() === '' ? 0 : 1]
+      if (key === 'Enter' && query.trim() !== '') {
+        event.preventDefault()
+        if (!event.repeat) firstResult?.click()
+      } else if (isArrow) {
+        event.preventDefault()
+        const nextChoice = key === 'ArrowDown' ? firstResult : choices.at(-1)
+        nextChoice?.focus()
+      }
+      return
+    }
+
+    if (!(target instanceof HTMLButtonElement)) return
+    const choiceIndex = choices.indexOf(target)
+    if (choiceIndex < 0) return
+
+    event.preventDefault()
+    const nextChoice = choices[choiceIndex + (key === 'ArrowDown' ? 1 : -1)]
+    if (nextChoice) {
+      nextChoice.focus()
+    } else if (key === 'ArrowUp') {
+      searchRef.current?.focus()
+    }
+  }
+
   function handleOpenChange(nextOpen: boolean) {
     if (nextOpen) {
       setQuery('')
@@ -117,6 +168,7 @@ export function SoundfontSearchModal({
 
   return (
     <Dialog.Root open={open} onOpenChange={handleOpenChange}>
+      <Dialog.Trigger asChild>{trigger}</Dialog.Trigger>
       <Dialog.Portal>
         <Dialog.Overlay
           style={{
@@ -127,6 +179,11 @@ export function SoundfontSearchModal({
           }}
         />
         <Dialog.Content
+          onOpenAutoFocus={(event) => {
+            event.preventDefault()
+            searchRef.current?.focus()
+          }}
+          onKeyDown={handleNavigation}
           style={{
             position: 'fixed',
             top: '50%',
@@ -179,7 +236,13 @@ export function SoundfontSearchModal({
 
           <div style={{ padding: '8px 12px', borderBottom: '1px solid #eee' }}>
             <input
+              ref={searchRef}
               type="text"
+              aria-label={
+                mode === 'percussion'
+                  ? 'Search percussion sounds'
+                  : 'Search soundfonts'
+              }
               placeholder="Search..."
               value={query}
               onChange={(e) => setQuery(e.target.value)}
@@ -191,12 +254,11 @@ export function SoundfontSearchModal({
                 border: '1px solid #cbd5e0',
                 borderRadius: '3px',
                 padding: '4px 8px',
-                outline: 'none',
               }}
             />
           </div>
 
-          <div style={{ overflowY: 'auto', flex: 1 }}>
+          <div ref={resultsRef} style={{ overflowY: 'auto', flex: 1 }}>
             <SoundfontSearchRow
               label="default sound"
               tags={null}

@@ -333,3 +333,39 @@ Then(
     expect(selectionAfter).toEqual(capturedSelectionBefore)
   },
 )
+
+When(
+  'I search, preview and select {string} with the keyboard for part {string}',
+  async ({ page }, instrumentLabel: string, abbreviation: string) => {
+    const trigger = page.getByTestId(`soundfont-select-${abbreviation}`)
+    await trigger.focus()
+    await page.keyboard.press('Enter')
+    const picker = page.getByRole('dialog', { name: 'Select soundfont' })
+    const search = picker.getByRole('textbox', { name: 'Search soundfonts' })
+    await expect(search).toBeFocused()
+    await search.pressSequentially('40 violin')
+
+    const choice = picker.getByRole('button', {
+      name: instrumentLabel,
+      exact: true,
+    })
+    await expect(choice).toBeVisible()
+    await page.keyboard.press('ArrowDown')
+    await expect(choice).toBeFocused()
+    await page.keyboard.press('ArrowUp')
+    await expect(
+      picker.getByRole('button', { name: 'default sound' }),
+    ).toBeFocused()
+    await page.keyboard.press('ArrowDown')
+    await expect(choice).toBeFocused()
+
+    await page.keyboard.press('Space')
+    await expect(picker.getByTitle('Pause preview')).toBeVisible()
+    await page.keyboard.press('Space')
+    await expect(picker.getByTitle('Pause preview')).toHaveCount(0)
+
+    await page.keyboard.press('Enter')
+    await expect(picker).toBeHidden()
+    await expect(trigger).toBeFocused()
+  },
+)
