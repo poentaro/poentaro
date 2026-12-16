@@ -9,6 +9,7 @@ import {
 import { useSoundChoices } from '../hooks/useSoundChoices'
 import { GM_INSTRUMENTS } from '../utils/gmInstruments'
 import { SoundfontSearchRow } from './SoundfontSearchRow'
+import './soundfont-search.css'
 import {
   type ActiveTag,
   instrumentFuzzyScore,
@@ -210,9 +211,8 @@ export function SoundfontSearchModal({
             borderRadius: '6px',
             boxShadow: '0 8px 32px rgba(0,0,0,0.16)',
             zIndex: 1101,
-            width: '60vw',
+            width: 'max(60vw, 400px)',
             maxWidth: '90vw',
-            minWidth: '400px',
             maxHeight: '80vh',
             display: 'flex',
             flexDirection: 'column',
@@ -328,6 +328,18 @@ export function SoundfontSearchModal({
               </tbody>
             </table>
           </div>
+          <Dialog.Description className="soundfont-search-shortcuts">
+            <span>
+              <kbd aria-label="Up arrow">↑</kbd>{' '}
+              <kbd aria-label="Down arrow">↓</kbd> Navigate
+            </span>
+            <span>
+              <kbd>Cmd</kbd>/<kbd>Ctrl</kbd> + <kbd>Enter</kbd> Preview
+            </span>
+            <span>
+              <kbd>Enter</kbd> Select
+            </span>
+          </Dialog.Description>
         </Dialog.Content>
       </Dialog.Portal>
     </Dialog.Root>

@@ -343,6 +343,9 @@ When(
     const picker = page.getByRole('dialog', { name: 'Select soundfont' })
     const search = picker.getByRole('combobox', { name: 'Search soundfonts' })
     await expect(search).toBeFocused()
+    await expect(
+      picker.getByText('Cmd/Ctrl + Enter Preview', { exact: true }),
+    ).toBeVisible()
     await search.pressSequentially('40 violin')
 
     const choice = picker.getByRole('row').filter({
