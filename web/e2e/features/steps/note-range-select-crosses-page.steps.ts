@@ -72,15 +72,15 @@ Given(
     await previewTarget(page, 'measure-click-target', { index: 0 }).waitFor({
       timeout: 10_000,
     })
-    await expect
-      .poll(async () => pages(page).count(), { timeout: 15_000 })
-      .toBeGreaterThanOrEqual(2)
   },
 )
 
 When(
   'I click-and-click select the first note on page 1 then the third note on page 2, scrolling the second note into view first',
   async ({ page }) => {
+    await expect
+      .poll(async () => pages(page).count(), { timeout: 15_000 })
+      .toBeGreaterThanOrEqual(2)
     const firstNote = notesOnPage(page, 0).first()
     const firstBox = await stableBoundingBox(firstNote)
     if (!firstBox)

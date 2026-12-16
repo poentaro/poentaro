@@ -1,5 +1,4 @@
 import { expect, type Page } from '@playwright/test'
-import { LEGACY_PREVIEW_VIEW_STORAGE_KEY } from '../../../src/hooks/usePreviewLayout'
 import { previewTarget } from '../../previewTargets'
 import { Given, Then, When } from './fixtures'
 
@@ -57,16 +56,6 @@ Given('the window is {int} pixels wide', async ({ page }, width: number) => {
 Given('the window is {int} pixels tall', async ({ page }, height: number) => {
   await page.setViewportSize({ width: 1280, height })
 })
-
-Given(
-  'the preview was left in A4 view before Screen view became the default',
-  async ({ page }) => {
-    await page.evaluate(
-      (key) => localStorage.setItem(key, 'pages'),
-      LEGACY_PREVIEW_VIEW_STORAGE_KEY,
-    )
-  },
-)
 
 When(
   'I switch the preview to {string} view',
@@ -169,6 +158,13 @@ When(
     await page.setViewportSize({ width: 1280, height })
   },
 )
+
+Then('the preview shows one continuous page', async ({ page }) => {
+  await expect(
+    page.locator('.preview-pages--screen-scroll .preview-page'),
+  ).toHaveCount(1)
+  await expect(page.getByTestId('page-turn-position')).toHaveCount(0)
+})
 
 Then('every page shows', async ({ page }) => {
   await expect(page.locator('.preview-page[hidden]')).toHaveCount(0)

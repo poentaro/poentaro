@@ -76,11 +76,17 @@ world poentaro-wasm {
     }
 
     /// The page(s) the preview lays the numbered layout out on
-    /// (`poentaro::grid_layout::PageLayout`): A4 pages, or Screen view's
+    /// (`poentaro::grid_layout::PageLayout`): A4, continuous scrolling, or
     /// pages the size of the preview, turned one at a time.
     variant page-layout {
         a4,
+        continuous(continuous-page),
         screen(screen-page),
+    }
+
+    record continuous-page {
+        /// The preview's content width in CSS pixels.
+        width-px: f32,
     }
 
     record screen-page {
