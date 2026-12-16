@@ -1,5 +1,5 @@
 use crate::compiler::types::MeasureBlock;
-use crate::grid_layout::types::Header;
+use crate::grid_layout::types::{GridContent, Header};
 
 use super::simple_block;
 
@@ -81,15 +81,8 @@ fn erroneous_measure_produces_error_highlight() {
 }
 
 #[test]
-fn click_target_row_start_skips_hidden_system_divider() {
-    // Two systems (forced apart via max_measures_per_system = 1), each a
-    // single-row 4-note block, so each system contributes 6 musical rows
-    // (system_musical_row_count: 4 notes -> 6 sub-rows, no lyrics).
-    //
-    // With hide_system_dividers: false, build_page_rows inserts a separator
-    // row between the two systems, so the second system's click target
-    // should start 1 row later than when the divider is hidden and no such
-    // row exists.
+fn hidden_system_divider_preserves_gap_and_click_target_alignment() {
+    // Force two note-only systems onto one page to isolate the separator.
     let header = super::no_header();
     let blocks = vec![simple_block(4), simple_block(4)];
 
@@ -149,16 +142,28 @@ fn click_target_row_start_skips_hidden_system_divider() {
     )
     .pages;
 
-    let shown_second_row_start = shown_pages[0].measure_click_targets[1].row_start;
-    let hidden_second_row_start = hidden_pages[0].measure_click_targets[1].row_start;
+    let shown = &shown_pages[0];
+    let hidden = &hidden_pages[0];
+    let separator = shown.measure_click_targets[0].row_end + 1;
+    let second_system_start = separator + 1;
 
     assert_eq!(
-        hidden_second_row_start,
-        shown_second_row_start - 1,
-        "when system dividers are hidden, the second system's rows shift up \
-         by one (no separator row is rendered), so its click target's \
-         row_start must shift up by one too instead of staying put"
+        shown.measure_click_targets[1].row_start,
+        second_system_start
     );
+    assert_eq!(
+        hidden.measure_click_targets[1].row_start,
+        second_system_start
+    );
+    let shown_separator = &shown.rows[separator];
+    let hidden_separator = &hidden.rows[separator];
+    assert!(shown_separator
+        .elements
+        .iter()
+        .any(|element| matches!(element.content, GridContent::HorizontalLine)));
+    assert!(hidden_separator.elements.is_empty());
+    assert!(shown_separator.height_pt > 0.0);
+    assert_eq!(hidden_separator.height_pt, shown_separator.height_pt);
 }
 
 #[test]
