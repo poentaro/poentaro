@@ -137,6 +137,7 @@ async function loadSecondContextOnCloudFile(
   tabName: string,
 ): Promise<Page> {
   const context = await browser.newContext()
+  state.secondContext = context
   await context.grantPermissions(['clipboard-read', 'clipboard-write'])
   await context.addInitScript(() => {
     localStorage.setItem(
@@ -155,14 +156,12 @@ async function loadSecondContextOnCloudFile(
     }
     await mockCloudFileListWithForeignFile(page, fileId, tabName)
   }
-  await page.goto('/')
-  await openFileList(page)
-  const tab = fileTabByExactName(page, actualNameFor(tabName))
-  await tab.waitFor({ timeout: 15_000 })
-  await tab.click()
-  await page.waitForSelector('.preview-page', { timeout: 15_000 })
+  const actualName = actualNameFor(tabName)
+  await page.goto(`/?file=${encodeURIComponent(`${actualName}.poentaro`)}`)
+  await expect(fileSwitcherTrigger(page)).toContainText(actualName, {
+    timeout: 15_000,
+  })
   await openSyncedTab(page)
-  state.secondContext = context
   state.secondPage = page
   return page
 }

@@ -49,6 +49,8 @@ Feature: Synced share button
     When the owner clicks the stop-sync button
     Then the share modal shows the start-sync button
 
+  # The owner and two isolated viewers each load the app in this scenario.
+  @timeout:60_000
   Scenario: Stopping sync marks the link ended for future loads, but a viewer already on the page isn't pushed to
     Given the owner is signed in as "e2e-test-user@poentaro.test"
     And the file store is seeded with the synced score
@@ -57,7 +59,8 @@ Feature: Synced share button
     When a viewer opens the copied sync link in a new page
     Then the viewer sees the preview page
     When the owner clicks the stop-sync button
-    Then the viewer's preview contains "Synced Score"
+    Then the share modal shows the start-sync button
+    And the viewer's preview contains "Synced Score"
     When the viewer reloads the page
     Then the viewer sees "This synced share has ended."
     And the viewer's preview no longer contains "Synced Score"
