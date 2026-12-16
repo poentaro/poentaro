@@ -1,6 +1,6 @@
 use crate::compiler::types::MeasureBlock;
 use crate::grid_layout::layout::{
-    block_column_width, is_lyric_row, make_header_rows, system_bands, system_has_any_decoration,
+    block_column_width, is_lyric_row, make_header_rows, system_bands, system_needs_directive_row,
     SystemBands, MUSIC_START_COL,
 };
 use crate::grid_layout::types::{GridElement, Header, MeasureHighlight, MeasureRange};
@@ -75,7 +75,7 @@ pub(crate) fn compute_measure_highlights_for_range(
     measure_index_ranges: &[MeasureRange],
     header: &Header,
     base: f32,
-    hide_system_dividers: bool,
+    _hide_system_dividers: bool,
 ) -> Vec<(usize, MeasureHighlight)> {
     let mut global_measure_index: usize = 0;
     let mut results: Vec<(usize, MeasureHighlight)> = Vec::new();
@@ -84,13 +84,13 @@ pub(crate) fn compute_measure_highlights_for_range(
         let header_row_count = make_header_rows(header, base, page_idx == 0).len();
         let mut row_offset = header_row_count;
         for (sys_idx, system) in page_sys.iter().enumerate() {
-            if sys_idx > 0 && !hide_system_dividers {
+            if sys_idx > 0 {
                 row_offset += 1;
             }
             if system.is_empty() {
                 continue;
             }
-            if system_has_any_decoration(system) {
+            if system_needs_directive_row(system) {
                 row_offset += 1;
             }
             let abs_sys = abs_sys_index(page_systems, page_idx, sys_idx);
@@ -138,7 +138,7 @@ pub(crate) fn compute_measure_highlight_location(
     highlighted_measure_index: usize,
     header: &Header,
     base: f32,
-    hide_system_dividers: bool,
+    _hide_system_dividers: bool,
 ) -> Option<(usize, MeasureHighlight)> {
     let mut global_measure_index: usize = 0;
 
@@ -146,11 +146,11 @@ pub(crate) fn compute_measure_highlight_location(
         let header_row_count = make_header_rows(header, base, page_idx == 0).len();
         let mut row_offset = header_row_count;
         for (sys_idx, system) in page_sys.iter().enumerate() {
-            if sys_idx > 0 && !hide_system_dividers {
+            if sys_idx > 0 {
                 row_offset += 1; // separator row
             }
             system.first()?;
-            if system_has_any_decoration(system) {
+            if system_needs_directive_row(system) {
                 row_offset += 1; // decoration row
             }
             let abs_sys = abs_sys_index(page_systems, page_idx, sys_idx);

@@ -81,7 +81,7 @@ pub(crate) fn compute_all_playback_cursor_targets(
     tuplet_bracket_map: &HashMap<(usize, usize), Vec<GridElement>>,
     header: &Header,
     base: f32,
-    hide_system_dividers: bool,
+    _hide_system_dividers: bool,
 ) -> Vec<(usize, PlaybackCursorTarget)> {
     let mut results: Vec<(usize, PlaybackCursorTarget)> = Vec::new();
 
@@ -91,7 +91,6 @@ pub(crate) fn compute_all_playback_cursor_targets(
         tuplet_bracket_map,
         header,
         base,
-        hide_system_dividers,
         |page_idx, system, row_offset, bands, _musical_row_count| {
             let part_spans = note_row_spans(system, row_offset, bands);
 

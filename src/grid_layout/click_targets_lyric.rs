@@ -125,7 +125,7 @@ pub(crate) fn compute_all_lyric_click_targets(
     tuplet_bracket_map: &HashMap<(usize, usize), Vec<GridElement>>,
     header: &Header,
     base: f32,
-    hide_system_dividers: bool,
+    _hide_system_dividers: bool,
 ) -> Vec<(usize, LyricClickTarget)> {
     let mut results: Vec<(usize, LyricClickTarget)> = Vec::new();
 
@@ -134,7 +134,6 @@ pub(crate) fn compute_all_lyric_click_targets(
         tuplet_bracket_map,
         header,
         base,
-        hide_system_dividers,
         |page_idx, system, row_offset, bands, _musical_row_count| {
             let row_indices = lyric_row_absolute_indices(lyric_links, system, row_offset, bands);
 
@@ -182,7 +181,7 @@ pub(crate) fn compute_all_lyric_label_click_targets(
     tuplet_bracket_map: &HashMap<(usize, usize), Vec<GridElement>>,
     header: &Header,
     base: f32,
-    hide_system_dividers: bool,
+    _hide_system_dividers: bool,
 ) -> Vec<(usize, LyricLabelClickTarget)> {
     let mut global_measure_index: usize = 0;
     let mut results: Vec<(usize, LyricLabelClickTarget)> = Vec::new();
@@ -192,7 +191,6 @@ pub(crate) fn compute_all_lyric_label_click_targets(
         tuplet_bracket_map,
         header,
         base,
-        hide_system_dividers,
         |page_idx, system, row_offset, bands, _musical_row_count| {
             let row_indices = lyric_row_absolute_indices(lyric_links, system, row_offset, bands);
 

@@ -105,7 +105,16 @@ function renderSvgElement(doc: SvgDocument, index: number): ReactNode {
         />
       )
     case 'circle':
-      return <circle key={key} cx={el.x} cy={el.y} r={kind.r} fill="black" />
+      return (
+        <circle
+          key={key}
+          cx={el.x}
+          cy={el.y}
+          r={kind.r}
+          data-variant={el.variantTag satisfies DataVariant | undefined}
+          fill="black"
+        />
+      )
     case 'ring-circle':
       return (
         <circle

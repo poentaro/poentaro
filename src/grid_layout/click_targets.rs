@@ -1,4 +1,4 @@
-use crate::compiler::types::{LyricLink, MeasureBlock};
+use crate::compiler::types::{Decoration, LyricLink, MeasureBlock};
 use crate::grid_layout::highlight::measure_column_bounds;
 use crate::grid_layout::layout::{
     block_column_width, directive_line_should_emit, is_lyric_row, LABEL_COLS, MUSIC_START_COL,
@@ -25,7 +25,7 @@ pub(crate) fn compute_all_measure_click_targets(
     tuplet_bracket_map: &HashMap<(usize, usize), Vec<GridElement>>,
     header: &Header,
     base: f32,
-    hide_system_dividers: bool,
+    _hide_system_dividers: bool,
 ) -> Vec<(usize, MeasureClickTarget)> {
     let mut global_measure_index: usize = 0;
     let mut results: Vec<(usize, MeasureClickTarget)> = Vec::new();
@@ -35,7 +35,6 @@ pub(crate) fn compute_all_measure_click_targets(
         tuplet_bracket_map,
         header,
         base,
-        hide_system_dividers,
         |page_idx, system, row_offset, _bands, musical_row_count| {
             let row_start = row_offset;
             let row_end = row_offset + musical_row_count.saturating_sub(1);
@@ -82,7 +81,7 @@ pub(crate) fn compute_all_bar_number_click_targets(
     tuplet_bracket_map: &HashMap<(usize, usize), Vec<GridElement>>,
     header: &Header,
     base: f32,
-    hide_system_dividers: bool,
+    _hide_system_dividers: bool,
 ) -> Vec<(usize, BarNumberClickTarget)> {
     let mut global_measure_index: usize = 0;
     let mut results: Vec<(usize, BarNumberClickTarget)> = Vec::new();
@@ -92,21 +91,19 @@ pub(crate) fn compute_all_bar_number_click_targets(
         tuplet_bracket_map,
         header,
         base,
-        hide_system_dividers,
         |page_idx, system, row_offset, _bands, _musical_row_count| {
-            // The decoration row is always the row immediately above
-            // `row_offset` when the system draws one — see
-            // `for_each_system`'s doc comment. In practice every non-empty
-            // system does (every block compiled from real source always
-            // carries a `DirectiveLine` decoration — see
-            // `compiler::collect_decorations`), but `row` is only ever read
-            // below when a block actually has a decoration to draw, so an
-            // artificial system with none (as in some tests) is harmless.
+            // The directive row sits immediately above the musical rows.
             let row = row_offset.saturating_sub(1);
 
             let mut leading_barline_col = LABEL_COLS;
             for (index, block) in system.iter().enumerate() {
-                if let Some(dec) = block.decorations.first() {
+                if let Some(
+                    dec @ Decoration::DirectiveLine {
+                        bar_number: Some(_),
+                        ..
+                    },
+                ) = block.decorations.first()
+                {
                     if directive_line_should_emit(index, dec) {
                         results.push((
                             page_idx,
@@ -149,7 +146,7 @@ pub(crate) fn compute_all_bar_line_click_targets(
     tuplet_bracket_map: &HashMap<(usize, usize), Vec<GridElement>>,
     header: &Header,
     base: f32,
-    hide_system_dividers: bool,
+    _hide_system_dividers: bool,
 ) -> Vec<(usize, BarLineClickTarget)> {
     let mut global_measure_index: usize = 0;
     let mut results: Vec<(usize, BarLineClickTarget)> = Vec::new();
@@ -159,7 +156,6 @@ pub(crate) fn compute_all_bar_line_click_targets(
         tuplet_bracket_map,
         header,
         base,
-        hide_system_dividers,
         |page_idx, system, row_offset, _bands, musical_row_count| {
             let row_start = row_offset;
             let row_end = row_offset + musical_row_count.saturating_sub(1);
@@ -220,7 +216,7 @@ pub(crate) fn compute_all_part_label_click_targets(
     tuplet_bracket_map: &HashMap<(usize, usize), Vec<GridElement>>,
     header: &Header,
     base: f32,
-    hide_system_dividers: bool,
+    _hide_system_dividers: bool,
 ) -> Vec<(usize, PartLabelClickTarget)> {
     let mut global_measure_index: usize = 0;
     let mut results: Vec<(usize, PartLabelClickTarget)> = Vec::new();
@@ -230,7 +226,6 @@ pub(crate) fn compute_all_part_label_click_targets(
         tuplet_bracket_map,
         header,
         base,
-        hide_system_dividers,
         |page_idx, system, row_offset, bands, _musical_row_count| {
             let part_spans = note_row_spans(system, row_offset, bands);
 
