@@ -10,9 +10,9 @@ const LABEL = 'Edit part as stream'
 
 export interface FocusedPart {
   part: StreamablePart
-  stream: string
-  writtenLines: boolean
-  initialCursorOffset: number | undefined
+  draft:
+    | { kind: 'written'; lines: string[] }
+    | { kind: 'stream'; text: string; initialCursorOffset: number | undefined }
 }
 
 interface PartFocusMenuProps {
@@ -43,13 +43,17 @@ export function PartFocusMenu({
     if (response.tag === 'err') return
     onChoose({
       part,
-      writtenLines: response.tag === 'written-lines',
-      stream:
-        response.tag === 'written-lines' ? response.val : response.val.text,
-      initialCursorOffset:
-        measureIndex === undefined || response.tag === 'written-lines'
-          ? undefined
-          : response.val.measureStarts[measureIndex],
+      draft:
+        response.tag === 'written-lines'
+          ? { kind: 'written', lines: response.val }
+          : {
+              kind: 'stream',
+              text: response.val.text,
+              initialCursorOffset:
+                measureIndex === undefined
+                  ? undefined
+                  : response.val.measureStarts[measureIndex],
+            },
     })
   }
 

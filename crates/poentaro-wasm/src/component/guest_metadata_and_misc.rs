@@ -86,7 +86,7 @@ pub(super) fn extract_part_stream(
             measure_starts: offsets_to_wit(&stream.measure_starts),
         }),
         Err(_) => match part_stream::extract_written_part_lines(&source, &abbreviation) {
-            Ok(text) => ExtractPartStreamResponse::WrittenLines(text),
+            Ok(lines) => ExtractPartStreamResponse::WrittenLines(lines),
             Err(error) => ExtractPartStreamResponse::Err(part_stream_failure_to_wit(error)),
         },
     }
@@ -184,12 +184,12 @@ pub(super) fn apply_part_stream(
 pub(super) fn apply_written_part_lines(
     source: String,
     abbreviation: String,
-    text: String,
+    lines: Vec<String>,
 ) -> PartStreamApplyResult {
     part_stream_result_to_wit(poentaro::part_stream::apply_written_part_lines(
         &source,
         &abbreviation,
-        &text,
+        &lines,
     ))
 }
 

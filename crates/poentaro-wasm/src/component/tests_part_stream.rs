@@ -78,21 +78,21 @@ fn extracting_an_unknown_part_fails_with_a_message() {
 
 #[test]
 fn an_ineligible_part_can_be_repaired_through_its_written_lines() {
-    let ExtractPartStreamResponse::WrittenLines(text) =
+    let ExtractPartStreamResponse::WrittenLines(lines) =
         Component::extract_part_stream(SCORE.to_string(), "C".to_string())
     else {
         panic!("expected the written lyric line");
     };
-    assert_eq!(text, "(la) (la) (la) (la) (la)");
+    assert_eq!(lines, ["(la) (la) (la) (la) (la)"]);
 
     let corrected = "(la) (la) (la) (la)";
     let result = Component::apply_written_part_lines(
         SCORE.to_string(),
         "C".to_string(),
-        corrected.to_string(),
+        vec!["(la) (la)\n(la) (la)\n".to_string()],
     );
     assert_eq!(result.changed_measure_count, 1);
-    assert_eq!(result.source.unwrap(), SCORE.replace(&text, corrected));
+    assert_eq!(result.source.unwrap(), SCORE.replace(&lines[0], corrected));
 }
 
 #[test]

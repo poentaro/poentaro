@@ -11,8 +11,15 @@ use super::{StreamDiagnostic, StreamDiagnosticSeverity, FOLLOW_PLACEHOLDER};
 pub(super) struct AllowedMarkers {
     /// `@`: only in a follow part's stream.
     pub(super) placeholder: bool,
-    /// `|`: only in a chord-bound lyric stream, where it separates measures.
+    /// `|`: only in a lyric stream, where it separates measures.
     pub(super) barlines: bool,
+}
+
+impl AllowedMarkers {
+    pub(super) const LYRICS: Self = Self {
+        placeholder: false,
+        barlines: true,
+    };
 }
 
 /// `|` and `@`, unless `allowed`.

@@ -15,7 +15,7 @@ import { MeasureRemarkButton } from './MeasureRemarkButton'
 import { PitchDrawer } from './PitchDrawer'
 import { Preview } from './Preview'
 import { PreviewToolbar } from './PreviewToolbar'
-import { PartFocusEditor } from './partFocus/PartFocusEditor'
+import { FocusedPartEditor } from './partFocus/FocusedPartEditor'
 import { type FocusedPart, PartFocusMenu } from './partFocus/PartFocusMenu'
 import { TooltipButton } from './ToolbarTooltip'
 import { useScoreInputControls as useScoreInput } from './useScoreInputControls'
@@ -255,14 +255,11 @@ export function AppWorkspace(props: AppWorkspaceProps) {
                 previewAudioPlaying={previewAudioPlaying}
               />
               {focusedPart !== null && !hideEditor && (
-                <PartFocusEditor
+                <FocusedPartEditor
                   fileId={fileId}
                   readOnly={readOnly}
                   source={source}
-                  part={focusedPart.part}
-                  initialStream={focusedPart.stream}
-                  writtenLines={focusedPart.writtenLines}
-                  initialCursorOffset={focusedPart.initialCursorOffset}
+                  focusedPart={focusedPart}
                   partToggles={partToggles}
                   onDraftChange={onPartFocusDraftChange}
                   onApply={(newSource) => {

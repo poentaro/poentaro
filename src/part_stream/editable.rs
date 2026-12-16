@@ -12,7 +12,9 @@ use super::chord_lyrics::{
 use super::diagnostics::error_at;
 use super::document::ScoreDocument;
 use super::extract::extract_timed_chunks;
-use super::lyrics::{extract_lyric_chunks, lyric_slot_counts, split_lyric_stream};
+use super::lyrics::{
+    extract_lyric_chunks, join_lyric_chunks, lyric_slot_counts, split_lyric_stream,
+};
 use super::split::{split_timed_stream, SplitStream};
 use super::timing::{rest_fill, TimedLineKind};
 use super::{
@@ -72,7 +74,8 @@ impl StreamGrammar {
     pub(super) fn join(&self, chunks: &[String]) -> PartStream {
         match self {
             Self::ChordLyrics { .. } => join_chord_lyric_chunks(chunks),
-            Self::Timed { .. } | Self::Lyrics { .. } => join_chunks(chunks),
+            Self::Lyrics { slot_counts } => join_lyric_chunks(chunks, slot_counts),
+            Self::Timed { .. } => join_chunks(chunks),
         }
     }
 

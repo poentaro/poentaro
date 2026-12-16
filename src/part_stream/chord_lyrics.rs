@@ -19,9 +19,7 @@ use super::diagnostics::{
 use super::document::ScoreDocument;
 use super::split::SplitStream;
 use super::timing::normalize_whitespace;
-use super::{PartStream, StreamDiagnostic, NO_LYRICS_MEASURE};
-
-const MEASURE_SEPARATOR: char = '|';
+use super::{PartStream, StreamDiagnostic, LYRIC_MEASURE_SEPARATOR, NO_LYRICS_MEASURE};
 
 /// What one measure's bracketed items are tallied against.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -89,7 +87,7 @@ pub(super) fn extract_chord_lyric_chunks(
 /// Joins measure chunks into a stream, one measure per line, each but the
 /// last ended by `|`.
 pub(super) fn join_chord_lyric_chunks(chunks: &[String]) -> PartStream {
-    let separator = format!(" {MEASURE_SEPARATOR}\n");
+    let separator = format!(" {LYRIC_MEASURE_SEPARATOR}\n");
     let measure_starts = chunks
         .iter()
         .scan(0, |offset, chunk| {
@@ -123,10 +121,10 @@ impl MeasurePiece<'_> {
 /// Cuts the stream at every `|`. A trailing `|` doesn't open another measure.
 fn measure_pieces(stream: &str) -> Vec<MeasurePiece<'_>> {
     let mut pieces = stream
-        .split(MEASURE_SEPARATOR)
+        .split(LYRIC_MEASURE_SEPARATOR)
         .scan(0, |offset, raw| {
             let raw_start = *offset;
-            *offset += raw.len() + MEASURE_SEPARATOR.len_utf8();
+            *offset += raw.len() + LYRIC_MEASURE_SEPARATOR.len_utf8();
             let leading = raw.len() - raw.trim_start().len();
             Some(MeasurePiece {
                 text: raw.trim(),
@@ -148,13 +146,7 @@ pub(super) fn split_chord_lyric_stream(
     stream: &str,
     attacks: &[MeasureChordAttacks],
 ) -> SplitStream {
-    let mut diagnostics = forbidden_character_errors(
-        stream,
-        AllowedMarkers {
-            placeholder: false,
-            barlines: true,
-        },
-    );
+    let mut diagnostics = forbidden_character_errors(stream, AllowedMarkers::LYRICS);
     let pieces = measure_pieces(stream);
     diagnostics.extend(pieces.iter().enumerate().flat_map(|(index, piece)| {
         measure_diagnostics(piece, attacks.get(index).copied().unwrap_or(PAST_THE_END))
@@ -197,7 +189,7 @@ fn measure_diagnostics(
 ) -> Vec<StreamDiagnostic> {
     if piece.text.is_empty() {
         return vec![error_at(
-            Span::new(piece.end, piece.end + MEASURE_SEPARATOR.len_utf8()),
+            Span::new(piece.end, piece.end + LYRIC_MEASURE_SEPARATOR.len_utf8()),
             "this measure is empty; write `_` for a measure without lyrics",
         )];
     }

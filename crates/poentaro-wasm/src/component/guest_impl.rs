@@ -328,7 +328,7 @@ impl Guest for Component {
         rhythm_recording_tail_timing(source: String, part: String, first_measure: u32) -> Option<RhythmRecordingTail>;
         apply_recorded_rhythm(source: String, recording: RhythmRecording) -> Option<RhythmTake>;
         apply_part_stream(source: String, abbreviation: String, edited_stream: String) -> PartStreamApplyResult;
-        apply_written_part_lines(source: String, abbreviation: String, text: String) -> PartStreamApplyResult;
+        apply_written_part_lines(source: String, abbreviation: String, lines: Vec<String>) -> PartStreamApplyResult;
         format_part_stream(source: String, abbreviation: String, edited_stream: String, cursors: Vec<u32>) -> FormattedPartStream;
         part_focus_measures(source: String, abbreviation: String, toggles: PartToggleState) -> PartFocusMeasuresResponse;
         part_stream_ranges_to_source(source: String, abbreviation: String, edited_stream: String, ranges: Vec<Span>) -> Vec<Span>;

@@ -224,17 +224,36 @@ Feature: Part focus editor
     And I press Escape in the part focus editor
     Then the main editor is shown
 
-  Scenario: A part with invalid lyrics opens and can be repaired
+  Scenario: A lyric underflow stays editable in the regular part stream
+    Given the lyric underflow fixture is loaded instead
+    When I choose part "W" from the Edit part as stream menu
+    Then the part focus stream is:
+      """
+      a b c |
+      e f g h
+      """
+    And the part focus status says "0 measures changed"
+    When I place the cursor after "a b c" on part focus line 1
+    And I type " d" in the part focus editor
+    Then the part focus status says "1 measure changed"
+    When I apply the part focus editor
+    Then the main editor source is the repaired lyric underflow source
+
+  Scenario: A part with invalid lyrics can be repaired even with a line break
     Given the over-bracketed chord lyrics fixture is loaded instead
     When I choose part "C" from the Edit part as stream menu
     Then the part focus header says "Editing Chant [C]"
-    And part focus line 1 is "(a) (b) (c)"
-    When I place the cursor after "(a) (b)" on part focus line 1
-    And I press Delete in the part focus editor
-    And I press Delete in the part focus editor
-    And I press Delete in the part focus editor
-    And I press Delete in the part focus editor
-    And I apply the part focus editor
+    And written part line 1 is "(a) (b) (c)"
+    And written part line 2 is "(d) (e)"
+    When I replace written part line 1 with:
+      """
+      (a)
+      (b)
+      """
+    And I press Enter in the part focus editor
+    Then the part focus status says "1 measure changed"
+    And written part line 2 is "(d) (e)"
+    When I apply the part focus editor
     Then the main editor source is the repaired chord lyrics source
     When I choose part "C" from the Edit part as stream menu
     Then the part focus status says "0 measures changed"

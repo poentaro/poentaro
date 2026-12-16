@@ -4,7 +4,7 @@
 //!
 //! A measure's chunk and the focused part's line in the draft hold the same
 //! non-whitespace characters, except that the chunk may end with more (the
-//! padding `-`s of an untouched measure, a chords lyric part's `|`). So an
+//! padding `-`s of an untouched measure, a lyric measure's `|`). So an
 //! offset maps by counting non-whitespace characters from the start of its
 //! measure.
 

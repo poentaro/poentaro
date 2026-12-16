@@ -36,7 +36,6 @@ interface PartFocusEditorProps {
   part: StreamablePart
   /** The stream as extracted when the part was chosen. */
   initialStream: string
-  writtenLines: boolean
   initialCursorOffset: number | undefined
   partToggles: PartToggleState
   /** The last good draft source, so the preview can follow it; `null` once
@@ -69,7 +68,6 @@ export function PartFocusEditor({
   source,
   part,
   initialStream,
-  writtenLines,
   initialCursorOffset,
   partToggles,
   onDraftChange,
@@ -80,8 +78,6 @@ export function PartFocusEditor({
   onSelectionOffsetChange,
 }: PartFocusEditorProps) {
   const abbreviation = part.abbreviation
-  const [initialSource] = useState(source)
-  const sourceChanged = writtenLines && source !== initialSource
   const [text, setText] = useState(initialStream)
   const [selection, setSelection] = useState<EditorSelection[] | null>(null)
   const editingSelectionRef = useRef(false)
@@ -95,7 +91,7 @@ export function PartFocusEditor({
     onCancelRef.current = onCancel
   })
   const { goodDraftRef, reportSelection } = usePartFocusSelection({
-    mounted: writtenLines ? null : mounted,
+    mounted,
     source,
     abbreviation,
     handleRef,
@@ -115,19 +111,12 @@ export function PartFocusEditor({
   }, [])
 
   const result = useMemo(
-    () =>
-      writtenLines
-        ? poentaroWasm().applyWrittenPartLines(
-            initialSource,
-            abbreviation,
-            text,
-          )
-        : poentaroWasm().applyPartStream(source, abbreviation, text),
-    [source, initialSource, abbreviation, text, writtenLines],
+    () => poentaroWasm().applyPartStream(source, abbreviation, text),
+    [source, abbreviation, text],
   )
   // A draft with errors has no source; the preview keeps the last good one.
   useEffect(() => {
-    if (sourceChanged || result.source === undefined) return
+    if (result.source === undefined) return
     goodDraftRef.current = { stream: text, draft: result.source }
     onDraftChange(result.source)
     // Toolbar selections already refer to the new stream. Wait for its draft.
@@ -136,7 +125,6 @@ export function PartFocusEditor({
       reportSelection(mounted.ed)
     }
   }, [
-    sourceChanged,
     result.source,
     text,
     onDraftChange,
@@ -144,20 +132,16 @@ export function PartFocusEditor({
     mounted,
     reportSelection,
   ])
-  useEffect(() => {
-    if (sourceChanged) onDraftChange(null)
-  }, [sourceChanged, onDraftChange])
   useEffect(() => () => onDraftChange(null), [onDraftChange])
 
   const focusMeasures = useMemo(() => {
-    if (writtenLines) return []
     const response = poentaroWasm().partFocusMeasures(
       source,
       abbreviation,
       partToggles,
     )
     return response.tag === 'ok' ? response.val : []
-  }, [source, abbreviation, partToggles, writtenLines])
+  }, [source, abbreviation, partToggles])
 
   useEffect(() => {
     if (!mounted) return
@@ -207,7 +191,6 @@ export function PartFocusEditor({
     // Re-bars the stream in place. The edit joins the keystroke's undo
     // element (no `pushUndoStop`), so one undo reverts both.
     const format = () => {
-      if (writtenLines) return
       const current = model.getValue()
       const selections = ed.getSelections() ?? []
       const formatted = poentaroWasm().formatPartStream(
@@ -266,12 +249,10 @@ export function PartFocusEditor({
       queueMicrotask(format)
     })
     const reportCursor = () => {
-      if (!writtenLines) {
-        const ranges = getStreamSelection(model, ed.getSelections())
-        setSelection(
-          ranges.some(({ start, end }) => start !== end) ? ranges : null,
-        )
-      }
+      const ranges = getStreamSelection(model, ed.getSelections())
+      setSelection(
+        ranges.some(({ start, end }) => start !== end) ? ranges : null,
+      )
       if (!editingSelectionRef.current) reportSelection(ed)
     }
     ed.onDidChangeCursorSelection(reportCursor)
@@ -304,10 +285,7 @@ export function PartFocusEditor({
 
   const appliedSource = result.source
   const canApply =
-    !readOnly &&
-    !sourceChanged &&
-    appliedSource !== undefined &&
-    result.changedMeasureCount > 0
+    !readOnly && appliedSource !== undefined && result.changedMeasureCount > 0
   const errorCount = result.diagnostics.filter(
     (diagnostic) => diagnostic.severity === 'error',
   ).length
@@ -316,40 +294,32 @@ export function PartFocusEditor({
     <div className="editor part-focus-editor" data-testid="part-focus-editor">
       <PartFocusHeader
         part={part}
-        status={
-          sourceChanged
-            ? 'Score changed. Reopen this part to apply edits.'
-            : writtenLines
-              ? 'Editing written lines'
-              : undefined
-        }
+        status={undefined}
         changedMeasureCount={result.changedMeasureCount}
         errorCount={errorCount}
         onCancel={onCancel}
         onApply={canApply ? () => onApply(appliedSource) : undefined}
       />
-      {!writtenLines && (
-        <div className="editor-toolbar">
-          <EditorSelectionControls
-            partOnly
-            ranges={selection}
-            readOnly={readOnly || appliedSource === undefined}
-            onEditSelection={(ranges, operation) => {
-              if (!mounted || readOnly || appliedSource === undefined) return
-              applyPartFocusSelectionEdit(
-                mounted,
-                editingSelectionRef,
-                source,
-                abbreviation,
-                text,
-                appliedSource,
-                ranges,
-                operation,
-              )
-            }}
-          />
-        </div>
-      )}
+      <div className="editor-toolbar">
+        <EditorSelectionControls
+          partOnly
+          ranges={selection}
+          readOnly={readOnly || appliedSource === undefined}
+          onEditSelection={(ranges, operation) => {
+            if (!mounted || readOnly || appliedSource === undefined) return
+            applyPartFocusSelectionEdit(
+              mounted,
+              editingSelectionRef,
+              source,
+              abbreviation,
+              text,
+              appliedSource,
+              ranges,
+              operation,
+            )
+          }}
+        />
+      </div>
       <div className="part-focus-surface">
         <MonacoEditor
           height="100%"

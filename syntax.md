@@ -1221,7 +1221,7 @@ Measure 2: A plays `1 - - -`, B plays `1 2 3 4`.
 
 ## Part stream editor
 
-The web editor's **Edit part as stream** menu picks **one part** of the `score` and edits it as a single continuous stream: no measure groups, no barlines, no directives. The stream replaces the source in the editor pane, one measure per line, each line prefixed by a read-only `[Abbrev]`. Around each measure, the other parts' lines show as dimmed, read-only **ghost lines**, exactly as the source writes them (a measure that doesn't write a part has no line for it), and the part toggles (hide/solo) choose which parts appear. Section labels and bar numbers show as read-only header rows above each measure. Parts that can't be streamed are listed but disabled, with the reason.
+The web editor's **Edit part as stream** menu picks **one part** of the `score` and edits it as a single continuous stream without measure groups or directives. The stream replaces the source in the editor pane, one measure per line, each line prefixed by a read-only `[Abbrev]`. Around each measure, the other parts' lines show as dimmed, read-only **ghost lines**, exactly as the source writes them (a measure that doesn't write a part has no line for it), and the part toggles (hide/solo) choose which parts appear. Section labels and bar numbers show as read-only header rows above each measure. Parts that can't be streamed open their written lines for editing.
 
 Inserting or deleting a note shifts every later note across the following barlines. The stream is written back into the measure-grouped source only on **Apply** (Cancel or Escape discards it), and only the measures whose content changed are rewritten — every other line (other parts, directives, comments) stays byte-for-byte.
 
@@ -1259,7 +1259,7 @@ The editor re-bars the stream on every keystroke, so each line always holds exac
 
 - The content is the part's normal line grammar (notes, chords, percussion or lyrics), without the `[Abbrev]` prefix.
 - Whitespace and newlines are insignificant; measures are inferred from beat counts, using the time signature in effect at each measure (past the last measure, the last one's).
-- `|` is an error anywhere — there are no barlines (except in a lyric stream under a chords part, see [Lyric streams under a chords part](#lyric-streams-under-a-chords-part)).
+- `|` is reserved for lyric streams.
 - Directives are hidden and never move. Inline directive tokens (`bpm=N`, `1=C4`, `N/N`, …) in a stream are errors; change them on the measure's directive line instead.
 - Implicit trailing padding is spelled out: a measure written `1 2` in 4/4 shows as `1 2 - -`.
 - A measure the part doesn't write shows as rests that fill it (`0 0 0 0` in 4/4).
@@ -1277,6 +1277,8 @@ The editor re-bars the stream on every keystroke, so each line always holds exac
 ### Lyric streams
 
 A lyric stream is cut into measures by its target's **lyric slots**: each measure takes one syllable per target note head, skipping tie and slur continuations even across bar lines. `-` held syllables count as syllables. A measure whose target has no slots takes nothing. If the stream runs out partway through a measure, that measure keeps what it has (a warning; it shows the usual lyrics-underflow warning after Apply). Syllables past the last slot are appended to the score as new measures, so lyrics can be written before the notes: each line of them is one measure, and `_` is a measure on its own. If every syllable past the last slot is `_` (placeholders pushed past the end by syllables typed before them), they are deleted instead.
+
+When an underfilled measure has more lyric lines after it, Part Focus adds a `|` after its syllables. This keeps the next measure’s lyrics in place while you fill the missing slots. A `|` ends the current measure early in the stream editor. Apply writes the lyrics back without these editor-only barlines.
 
 ### Lyric streams under a chords part
 

@@ -9,6 +9,7 @@ import {
   OVERFLOWING_MELODY_SOURCE,
   SOURCE,
   TIE_MELODY_SOURCE,
+  UNDERFLOWING_LYRICS_SOURCE,
   UNWRITTEN_LYRICS_SOURCE,
 } from './part-stream-editor-sources'
 
@@ -134,6 +135,10 @@ Given('the held note melody fixture is loaded instead', async ({ page }) => {
   await loadSource(page, HELD_NOTE_MELODY_SOURCE)
 })
 
+Given('the lyric underflow fixture is loaded instead', async ({ page }) => {
+  await loadSource(page, UNDERFLOWING_LYRICS_SOURCE)
+})
+
 Given('the unwritten lyrics fixture is loaded instead', async ({ page }) => {
   await loadSource(page, UNWRITTEN_LYRICS_SOURCE)
 })
@@ -150,9 +155,12 @@ When(
   async ({ page }, abbreviation: string) => {
     await page.click(MENU_BUTTON)
     await menuItem(page, abbreviation).click()
-    await expect
-      .poll(() => editorValue(page, 'focus'), { timeout: 15_000 })
-      .not.toBeNull()
+    await expect(
+      page
+        .locator(FOCUS_EDITOR)
+        .locator('.view-lines, .part-focus-written-lines textarea')
+        .first(),
+    ).toBeVisible({ timeout: 15_000 })
   },
 )
 

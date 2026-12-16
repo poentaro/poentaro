@@ -17,7 +17,9 @@ use super::diagnostics::{forbidden_character_errors, has_error, warning_at, Allo
 use super::document::ScoreDocument;
 use super::split::SplitStream;
 use super::timing::normalize_whitespace;
-use super::NO_LYRICS_MEASURE;
+use super::{
+    join_chunks, PartStream, StreamDiagnostic, LYRIC_MEASURE_SEPARATOR, NO_LYRICS_MEASURE,
+};
 
 /// How many syllables each measure of a lyric part sung on the notes parts
 /// at `target_indices` takes: the lyric slots of the part it pairs with
@@ -131,7 +133,7 @@ pub(super) fn extract_lyric_chunks(
             match (slot_count, syllable_count) {
                 (0, 0) => Ok(String::new()),
                 (_, 0) if content == NO_LYRICS_MEASURE => Ok(NO_LYRICS_MEASURE.to_string()),
-                (slots, syllables) if slots == syllables => Ok(normalize_whitespace(content)),
+                (slots, syllables) if syllables <= slots => Ok(normalize_whitespace(content)),
                 (slots, syllables) => Err(format!(
                     "measure {} has {syllables} syllables for {slots} notes",
                     index + 1
@@ -141,43 +143,71 @@ pub(super) fn extract_lyric_chunks(
         .collect()
 }
 
+/// A short measure needs an explicit end to keep the next measure's lyrics
+/// from being pulled forward by slot-based splitting.
+pub(super) fn join_lyric_chunks(chunks: &[String], slot_counts: &[usize]) -> PartStream {
+    let last_chunk = chunks.iter().rposition(|chunk| !chunk.is_empty());
+    let chunks = chunks
+        .iter()
+        .zip(slot_counts)
+        .enumerate()
+        .map(|(index, (chunk, &slots))| {
+            if last_chunk.is_some_and(|last| index < last)
+                && !chunk.is_empty()
+                && chunk != NO_LYRICS_MEASURE
+                && tokenize_lyrics(chunk, 0).len() < slots
+            {
+                format!("{chunk} {LYRIC_MEASURE_SEPARATOR}")
+            } else {
+                chunk.clone()
+            }
+        })
+        .collect_vec();
+    join_chunks(&chunks)
+}
+
 /// Cuts a lyric stream into measures by `slot_counts`. Syllables left after
 /// the last slot are appended as new measures, one per line (see
 /// [`appended_measures`]), unless they are all `_`: placeholders pushed out
 /// by syllables typed before them, which are dropped.
 pub(super) fn split_lyric_stream(stream: &str, slot_counts: &[usize]) -> SplitStream {
-    let mut diagnostics = forbidden_character_errors(stream, AllowedMarkers::default());
-    let syllables = tokenize_lyrics(stream, 0);
+    let mut diagnostics = forbidden_character_errors(stream, AllowedMarkers::LYRICS);
+    let mut bars = stream
+        .match_indices(LYRIC_MEASURE_SEPARATOR)
+        .map(|(offset, _)| offset)
+        .peekable();
+    let syllables = tokenize_stream_lyrics(stream);
     let mut chunks = Vec::new();
     let mut measure_starts = Vec::new();
     let mut consumed = 0;
     let mut previous_end = 0;
     for (index, &slot_count) in slot_counts.iter().enumerate() {
-        let remaining = syllables.get(consumed..).unwrap_or_default();
-        let Some(first) = remaining.first() else {
-            if slot_count > 0 {
-                break;
-            }
+        if slot_count == 0 {
             chunks.push(String::new());
             measure_starts.push(previous_end);
             continue;
+        }
+        let remaining = syllables.get(consumed..).unwrap_or_default();
+        let bar = bars.peek().copied();
+        let available = bar.map_or(remaining.len(), |offset| {
+            remaining.partition_point(|syllable| syllable.span.start < offset)
+        });
+        let Some(first) = remaining.first().filter(|_| available > 0) else {
+            let Some(offset) = bars.next() else { break };
+            chunks.push(NO_LYRICS_MEASURE.to_string());
+            measure_starts.push(offset);
+            previous_end = offset + LYRIC_MEASURE_SEPARATOR.len_utf8();
+            continue;
         };
-        let taken_count = match slot_count {
-            0 => 0,
-            _ if first.text == NO_LYRICS_MEASURE => 1,
-            _ => slot_count.min(remaining.len()),
+        let taken_count = if first.text == NO_LYRICS_MEASURE {
+            1
+        } else {
+            slot_count.min(available)
         };
         let taken = remaining.get(..taken_count).unwrap_or_default();
         let span = covering_span(stream, taken).unwrap_or(Span::new(previous_end, previous_end));
-        if !taken.is_empty() && first.text != NO_LYRICS_MEASURE && taken.len() < slot_count {
-            diagnostics.push(warning_at(
-                span,
-                format!(
-                    "measure {} has {} of its {slot_count} syllables; it will show a lyrics underflow warning",
-                    index + 1,
-                    taken.len()
-                ),
-            ));
+        if first.text != NO_LYRICS_MEASURE && taken.len() < slot_count {
+            diagnostics.push(underflow_warning(span, index + 1, taken.len(), slot_count));
         }
         chunks.push(normalize_whitespace(
             stream.get(span.start..span.end).unwrap_or_default(),
@@ -185,11 +215,16 @@ pub(super) fn split_lyric_stream(stream: &str, slot_counts: &[usize]) -> SplitSt
         measure_starts.push(span.start);
         consumed += taken.len();
         previous_end = span.end;
+        if let Some(offset) = bar.filter(|_| taken_count == available) {
+            bars.next();
+            previous_end = offset + LYRIC_MEASURE_SEPARATOR.len_utf8();
+        }
     }
     let leftovers = syllables.get(consumed..).unwrap_or_default();
     let dropped_placeholders = if leftovers
         .iter()
         .all(|syllable| syllable.text == NO_LYRICS_MEASURE)
+        && bars.peek().is_none()
     {
         leftovers
             .last()
@@ -214,6 +249,33 @@ pub(super) fn split_lyric_stream(stream: &str, slot_counts: &[usize]) -> SplitSt
     }
 }
 
+/// Barline-delimited slices keep the tokenizer's source offsets without
+/// treating the barline itself as a syllable.
+fn tokenize_stream_lyrics(stream: &str) -> Vec<Syllable> {
+    stream
+        .split_inclusive(LYRIC_MEASURE_SEPARATOR)
+        .scan(0, |offset, piece| {
+            let text = piece.strip_suffix(LYRIC_MEASURE_SEPARATOR).unwrap_or(piece);
+            let syllables = tokenize_lyrics(text, *offset);
+            *offset += piece.len();
+            Some(syllables)
+        })
+        .flatten()
+        .collect_vec()
+}
+
+fn underflow_warning(
+    span: Span,
+    measure: usize,
+    syllables: usize,
+    slots: usize,
+) -> StreamDiagnostic {
+    warning_at(
+        span,
+        format!("measure {measure} has {syllables} of its {slots} syllables; it will show a lyrics underflow warning"),
+    )
+}
+
 /// Syllables past the last slot have no notes to cut them by, so each line
 /// of them is one new measure, and `_` is a whole measure on its own.
 fn appended_measures<'a>(stream: &str, leftovers: &'a [Syllable]) -> Vec<&'a [Syllable]> {
@@ -227,7 +289,9 @@ fn appended_measures<'a>(stream: &str, leftovers: &'a [Syllable]) -> Vec<&'a [Sy
                         || current.text == NO_LYRICS_MEASURE
                         || stream
                             .get(previous.span.end..current.span.start)
-                            .is_some_and(|between| between.contains('\n'))
+                            .is_some_and(|between| {
+                                between.contains(['\n', LYRIC_MEASURE_SEPARATOR])
+                            })
                 })
                 .map(|index| index + 1),
         )

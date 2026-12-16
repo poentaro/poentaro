@@ -1,15 +1,13 @@
 //! Part stream editing: edit **one part** of the `score` as a single
-//! continuous stream of musical elements (no measure groups, no barlines, no
-//! directives), then apply it back into the measure-grouped source.
+//! continuous stream of musical elements (no measure groups or directives), then apply it back into the measure-grouped source.
 //!
 //! - [`extract_part_stream`] turns the part's per-measure lines into one
 //!   stream of **measure chunks** (implicit trailing padding materialized as
 //!   explicit `-`, unwritten measures shown as rests, as `@` for a follow
 //!   part, or as `_` for a lyric part; a chords part's lyric stream ends
-//!   each measure with `|`).
+//!   each measure with `|`, and a notes part's lyric stream marks short measures with `|`).
 //! - [`apply_part_stream`] re-bars an edited stream by each measure's beat
-//!   capacity (a lyric stream: by its target's lyric slots, or at its `|`s
-//!   under a chords part) and rewrites only
+//!   capacity (a lyric stream: by its target's lyric slots and explicit `|`s) and rewrites only
 //!   the measures whose chunk changed; every other line (other parts,
 //!   directives, comments) stays byte-for-byte.
 //! - [`list_streamable_parts`] lists every declared part with the reason it
@@ -53,6 +51,7 @@ pub use selection::{part_stream_ranges_to_source, source_ranges_to_part_stream};
 /// A follow part's measure that it doesn't write, so it copies its target.
 const FOLLOW_PLACEHOLDER: &str = "@";
 /// A lyric part's measure without lyrics.
+const LYRIC_MEASURE_SEPARATOR: char = '|';
 const NO_LYRICS_MEASURE: &str = "_";
 
 /// What kind of line a streamable part writes.
