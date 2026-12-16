@@ -1,4 +1,5 @@
 import { useRef } from 'react'
+import { flushSync } from 'react-dom'
 import { fileIdForName, loadedText } from '../fileStore'
 import type { PoentaroWorkerState } from './usePoentaroWorkerTypes'
 import type { UseStorageBackendResult } from './useStorageBackendResult'
@@ -30,7 +31,8 @@ export function useScoreFormatting(
     )
       return
 
-    if (formatted !== source) {
+    const applyFormatting = () => {
+      if (formatted === source) return
       setStore((prev) =>
         prev.active === active &&
         fileIdForName(prev, active) === fileId &&
@@ -39,7 +41,14 @@ export function useScoreFormatting(
           : prev,
       )
     }
-    if (mode === 'save') forceSave()
+    if (mode === 'save') {
+      // The explicit save reads the committed store. Publish the formatting
+      // first so a delayed React render cannot leave it pending for autosave.
+      flushSync(applyFormatting)
+      forceSave()
+    } else {
+      applyFormatting()
+    }
   }
 
   return {
