@@ -232,26 +232,21 @@ When('I uncheck the Show Pinyin checkbox', async ({ page }) => {
   await checkbox.uncheck()
 })
 
-When('I uncheck the hide_system_dividers checkbox', async ({ page }) => {
-  const modal = editMetadataModal(page)
-  const hideDividersCheckbox = modal.getByRole('checkbox', {
+When('I check the Hide System Dividers checkbox', async ({ page }) => {
+  const checkbox = editMetadataModal(page).getByRole('checkbox', {
     name: 'Hide System Dividers',
   })
-  await expect(hideDividersCheckbox).toBeChecked()
-  await hideDividersCheckbox.uncheck()
+  await expect(checkbox).not.toBeChecked()
+  await checkbox.check()
 })
 
-When(
-  'I uncheck then re-check the hide_system_dividers checkbox',
-  async ({ page }) => {
-    const modal = editMetadataModal(page)
-    const hideDividersCheckbox = modal.getByRole('checkbox', {
-      name: 'Hide System Dividers',
-    })
-    await hideDividersCheckbox.uncheck()
-    await hideDividersCheckbox.check()
-  },
-)
+When('I uncheck the Hide System Dividers checkbox', async ({ page }) => {
+  const checkbox = editMetadataModal(page).getByRole('checkbox', {
+    name: 'Hide System Dividers',
+  })
+  await expect(checkbox).toBeChecked()
+  await checkbox.uncheck()
+})
 
 When(
   'I choose {string} in the {string} dropdown',

@@ -56,8 +56,8 @@ pub(crate) use system_bands::{system_bands, SystemBands};
 #[path = "layout_systems.rs"]
 mod systems;
 pub(crate) use systems::{
-    compute_bar_height, lyric_ruby_band_pt, pack_into_systems, system_has_any_decoration,
-    system_lyric_height_pt, system_musical_height_pt, LABEL_COLS, MUSIC_START_COL,
+    compute_bar_height, lyric_ruby_band_pt, pack_into_systems, system_lyric_height_pt,
+    system_musical_height_pt, LABEL_COLS, MUSIC_START_COL,
 };
 
 #[path = "layout_decoration.rs"]
@@ -72,23 +72,25 @@ mod running_title;
 pub(crate) use super::expand::expand_system_to_rows;
 pub(crate) use decoration::{
     directive_line_rod_width, directive_line_should_emit, make_header_rows,
+    system_needs_directive_row,
 };
-use decoration::{make_decoration_row, make_separator_row};
+use decoration::{directive_row_height, make_decoration_row, make_separator_row};
 use page_heights::{finish_page, page_width_pt as page_width_for, PageUsableHeights};
 
 fn system_total_height(
     system: &[MeasureBlock],
     base: f32,
     bands: &SystemBands,
-    lyric_sizing: LyricSizing,
+    config: &RenderConfig,
 ) -> f32 {
     let Some(first) = system.first() else {
         return 0.0;
     };
+    let lyric_sizing = config.lyric_sizing();
     let musical = system_musical_height_pt(first, base, bands, lyric_sizing);
     let lyric = system_lyric_height_pt(system, base, lyric_sizing);
-    let deco = if system_has_any_decoration(system) {
-        crate::font_metrics::directive_line_row_height()
+    let deco = if system_needs_directive_row(system) {
+        directive_row_height(system, config)
     } else {
         0.0
     };
@@ -172,8 +174,8 @@ fn build_page_rows(params: &PageRowsParams<'_>) -> PageRowsResult {
     let mut rows: Vec<GridRow> = make_header_rows(header, base, is_first_page);
     let mut diagnostics: Vec<Diagnostic> = Vec::new();
     for (sys_idx, system) in systems.iter().enumerate() {
-        if sys_idx > 0 && !config.hide_system_dividers {
-            rows.push(make_separator_row());
+        if sys_idx > 0 {
+            rows.push(make_separator_row(config.hide_system_dividers));
         }
         let Some(first) = system.first() else {
             continue;
@@ -185,7 +187,7 @@ fn build_page_rows(params: &PageRowsParams<'_>) -> PageRowsResult {
             page_width_pt,
             config,
         ));
-        if system_has_any_decoration(system) {
+        if system_needs_directive_row(system) {
             rows.push(make_decoration_row(system, &measure_layout, config));
         }
         let abs_sys = abs_system_index_start + sys_idx;
@@ -237,8 +239,7 @@ fn pack_page_systems(
     tuplet_bracket_map: &HashMap<(usize, usize), Vec<GridElement>>,
     base: f32,
     usable_heights: PageUsableHeights,
-    hide_system_dividers: bool,
-    lyric_sizing: LyricSizing,
+    config: &RenderConfig,
 ) -> Vec<Vec<Vec<MeasureBlock>>> {
     let mut page_systems: Vec<Vec<Vec<MeasureBlock>>> = Vec::new();
     let mut current_page: Vec<Vec<MeasureBlock>> = Vec::new();
@@ -246,8 +247,8 @@ fn pack_page_systems(
 
     for (abs_sys, system) in systems.into_iter().enumerate() {
         let bands = system_bands(&system, tuplet_bracket_map, abs_sys);
-        let sys_h = system_total_height(&system, base, &bands, lyric_sizing);
-        let gap = if current_page.is_empty() || hide_system_dividers {
+        let sys_h = system_total_height(&system, base, &bands, config);
+        let gap = if current_page.is_empty() {
             0.0
         } else {
             separator_row_height()
@@ -257,7 +258,11 @@ fn pack_page_systems(
             page_systems.push(std::mem::take(&mut current_page));
             used_h = 0.0;
         }
-        used_h += gap + sys_h;
+        used_h += if current_page.is_empty() {
+            sys_h
+        } else {
+            gap + sys_h
+        };
         current_page.push(system);
     }
     page_systems.push(current_page);
@@ -304,8 +309,7 @@ pub fn layout(
         &tuplet_bracket_map,
         base,
         PageUsableHeights::new(header, config, page_layout),
-        config.hide_system_dividers,
-        config.lyric_sizing(),
+        config,
     );
 
     let sections = page_sections::page_sections(&page_systems);

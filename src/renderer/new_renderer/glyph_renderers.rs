@@ -286,16 +286,24 @@ pub(super) fn render_percussion_hit(
 }
 
 pub(super) fn render_horizontal_line(elem: &AbsoluteElement, width: &f32) -> Vec<SvgElement> {
-    vec![SvgElement {
-        x: elem.x,
-        y: elem.y,
-        variant: Some(SvgVariant::HorizontalLine),
-        kind: SvgKind::Line {
-            x2: elem.x + width,
-            y2: elem.y,
-            stroke_width: 0.5,
-        },
-    }]
+    const DOT_RADIUS: f32 = 0.5;
+    const DOT_SPACING: f32 = 5.0;
+    if *width < 2.0 * DOT_RADIUS {
+        return Vec::new();
+    }
+    let dot_span = width - 2.0 * DOT_RADIUS;
+    let intervals = (dot_span / DOT_SPACING).round().max(1.0) as usize;
+    let spacing = dot_span / intervals as f32;
+    (0..=intervals)
+        .map(|index| {
+            dot_glyph(
+                elem.x + DOT_RADIUS + index as f32 * spacing,
+                elem.y,
+                DOT_RADIUS,
+                SvgVariant::HorizontalLine,
+            )
+        })
+        .collect()
 }
 
 /// Thin enough that stacked underlines (sixteenth notes) stay visibly

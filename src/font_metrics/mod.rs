@@ -347,22 +347,16 @@ pub(crate) use directive_line::{
     annotation_x_offset, directive_line_width, musical_directive_spans, ANNOTATION_FONT_SIZE,
 };
 
-/// Gap (in points) kept between a directive line and the row above it.
-/// Larger than `DIRECTIVE_LINE_BOTTOM_PADDING` so the line reads as
-/// attached to the musical row it annotates (below it) rather than the one
-/// above.
-pub(crate) const DIRECTIVE_LINE_TOP_PADDING: f32 = 24.0;
+/// Distance in points from the directive row's top edge to the
+/// vertically centered text and section label.
+pub(crate) const DIRECTIVE_LINE_TOP_PADDING: f32 = 14.0;
 
-/// Gap (in points) kept between a bottom-aligned directive line (section
-/// label, key, bpm, time signature) and the top of the musical row below
-/// it, so the vertically-centered text doesn't dip into the measure
-/// underneath.
-pub(crate) const DIRECTIVE_LINE_BOTTOM_PADDING: f32 = 12.0;
+/// Distance in points from the directive's center to the musical row's
+/// top edge. This leaves clearance below the section label box.
+pub(crate) const DIRECTIVE_LINE_BOTTOM_PADDING: f32 = 11.0;
 
-/// Height of a directive-line row: exactly enough to hold its top and
-/// bottom padding, since the directive text's own font size doesn't scale
-/// with `base` (see `DirectiveLineArgs`'s fixed 12pt font in
-/// `new_renderer/directive_line.rs`), so the row it sits in doesn't either.
+/// Height of the directive row, measured from the distances above and
+/// below its center line.
 pub(crate) fn directive_line_row_height() -> f32 {
     DIRECTIVE_LINE_TOP_PADDING + DIRECTIVE_LINE_BOTTOM_PADDING
 }

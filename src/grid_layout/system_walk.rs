@@ -1,7 +1,7 @@
 use crate::compiler::types::MeasureBlock;
 use crate::grid_layout::highlight::{abs_sys_index, system_musical_row_count};
 use crate::grid_layout::layout::{
-    make_header_rows, system_bands, system_has_any_decoration, SystemBands,
+    make_header_rows, system_bands, system_needs_directive_row, SystemBands,
 };
 use crate::grid_layout::types::{GridElement, Header};
 use std::collections::HashMap;
@@ -23,20 +23,19 @@ pub(crate) fn for_each_system<'a>(
     tuplet_bracket_map: &HashMap<(usize, usize), Vec<GridElement>>,
     header: &Header,
     base: f32,
-    hide_system_dividers: bool,
     mut visit: impl FnMut(usize, &'a [MeasureBlock], usize, &SystemBands, usize),
 ) {
     for (page_idx, page_sys) in page_systems.iter().enumerate() {
         let header_row_count = make_header_rows(header, base, page_idx == 0).len();
         let mut row_offset = header_row_count;
         for (sys_idx, system) in page_sys.iter().enumerate() {
-            if sys_idx > 0 && !hide_system_dividers {
+            if sys_idx > 0 {
                 row_offset += 1;
             }
             if system.is_empty() {
                 continue;
             }
-            if system_has_any_decoration(system) {
+            if system_needs_directive_row(system) {
                 row_offset += 1;
             }
             let abs_sys = abs_sys_index(page_systems, page_idx, sys_idx);

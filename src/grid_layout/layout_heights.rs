@@ -100,7 +100,8 @@ pub(crate) fn decoration_row_height(base: f32) -> f32 {
 }
 
 pub(crate) fn separator_row_height() -> f32 {
-    4.0
+    // SVG pages use points. Eight CSS pixels at 100% zoom are six points.
+    6.0
 }
 
 /// One row of blank vertical space: between the title/subtitle/author block

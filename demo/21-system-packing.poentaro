@@ -1,4 +1,4 @@
-metadata { title "System packing" },
+metadata { title "System packing", max measures per system 2 },
 
 parts ["Melody" [M]: notes],
 

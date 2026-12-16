@@ -385,7 +385,3 @@ pub(crate) fn compute_bar_height(
     system_musical_height_pt(first, base, bands, lyric_sizing)
         + system_lyric_height_pt(system, base, lyric_sizing)
 }
-
-pub(crate) fn system_has_any_decoration(system: &[MeasureBlock]) -> bool {
-    system.iter().any(|block| !block.decorations.is_empty())
-}

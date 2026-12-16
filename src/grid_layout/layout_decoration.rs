@@ -104,6 +104,15 @@ fn directive_line_element(dec: &Decoration, col: u32, index: usize) -> Option<Gr
     })
 }
 
+pub(super) fn directive_row_height(system: &[MeasureBlock], config: &RenderConfig) -> f32 {
+    if system_has_directive_markings(system) {
+        crate::font_metrics::directive_line_row_height()
+    } else {
+        // One point of clearance on each side of the opening number.
+        config.measure_number_font_size as f32 + 2.0
+    }
+}
+
 pub(super) fn make_decoration_row(
     system: &[MeasureBlock],
     measure_layout: &[MeasureColumnLayout],
@@ -132,9 +141,15 @@ pub(super) fn make_decoration_row(
         leading_barline_col += block_column_width(block);
     }
     elements.extend(tempo_extender_elements(system, config));
+    let height_pt = directive_row_height(system, config);
+    if !system_has_directive_markings(system) {
+        for element in &mut elements {
+            element.valign = VAlign::Center;
+        }
+    }
 
     GridRow {
-        height_pt: crate::font_metrics::directive_line_row_height(),
+        height_pt,
         column_count: music_column_count,
         has_label_region: true,
         measure_layout: measure_layout.to_vec(),
@@ -142,19 +157,22 @@ pub(super) fn make_decoration_row(
     }
 }
 
-pub(super) fn make_separator_row() -> GridRow {
+pub(super) fn make_separator_row(hide_system_dividers: bool) -> GridRow {
     GridRow {
         height_pt: separator_row_height(),
         column_count: 1,
         has_label_region: false,
         measure_layout: vec![],
-        elements: vec![GridElement {
-            column: 0,
-            column_span: 1,
-            halign: HAlign::Start,
-            valign: VAlign::Center,
-            content: GridContent::HorizontalLine,
-        }],
+        elements: (!hide_system_dividers)
+            .then_some(GridElement {
+                column: 0,
+                column_span: 1,
+                halign: HAlign::Start,
+                valign: VAlign::Center,
+                content: GridContent::HorizontalLine,
+            })
+            .into_iter()
+            .collect(),
     }
 }
 
@@ -348,3 +366,35 @@ fn make_part_list_rows(entries: &[&PartListEntry], header: &Header) -> Vec<GridR
 
 #[path = "layout_tempo_extender.rs"]
 mod tempo_extender;
+
+pub(crate) fn system_needs_directive_row(system: &[MeasureBlock]) -> bool {
+    let opening = system.first().and_then(|block| block.decorations.first());
+    matches!(
+        opening,
+        Some(Decoration::DirectiveLine {
+            bar_number: Some(_),
+            ..
+        })
+    ) || system_has_directive_markings(system)
+}
+
+fn system_has_directive_markings(system: &[MeasureBlock]) -> bool {
+    system.iter().flat_map(|block| &block.decorations).any(
+        |Decoration::DirectiveLine {
+             annotation,
+             label,
+             key,
+             bpm,
+             time_signature,
+             tempo_extender,
+             ..
+         }| {
+            annotation.is_some()
+                || label.is_some()
+                || key.is_some()
+                || bpm.is_some()
+                || time_signature.is_some()
+                || tempo_extender.is_some()
+        },
+    )
+}
