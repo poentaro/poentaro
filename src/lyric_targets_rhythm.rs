@@ -33,7 +33,8 @@ pub(crate) fn lyric_targets_rhythm_error(
     let PartKind::Lyrics { target_part_index } = lyric_part.kind else {
         return None;
     };
-    if lyric_part.lyric_targets.len() < 2 || measure.paired_lyrics.is_empty() {
+    let syllables = measure.paired_lyrics.as_deref().unwrap_or_default();
+    if lyric_part.lyric_targets.len() < 2 || syllables.is_empty() {
         return None;
     }
     let times_of = |index: usize| target_times(target_part(grouped_tracks, index)?, measure_index);
@@ -46,7 +47,7 @@ pub(crate) fn lyric_targets_rhythm_error(
     let syllable_times = &paired.may_take;
     let word_times = syllable_times
         .iter()
-        .zip(&measure.paired_lyrics)
+        .zip(syllables)
         .filter(|(_, syllable)| syllable.text != "-")
         .map(|(&time, _)| time)
         .collect::<Vec<_>>();

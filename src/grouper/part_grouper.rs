@@ -110,7 +110,7 @@ impl PartGrouper {
                 ..Notes::default()
             },
             source_span,
-            paired_lyrics: Vec::new(),
+            paired_lyrics: None,
             lyrics_error: Vec::new(),
             beat_overflow_error: self.pending_overflow_error.take(),
             dotted_eighth_errors: std::mem::take(&mut self.pending_dotted_eighth_errors),

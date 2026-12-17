@@ -71,3 +71,27 @@ fn a_line_the_part_never_writes_falls_back_to_its_first_line() {
     let spans = score.sequence.expect("sequence");
     assert!(spans[0].chosen_lines.is_empty());
 }
+
+#[test]
+fn a_chosen_blank_lyric_line_sings_nothing_where_written() {
+    let source = "parts [\"Melody\" [M]: notes, \"Words\" [w]: lyrics [M]],\nsequence [Verse, Verse WITH [w] 2],\nscore \"\"\"\ntime=2/4 key=C4 bpm=60 label=\"Verse\"\n[M] 1 2\n[w] 一 二\n\n[M] 5 6\n[w] 五 六\n[w] _\n\"\"\",\n";
+    let score = crate::compile(source, "test.poentaro", &[]).expect("compiles");
+    let played = expand_navigation(&score).expect("expands");
+    let words = played
+        .measures
+        .iter()
+        .map(|measure| {
+            measure
+                .parts
+                .iter()
+                .find(|row| row.name().is_some_and(|name| name == "w"))
+                .and_then(|row| row.slice().lyrics.as_ref())
+                .expect("the lyric part's row")
+                .syllables
+                .iter()
+                .map(|syllable| syllable.text.as_str())
+                .collect::<String>()
+        })
+        .collect::<Vec<_>>();
+    assert_eq!(words, ["一二", "五六", "一二", ""]);
+}

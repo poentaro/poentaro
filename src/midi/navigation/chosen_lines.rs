@@ -79,7 +79,7 @@ pub(super) fn play_chosen_lines(
 /// Whether the measure writes this line, rather than filling it in.
 fn is_written(line: &PartSlice) -> bool {
     match &line.lyrics {
-        Some(lyrics) => !lyrics.syllables.is_empty(),
+        Some(lyrics) => lyrics.is_written,
         None => line
             .notes
             .events

@@ -160,7 +160,11 @@ fn chord_lyrics_multiplier(tracks: &[ParsedTrack], slot_index: usize) -> Option<
                         Some(ParsedTrack::Timed(target)) if target.kind == PartKind::Chords
                     ) =>
                 {
-                    part.lyrics.as_ref()?.measure_syllables.get(slot_index)
+                    part.lyrics
+                        .as_ref()?
+                        .measure_syllables
+                        .get(slot_index)?
+                        .as_ref()
                 }
                 _ => None,
             },

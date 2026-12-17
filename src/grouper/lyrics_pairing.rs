@@ -30,7 +30,9 @@ pub(super) fn pair_lyrics_measures(
         .into_iter()
         .zip(lyrics.measure_starts.into_iter().zip(lyrics.measure_ends))
         .enumerate()
-        .map(|(index, (raw_syllables, (start, end)))| {
+        .map(|(index, (written_syllables, (start, end)))| {
+            let is_written = written_syllables.is_some();
+            let raw_syllables = written_syllables.unwrap_or_default();
             let lyrics_span = Span::new(start, end);
             let paired = paired_measures.get(index);
             let target = paired.map(|paired| paired.measure);
@@ -67,7 +69,7 @@ pub(super) fn pair_lyrics_measures(
             GroupedMeasure {
                 notes: Notes::default(),
                 source_span: lyrics_span,
-                paired_lyrics: paired,
+                paired_lyrics: is_written.then_some(paired),
                 lyrics_error: warning.into_iter().chain(count_mismatch).collect(),
                 beat_overflow_error: None,
                 dotted_eighth_errors: Vec::new(),

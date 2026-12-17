@@ -7,7 +7,9 @@
 //!    mentioned at all in this measure group — an all-rest line for a
 //!    `Notes`/`Chord`-role occurrence, or an all-`_` line for a `Lyrics`-role
 //!    occurrence. `follow[X]` parts are never touched (their
-//!    implicit fill is the follow target's content, not rest).
+//!    implicit fill is the follow target's content, not rest), nor are the
+//!    lines of a key written more than once in the group: they are its
+//!    alternative lines, numbered by position.
 //! 2. **Part-order sorting.** A key's surviving line is moved to the position
 //!    matching its part's order in `parts` (a lyric part right after its
 //!    target), regardless of how the lines were interleaved in the source. A key
@@ -23,6 +25,8 @@
 //! lines are stripped from the raw input, feeding the result back through
 //! `desugar_groups` fills the dropped slots correctly for free.
 //!
+
+use itertools::Itertools;
 
 use crate::ast::parsed::{PartDecl, ScoreLineRole};
 use crate::desugar;
@@ -86,12 +90,15 @@ fn declaration_index_of(key: &str, declarations: &[PartDecl]) -> Option<usize> {
 /// Which data lines are redundant with implicit fill: a line whose content is
 /// exactly what its part would be filled with when unmentioned.
 /// `follow[X]` lines are never removable (their implicit fill is the
-/// target's content, not rest).
+/// target's content, not rest), nor are alternative lines (dropping one would
+/// renumber the rest, and a blank line 2 plays as silence).
 fn removable_lines(parsed: &[Option<(&str, &str)>], declarations: &[PartDecl]) -> Vec<bool> {
+    let lines_per_key = parsed.iter().flatten().counts_by(|(key, _)| *key);
     parsed
         .iter()
         .map(|entry| {
             entry
+                .filter(|(key, _)| lines_per_key.get(key) == Some(&1))
                 .and_then(|(key, content)| {
                     let decl = declarations.get(declaration_index_of(key, declarations)?)?;
                     Some(

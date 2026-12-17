@@ -611,6 +611,7 @@ score """
 - Each extra line renders as its own row under the part's line 1, labelled with the part and line number (`w.2`). A notes line 2 missing from a measure is filled with rests.
 - A lyric part's line 2 sings on the same parts as its line 1.
 - Only line 1 plays, unless a `sequence` entry picks another with `WITH`. Without a `sequence`, every part plays its line 1.
+- A line can be blank, to leave something out on a repeat: `[w] _` sings no words there, and `[M] 0` rests.
 - Hiding or soloing a part does the same to its other lines; they aren't listed as parts of their own.
 
 ---

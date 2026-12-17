@@ -168,3 +168,26 @@ score """
         "dropping the redundant rest line must not change rendered output"
     );
 }
+
+#[test]
+fn keeps_blank_alternative_lines_so_line_numbers_stay_put() {
+    let source = r#"parts ["Melody" [M]: notes, "Echo" [E]: notes, "Words" [w]: lyrics [M]],
+
+score """
+    [M] 1 2 3 4
+    [E] 0
+    [E] 0 0 0 5
+    [w] do re mi fa
+    [w] _
+    """,
+"#;
+    let formatted = format_score(source);
+    assert!(
+        formatted.contains("[E] 0\n    [E] 0 0 0 5\n"),
+        "dropping the resting line 1 would make line 2 play in its place:\n{formatted}"
+    );
+    assert!(
+        formatted.contains("[w] do re mi fa\n    [w] _\n"),
+        "a blank line 2 silences the words where the sequence picks it:\n{formatted}"
+    );
+}
