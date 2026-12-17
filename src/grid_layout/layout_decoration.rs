@@ -4,7 +4,7 @@ use crate::compositor::types::{FontFamily, TextSpan};
 use crate::font_metrics::{annotation_x_offset, text_width_for_family, ANNOTATION_FONT_SIZE};
 use crate::grid_layout::layout::{
     block_column_width, decoration_row_height, header_gap_row_height, separator_row_height,
-    text_row_height, LABEL_COLS, MUSIC_START_COL,
+    text_row_height, title_block_gap_row_height, LABEL_COLS, MUSIC_START_COL,
 };
 use crate::grid_layout::types::{
     GridContent, GridElement, GridRow, HAlign, Header, MeasureColumnLayout, PartListEntry, VAlign,
@@ -176,19 +176,23 @@ pub(super) fn make_separator_row(hide_system_dividers: bool) -> GridRow {
     }
 }
 
+fn make_blank_row(height_pt: f32) -> GridRow {
+    GridRow {
+        height_pt,
+        column_count: 1,
+        has_label_region: false,
+        measure_layout: vec![],
+        elements: vec![],
+    }
+}
+
 fn make_sequence_rows(header: &Header, base: f32) -> Vec<GridRow> {
     header
         .sequence
         .as_ref()
         .map(|entries| {
             vec![
-                GridRow {
-                    height_pt: header_gap_row_height(base),
-                    column_count: 1,
-                    has_label_region: false,
-                    measure_layout: vec![],
-                    elements: vec![],
-                },
+                make_blank_row(header_gap_row_height(base)),
                 GridRow {
                     height_pt: decoration_row_height(base)
                         + 2.0 * header.sequence_vertical_padding_pt,
@@ -296,16 +300,10 @@ fn make_subtitle_author_row(header: &Header) -> Option<GridRow> {
 
 /// Blank space separating the title/subtitle/author block from the part
 /// list or the music below it; omitted when the score has no header text.
-fn make_header_gap_row(header: &Header, base: f32) -> Option<GridRow> {
+fn make_header_gap_row(header: &Header, height_pt: f32) -> Option<GridRow> {
     let has_header_text =
         header.title.is_some() || header.subtitle.is_some() || header.author.is_some();
-    has_header_text.then(|| GridRow {
-        height_pt: header_gap_row_height(base),
-        column_count: 1,
-        has_label_region: false,
-        measure_layout: vec![],
-        elements: vec![],
-    })
+    has_header_text.then(|| make_blank_row(height_pt))
 }
 
 /// The rows above the music: the full header (title, subtitle, author, part
@@ -321,11 +319,12 @@ pub(crate) fn make_header_rows(header: &Header, base: f32, is_first_page: bool) 
         .filter(|entry| entry.abbreviation != entry.display_name)
         .collect();
     let part_list_rows = make_part_list_rows(&entries, header);
+    let gap_height = title_block_gap_row_height(base, !part_list_rows.is_empty());
 
     make_title_row(header)
         .into_iter()
         .chain(make_subtitle_author_row(header))
-        .chain(make_header_gap_row(header, base))
+        .chain(make_header_gap_row(header, gap_height))
         .chain(part_list_rows)
         .chain(make_sequence_rows(header, base))
         .collect()

@@ -105,9 +105,20 @@ pub(crate) fn separator_row_height() -> f32 {
 }
 
 /// One row of blank vertical space: between the title/subtitle/author block
-/// and what follows it, and above the sequence line.
+/// and the music, and above the sequence line.
 pub(crate) fn header_gap_row_height(base: f32) -> f32 {
     base
+}
+
+/// Blank space below the title/subtitle/author block. Smaller above a part
+/// legend: the legend belongs to the header, and both rows around the gap
+/// already carry their own vertical padding.
+pub(crate) fn title_block_gap_row_height(base: f32, has_part_legend: bool) -> f32 {
+    if has_part_legend {
+        base * 0.25
+    } else {
+        header_gap_row_height(base)
+    }
 }
 
 /// Height of a header row holding one line of text: one em (the text's own

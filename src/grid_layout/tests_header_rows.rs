@@ -1,7 +1,7 @@
 // ── Header rows are sized from their own font, not from `row_height` ────────
 
 use crate::grid_layout::layout::make_header_rows;
-use crate::grid_layout::types::{GridContent, GridRow, Header};
+use crate::grid_layout::types::{GridContent, GridRow, Header, PartListEntry};
 
 const ROW_HEIGHT: f32 = 24.0;
 
@@ -81,4 +81,27 @@ fn a_score_without_header_text_has_no_header_rows() {
         "expected no header rows, got {}",
         rows.len()
     );
+}
+
+/// Height of the blank row right under the title/subtitle/author block.
+fn gap_below_title_block(header: &Header) -> f32 {
+    make_header_rows(header, ROW_HEIGHT, true)
+        .iter()
+        .find(|row| row.elements.is_empty())
+        .expect("a blank row should follow the title block")
+        .height_pt
+}
+
+#[test]
+fn the_part_legend_sits_closer_to_the_title_block_than_the_music_does() {
+    let without_legend = header(36.0);
+    let with_legend = Header {
+        part_list: vec![PartListEntry {
+            abbreviation: "S".into(),
+            display_name: "Soprano".into(),
+        }],
+        ..header(36.0)
+    };
+    assert_eq!(gap_below_title_block(&without_legend), ROW_HEIGHT);
+    assert_eq!(gap_below_title_block(&with_legend), ROW_HEIGHT / 4.0);
 }
