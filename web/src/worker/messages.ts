@@ -7,10 +7,12 @@ import type {
   PlaybackClicks,
   ScoreFormatMode,
   ScoreOrder,
+  ScoreVideo,
   SequenceEntryRange,
   StaffClef,
   StaffMeasure,
   SvgDocument,
+  VideoShape,
   Notation as WasmNotation,
 } from '../poentaroWasm'
 import type {
@@ -30,6 +32,7 @@ import type {
   SequenceEntry,
 } from '../types'
 import type { NoteCell } from '../utils/noteSpanSelection'
+import type { VideoProgress } from '../video/videoProgress'
 
 /** Which notation the preview (and so PDF export) shows. `violin` and `cello`
  * are western staff notation, every staff in treble or bass clef. `abc` is the numbered
@@ -126,6 +129,14 @@ export type WorkerRequest =
       source: string
       id: number
       enabledTracks?: string[]
+    }
+  | {
+      type: 'generateVideo'
+      source: string
+      id: number
+      visibility: ResolvedPartVisibility
+      shape: VideoShape
+      notation: Notation
     }
   | {
       type: 'generateSplitMp3'
@@ -317,6 +328,9 @@ export type WorkerResponse =
   | { type: 'splitWavErr'; id: number; diagnostics: Diagnostic[] }
   | { type: 'mp3'; id: number; mp3: ArrayBuffer; noteTimings: NoteTiming[] }
   | { type: 'mp3Err'; id: number; diagnostics: Diagnostic[] }
+  | { type: 'video'; id: number; video: ScoreVideo }
+  | { type: 'videoProgress'; id: number; progress: VideoProgress }
+  | { type: 'videoErr'; id: number; message: string }
   | { type: 'splitMp3'; id: number; zip: ArrayBuffer }
   | { type: 'splitMp3Err'; id: number; diagnostics: Diagnostic[] }
   | ({

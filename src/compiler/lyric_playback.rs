@@ -2,6 +2,98 @@ use std::collections::HashMap;
 
 use super::expanded_order::ExpandedOrder;
 use super::types::{ArcKind, ElementContent, MeasureBlock, PlaybackNote, SlurSpan};
+use super::{MeasureSource, PartCrossState};
+use crate::ast::grouped::{LyricsSlice, MultiPartMeasure, NoteEvent};
+
+/// The notes a lyric part's syllables light up with during playback.
+#[derive(Debug, Clone)]
+pub(super) struct LyricPlayback {
+    /// The singer's first event this measure.
+    first: PlaybackNote,
+    /// Set when the singer stands in for the paired part, which is hidden:
+    /// the singer's note events by start column, since its event indices
+    /// differ from the paired part's.
+    stand_in_events: Option<HashMap<u32, usize>>,
+}
+
+impl LyricPlayback {
+    /// The note under a syllable placed on the paired part's event
+    /// `event_index`, at `column`.
+    pub(super) fn note_at(&self, event_index: usize, column: u32) -> Option<PlaybackNote> {
+        let event_index = match &self.stand_in_events {
+            Some(events) => *events.get(&column)?,
+            None => event_index,
+        };
+        Some(PlaybackNote {
+            note_id: self.first.note_id + event_index,
+            ..self.first
+        })
+    }
+}
+
+/// Each part's [`LyricPlayback`] this measure; `None` for a part without
+/// lyrics, or whose singers are all hidden.
+pub(super) fn lyric_playbacks(
+    source: MeasureSource<'_>,
+    measure: &MultiPartMeasure,
+    states: &[PartCrossState],
+) -> Vec<Option<LyricPlayback>> {
+    measure
+        .parts
+        .iter()
+        .map(|part| {
+            let lyrics = part.slice().lyrics.as_ref()?;
+            let paired = position_of(measure, &lyrics.target_name);
+            let singer = paired.or_else(|| stand_in(measure, lyrics))?;
+            Some(LyricPlayback {
+                first: PlaybackNote {
+                    source_part_index: source.part_index(singer),
+                    note_id: states.get(singer)?.next_note_id,
+                    sequence_entry_index: source.sequence_entry_index,
+                },
+                stand_in_events: match paired {
+                    Some(_) => None,
+                    None => Some(note_events_by_column(measure, singer)),
+                },
+            })
+        })
+        .collect()
+}
+
+fn position_of(measure: &MultiPartMeasure, name: &String) -> Option<usize> {
+    measure
+        .parts
+        .iter()
+        .position(|part| part.name() == Some(name))
+}
+
+/// The bottommost shown part the words are sung on that has a note here.
+fn stand_in(measure: &MultiPartMeasure, lyrics: &LyricsSlice) -> Option<usize> {
+    lyrics
+        .sung_on
+        .iter()
+        .filter_map(|name| position_of(measure, name))
+        .filter(|&index| !note_events_by_column(measure, index).is_empty())
+        .max()
+}
+
+fn note_events_by_column(measure: &MultiPartMeasure, part: usize) -> HashMap<u32, usize> {
+    let events = measure
+        .parts
+        .get(part)
+        .map_or(&[][..], |part| part.slice().notes.events.as_slice());
+    events
+        .iter()
+        .enumerate()
+        .scan(0, |next_column, (index, event)| {
+            let column = *next_column;
+            *next_column += event.duration();
+            Some((column, index, event))
+        })
+        .filter(|(_, _, event)| matches!(event, NoteEvent::Note(_) | NoteEvent::Chord(_)))
+        .map(|(column, index, _)| (column, index))
+        .collect()
+}
 
 /// Links a syllable at a melodic slur's opening to the remaining note cursors.
 /// Do this before rest merging changes the slurs' measure indices.

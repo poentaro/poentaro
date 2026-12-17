@@ -25,6 +25,7 @@ import type { StaffRenderResult } from '../worker/messages'
 import type { MeasurePlaybackMode } from './useMeasureAudioPlayback'
 import type { PreviewLayout } from './usePreviewLayout'
 import type { StaffNotation } from './useStaffNotation'
+import type { VideoExport } from './useVideoExport'
 
 /** Tracks one in-flight "send source, get rewritten source back" round trip
  * to the render worker, so a stale reply (superseded by a newer request for
@@ -135,6 +136,7 @@ export interface PoentaroWorkerState {
   exportSplitWav: () => void
   exportMp3: () => void
   exportSplitMp3: () => void
+  videoExport: VideoExport
   generateFullAudio: () => void
   selectedMeasureRange: MeasureSelection | null
   measureAudioGenerating: boolean

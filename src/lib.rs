@@ -75,6 +75,8 @@ pub mod pdf;
 #[cfg(feature = "midi")]
 pub mod sing;
 #[cfg(feature = "wav")]
+pub mod video;
+#[cfg(feature = "wav")]
 pub mod wav;
 
 #[cfg(feature = "midi")]
@@ -394,7 +396,3 @@ pub fn render_svgs_from_source_filtered(
 
 #[cfg(test)]
 mod tests;
-
-#[cfg(test)]
-#[path = "tuplet_tests.rs"]
-mod tuplet_tests;

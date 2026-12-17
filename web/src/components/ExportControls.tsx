@@ -3,6 +3,7 @@ import {
   DownloadIcon,
   FileTextIcon,
   SpeakerLoudIcon,
+  VideoIcon,
 } from '@radix-ui/react-icons'
 import {
   ExportMenuButton,
@@ -37,6 +38,7 @@ interface ExportControlsProps {
   onExportMp3?: () => void
   splitMp3Exporting?: boolean
   onExportSplitMp3?: () => void
+  onExportVideo?: () => void
   partsCount?: number
   isLoadingCloud?: boolean
 }
@@ -68,6 +70,7 @@ export function ExportControls({
   onExportMp3,
   splitMp3Exporting = false,
   onExportSplitMp3,
+  onExportVideo,
   partsCount = 0,
   isLoadingCloud = false,
 }: ExportControlsProps) {
@@ -106,6 +109,8 @@ export function ExportControls({
     !isLoadingCloud
   const canExportMp3 =
     mp3Available && soundfontReady && !mp3Exporting && !isLoadingCloud
+  const canExportVideo =
+    soundfontReady && hasDocuments && !rendering && !isLoadingCloud
   const canExportSplitMp3 =
     mp3Available &&
     soundfontReady &&
@@ -167,6 +172,19 @@ export function ExportControls({
             disabled: !canExportMp3,
             onSelect: () => onExportMp3?.(),
             icon: <SpeakerLoudIcon aria-hidden="true" />,
+          },
+        ]
+      : []),
+    ...(audioAvailable && onExportVideo
+      ? [
+          {
+            key: 'video',
+            label: 'Video',
+            busyLabel: 'Video',
+            busy: false,
+            disabled: !canExportVideo,
+            onSelect: onExportVideo,
+            icon: <VideoIcon aria-hidden="true" />,
           },
         ]
       : []),

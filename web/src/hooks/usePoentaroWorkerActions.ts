@@ -17,6 +17,7 @@ import type { usePoentaroWorkerState } from './usePoentaroWorkerState'
 import { usePreviewLayout } from './usePreviewLayout'
 import type { SelectedSequenceRange } from './useSequenceNavigation'
 import { useStaffNotation } from './useStaffNotation'
+import { useVideoExport } from './useVideoExport'
 
 interface UsePoentaroWorkerActionsParams {
   state: ReturnType<typeof usePoentaroWorkerState>
@@ -278,6 +279,15 @@ export function usePoentaroWorkerActions({
     latestSplitMp3IdRef: state.latestSplitMp3IdRef,
   })
 
+  const videoExport = useVideoExport({
+    workerRef: state.workerRef,
+    sourceRef: state.sourceRef,
+    activeFileRef: state.activeFileRef,
+    filenameLabelsRef: state.filenameLabelsRef,
+    visibility: state.visibility,
+    notation: staffNotation.notation,
+  })
+
   const { updatePartDeclaration } = usePoentaroWorkerPartDeclaration({
     workerRef: state.workerRef,
     sourceRef: state.sourceRef,
@@ -340,6 +350,7 @@ export function usePoentaroWorkerActions({
     exportSplitWav,
     exportMp3,
     exportSplitMp3,
+    videoExport,
     updatePartDeclaration,
     formatScore,
     shiftPartOctave,

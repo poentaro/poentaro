@@ -14,6 +14,8 @@ mod fermata;
 pub(crate) mod metronome;
 mod midi_notes;
 mod navigation;
+#[cfg(feature = "wav")]
+mod practice_timeline;
 mod score_events;
 mod timing;
 mod timing_note_events;
@@ -308,6 +310,8 @@ pub(crate) fn write_playback_midi(
     Ok((write_smf(track)?, count_in_seconds))
 }
 
+#[cfg(feature = "wav")]
+pub(crate) use practice_timeline::{practice_timeline, CountIn};
 pub(crate) use timing::PlaybackTimeline;
 
 pub use timing_note_timings::note_timings_for_pitch_input;

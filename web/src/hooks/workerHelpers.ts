@@ -153,6 +153,14 @@ export function mp3FilenameFromActiveFile(
   return withLabelsSuffix(base, labels)
 }
 
+export function videoFilenameFromActiveFile(
+  activeFile: string,
+  labels?: string[],
+): string {
+  const base = `${baseNameFromActiveFile(activeFile)}.mp4`
+  return withLabelsSuffix(base, labels)
+}
+
 export function zipFilenameFromActiveFile(
   activeFile: string,
   labels: string[],

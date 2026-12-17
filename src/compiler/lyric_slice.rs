@@ -1,7 +1,7 @@
 use super::{PartSliceInput, PartSliceResult};
 use crate::ast::grouped::LyricsSlice;
 use crate::chord_lyric_placement::{place_chord_syllables, SyllableAnchor};
-use crate::compiler::types::{ColumnElement, ElementContent, PlaybackNote};
+use crate::compiler::types::{ColumnElement, ElementContent};
 use crate::lyric_slots::measure_lyric_slots;
 use crate::pinyin::lyric_reading;
 
@@ -14,11 +14,9 @@ pub(super) fn compile_lyrics_slice(
     lyrics: &LyricsSlice,
     input: &PartSliceInput,
 ) -> PartSliceResult {
-    let playback_note_at = |event_index| {
-        input.lyric_playback_note.map(|note| PlaybackNote {
-            note_id: note.note_id + event_index,
-            ..note
-        })
+    let playback_note_at = |event_index, column| {
+        let playback = input.lyric_playback.as_ref()?;
+        playback.note_at(event_index, column)
     };
     let measure_slots = measure_lyric_slots(&lyrics.target_events, lyrics.entering_tied);
     let syllable_elements: Vec<ColumnElement> = if lyrics.targets_chords {
@@ -39,7 +37,9 @@ pub(super) fn compile_lyrics_slice(
                         ruby: lyric_reading(syllable, input.show_pinyin),
                         note_id: placed.note_id(input.next_note_id),
                         playback_notes: match placed.anchor {
-                            SyllableAnchor::Chord { event_index } => playback_note_at(event_index),
+                            SyllableAnchor::Chord { event_index } => {
+                                playback_note_at(event_index, placed.column)
+                            }
                             SyllableAnchor::Floating { .. } => None,
                         }
                         .into_iter()
@@ -60,7 +60,9 @@ pub(super) fn compile_lyrics_slice(
                     text: syllable.text.clone(),
                     ruby: lyric_reading(syllable, input.show_pinyin),
                     note_id: input.next_note_id + slot.event_index,
-                    playback_notes: playback_note_at(slot.event_index).into_iter().collect(),
+                    playback_notes: playback_note_at(slot.event_index, slot.column)
+                        .into_iter()
+                        .collect(),
                 },
                 note_id: None,
             })

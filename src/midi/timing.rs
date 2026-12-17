@@ -44,6 +44,20 @@ impl PlaybackTimeline {
             TPQ,
         )
     }
+
+    /// How long `ticks` last at the tempo in effect at `written_tick`,
+    /// leaving out any fermata hold.
+    #[cfg(feature = "wav")]
+    pub(super) fn seconds_of_ticks_at(&self, written_tick: u32, ticks: u32) -> f64 {
+        let tick = self.holds.playback_tick(written_tick);
+        let micros_per_beat = self
+            .tempo_changes
+            .iter()
+            .take_while(|&&(change_tick, _)| change_tick <= tick)
+            .last()
+            .map_or(super::DEFAULT_MICROS_PER_BEAT, |&(_, micros)| micros);
+        ticks_duration_seconds(ticks, TPQ, micros_per_beat)
+    }
 }
 
 /// Return the elapsed-seconds offset of each measure boundary in `score`,

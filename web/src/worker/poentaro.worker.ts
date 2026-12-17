@@ -33,6 +33,7 @@ import {
   handleGenerateStaffPdf,
 } from './staffExportHandlers'
 import { handleRenderStaff } from './staffMessageHandlers'
+import { handleGenerateVideo } from './videoMessageHandler'
 
 export type { WorkerRequest, WorkerResponse } from './messages'
 
@@ -219,6 +220,11 @@ self.onmessage = async (event: MessageEvent<WorkerRequest>) => {
 
   if (msg.type === 'generateMp3') {
     void handleGenerateMp3(msg, loadedSoundfont)
+    return
+  }
+
+  if (msg.type === 'generateVideo') {
+    void handleGenerateVideo(msg, loadedSoundfont)
     return
   }
 

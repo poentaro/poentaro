@@ -4,12 +4,10 @@ use super::part_slice_unit::{compile_unit, written_underline_count, CompiledUnit
 use super::slur_chains::{extend_note_chains, PendingSlurOpen, SlurChainContext, SlurKey};
 use super::timed_unit::TimedUnit;
 use super::tuplet_spans::{finish_tuplet_spans, record_tuplet_tag, TupletSpanContext};
-use super::PartSliceResult;
+use super::{LyricPlayback, PartSliceResult};
 use crate::ast::grouped::{GroupedRest, NoteEvent, PartSlice};
 use crate::ast::parsed::PartMark;
-use crate::compiler::types::{
-    ArcKind, ColumnElement, ElementContent, PlaybackNote, SlurSpan, TupletSpan,
-};
+use crate::compiler::types::{ArcKind, ColumnElement, ElementContent, SlurSpan, TupletSpan};
 
 pub(super) struct PartSliceInput {
     pub(super) pending_opens: Vec<Option<PendingSlurOpen>>,
@@ -21,7 +19,7 @@ pub(super) struct PartSliceInput {
     pub(super) measure_index: usize,
     pub(super) part_index: usize,
     pub(super) show_pinyin: bool,
-    pub(super) lyric_playback_note: Option<PlaybackNote>,
+    pub(super) lyric_playback: Option<LyricPlayback>,
 }
 
 pub(super) fn compile_part_slice(
