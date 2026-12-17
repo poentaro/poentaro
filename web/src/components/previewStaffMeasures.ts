@@ -63,23 +63,25 @@ function staffMeasureGeometry(
   }
 }
 
-/** The staff measure whose area contains `(x, y)`. Tested against that area
+/** The staff measure whose area contains `(x, y)`, identified by its position
+ * in the list, since repeated copies share one written measure index. Tested against that area
  * rather than the element under the pointer, since the blank space between a
  * measure's notes isn't painted and so never hit. */
-export function staffMeasureRangeAtPoint(
+export function staffMeasureAtPoint(
   container: HTMLElement,
   measures: StaffMeasure[],
   x: number,
   y: number,
-): MeasureRange | undefined {
-  const index = poentaroWasm().staffMeasureAtPoint(
-    staffMeasureElements(container, measures).map((measure) =>
-      staffMeasureGeometry(measure, clientBox),
+): StaffMeasure | undefined {
+  const elements = staffMeasureElements(container, measures)
+  const position = poentaroWasm().staffMeasureAtPoint(
+    elements.map((measure, measureIndex) =>
+      staffMeasureGeometry({ ...measure, measureIndex }, clientBox),
     ),
     x,
     y,
   )
-  return index === undefined ? undefined : { start: index, end: index }
+  return position === undefined ? undefined : elements[position]
 }
 
 /** The group of the staff measure `measureIndex`, to scroll into view. */

@@ -160,6 +160,7 @@ pub enum TagOut {
     BarNumber {
         index: usize,
         end: usize,
+        sequence_entry_index: Option<usize>,
     },
     SectionLabel {
         label: String,
@@ -179,6 +180,8 @@ pub enum TagOut {
         source_part_index: usize,
         measure_index_start: usize,
         measure_index_end: usize,
+        sequence_entry_index_start: Option<usize>,
+        sequence_entry_index_end: Option<usize>,
     },
     Lyric {
         source_part_index: usize,
@@ -188,10 +191,13 @@ pub enum TagOut {
         source_part_index: usize,
         measure_index_start: usize,
         measure_index_end: usize,
+        sequence_entry_index_start: Option<usize>,
+        sequence_entry_index_end: Option<usize>,
     },
     BarLine {
         measure_index_next: Option<usize>,
         measure_index_prev: Option<usize>,
+        sequence_entry_index: Option<usize>,
     },
     GuitarDiagram {
         frets: String,

@@ -156,7 +156,11 @@ pub enum Tag {
     /// one-element-per-measure DOM shape (several e2e tests key off it via
     /// index) stays unaffected. `index`/`end` mean the same thing as
     /// `Tag::Measure`'s.
-    BarNumber { index: usize, end: usize },
+    BarNumber {
+        index: usize,
+        end: usize,
+        sequence_entry_index: Option<usize>,
+    },
     SectionLabel {
         label: String,
         measure_index: Option<usize>,
@@ -184,6 +188,8 @@ pub enum Tag {
         source_part_index: usize,
         measure_index_start: usize,
         measure_index_end: usize,
+        sequence_entry_index_start: Option<usize>,
+        sequence_entry_index_end: Option<usize>,
     },
     /// Identifies a lyric syllable's own click target — see
     /// `AbsoluteContent::LyricClickTarget`. `source_part_index`/`note_id`
@@ -201,6 +207,8 @@ pub enum Tag {
         source_part_index: usize,
         measure_index_start: usize,
         measure_index_end: usize,
+        sequence_entry_index_start: Option<usize>,
+        sequence_entry_index_end: Option<usize>,
     },
     /// Identifies one bar line's own click target — see
     /// `AbsoluteContent::BarLineClickTarget`. `measure_index_next`/
@@ -211,6 +219,8 @@ pub enum Tag {
     BarLine {
         measure_index_next: Option<usize>,
         measure_index_prev: Option<usize>,
+        /// The `sequence` entry of the measure `next ?? prev` names.
+        sequence_entry_index: Option<usize>,
     },
     /// One guitar chord diagram (the guitar chord view). `frets` is its
     /// absolute frets low E to high E (`"x 3 2 0 1 0"`), for tests to read

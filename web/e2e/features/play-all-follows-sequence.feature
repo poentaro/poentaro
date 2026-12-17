@@ -24,3 +24,17 @@ Feature: Play All follows the sequence order
       | occurrence |
       | 1          |
       | 2          |
+
+  Scenario Outline: A <target> clicked in occurrence <occurrence> of a repeated section plays that occurrence
+    Given an "A, B, A" score is open in Expanded View
+    And the Play All button becomes enabled once the soundfont loads
+    When I click the <target> in occurrence <occurrence> of section A
+    And I click Play Selection
+    Then only occurrence <occurrence> of section A has the playback cursor
+
+    Examples:
+      | target     | occurrence |
+      | note       | 1          |
+      | note       | 2          |
+      | bar number | 1          |
+      | bar number | 2          |

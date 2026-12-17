@@ -2,6 +2,7 @@ import type { RefObject } from 'react'
 import type { FontBytesByFamily } from '../poentaroWasm'
 import { useInstrumentPreview } from './useInstrumentPreview'
 import { useMeasureAudioPlayback } from './useMeasureAudioPlayback'
+import type { PreviewSelectionPlayback } from './useMeasureRangeSelection'
 import { usePoentaroWorkerAudioActions } from './usePoentaroWorkerAudioActions'
 import { usePoentaroWorkerDescribeSelection } from './usePoentaroWorkerDescribeSelection'
 import { usePoentaroWorkerEditRange } from './usePoentaroWorkerEditRange'
@@ -20,7 +21,7 @@ import { useStaffNotation } from './useStaffNotation'
 interface UsePoentaroWorkerActionsParams {
   state: ReturnType<typeof usePoentaroWorkerState>
   selectedSequenceRangeRef: RefObject<SelectedSequenceRange | null>
-  measureRangeSelectedPartNamesRef: RefObject<string[] | undefined>
+  previewSelectionPlaybackRef: RefObject<PreviewSelectionPlayback>
   source: string
   activeFile: string
   soundfontBytes: Uint8Array | null
@@ -45,7 +46,7 @@ interface UsePoentaroWorkerActionsParams {
 export function usePoentaroWorkerActions({
   state,
   selectedSequenceRangeRef,
-  measureRangeSelectedPartNamesRef,
+  previewSelectionPlaybackRef,
   source,
   activeFile,
   soundfontBytes,
@@ -93,7 +94,7 @@ export function usePoentaroWorkerActions({
     renderedTracksRef: state.renderedTracksRef,
     selectedMeasureRange: state.selectedMeasureRange,
     selectedSequenceRangeRef,
-    measureRangeSelectedPartNamesRef,
+    previewSelectionPlaybackRef,
     totalMeasures: state.measureSpans.length,
     sequenceEntryCount: state.sequenceEntries.length,
   })

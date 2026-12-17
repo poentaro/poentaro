@@ -3,6 +3,10 @@ use crate::error::IrrecoverableError;
 use crate::parser::parts_parser::InstrumentInfo;
 use crate::{apply_track_filter, compile};
 
+mod measure_range_selection;
+
+pub use measure_range_selection::MeasureRangeSelection;
+
 /// The score as it plays: parsed, grouped, filtered to `enabled_tracks`
 /// (all parts when `None`, none when empty) and expanded to playback order.
 #[cfg(feature = "midi")]
@@ -101,40 +105,6 @@ pub fn write_mp3_from_source_filtered(export: &AudioExport) -> Result<Vec<u8>, I
     crate::wav::write_mp3(&midi_bytes, export.sf2_bytes, None, export.vocals)
 }
 
-/// A measure range to synthesize, plus how its end measure should be
-/// resolved when it recurs later in the performance (due to a repeat/jump).
-///
-/// When `extend_to_last_occurrence` is `true`, the end measure is extended
-/// through its last occurrence — this is what the web app's "play from
-/// current measure" (which always passes the score's literal last written
-/// measure as the range end) needs to follow the repeat to the true end.
-/// When `false`, the range stops at the end measure's first occurrence at or
-/// after the start — what an exact range selection (e.g. "play current
-/// measure") needs to avoid overrunning into a later repeat/jump pass.
-///
-/// When `respect_sequence` is `false`, D.C./D.S. markers and `sequence`
-/// (and any part omissions it applies) are ignored: the range plays exactly
-/// as written. This is what "play current measure" needs — it always plays
-/// what is written, regardless of how `sequence` might otherwise reorder
-/// or omit parts for that measure's occurrence(s). "Play from current
-/// measure" passes `true` so it follows `sequence` to the true end.
-///
-/// `sequence_entry_ranges`, when `Some`, names the exact `sequence`
-/// entry/entries `range` refers to by their 0-based index into
-/// `score.sequence` (the order entries are written in `sequence`) rather
-/// than leaving `range`'s written measure indices to be resolved by
-/// earliest/last-occurrence search. This is what the sequence-jump
-/// toolbar's "play selected sequence range" needs: without it, a repeated
-/// label (e.g. `A, B(-x), B`) can't be disambiguated, since every
-/// occurrence of `B` shares the same written measure range and search
-/// always finds the first one.
-pub struct MeasureRangeSelection {
-    pub range: std::ops::RangeInclusive<usize>,
-    pub extend_to_last_occurrence: bool,
-    pub respect_sequence: bool,
-    pub sequence_entry_ranges: Option<Vec<std::ops::RangeInclusive<usize>>>,
-}
-
 /// Track-mute and clip-trim options for
 /// [`write_wav_for_measure_range_from_source`], grouped into one param to
 /// stay under the crate's argument-count limit.
@@ -199,7 +169,9 @@ pub fn singing_plan_for_measure_range_from_source(
     visible_tracks: Option<&[String]>,
     instruments: &[InstrumentInfo],
 ) -> Result<crate::sing::SingingPlan, IrrecoverableError> {
-    let kept = |score: &Score| crate::sing::singing_tracks(score, enabled_tracks, visible_tracks);
+    let enabled = selection.sounding_tracks(enabled_tracks);
+    let kept =
+        |score: &Score| crate::sing::singing_tracks(score, enabled.as_deref(), visible_tracks);
     match measure_range_score(source, filename, selection, instruments, kept)? {
         Some(score) => crate::sing::singing_plan(&score, crate::wav::SAMPLE_RATE),
         None => Ok(crate::sing::SingingPlan {
@@ -218,7 +190,7 @@ fn measure_range_midi(
     instruments: &[InstrumentInfo],
     count_in: bool,
 ) -> Result<(Vec<u8>, f64), IrrecoverableError> {
-    let kept = |_: &Score| options.enabled_tracks.map(<[String]>::to_vec);
+    let kept = |_: &Score| selection.sounding_tracks(options.enabled_tracks);
     match measure_range_score(source, filename, selection, instruments, kept)? {
         Some(score) => {
             crate::midi::write_playback_midi(&instruments_only(score), options.metronome, count_in)

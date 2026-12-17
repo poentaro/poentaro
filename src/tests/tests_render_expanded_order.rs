@@ -133,3 +133,36 @@ fn expanded_staff_order_keeps_omitted_parts_as_rests_and_maps_measure_ids() {
     assert_eq!(document.mei.matches("<mRest/>").count(), 1);
     assert!(document.mei.contains("xml:id=\"measure-2\" n=\"3\""));
 }
+
+#[test]
+fn every_click_target_names_the_occurrence_it_belongs_to() {
+    let expanded = render(ScoreOrder::Expanded);
+    let tags = expanded
+        .iter()
+        .flat_map(|page| tags(&page.elements))
+        .collect_vec();
+    let bar_numbers = tags
+        .iter()
+        .filter_map(|tag| match tag {
+            Tag::BarNumber {
+                index,
+                sequence_entry_index,
+                ..
+            } => Some((*index, *sequence_entry_index)),
+            _ => None,
+        })
+        .collect_vec();
+    assert_eq!(bar_numbers, [(1, Some(0)), (0, Some(1)), (1, Some(2))]);
+    assert!(tags.iter().all(|tag| match tag {
+        Tag::BarLine {
+            sequence_entry_index,
+            ..
+        } => sequence_entry_index.is_some(),
+        Tag::PartLabel {
+            sequence_entry_index_start,
+            sequence_entry_index_end,
+            ..
+        } => sequence_entry_index_start.is_some() && sequence_entry_index_end.is_some(),
+        _ => true,
+    }));
+}

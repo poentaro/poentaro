@@ -327,7 +327,11 @@ fn bar_number_group_serializes_with_its_own_data_tag() {
             variant: None,
             kind: SvgKind::Group {
                 children: vec![],
-                tag: Some(Tag::BarNumber { index: 3, end: 5 }),
+                tag: Some(Tag::BarNumber {
+                    index: 3,
+                    end: 5,
+                    sequence_entry_index: None,
+                }),
             },
         }],
     };

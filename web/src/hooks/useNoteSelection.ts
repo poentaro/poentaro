@@ -83,6 +83,7 @@ export function useNoteSelection(
   const {
     selectedCells: lastSelectedCells,
     runs: lastRuns,
+    followsEditorSelection,
     handleRangeSelect: handleNoteRangeSelect,
     handleEditorSelectionChange,
     applySelectionSilently: applyNoteSelectionSilently,
@@ -117,6 +118,7 @@ export function useNoteSelection(
     // (see `useAppSelectionAndNavigation.ts`), which needs both to re-apply
     // the same selection silently after an octave shift.
     selectedNoteRuns: lastRuns,
+    followsEditorSelection,
     applyNoteSelectionSilently,
     clearNoteSelection,
   }

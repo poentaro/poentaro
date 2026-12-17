@@ -29,6 +29,7 @@ import type {
   RangeEditOperation,
 } from '../types'
 import type { LyricCell, NoteCell } from './Preview'
+import type { PerformedRange } from './performedRange'
 
 export interface AppWorkspaceProps {
   scoreControls: ReactNode
@@ -156,6 +157,7 @@ export interface AppWorkspaceProps {
   handleMeasureRangeSelect: (
     noteCells: NoteCell[],
     lyricCells: LyricCell[],
+    performedRange?: PerformedRange,
   ) => void
   audioGenerating: boolean
   wavUrl: string | null

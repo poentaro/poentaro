@@ -93,3 +93,30 @@ fn lyrics_alone_never_bring_in_a_hidden_singer() -> Result<(), IrrecoverableErro
     assert_eq!(sung(&["w"], Some(&["w"]))?, vec![]);
     Ok(())
 }
+
+#[test]
+fn an_alternative_line_sings_where_its_sequence_entry_plays_it() -> Result<(), IrrecoverableError> {
+    let plan = singing_plan_for_measure_range_from_source(
+        r#"parts ["Soprano" [S]: notes { instrument: soprano }, "Words" [w]: lyrics [S]],
+sequence [A, A WITH [S] 2],
+score """
+label="A" time=2/4 key=C4 bpm=60
+[S] 1 2
+[S] 3 4
+[w] 我 们
+""",
+"#,
+        "test.poentaro",
+        &MeasureRangeSelection {
+            range: 0..=0,
+            extend_to_last_occurrence: false,
+            respect_sequence: true,
+            sequence_entry_ranges: Some(vec![1..=1]),
+        },
+        Some(&tracks(&["S.2"])),
+        None,
+        &[],
+    )?;
+    assert_eq!(plan.parts.len(), 1);
+    Ok(())
+}

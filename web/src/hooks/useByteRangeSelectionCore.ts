@@ -15,6 +15,8 @@ export interface ByteRangeSelectionCore<Cell, Run> {
    * triggered by the Monaco selection a range-select just pushed). */
   selectedCells: Cell[]
   runs: Run[]
+  /** Whether the selection was last made in the editor, not the preview. */
+  followsEditorSelection: boolean
   handleRangeSelect: (selectedCells: Cell[]) => Promise<void>
   /** `ranges` is every disjoint Monaco selection (`getSelections()`), not
    * just the primary one — a multicursor selection (e.g. a clicked part
@@ -123,6 +125,11 @@ export function useByteRangeSelectionCore<
   // re-derived when `spans` change underneath it (see the effect below).
   const selectedByteRangesRef = useRef<ByteRange[]>([])
   const tracksEditorSelectionRef = useRef(false)
+  const [followsEditorSelection, setFollowsEditorSelection] = useState(false)
+  const setTracksEditorSelection = useCallback((tracks: boolean) => {
+    tracksEditorSelectionRef.current = tracks
+    setFollowsEditorSelection(tracks)
+  }, [])
 
   const deriveSelection = useCallback(
     async (ranges: ByteRange[]) => {
@@ -155,7 +162,7 @@ export function useByteRangeSelectionCore<
   const handleRangeSelect = useCallback(
     async (cells: Cell[]) => {
       const newRuns = await groupSelectedCellsIntoRuns(cells, spans)
-      tracksEditorSelectionRef.current = false
+      setTracksEditorSelection(false)
       selectedByteRangesRef.current = newRuns.map(runByteRange)
       if (!editorRef.current) {
         // No mounted editor (e.g. a Synced/shared view): a caller supplying
@@ -190,6 +197,7 @@ export function useByteRangeSelectionCore<
       groupSelectedCellsIntoRuns,
       onNoMountedEditor,
       runByteRange,
+      setTracksEditorSelection,
     ],
   )
 
@@ -199,15 +207,15 @@ export function useByteRangeSelectionCore<
         suppressNextEditorSelectionSyncCountRef.current -= 1
         return
       }
-      tracksEditorSelectionRef.current = true
+      setTracksEditorSelection(true)
       await deriveSelection(ranges.filter((range) => range.start !== range.end))
     },
-    [deriveSelection],
+    [deriveSelection, setTracksEditorSelection],
   )
 
   const applySelectionSilently = useCallback(
     (cells: Cell[], newRuns: Run[], pendingEditorEchoes = 1) => {
-      tracksEditorSelectionRef.current = false
+      setTracksEditorSelection(false)
       selectedByteRangesRef.current = newRuns.map(runByteRange)
       setSelectedCells(cells)
       setRuns(newRuns)
@@ -216,19 +224,20 @@ export function useByteRangeSelectionCore<
         suppressNextEditorSelectionSyncCountRef.current = 0
       }
     },
-    [runByteRange],
+    [runByteRange, setTracksEditorSelection],
   )
 
   const clearSelection = useCallback(() => {
-    tracksEditorSelectionRef.current = false
+    setTracksEditorSelection(false)
     selectedByteRangesRef.current = []
     setSelectedCells([])
     setRuns([])
-  }, [])
+  }, [setTracksEditorSelection])
 
   return {
     selectedCells,
     runs,
+    followsEditorSelection,
     handleRangeSelect,
     handleEditorSelectionChange,
     applySelectionSilently,

@@ -5,6 +5,7 @@ import type {
   StaffMeasure,
 } from '../poentaroWasm'
 import type { LyricSpan, NoteSpan } from '../types'
+import type { PerformedRange } from './performedRange'
 import type { PreviewAnchorState } from './previewAnchorState'
 import type { LyricCell, NoteCell } from './previewSelection'
 
@@ -67,7 +68,11 @@ export interface HandlePreviewClickArgs {
   onNoteRangeSelect: ((selectedCells: NoteCell[]) => void) | undefined
   onLyricRangeSelect: ((selectedCells: LyricCell[]) => void) | undefined
   onMeasureRangeSelect:
-    | ((noteCells: NoteCell[], lyricCells: LyricCell[]) => void)
+    | ((
+        noteCells: NoteCell[],
+        lyricCells: LyricCell[],
+        performedRange?: PerformedRange,
+      ) => void)
     | undefined
 }
 
@@ -146,10 +151,11 @@ export function resolveSelection(
  * commit. */
 export function fireCommit(
   { noteCells, lyricCells }: ResolvedSelection,
+  performedRange: PerformedRange | undefined,
   args: HandlePreviewClickArgs,
 ): void {
   if (args.onMeasureRangeSelect) {
-    args.onMeasureRangeSelect(noteCells, lyricCells)
+    args.onMeasureRangeSelect(noteCells, lyricCells, performedRange)
   } else {
     args.onNoteRangeSelect?.(noteCells)
     args.onLyricRangeSelect?.(lyricCells)

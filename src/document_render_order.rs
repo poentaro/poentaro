@@ -76,6 +76,10 @@ impl ExpandedScore {
             .map_or(expanded_index, |origin| origin.written_measure_index)
     }
 
+    fn entry_index(&self, expanded_index: usize) -> Option<usize> {
+        self.origins.get(expanded_index)?.sequence_entry_index
+    }
+
     pub(super) fn highlight_ranges(
         &self,
         ranges: &[MeasureRange],
@@ -115,15 +119,19 @@ impl ExpandedScore {
                 continue;
             };
             match tag {
-                Some(Tag::Measure {
-                    index,
-                    end,
-                    sequence_entry_index,
-                }) => {
-                    *sequence_entry_index = self
-                        .origins
-                        .get(*index)
-                        .and_then(|origin| origin.sequence_entry_index);
+                Some(
+                    Tag::Measure {
+                        index,
+                        end,
+                        sequence_entry_index,
+                    }
+                    | Tag::BarNumber {
+                        index,
+                        end,
+                        sequence_entry_index,
+                    },
+                ) => {
+                    *sequence_entry_index = self.entry_index(*index);
                     *index = self.written_index(*index);
                     *end = self.written_index(*end);
                 }
@@ -132,33 +140,37 @@ impl ExpandedScore {
                     sequence_entry_index,
                     ..
                 }) => {
-                    *sequence_entry_index = measure_index
-                        .and_then(|index| self.origins.get(index))
-                        .and_then(|origin| origin.sequence_entry_index);
-                }
-                Some(Tag::BarNumber { index, end }) => {
-                    *index = self.written_index(*index);
-                    *end = self.written_index(*end);
+                    *sequence_entry_index = measure_index.and_then(|index| self.entry_index(index));
                 }
                 Some(
                     Tag::PartLabel {
                         measure_index_start,
                         measure_index_end,
+                        sequence_entry_index_start,
+                        sequence_entry_index_end,
                         ..
                     }
                     | Tag::LyricLabel {
                         measure_index_start,
                         measure_index_end,
+                        sequence_entry_index_start,
+                        sequence_entry_index_end,
                         ..
                     },
                 ) => {
+                    *sequence_entry_index_start = self.entry_index(*measure_index_start);
+                    *sequence_entry_index_end = self.entry_index(*measure_index_end);
                     *measure_index_start = self.written_index(*measure_index_start);
                     *measure_index_end = self.written_index(*measure_index_end);
                 }
                 Some(Tag::BarLine {
                     measure_index_next,
                     measure_index_prev,
+                    sequence_entry_index,
                 }) => {
+                    *sequence_entry_index = measure_index_next
+                        .or(*measure_index_prev)
+                        .and_then(|index| self.entry_index(index));
                     *measure_index_next = measure_index_next.map(|index| self.written_index(index));
                     *measure_index_prev = measure_index_prev.map(|index| self.written_index(index));
                 }

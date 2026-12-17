@@ -1,4 +1,5 @@
 import type { MouseEvent } from 'react'
+import { performedRangeForClick } from './performedRange'
 import type { PreviewAnchorState } from './previewAnchorState'
 import {
   anchorAndCommit,
@@ -49,6 +50,26 @@ function isEmptySpace(x: number, y: number): boolean {
   return true
 }
 
+/** Anchors `newState` along with the occurrences the click landed on. */
+function anchorClick(
+  e: MouseEvent<HTMLDivElement>,
+  newState: NonNullable<PreviewAnchorState>,
+  args: HandlePreviewClickArgs,
+): void {
+  anchorAndCommit(
+    args.anchorStateRef,
+    {
+      ...newState,
+      performedRange: performedRangeForClick(
+        args.previewPagesRef.current,
+        newState.mode,
+        { x: e.clientX, y: e.clientY },
+      ),
+    },
+    args,
+  )
+}
+
 /** The first click of a click-and-click gesture: figures out what got
  * clicked (a part/lyric label, a note/chord, a lyric syllable, or plain
  * measure space — a section label is handled ahead of this, in
@@ -61,7 +82,6 @@ function handleAnchorClick(
   e: MouseEvent<HTMLDivElement>,
   args: HandlePreviewClickArgs,
 ): void {
-  const { anchorStateRef } = args
   const partLabel = getPartLabelAtPoint(e.clientX, e.clientY)
   if (partLabel !== undefined) {
     // Cmd/Ctrl-click on a part label elevates the selection from "this one
@@ -69,8 +89,8 @@ function handleAnchorClick(
     // `PreviewAnchorState`'s 'part-label-system' doc comment. Checked ahead of
     // the plain part-label anchor below so it takes priority.
     if (e.metaKey || e.ctrlKey) {
-      anchorAndCommit(
-        anchorStateRef,
+      anchorClick(
+        e,
         {
           mode: 'part-label-system',
           anchorId: partLabelClickableElementId(partLabel),
@@ -81,8 +101,8 @@ function handleAnchorClick(
       e.preventDefault()
       return
     }
-    anchorAndCommit(
-      anchorStateRef,
+    anchorClick(
+      e,
       {
         mode: 'part-label',
         anchorId: partLabelClickableElementId(partLabel),
@@ -97,8 +117,8 @@ function handleAnchorClick(
   // label (e.g. "M:v1"), scoped to that one verse instead of a whole part.
   const lyricLabel = getLyricLabelAtPoint(e.clientX, e.clientY)
   if (lyricLabel !== undefined) {
-    anchorAndCommit(
-      anchorStateRef,
+    anchorClick(
+      e,
       {
         mode: 'lyric-label',
         anchorId: lyricLabelClickableElementId(lyricLabel),
@@ -117,8 +137,8 @@ function handleAnchorClick(
   // modifier gate below).
   const barLineRange = getBarLineMeasureAtPoint(e.clientX, e.clientY)
   if (barLineRange !== undefined) {
-    anchorAndCommit(
-      anchorStateRef,
+    anchorClick(
+      e,
       {
         mode: 'measure',
         anchor: barLineRange,
@@ -142,8 +162,8 @@ function handleAnchorClick(
   // exact measure the second click landed in.
   const barNumberRange = getBarNumberMeasureAtPoint(e.clientX, e.clientY)
   if (barNumberRange !== undefined) {
-    anchorAndCommit(
-      anchorStateRef,
+    anchorClick(
+      e,
       {
         mode: 'bar-number-system',
         anchor: barNumberRange,
@@ -165,8 +185,8 @@ function handleAnchorClick(
   if (e.metaKey || e.ctrlKey) {
     const range = getMeasureAtPoint(e.clientX, e.clientY)
     if (range !== undefined) {
-      anchorAndCommit(
-        anchorStateRef,
+      anchorClick(
+        e,
         {
           mode: 'measure',
           anchor: range,
@@ -186,8 +206,8 @@ function handleAnchorClick(
   // `resolve_click_target_elements`'s append order.
   const lyricCell = getLyricAtPoint(e.clientX, e.clientY)
   if (lyricCell !== undefined) {
-    anchorAndCommit(
-      anchorStateRef,
+    anchorClick(
+      e,
       {
         mode: 'lyric',
         anchorId: lyricClickableElementId(lyricCell),
@@ -200,8 +220,8 @@ function handleAnchorClick(
   }
   const noteCell = getNoteAtPoint(e.clientX, e.clientY)
   if (noteCell !== undefined) {
-    anchorAndCommit(
-      anchorStateRef,
+    anchorClick(
+      e,
       {
         mode: 'note',
         anchorId: noteClickableElementId(noteCell),
@@ -241,10 +261,16 @@ function handleCommitClick(
     e.preventDefault()
     return
   }
+  const point = { x: e.clientX, y: e.clientY }
   commitAnchoredGesture(
     anchorState,
-    { x: e.clientX, y: e.clientY },
+    point,
     undefined,
+    performedRangeForClick(
+      args.previewPagesRef.current,
+      anchorState.mode,
+      point,
+    ),
     args,
   )
   e.preventDefault()

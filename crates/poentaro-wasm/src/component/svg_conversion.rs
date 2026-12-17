@@ -104,6 +104,8 @@ pub(super) fn tspan_to_wit(tspan: &crate::svg_types::TspanOut) -> Tspan {
     }
 }
 
+// One arm per tag, each a field-by-field copy: splitting it would only hide arms.
+#[allow(clippy::too_many_lines)]
 pub(super) fn tag_to_wit(tag: &crate::svg_types::TagOut) -> Tag {
     match tag {
         crate::svg_types::TagOut::Measure {
@@ -115,9 +117,14 @@ pub(super) fn tag_to_wit(tag: &crate::svg_types::TagOut) -> Tag {
             end: *end as u32,
             sequence_entry_index: sequence_entry_index.map(|index| index as u32),
         }),
-        crate::svg_types::TagOut::BarNumber { index, end } => Tag::BarNumber(BarNumberTag {
+        crate::svg_types::TagOut::BarNumber {
+            index,
+            end,
+            sequence_entry_index,
+        } => Tag::BarNumber(BarNumberTag {
             index: *index as u32,
             end: *end as u32,
+            sequence_entry_index: sequence_entry_index.map(|index| index as u32),
         }),
         crate::svg_types::TagOut::SectionLabel {
             label,
@@ -148,10 +155,14 @@ pub(super) fn tag_to_wit(tag: &crate::svg_types::TagOut) -> Tag {
             source_part_index,
             measure_index_start,
             measure_index_end,
+            sequence_entry_index_start,
+            sequence_entry_index_end,
         } => Tag::PartLabel(PartLabelTag {
             source_part_index: *source_part_index as u32,
             measure_index_start: *measure_index_start as u32,
             measure_index_end: *measure_index_end as u32,
+            sequence_entry_index_start: sequence_entry_index_start.map(|index| index as u32),
+            sequence_entry_index_end: sequence_entry_index_end.map(|index| index as u32),
         }),
         crate::svg_types::TagOut::Lyric {
             source_part_index,
@@ -164,17 +175,23 @@ pub(super) fn tag_to_wit(tag: &crate::svg_types::TagOut) -> Tag {
             source_part_index,
             measure_index_start,
             measure_index_end,
+            sequence_entry_index_start,
+            sequence_entry_index_end,
         } => Tag::LyricLabel(LyricLabelTag {
             source_part_index: *source_part_index as u32,
             measure_index_start: *measure_index_start as u32,
             measure_index_end: *measure_index_end as u32,
+            sequence_entry_index_start: sequence_entry_index_start.map(|index| index as u32),
+            sequence_entry_index_end: sequence_entry_index_end.map(|index| index as u32),
         }),
         crate::svg_types::TagOut::BarLine {
             measure_index_next,
             measure_index_prev,
+            sequence_entry_index,
         } => Tag::BarLine(BarLineTag {
             measure_index_next: measure_index_next.map(|v| v as u32),
             measure_index_prev: measure_index_prev.map(|v| v as u32),
+            sequence_entry_index: sequence_entry_index.map(|index| index as u32),
         }),
         crate::svg_types::TagOut::GuitarDiagram { frets, base_fret } => {
             Tag::GuitarDiagram(GuitarDiagramTag {

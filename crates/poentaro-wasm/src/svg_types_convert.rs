@@ -106,6 +106,8 @@ fn font_weight_to_out(weight: &FontWeight) -> FontWeightOut {
     }
 }
 
+// One arm per tag, each a field-by-field copy: splitting it would only hide arms.
+#[allow(clippy::too_many_lines)]
 fn tag_to_out(tag: &Tag) -> TagOut {
     match tag {
         Tag::Measure {
@@ -117,9 +119,14 @@ fn tag_to_out(tag: &Tag) -> TagOut {
             end: *end,
             sequence_entry_index: *sequence_entry_index,
         },
-        Tag::BarNumber { index, end } => TagOut::BarNumber {
+        Tag::BarNumber {
+            index,
+            end,
+            sequence_entry_index,
+        } => TagOut::BarNumber {
             index: *index,
             end: *end,
+            sequence_entry_index: *sequence_entry_index,
         },
         Tag::SectionLabel {
             label,
@@ -151,10 +158,14 @@ fn tag_to_out(tag: &Tag) -> TagOut {
             source_part_index,
             measure_index_start,
             measure_index_end,
+            sequence_entry_index_start,
+            sequence_entry_index_end,
         } => TagOut::PartLabel {
             source_part_index: *source_part_index,
             measure_index_start: *measure_index_start,
             measure_index_end: *measure_index_end,
+            sequence_entry_index_start: *sequence_entry_index_start,
+            sequence_entry_index_end: *sequence_entry_index_end,
         },
         Tag::Lyric {
             source_part_index,
@@ -167,17 +178,23 @@ fn tag_to_out(tag: &Tag) -> TagOut {
             source_part_index,
             measure_index_start,
             measure_index_end,
+            sequence_entry_index_start,
+            sequence_entry_index_end,
         } => TagOut::LyricLabel {
             source_part_index: *source_part_index,
             measure_index_start: *measure_index_start,
             measure_index_end: *measure_index_end,
+            sequence_entry_index_start: *sequence_entry_index_start,
+            sequence_entry_index_end: *sequence_entry_index_end,
         },
         Tag::BarLine {
             measure_index_next,
             measure_index_prev,
+            sequence_entry_index,
         } => TagOut::BarLine {
             measure_index_next: *measure_index_next,
             measure_index_prev: *measure_index_prev,
+            sequence_entry_index: *sequence_entry_index,
         },
         Tag::GuitarDiagram { frets, base_fret } => TagOut::GuitarDiagram {
             frets: frets.clone(),
