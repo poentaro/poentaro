@@ -25,8 +25,9 @@ pub enum ParsedMeasureSlot {
 #[derive(Debug)]
 pub struct ParsedLyrics {
     /// Measure -> syllables, in score order, for one lyric part. An empty inner
-    /// vec = `_` (no lyrics) for that measure.
-    pub measure_syllables: Vec<Vec<Syllable>>,
+    /// vec = `_` (no lyrics) for that measure; `None` = the measure doesn't
+    /// write the part's line.
+    pub measure_syllables: Vec<Option<Vec<Syllable>>>,
     /// Byte offset of the start of the lyric line for each measure, in order.
     pub measure_starts: Vec<usize>,
     /// Byte offset of the end of the lyric line for each measure, in order.

@@ -120,7 +120,7 @@ fn process_lyrics_column_line(
             "internal error: no measure bucket to push lyric line into",
         ));
     };
-    *current_measure = syllables;
+    *current_measure = (!is_implicit_fill).then_some(syllables);
     // `line_starts`/`line_ends` already have a placeholder entry for this bar
     // group (pushed once per group in `process_bar_group`, alongside this same
     // track's syllables bucket) — overwrite it in place rather than pushing

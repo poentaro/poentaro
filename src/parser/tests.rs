@@ -58,7 +58,13 @@ score """
         .sum();
     assert_eq!(event_count, 7);
     let verse = lyrics_track(&doc, "Melodyv1");
-    assert_eq!(verse.lyrics.as_ref().unwrap().measure_syllables[0].len(), 4);
+    assert_eq!(
+        verse.lyrics.as_ref().unwrap().measure_syllables[0]
+            .as_ref()
+            .unwrap()
+            .len(),
+        4
+    );
 }
 
 #[test]

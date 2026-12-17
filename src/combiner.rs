@@ -269,7 +269,8 @@ fn lyrics_slice(
             .map_or_else(Vec::new, |measure| measure.notes.events.clone()),
         entering_tied: enters_tied(target, measure_index),
         targets_chords: target.kind == PartKind::Chords,
-        syllables: measure.paired_lyrics.clone(),
+        syllables: measure.paired_lyrics.clone().unwrap_or_default(),
+        is_written: measure.paired_lyrics.is_some(),
         sung_on: part
             .lyric_targets
             .iter()

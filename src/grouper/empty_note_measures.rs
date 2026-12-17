@@ -52,7 +52,7 @@ pub(super) fn align_empty_note_measures(
             MeasureSlot::EmptyNote { span } => Ok(GroupedMeasure {
                 notes: Notes::default(),
                 source_span: span,
-                paired_lyrics: Vec::new(),
+                paired_lyrics: None,
                 lyrics_error: Vec::new(),
                 beat_overflow_error: None,
                 dotted_eighth_errors: Vec::new(),

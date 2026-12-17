@@ -54,8 +54,8 @@ enum TrackAccumulator {
         measure_slots: Vec<ParsedMeasureSlot>,
         /// Directive events received since the last finalized slot; prepended to the next Real slot.
         pending_events: Vec<Spanned<ScoreEvent>>,
-        /// Measure -> syllables, for lyric parts.
-        syllables: Option<Vec<Vec<crate::ast::parsed::Syllable>>>,
+        /// Measure -> syllables, for lyric parts (see `ParsedLyrics`).
+        syllables: Option<Vec<Option<Vec<crate::ast::parsed::Syllable>>>>,
         /// Start byte offset of the lyrics line for each measure, in order.
         lyrics_line_starts: Vec<usize>,
         /// End byte offset of the lyrics line for each measure, in order.
@@ -303,7 +303,7 @@ fn process_bar_group(
         .unwrap_or(ctx.base_offset);
     for acc in ctx.accumulators.iter_mut() {
         if let Some(lyrics) = lyrics_accumulator_mut(acc)? {
-            lyrics.syllables.push(Vec::new());
+            lyrics.syllables.push(None);
             lyrics.line_starts.push(group_start_offset);
             lyrics.line_ends.push(group_start_offset);
         }
@@ -338,7 +338,7 @@ fn timed_events_mut(
 }
 
 struct SyllablesAndLineSpans<'a> {
-    syllables: &'a mut Vec<Vec<crate::ast::parsed::Syllable>>,
+    syllables: &'a mut Vec<Option<Vec<crate::ast::parsed::Syllable>>>,
     line_starts: &'a mut Vec<usize>,
     line_ends: &'a mut Vec<usize>,
 }

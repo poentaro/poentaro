@@ -88,6 +88,13 @@ pub(super) fn total_lyrics_syllables(track: &ParsedTimedTrack) -> usize {
     track
         .lyrics
         .as_ref()
-        .map(|lyrics| lyrics.measure_syllables.iter().map(Vec::len).sum())
+        .map(|lyrics| {
+            lyrics
+                .measure_syllables
+                .iter()
+                .flatten()
+                .map(Vec::len)
+                .sum()
+        })
         .unwrap_or(0)
 }
