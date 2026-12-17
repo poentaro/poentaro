@@ -328,12 +328,6 @@ pub struct ParsedMetadata {
     pub max_measures_per_system: Option<u32>,
     pub note_number_width: Option<u32>,
     pub parts_list_columns: Option<u32>,
-    /// Fixed width (points) of the part-label column at the start of each
-    /// system, shared by every system in the score (see
-    /// `Metadata::part_label_width_pt`). A flat scalar field, not part of
-    /// `part_label_style`, since it's a layout constant rather than a text
-    /// style component.
-    pub part_label_width_pt: Option<u32>,
     /// Blank margin (points) on every side of the page (see
     /// `Metadata::page_margin_pt`).
     pub page_margin_pt: Option<u32>,

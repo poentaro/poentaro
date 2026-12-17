@@ -8,7 +8,6 @@ use crate::grid_layout::layout::LyricSizing;
 pub struct RenderConfig {
     pub row_height: u32,
     pub note_number_width: u32,
-    pub part_label_width_pt: u32,
     /// Blank margin in points on every side of the page (see
     /// `Metadata::page_margin_pt`).
     pub page_margin_pt: u32,
@@ -116,20 +115,10 @@ impl RenderConfig {
         crate::ast::grouped::resolve_dynamics_font_size(self.dynamics.font_size, self.row_height)
     }
 
-    /// The page margin and part-label column every page is laid out in (see
-    /// `grid_layout::PageFrame`).
-    pub fn page_frame(&self) -> crate::grid_layout::PageFrame {
-        crate::grid_layout::PageFrame {
-            margin_pt: self.page_margin_pt as f32,
-            part_label_width_pt: self.part_label_width_pt as f32,
-        }
-    }
-
     pub fn from_metadata(meta: &Metadata) -> Self {
         RenderConfig {
             row_height: meta.row_height,
             note_number_width: meta.note_number_width,
-            part_label_width_pt: meta.part_label_width_pt,
             page_margin_pt: meta.page_margin_pt,
             dynamics: meta.dynamics,
             max_measures_per_system: meta.max_measures_per_system,
@@ -325,7 +314,6 @@ mod tests {
             note_number_width: 12,
             max_measures_per_system: Some(6),
             parts_list_columns: 3,
-            part_label_width_pt: 40,
             page_margin_pt: 25,
             dynamics: Default::default(),
             lyrics: crate::ast::grouped::TextStyle {
@@ -363,7 +351,6 @@ mod tests {
         let cfg = RenderConfig::from_metadata(&meta);
         assert_eq!(cfg.row_height, 30);
         assert_eq!(cfg.note_number_width, 12);
-        assert_eq!(cfg.part_label_width_pt, 40);
         assert_eq!(cfg.max_measures_per_system, Some(6));
         assert_eq!(cfg.lyrics_font_size, 18);
         assert_eq!(cfg.lyric_font_size(), 18.0);

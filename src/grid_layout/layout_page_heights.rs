@@ -3,6 +3,7 @@ use crate::grid_layout::expand::make_footer_row;
 use crate::grid_layout::page_layout::PageLayout;
 use crate::grid_layout::types::GridRow;
 use crate::grid_layout::types::Header;
+use crate::grid_layout::PageFrame;
 use crate::render_config::RenderConfig;
 
 /// Height (points) available to systems on the first page versus every later
@@ -16,7 +17,12 @@ pub(super) struct PageUsableHeights {
 }
 
 impl PageUsableHeights {
-    pub(super) fn new(header: &Header, config: &RenderConfig, page_layout: PageLayout) -> Self {
+    pub(super) fn new(
+        header: &Header,
+        config: &RenderConfig,
+        frame: PageFrame,
+        page_layout: PageLayout,
+    ) -> Self {
         let page_height_pt = match page_layout {
             PageLayout::Paged(size) => size.height_pt,
             PageLayout::Continuous(_) => f32::INFINITY,
@@ -33,7 +39,7 @@ impl PageUsableHeights {
                 .iter()
                 .map(|r| r.height_pt)
                 .sum();
-            config.page_frame().usable_height_pt(page_height_pt) - header_h - footer_h
+            frame.usable_height_pt(page_height_pt) - header_h - footer_h
         };
         Self {
             first_page: below_header(true),
@@ -58,10 +64,10 @@ pub(super) fn finish_page(
     rows: &mut Vec<GridRow>,
     page_layout: PageLayout,
     config: &RenderConfig,
+    frame: PageFrame,
     page_num: u32,
     total_pages: u32,
 ) -> f32 {
-    let frame = config.page_frame();
     let body_height: f32 = rows.iter().map(|r| r.height_pt).sum();
     match page_layout {
         PageLayout::Paged(size) => {
@@ -89,13 +95,14 @@ pub(super) fn finish_page(
 pub(super) fn page_width_pt(
     systems: &[Vec<crate::compiler::types::MeasureBlock>],
     page_layout: PageLayout,
+    frame: PageFrame,
     config: &RenderConfig,
 ) -> f32 {
     let width_pt = page_layout.width_pt();
     if !matches!(page_layout, PageLayout::Screen(_)) {
         return width_pt;
     }
-    let beside_music_pt = width_pt - config.page_frame().usable_music_width_pt(width_pt);
+    let beside_music_pt = width_pt - frame.usable_music_width_pt(width_pt);
     systems
         .iter()
         .map(|system| {

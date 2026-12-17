@@ -284,11 +284,7 @@ fn render_svg_docs_with_parts(
     let header = build_header(score, parts);
     let compile_result = compiler::label_note_heads(compiler::compile(score), score, note_labels);
     let compile_result = consolidator::consolidate(compile_result);
-    let grid_layout::LayoutOutput {
-        pages: grid_pages,
-        diagnostics,
-        ..
-    } = grid_layout::layout(
+    let layout = grid_layout::layout(
         &compile_result,
         &config,
         &header,
@@ -296,9 +292,9 @@ fn render_svg_docs_with_parts(
         None,
     );
     let abs = coordinate_resolver::resolve(
-        &grid_pages,
+        &layout.pages,
         config.note_number_width as f32,
-        config.page_frame(),
+        layout.frame,
         coordinate_resolver::ResolveFontSizes {
             lyric: config.lyric_font_sizes(),
             notes: config.notes_font_size(),
@@ -332,7 +328,7 @@ fn render_svg_docs_with_parts(
     )?;
     Ok(SvgDocsResult {
         documents: renderer::new_renderer::render_new(&abs, &config),
-        diagnostics,
+        diagnostics: layout.diagnostics,
     })
 }
 

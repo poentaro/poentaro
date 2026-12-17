@@ -134,15 +134,6 @@ export function MetadataFieldsTableBody({
         onChange={setNumber('parts-list-columns')}
       />
       <NumberFieldRow
-        label="Part Label Width"
-        help={metadataFieldHelp['part-label-width-pt']}
-        onShowHelp={showHelp}
-        value={metadata.partLabelWidthPt ?? ''}
-        placeholder={String(d.partLabelWidthPt)}
-        onReset={resetNumber('part-label-width-pt', metadata.partLabelWidthPt)}
-        onChange={setNumber('part-label-width-pt')}
-      />
-      <NumberFieldRow
         label="Page Margin"
         help={metadataFieldHelp['page-margin-pt']}
         onShowHelp={showHelp}

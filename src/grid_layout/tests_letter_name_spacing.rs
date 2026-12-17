@@ -13,7 +13,6 @@ fn test_config() -> RenderConfig {
     RenderConfig {
         row_height: 30,
         note_number_width: 12,
-        part_label_width_pt: 40,
         max_measures_per_system: Some(48),
         notes_font_size: 18,
         directive_row_offset: Offset::default(),

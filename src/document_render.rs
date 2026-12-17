@@ -134,6 +134,7 @@ fn render_documents(
     let compile_result = crate::consolidator::consolidate(compile_result);
     let crate::grid_layout::LayoutOutput {
         pages: mut grid_pages,
+        frame,
         diagnostics,
         sections,
     } = crate::grid_layout::layout(
@@ -147,7 +148,7 @@ fn render_documents(
     let abs = crate::coordinate_resolver::resolve(
         &grid_pages,
         config.note_number_width as f32,
-        config.page_frame(),
+        frame,
         crate::coordinate_resolver::ResolveFontSizes {
             lyric: config.lyric_font_sizes(),
             notes: config.notes_font_size(),

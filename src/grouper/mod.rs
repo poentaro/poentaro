@@ -5,7 +5,7 @@ use crate::ast::grouped::{
     DEFAULT_LYRIC_CLICK_TARGET_PADDING_PT, DEFAULT_MERGE_DUPLICATE_MEASURES_ACROSS_PARTS,
     DEFAULT_NOTES_HORIZONTAL_PADDING_PT, DEFAULT_NOTE_DASH_HORIZONTAL_PADDING_PT,
     DEFAULT_NOTE_NUMBER_WIDTH, DEFAULT_PAGE_MARGIN_PT, DEFAULT_PARTS_LIST_COLUMNS,
-    DEFAULT_PART_LABEL_WIDTH_PT, DEFAULT_ROW_HEIGHT,
+    DEFAULT_ROW_HEIGHT,
 };
 use crate::ast::parsed::{ParsedDocument, ParsedMeasureSlot, ParsedMetadata, ParsedTrack};
 use crate::ast::parsed::{PartKind, TextStyleKind};
@@ -295,9 +295,6 @@ fn resolve_metadata(metadata: ParsedMetadata) -> Metadata {
         parts_list_columns: metadata
             .parts_list_columns
             .unwrap_or(DEFAULT_PARTS_LIST_COLUMNS),
-        part_label_width_pt: metadata
-            .part_label_width_pt
-            .unwrap_or(DEFAULT_PART_LABEL_WIDTH_PT),
         page_margin_pt: metadata.page_margin_pt.unwrap_or(DEFAULT_PAGE_MARGIN_PT),
         dynamics: crate::ast::grouped::DynamicsStyle {
             text: styles.dynamics,

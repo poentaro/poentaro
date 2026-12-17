@@ -16,7 +16,7 @@ pub use grouped_text_style::{
     DEFAULT_LYRICS_HORIZONTAL_PADDING_PT, DEFAULT_LYRIC_CLICK_TARGET_PADDING_PT,
     DEFAULT_MERGE_DUPLICATE_MEASURES_ACROSS_PARTS, DEFAULT_NOTES_HORIZONTAL_PADDING_PT,
     DEFAULT_NOTE_DASH_HORIZONTAL_PADDING_PT, DEFAULT_NOTE_NUMBER_WIDTH, DEFAULT_PAGE_MARGIN_PT,
-    DEFAULT_PARTS_LIST_COLUMNS, DEFAULT_PART_LABEL_WIDTH_PT, DEFAULT_ROW_HEIGHT,
+    DEFAULT_PARTS_LIST_COLUMNS, DEFAULT_ROW_HEIGHT,
 };
 
 #[derive(Debug, Clone)]
@@ -32,12 +32,6 @@ pub struct Metadata {
     pub note_number_width: u32,
     /// Number of columns in the parts list header. Default: 4.
     pub parts_list_columns: u32,
-    /// Fixed width in points of the part-label column at the start of each
-    /// system row, shared by every system in the score regardless of that
-    /// system's musical density (see `grid_layout::types::GridRow::column_geometry`).
-    /// A flat scalar field, not part of `part_label`'s `TextStyle`, since
-    /// it's a layout constant rather than a text style component. Default: 40.
-    pub part_label_width_pt: u32,
     /// Blank margin in points on every side of the page: the space between
     /// the paper's edge and the header, music and page number. Default: 25.
     pub page_margin_pt: u32,
@@ -59,8 +53,8 @@ pub struct Metadata {
     /// line). `font_size` default: 12.
     pub section_label: TextStyle,
     /// Part row-label text style (the instrument name shown at the start of
-    /// each system row, e.g. "Soprano"). `font_size` default: 12. See
-    /// `part_label_width_pt` for the column's reserved width.
+    /// each system row, e.g. "Soprano"). `font_size` default: 12. The
+    /// column fits the widest label (see `grid_layout::part_label_width`).
     pub part_label: TextStyle,
     /// Page-number footer text style. `font_size` default: 60% of `row_height`.
     pub page_number: TextStyle,

@@ -1041,7 +1041,6 @@ world poentaro-wasm {
         max-measures-per-system: option<u32>,
         note-number-width: u32,
         parts-list-columns: u32,
-        part-label-width-pt: u32,
         page-margin-pt: u32,
         // Spelled the way `directive_row_offset = x y` writes it.
         directive-row-offset: string,
@@ -1110,7 +1109,6 @@ world poentaro-wasm {
         max-measures-per-system: option<u32>,
         note-number-width: option<u32>,
         parts-list-columns: option<u32>,
-        part-label-width-pt: option<u32>,
         page-margin-pt: option<u32>,
         flag-entries: list<metadata-flag-entry>,
         // Verbatim, even when it doesn't parse (see `MetadataFields`).
@@ -1131,7 +1129,6 @@ world poentaro-wasm {
         max-measures-per-system,
         note-number-width,
         parts-list-columns,
-        part-label-width-pt,
         page-margin-pt,
     }
 

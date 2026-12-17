@@ -147,12 +147,11 @@ score """
     };
     let compile_result = poentaro::compiler::compile(&score);
     let compile_result = poentaro::consolidator::consolidate(compile_result);
-    let grid_pages =
-        grid_layout::layout(&compile_result, &config, &header, PageLayout::A4, None).pages;
+    let layout = grid_layout::layout(&compile_result, &config, &header, PageLayout::A4, None);
     let abs = coordinate_resolver::resolve(
-        &grid_pages,
+        &layout.pages,
         config.note_number_width as f32,
-        config.page_frame(),
+        layout.frame,
         resolve_font_sizes(&config),
     )
     .unwrap_or_else(|err| panic!("coordinate resolver should not fail in tests: {err:?}"));

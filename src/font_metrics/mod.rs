@@ -32,7 +32,7 @@ pub(crate) use font_source::set_layout_font_bytes;
 /// The pinned font only ships a Regular weight, so bold text (e.g. a section
 /// label) is approximated by scaling Regular advance widths up, rather than
 /// measuring an actual bold font that doesn't exist here.
-const SYNTHETIC_BOLD_WIDTH_RATIO: f32 = 1.08;
+pub(crate) const SYNTHETIC_BOLD_WIDTH_RATIO: f32 = 1.08;
 
 /// Fallback advance width (as a fraction of `font_size`) for a character
 /// missing from the pinned font, or if the font failed to parse.

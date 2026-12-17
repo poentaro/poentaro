@@ -4,6 +4,7 @@ mod header_fit;
 pub(crate) mod highlight;
 pub mod layout;
 pub mod page_layout;
+mod part_label_width;
 pub(crate) mod playback_cursor;
 pub(crate) mod slur_placement;
 pub(crate) mod system_walk;
@@ -18,8 +19,8 @@ pub use types::{
 };
 
 /// Where a page's content sits: the blank margin on every side of the page
-/// (`Metadata::page_margin_pt`) and the fixed-width part-label column at the
-/// start of each system (`Metadata::part_label_width_pt`). Shared by
+/// (`Metadata::page_margin_pt`) and the part-label column at the start of
+/// each system, fitted to the widest label (see `part_label_width`). Shared by
 /// `layout::layout` (system width, page breaks) and
 /// `coordinate_resolver::resolve` (absolute positions), so the width a system
 /// is packed into is the same width its columns are later spread across.

@@ -49,7 +49,6 @@ fn cfg(max_measures_per_system: u32) -> RenderConfig {
     RenderConfig {
         row_height: 30,
         note_number_width: 12,
-        part_label_width_pt: 40,
         max_measures_per_system: Some(max_measures_per_system),
         lyrics_font_size: 18,
         notes_font_size: 18,
