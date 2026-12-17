@@ -1,5 +1,5 @@
-//! The part-label column is as narrow as the widest label the score draws
-//! allows, joined labels included (see `part_label_width`).
+//! Each system's part-label column is as narrow as its widest label allows,
+//! joined labels included (see `part_label_width`).
 
 use crate::compiler::compile;
 use crate::compositor::types::FontFamily;
@@ -11,16 +11,18 @@ use crate::grid_layout::PageLayout;
 use crate::grouper::group;
 use crate::parser::parse;
 use crate::render_config::RenderConfig;
+use itertools::Itertools;
 
 const PARTS: &str = r#"parts ["Soprano" [S]: notes, "Alto" [A]: notes]"#;
 
-fn column_width_pt(metadata: &str, parts: &str, score: &str) -> f32 {
+/// Each system's part-label column width, top to bottom.
+fn column_widths_pt(metadata: &str, parts: &str, score: &str) -> Vec<f32> {
     let source =
         format!("metadata {{ {metadata} }},\n\n{parts},\n\nscore \"\"\"\n{score}\n    \"\"\",\n");
     let document = parse(&source, "test", &[]).unwrap();
     let score = group(document).unwrap();
     let config = RenderConfig::from_metadata(&score.metadata);
-    layout(
+    let output = layout(
         &consolidate(compile(&score)),
         &config,
         &Header {
@@ -29,9 +31,21 @@ fn column_width_pt(metadata: &str, parts: &str, score: &str) -> f32 {
         },
         PageLayout::A4,
         None,
-    )
-    .frame
-    .part_label_width_pt
+    );
+    let chunks = output
+        .pages
+        .iter()
+        .flat_map(|page| &page.rows)
+        .chunk_by(|row| row.label_width_pt);
+    chunks.into_iter().filter_map(|(width, _)| width).collect()
+}
+
+/// The part-label column width of a score that fits one system.
+#[track_caller]
+fn column_width_pt(metadata: &str, parts: &str, score: &str) -> f32 {
+    let widths = column_widths_pt(metadata, parts, score);
+    assert_eq!(widths.len(), 1, "{widths:?}");
+    widths[0]
 }
 
 /// The width of a column whose widest label is `label`: the label plus a
@@ -64,12 +78,12 @@ fn widens_for_a_joined_label() {
 }
 
 #[test]
-fn a_joined_label_in_one_system_widens_every_system() {
+fn a_joined_label_widens_only_its_own_system() {
     let score = format!("{APART}\n\n{UNISON}");
-    assert_close(
-        column_width_pt("max measures per system 1", PARTS, &score),
-        fitted_pt("S A", 12.0),
-    );
+    let widths = column_widths_pt("max measures per system 1", PARTS, &score);
+    assert_eq!(widths.len(), 2);
+    assert!(widths[0] < widths[1]);
+    assert_close(widths[1], fitted_pt("S A", 12.0));
 }
 
 #[test]
@@ -95,13 +109,5 @@ fn takes_no_space_without_labels() {
     assert_close(
         column_width_pt("", r#"parts ["Soprano" [S]: notes]"#, "    [S] 0 0 0 0"),
         0.0,
-    );
-}
-
-#[test]
-fn the_retired_width_setting_has_no_effect() {
-    assert_close(
-        column_width_pt("part label width pt 60", PARTS, UNISON),
-        column_width_pt("", PARTS, UNISON),
     );
 }

@@ -10,7 +10,7 @@ fn resolve_directive_line(bar_number: Option<u32>, key: Option<&str>) -> Absolut
         rows: vec![GridRow {
             height_pt: 30.0,
             column_count: 10,
-            has_label_region: false,
+            label_width_pt: None,
             measure_layout: vec![],
             elements: vec![GridElement {
                 column: 0,

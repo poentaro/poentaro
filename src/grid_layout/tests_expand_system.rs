@@ -7,7 +7,7 @@ use crate::compiler::types::{ColumnElement, ElementContent, MeasureBlock, Measur
 use crate::coordinate_resolver::LyricFontSizes;
 use crate::grid_layout::layout::{
     expand_system_to_rows, system_lyric_height_pt, system_musical_height_pt, LyricSizing,
-    SystemBands,
+    SystemBands, SystemColumns,
 };
 use crate::grid_layout::types::GridContent;
 use std::collections::HashMap;
@@ -23,7 +23,10 @@ fn note_block_expands_to_six_sub_rows_without_tuplet() {
         30.0,
         &HashMap::new(),
         &HashMap::new(),
-        &[],
+        SystemColumns {
+            label_width_pt: 40.0,
+            measure_layout: &[],
+        },
         LyricSizing {
             font_sizes: LyricFontSizes {
                 base: 18.0,
@@ -46,7 +49,10 @@ fn note_head_element_is_in_sub_row_index_2_without_tuplet() {
         30.0,
         &HashMap::new(),
         &HashMap::new(),
-        &[],
+        SystemColumns {
+            label_width_pt: 40.0,
+            measure_layout: &[],
+        },
         LyricSizing {
             font_sizes: LyricFontSizes {
                 base: 18.0,
@@ -72,7 +78,10 @@ fn bar_line_element_has_positive_height_pt() {
         30.0,
         &HashMap::new(),
         &HashMap::new(),
-        &[],
+        SystemColumns {
+            label_width_pt: 40.0,
+            measure_layout: &[],
+        },
         LyricSizing {
             font_sizes: LyricFontSizes {
                 base: 18.0,
@@ -175,7 +184,10 @@ fn bar_line_height_includes_lyric_rows() {
         base,
         &HashMap::new(),
         &HashMap::new(),
-        &[],
+        SystemColumns {
+            label_width_pt: 40.0,
+            measure_layout: &[],
+        },
         lyric_sizing,
     );
     let bar = rows
@@ -199,7 +211,10 @@ fn row_label_is_in_note_head_sub_row_at_column_0_span_1() {
         30.0,
         &HashMap::new(),
         &HashMap::new(),
-        &[],
+        SystemColumns {
+            label_width_pt: 40.0,
+            measure_layout: &[],
+        },
         LyricSizing {
             font_sizes: LyricFontSizes {
                 base: 18.0,
@@ -227,7 +242,10 @@ fn column_count_is_label_cols_plus_musical_cols() {
         30.0,
         &HashMap::new(),
         &HashMap::new(),
-        &[],
+        SystemColumns {
+            label_width_pt: 40.0,
+            measure_layout: &[],
+        },
         LyricSizing {
             font_sizes: LyricFontSizes {
                 base: 18.0,

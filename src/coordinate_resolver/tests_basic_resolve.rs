@@ -20,7 +20,7 @@ fn single_row_page(element: GridElement) -> GridPage {
         rows: vec![GridRow {
             height_pt: 30.0,
             column_count: 10,
-            has_label_region: false,
+            label_width_pt: None,
             measure_layout: vec![],
             elements: vec![element],
         }],
@@ -52,14 +52,14 @@ fn valign_top_places_y_at_row_top() {
             GridRow {
                 height_pt: 10.0,
                 column_count: 1,
-                has_label_region: false,
+                label_width_pt: None,
                 measure_layout: vec![],
                 elements: vec![],
             },
             GridRow {
                 height_pt: 20.0,
                 column_count: 1,
-                has_label_region: false,
+                label_width_pt: None,
                 measure_layout: vec![],
                 elements: vec![el],
             },

@@ -27,8 +27,8 @@ fn parses_optional_row_height() {
 }
 
 #[test]
-fn parses_page_margin_pt_and_still_accepts_the_retired_part_label_width_pt() {
-    let content = r#"metadata { title "t", part label width pt 60, page margin pt 40 }
+fn parses_optional_page_margin_pt() {
+    let content = r#"metadata { title "t", page margin pt 40 }
 "#;
     let (meta, errors) = parse_metadata(content);
     assert!(errors.is_empty());

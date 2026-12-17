@@ -115,6 +115,14 @@ impl RenderConfig {
         crate::ast::grouped::resolve_dynamics_font_size(self.dynamics.font_size, self.row_height)
     }
 
+    /// The page margin every page is laid out in (see
+    /// `grid_layout::PageFrame`).
+    pub fn page_frame(&self) -> crate::grid_layout::PageFrame {
+        crate::grid_layout::PageFrame {
+            margin_pt: self.page_margin_pt as f32,
+        }
+    }
+
     pub fn from_metadata(meta: &Metadata) -> Self {
         RenderConfig {
             row_height: meta.row_height,

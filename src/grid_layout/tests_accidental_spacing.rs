@@ -183,11 +183,11 @@ fn glyph_left_anchor_x_shifts_right_by_the_column_s_accidental_lead() {
     let row = GridRow {
         height_pt: 30.0,
         column_count: start_col + measure_layout[0].col_count,
-        has_label_region: true,
+        label_width_pt: Some(40.0),
         measure_layout,
         elements: Vec::new(),
     };
-    let geometry = row.column_geometry(500.0, 40.0);
+    let geometry = row.column_geometry(500.0);
     let padding = 4.0;
 
     assert!(

@@ -9,7 +9,7 @@
 use crate::ast::parsed::{NumberedPitch, Offset};
 use crate::compiler::types::{ColumnElement, ElementContent, MeasureBlock, MeasureRow, RowId};
 use crate::coordinate_resolver::LyricFontSizes;
-use crate::grid_layout::expand::expand_system_to_rows;
+use crate::grid_layout::expand::{expand_system_to_rows, SystemColumns};
 use crate::grid_layout::layout::{build_measure_column_layout, LyricSizing};
 use crate::render_config::RenderConfig;
 use std::collections::HashMap;
@@ -96,7 +96,10 @@ fn column_widths_and_rods(
         30.0,
         &HashMap::new(),
         &HashMap::new(),
-        &measure_layout,
+        SystemColumns {
+            label_width_pt,
+            measure_layout: &measure_layout,
+        },
         LyricSizing {
             font_sizes: LyricFontSizes {
                 base: 18.0,
@@ -107,7 +110,7 @@ fn column_widths_and_rods(
             dynamics_font_extra_height: 0.0,
         },
     );
-    let geometry = rows[0].column_geometry(usable_width_pt, label_width_pt);
+    let geometry = rows[0].column_geometry(usable_width_pt);
     measure_layout
         .iter()
         .flat_map(|m| {
@@ -193,7 +196,10 @@ fn dense_note_column_stays_clear_of_its_trailing_bar_line_even_when_tightly_pack
         30.0,
         &HashMap::new(),
         &HashMap::new(),
-        &measure_layout,
+        SystemColumns {
+            label_width_pt: 40.0,
+            measure_layout: &measure_layout,
+        },
         LyricSizing {
             font_sizes: LyricFontSizes {
                 base: 18.0,
@@ -204,7 +210,7 @@ fn dense_note_column_stays_clear_of_its_trailing_bar_line_even_when_tightly_pack
             dynamics_font_extra_height: 0.0,
         },
     );
-    let geometry = rows[0].column_geometry(usable_width, label_width);
+    let geometry = rows[0].column_geometry(usable_width);
 
     let m = &measure_layout[0];
     let bar_line_col = (m.start_col + m.col_count - 1) as f32;

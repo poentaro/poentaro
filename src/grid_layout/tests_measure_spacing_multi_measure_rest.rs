@@ -5,7 +5,7 @@ use crate::compiler::types::MULTI_MEASURE_REST_WIDTH;
 use crate::compiler::types::{ColumnElement, ElementContent, MeasureBlock, MeasureRow, RowId};
 use crate::coordinate_resolver::LyricFontSizes;
 use crate::font_metrics;
-use crate::grid_layout::expand::expand_system_to_rows;
+use crate::grid_layout::expand::{expand_system_to_rows, SystemColumns};
 use crate::grid_layout::layout::{
     build_measure_column_layout, measure_column_weights, LyricSizing,
 };
@@ -192,7 +192,10 @@ fn multi_measure_rest_block_renders_wide_enough_for_its_count_label_when_squeeze
         30.0,
         &HashMap::new(),
         &HashMap::new(),
-        &measure_layout,
+        SystemColumns {
+            label_width_pt: 40.0,
+            measure_layout: &measure_layout,
+        },
         LyricSizing {
             font_sizes: LyricFontSizes {
                 base: 18.0,
@@ -204,7 +207,7 @@ fn multi_measure_rest_block_renders_wide_enough_for_its_count_label_when_squeeze
         },
     );
     let row = &rows[0];
-    let geometry = row.column_geometry(300.0, 40.0);
+    let geometry = row.column_geometry(300.0);
 
     let rest = &measure_layout[1];
     let rest_width = geometry.x_start((rest.start_col + rest.col_count) as f32)
@@ -240,7 +243,10 @@ fn multi_measure_rest_block_keeps_horizontal_padding_even_when_squeezed_by_dense
         30.0,
         &HashMap::new(),
         &HashMap::new(),
-        &measure_layout,
+        SystemColumns {
+            label_width_pt: 40.0,
+            measure_layout: &measure_layout,
+        },
         LyricSizing {
             font_sizes: LyricFontSizes {
                 base: 18.0,
@@ -252,7 +258,7 @@ fn multi_measure_rest_block_keeps_horizontal_padding_even_when_squeezed_by_dense
         },
     );
     let row = &rows[0];
-    let geometry = row.column_geometry(300.0, 40.0);
+    let geometry = row.column_geometry(300.0);
 
     let rest = &measure_layout[1];
     let rest_width = geometry.x_start((rest.start_col + rest.col_count) as f32)

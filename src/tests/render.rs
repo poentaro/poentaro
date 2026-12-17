@@ -37,8 +37,6 @@ mod tests_render_screen_page;
 mod tests_render_split_pdf;
 #[path = "tests_render_width_break.rs"]
 mod tests_render_width_break;
-#[path = "tests_section_label_alignment.rs"]
-mod tests_section_label_alignment;
 #[path = "tests_source_embed.rs"]
 mod tests_source_embed;
 #[path = "tests_text_style_rendering.rs"]

@@ -59,14 +59,14 @@ fn measure_highlight_produces_prepended_rect_element() {
             GridRow {
                 height_pt: 30.0,
                 column_count: 10,
-                has_label_region: false,
+                label_width_pt: None,
                 measure_layout: vec![],
                 elements: vec![],
             },
             GridRow {
                 height_pt: 20.0,
                 column_count: 10,
-                has_label_region: false,
+                label_width_pt: None,
                 measure_layout: vec![],
                 elements: vec![],
             },
@@ -126,7 +126,7 @@ fn error_highlight_resolves_to_absolute_error_highlight() {
         rows: vec![GridRow {
             height_pt: 24.0,
             column_count: 10,
-            has_label_region: false,
+            label_width_pt: None,
             measure_layout: vec![],
             elements: vec![],
         }],
@@ -180,7 +180,7 @@ fn page_with_no_highlight_produces_no_extra_element() {
         rows: vec![GridRow {
             height_pt: 30.0,
             column_count: 10,
-            has_label_region: false,
+            label_width_pt: None,
             measure_layout: vec![],
             elements: vec![],
         }],
@@ -224,7 +224,7 @@ fn playback_cursor_reaches_final_bar_line_of_its_measure() {
         rows: vec![GridRow {
             height_pt: 24.0,
             column_count: 3,
-            has_label_region: true,
+            label_width_pt: Some(40.0),
             measure_layout: vec![MeasureColumnLayout {
                 start_col: 1,
                 col_count: 2,

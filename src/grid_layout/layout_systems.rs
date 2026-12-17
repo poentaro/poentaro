@@ -3,11 +3,12 @@ use super::{
     is_lyric_row, lyric_row_height, note_part_height_pt, LyricSizing, SystemBands,
 };
 use crate::compiler::types::{ColumnElement, ElementContent, MeasureBlock, MeasureRow, RowId};
+use crate::grid_layout::part_label_width::part_label_width_pt;
 use crate::render_config::RenderConfig;
 use itertools::Itertools;
 use std::collections::{HashMap, HashSet};
 
-/// The fixed-width column reserved at the start of every system row for the
+/// The column reserved at the start of every system row for the
 /// part label (see [`crate::grid_layout::types::GridRow::column_geometry`]).
 /// A single column, not a subdivided region — nothing else places elements
 /// at fractional positions within it.
@@ -303,15 +304,15 @@ fn clear_label_if_lone_resting_row(padded: &mut [MeasureBlock]) {
 /// in its system.
 ///
 /// `max_measures_per_system` is only an optional ceiling: a block also starts a new
-/// system when adding it would push the system's summed column rods past
-/// `usable_music_width_pt` (see [`overflows_with`]), so a view with wider
+/// system when adding it would push the system's part-label column and summed
+/// column rods past `usable_width_pt` (see [`overflows_with`]), so a view with wider
 /// note heads (e.g. guitar's `1 (C)`) breaks earlier instead of overflowing
 /// the page. A block that overflows on its own still gets a system to
 /// itself — the overflow warning then flags it.
 pub(crate) fn pack_into_systems(
     blocks: &[MeasureBlock],
     config: &RenderConfig,
-    usable_music_width_pt: f32,
+    usable_width_pt: f32,
 ) -> Vec<Vec<MeasureBlock>> {
     let mut systems: Vec<Vec<MeasureBlock>> = Vec::new();
     let mut current: Vec<MeasureBlock> = Vec::new();
@@ -324,7 +325,7 @@ pub(crate) fn pack_into_systems(
                 || block.merge_duplicate_measures_across_parts
                     != first.merge_duplicate_measures_across_parts
                 || block.system_break
-                || overflows_with(&current, block, config, usable_music_width_pt)
+                || overflows_with(&current, block, config, usable_width_pt)
         } else {
             false
         };
@@ -352,25 +353,26 @@ fn finish_chunk(chunk: &[MeasureBlock]) -> Vec<MeasureBlock> {
 }
 
 /// Whether appending `block` to `current` would make a system whose summed
-/// column rods exceed `usable_music_width_pt`. Measured on the padded
-/// candidate system, since a block's rows (and so its rods) depend on the
-/// union of rows across the system it lands in.
+/// column rods and part-label column exceed `usable_width_pt`. Measured on
+/// the padded candidate system, since a block's rows (and so its rods and
+/// labels) depend on the union of rows across the system it lands in.
 fn overflows_with(
     current: &[MeasureBlock],
     block: &MeasureBlock,
     config: &RenderConfig,
-    usable_music_width_pt: f32,
+    usable_width_pt: f32,
 ) -> bool {
     let candidate = current
         .iter()
         .chain(std::iter::once(block))
         .cloned()
         .collect_vec();
-    let total_rod: f32 = build_measure_column_layout(&finish_chunk(&candidate), config)
+    let candidate = finish_chunk(&candidate);
+    let total_rod: f32 = build_measure_column_layout(&candidate, config)
         .iter()
         .map(|m| m.rod_pt)
         .sum();
-    total_rod > usable_music_width_pt
+    part_label_width_pt(&candidate, config) + total_rod > usable_width_pt
 }
 
 pub(crate) fn compute_bar_height(

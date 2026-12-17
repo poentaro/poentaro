@@ -69,9 +69,8 @@ mod page_sections;
 pub use page_sections::PageSection;
 #[path = "layout_running_title.rs"]
 mod running_title;
-pub(crate) use super::expand::expand_system_to_rows;
-use super::part_label_width::{pack_beside_part_labels, PackedSystems};
-use super::PageFrame;
+pub(crate) use super::expand::{expand_system_to_rows, SystemColumns};
+use super::part_label_width::part_label_width_pt;
 pub(crate) use decoration::{
     directive_line_rod_width, directive_line_should_emit, make_header_rows,
     system_needs_directive_row,
@@ -109,10 +108,11 @@ fn system_overflow_diagnostic(
     system: &[MeasureBlock],
     measure_layout: &[MeasureColumnLayout],
     page_width_pt: f32,
-    frame: PageFrame,
+    config: &RenderConfig,
 ) -> Option<Diagnostic> {
     let total_rod: f32 = measure_layout.iter().map(|m| m.rod_pt).sum();
-    let available = frame.usable_music_width_pt(page_width_pt);
+    let available =
+        config.page_frame().usable_width_pt(page_width_pt) - part_label_width_pt(system, config);
     if total_rod <= available {
         return None;
     }
@@ -142,7 +142,6 @@ pub(crate) fn mark_final_bar_line(rows: &mut [GridRow]) {
 
 #[derive(Clone, Copy)]
 struct PageRowsParams<'a> {
-    frame: PageFrame,
     systems: &'a [Vec<MeasureBlock>],
     header: &'a Header,
     config: &'a RenderConfig,
@@ -163,7 +162,6 @@ struct PageRowsResult {
 
 fn build_page_rows(params: &PageRowsParams<'_>) -> PageRowsResult {
     let PageRowsParams {
-        frame,
         systems,
         header,
         config,
@@ -189,7 +187,7 @@ fn build_page_rows(params: &PageRowsParams<'_>) -> PageRowsResult {
             system,
             &measure_layout,
             page_width_pt,
-            frame,
+            config,
         ));
         if system_needs_directive_row(system) {
             rows.push(make_decoration_row(system, &measure_layout, config));
@@ -220,7 +218,10 @@ fn build_page_rows(params: &PageRowsParams<'_>) -> PageRowsResult {
             base,
             &system_arcs,
             &system_tuplet_brackets,
-            &measure_layout,
+            SystemColumns {
+                label_width_pt: part_label_width_pt(system, config),
+                measure_layout: &measure_layout,
+            },
             config.lyric_sizing(),
         );
         if is_last_page && sys_idx + 1 == systems.len() {
@@ -280,9 +281,6 @@ fn pack_page_systems(
 /// `Score`, which has no visibility into layout-stage spacing.
 pub struct LayoutOutput {
     pub pages: Vec<GridPage>,
-    /// What the pages were laid out in; `coordinate_resolver::resolve` needs
-    /// the same one.
-    pub frame: PageFrame,
     pub diagnostics: Vec<Diagnostic>,
     /// Each page's sections, for Screen view's page picker
     /// (`page_sections::page_sections`).
@@ -301,9 +299,10 @@ pub fn layout(
 ) -> LayoutOutput {
     let page_width_pt = page_layout.width_pt();
     let base = config.row_height as f32;
-    let PackedSystems { systems, frame } =
-        pack_beside_part_labels(&compile_result.blocks, config, page_width_pt);
+    let blocks = &compile_result.blocks;
+    let frame = config.page_frame();
     let header = &*page_layout.fit_header(header, page_width_pt - 2.0 * frame.margin_pt);
+    let systems = pack_into_systems(blocks, config, frame.usable_width_pt(page_width_pt));
 
     let measure_placements = build_measure_placements(&systems);
     let arc_map = resolve_slur_spans(&compile_result.slur_spans, &measure_placements, &systems);
@@ -314,7 +313,7 @@ pub fn layout(
         systems,
         &tuplet_bracket_map,
         base,
-        PageUsableHeights::new(header, config, frame, page_layout),
+        PageUsableHeights::new(header, config, page_layout),
         config,
     );
 
@@ -322,7 +321,7 @@ pub fn layout(
 
     let highlight_and_click_infos =
         compute_highlight_and_click_infos(&HighlightAndClickInfosParams {
-            blocks: &compile_result.blocks,
+            blocks,
             lyric_links: &compile_result.lyric_links,
             page_systems: &page_systems,
             tuplet_bracket_map: &tuplet_bracket_map,
@@ -337,13 +336,11 @@ pub fn layout(
     let mut pages: Vec<GridPage> = Vec::new();
     let mut diagnostics: Vec<Diagnostic> = Vec::new();
     for (page_idx, page_sys) in page_systems.into_iter().enumerate() {
-        let page_num = page_idx as u32 + 1;
-        let page_width_pt = page_width_for(&page_sys, page_layout, frame, config);
+        let page_width_pt = page_width_for(&page_sys, page_layout, config);
         let PageRowsResult {
             mut rows,
             diagnostics: page_diagnostics,
         } = build_page_rows(&PageRowsParams {
-            frame,
             systems: &page_sys,
             header,
             config,
@@ -351,12 +348,17 @@ pub fn layout(
             tuplet_bracket_map: &tuplet_bracket_map,
             abs_system_index_start,
             is_first_page: page_idx == 0,
-            is_last_page: page_num == total_pages,
+            is_last_page: page_idx as u32 + 1 == total_pages,
             page_width_pt,
         });
         diagnostics.extend(page_diagnostics);
-        let page_height_pt =
-            finish_page(&mut rows, page_layout, config, frame, page_num, total_pages);
+        let page_height_pt = finish_page(
+            &mut rows,
+            page_layout,
+            config,
+            page_idx as u32 + 1,
+            total_pages,
+        );
         abs_system_index_start += page_sys.len();
         let page_targets = PageHighlightsAndTargets::for_page(&highlight_and_click_infos, page_idx);
         pages.push(GridPage {
@@ -376,7 +378,6 @@ pub fn layout(
     }
     LayoutOutput {
         pages,
-        frame,
         diagnostics,
         sections,
     }

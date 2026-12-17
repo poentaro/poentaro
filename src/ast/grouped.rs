@@ -54,7 +54,7 @@ pub struct Metadata {
     pub section_label: TextStyle,
     /// Part row-label text style (the instrument name shown at the start of
     /// each system row, e.g. "Soprano"). `font_size` default: 12. The
-    /// column fits the widest label (see `grid_layout::part_label_width`).
+    /// column fits each system's widest label (see `grid_layout::part_label_width`).
     pub part_label: TextStyle,
     /// Page-number footer text style. `font_size` default: 60% of `row_height`.
     pub page_number: TextStyle,

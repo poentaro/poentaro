@@ -38,11 +38,9 @@ pub(crate) fn read_metadata_field(
             read_style(metadata.style_mut(style_kind(field)), field.style(), errors);
             Ok(())
         }
-        Ok(MetadataField::Number(field)) => to_u32(field, field.number()).map(|number| {
-            if let Some(slot) = number_slot(metadata, field) {
-                *slot = Some(number);
-            }
-        }),
+        Ok(MetadataField::Number(field)) => {
+            to_u32(field, field.number()).map(|number| *number_slot(metadata, field) = Some(number))
+        }
         Ok(MetadataField::Flag(field)) => {
             *metadata.flag_mut(flag_key(field)) = Some(field.flag().is_yes());
             Ok(())
@@ -90,24 +88,16 @@ fn style_kind(field: &TextStyleField) -> TextStyleKind {
     }
 }
 
-/// Where `field`'s number goes. `None` for `part label width pt`, which old
-/// scores still set: the column now fits its labels, so it has no effect.
-fn number_slot<'m>(
-    metadata: &'m mut ParsedMetadata,
-    field: &NumberField,
-) -> Option<&'m mut Option<u32>> {
+fn number_slot<'m>(metadata: &'m mut ParsedMetadata, field: &NumberField) -> &'m mut Option<u32> {
     let key = match field {
         NumberField::RowHeight { .. } => MetadataNumberKey::RowHeight,
         NumberField::MaxMeasuresPerSystem { .. } => MetadataNumberKey::MaxMeasuresPerSystem,
         NumberField::NoteNumberWidth { .. } => MetadataNumberKey::NoteNumberWidth,
         NumberField::PartsListColumns { .. } => MetadataNumberKey::PartsListColumns,
-        NumberField::PartLabelWidthPt { .. } => return None,
         NumberField::PageMarginPt { .. } => MetadataNumberKey::PageMarginPt,
-        NumberField::DynamicsFontSize { .. } => {
-            return Some(&mut metadata.dynamics_style.font_size)
-        }
+        NumberField::DynamicsFontSize { .. } => return &mut metadata.dynamics_style.font_size,
     };
-    Some(metadata.number_mut(key))
+    metadata.number_mut(key)
 }
 
 fn flag_key(field: &FlagField) -> MetadataFlagKey {

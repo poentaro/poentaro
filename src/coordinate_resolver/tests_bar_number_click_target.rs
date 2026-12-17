@@ -47,7 +47,7 @@ fn bar_number_click_target_resolves_to_a_small_rect_sized_to_its_digits() {
         rows: vec![GridRow {
             height_pt: 18.0,
             column_count: 10,
-            has_label_region: false,
+            label_width_pt: None,
             measure_layout: vec![],
             elements: vec![],
         }],

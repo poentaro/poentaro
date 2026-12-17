@@ -10,7 +10,7 @@ fn make_running_title_row(header: &Header) -> Option<GridRow> {
             header.running_title_vertical_padding_pt,
         ),
         column_count: 1,
-        has_label_region: false,
+        label_width_pt: None,
         measure_layout: vec![],
         elements: vec![GridElement {
             column: 0,
@@ -41,7 +41,7 @@ pub(super) fn make_running_title_rows(header: &Header, base: f32) -> Vec<GridRow
         .chain(header.title.as_ref().map(|_| GridRow {
             height_pt: header_gap_row_height(base),
             column_count: 1,
-            has_label_region: false,
+            label_width_pt: None,
             measure_layout: vec![],
             elements: vec![],
         }))

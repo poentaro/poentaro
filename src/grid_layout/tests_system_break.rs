@@ -3,6 +3,7 @@
 use crate::ast::parsed::{NumberedPitch, Offset};
 use crate::compiler::types::{ColumnElement, ElementContent, MeasureBlock, MeasureRow, RowId};
 use crate::grid_layout::layout::pack_into_systems;
+use crate::grid_layout::part_label_width::part_label_width_pt;
 use crate::render_config::RenderConfig;
 
 fn make_block(row_id: &str, bar_col: u32, system_break: bool) -> MeasureBlock {
@@ -181,7 +182,7 @@ fn single_block_rod_pt(block: &MeasureBlock) -> f32 {
 #[test]
 fn system_breaks_early_when_the_next_measure_would_overflow_the_width() {
     let blocks = vec![make_block("S", 3, false); 4];
-    let width = 2.5 * single_block_rod_pt(&blocks[0]);
+    let width = part_label_width_pt(&blocks[..1], &cfg(4)) + 2.5 * single_block_rod_pt(&blocks[0]);
     let systems = pack_into_systems(&blocks, &cfg(4), width);
     assert_eq!(systems.iter().map(Vec::len).collect::<Vec<_>>(), [2, 2]);
 }

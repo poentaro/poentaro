@@ -23,7 +23,7 @@ fn single_row_page(element: GridElement) -> GridPage {
         rows: vec![GridRow {
             height_pt: 30.0,
             column_count: 10,
-            has_label_region: false,
+            label_width_pt: None,
             measure_layout: vec![],
             elements: vec![element],
         }],

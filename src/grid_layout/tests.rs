@@ -1,3 +1,4 @@
+use super::part_label_width::part_label_width_pt;
 use crate::ast::parsed::{NumberedPitch, Offset};
 use crate::compiler::types::{ColumnElement, ElementContent, MeasureRow, RowId};
 use crate::grid_layout::types::GridRow;
@@ -8,11 +9,11 @@ fn column_geometry_divides_evenly_without_label_region() {
     let row = GridRow {
         height_pt: 30.0,
         column_count: 10,
-        has_label_region: false,
+        label_width_pt: None,
         measure_layout: vec![],
         elements: vec![],
     };
-    let geometry = row.column_geometry(500.0, 40.0);
+    let geometry = row.column_geometry(500.0);
     assert_eq!(geometry.col_width(0.0), 50.0);
 }
 
@@ -23,11 +24,11 @@ fn column_geometry_gives_label_region_a_fixed_width() {
     let row = GridRow {
         height_pt: 30.0,
         column_count: 16,
-        has_label_region: true,
+        label_width_pt: Some(40.0),
         measure_layout: vec![],
         elements: vec![],
     };
-    let geometry = row.column_geometry(400.0, 40.0);
+    let geometry = row.column_geometry(400.0);
     assert_eq!(geometry.col_width(0.0), 40.0); // 40pt / 1 label col
     assert_eq!(geometry.col_width(5.0), 24.0);
     assert_eq!(geometry.x_start(0.0), 0.0);
@@ -38,23 +39,23 @@ fn column_geometry_gives_label_region_a_fixed_width() {
 fn column_geometry_label_width_is_independent_of_musical_density() {
     // Two systems with the same label width but different musical column
     // counts must still render the label at the same pixel width — this is
-    // the fix for the part-label-width-varies-by-system bug.
+    // the label column's width comes from its labels alone.
     let sparse_row = GridRow {
         height_pt: 30.0,
         column_count: 3, // 1 label col + 1 barline col + 1 musical col
-        has_label_region: true,
+        label_width_pt: Some(40.0),
         measure_layout: vec![],
         elements: vec![],
     };
     let dense_row = GridRow {
         height_pt: 30.0,
         column_count: 21, // 1 label col + 1 barline col + 19 musical cols
-        has_label_region: true,
+        label_width_pt: Some(40.0),
         measure_layout: vec![],
         elements: vec![],
     };
-    let sparse_geometry = sparse_row.column_geometry(545.0, 40.0);
-    let dense_geometry = dense_row.column_geometry(545.0, 40.0);
+    let sparse_geometry = sparse_row.column_geometry(545.0);
+    let dense_geometry = dense_row.column_geometry(545.0);
     let sparse_label_width = sparse_geometry.x_start(1.0) - sparse_geometry.x_start(0.0);
     let dense_label_width = dense_geometry.x_start(1.0) - dense_geometry.x_start(0.0);
     assert_eq!(sparse_label_width, dense_label_width);
@@ -264,9 +265,10 @@ fn unset_max_measures_per_system_puts_no_cap_on_the_count() {
 fn uncapped_systems_pack_to_the_same_width_as_a_non_binding_cap() {
     let block = make_block("S", 3);
     let rod_pt = build_measure_column_layout(std::slice::from_ref(&block), &cfg())[0].rod_pt;
+    let label_pt = part_label_width_pt(std::slice::from_ref(&block), &cfg());
     let blocks = vec![block; 10];
     // Five measures fit by width, regardless of whether a non-binding cap is set.
-    let width_pt = 5.0 * rod_pt + 0.5;
+    let width_pt = label_pt + 5.0 * rod_pt + 0.5;
     let capped = RenderConfig {
         max_measures_per_system: Some(100),
         ..cfg()

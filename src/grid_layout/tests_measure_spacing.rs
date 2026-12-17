@@ -4,7 +4,7 @@ use crate::ast::parsed::{NumberedPitch, Offset};
 use crate::compiler::types::{ColumnElement, ElementContent, MeasureBlock, MeasureRow, RowId};
 use crate::coordinate_resolver::LyricFontSizes;
 use crate::font_metrics;
-use crate::grid_layout::expand::expand_system_to_rows;
+use crate::grid_layout::expand::{expand_system_to_rows, SystemColumns};
 use crate::grid_layout::layout::{
     build_measure_column_layout, measure_column_weights, LyricSizing,
 };
@@ -261,7 +261,10 @@ fn dense_measure_renders_wider_than_sparse_measure_in_same_system() {
         30.0,
         &HashMap::new(),
         &HashMap::new(),
-        &measure_layout,
+        SystemColumns {
+            label_width_pt: 40.0,
+            measure_layout: &measure_layout,
+        },
         LyricSizing {
             font_sizes: LyricFontSizes {
                 base: 18.0,
@@ -273,7 +276,7 @@ fn dense_measure_renders_wider_than_sparse_measure_in_same_system() {
         },
     );
     let row = &rows[0];
-    let geometry = row.column_geometry(1000.0, 40.0);
+    let geometry = row.column_geometry(1000.0);
 
     let sparse = &measure_layout[0];
     let dense = &measure_layout[1];
@@ -301,7 +304,10 @@ fn equal_density_measures_render_at_equal_width() {
         30.0,
         &HashMap::new(),
         &HashMap::new(),
-        &measure_layout,
+        SystemColumns {
+            label_width_pt: 40.0,
+            measure_layout: &measure_layout,
+        },
         LyricSizing {
             font_sizes: LyricFontSizes {
                 base: 18.0,
@@ -313,7 +319,7 @@ fn equal_density_measures_render_at_equal_width() {
         },
     );
     let row = &rows[0];
-    let geometry = row.column_geometry(1000.0, 40.0);
+    let geometry = row.column_geometry(1000.0);
 
     let widths: Vec<f32> = measure_layout
         .iter()
@@ -342,7 +348,10 @@ fn proportional_widths_sum_to_full_usable_music_width() {
         30.0,
         &HashMap::new(),
         &HashMap::new(),
-        &measure_layout,
+        SystemColumns {
+            label_width_pt: 40.0,
+            measure_layout: &measure_layout,
+        },
         LyricSizing {
             font_sizes: LyricFontSizes {
                 base: 18.0,
@@ -356,7 +365,7 @@ fn proportional_widths_sum_to_full_usable_music_width() {
     let row = &rows[0];
     let usable_width = 1000.0_f32;
     let label_width = 40.0_f32;
-    let geometry = row.column_geometry(usable_width, label_width);
+    let geometry = row.column_geometry(usable_width);
 
     let last = measure_layout.last().unwrap();
     let end_col = (last.start_col + last.col_count) as f32;
