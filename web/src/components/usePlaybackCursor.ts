@@ -3,8 +3,10 @@ import type { NoteTiming, Tag } from '../poentaroWasm'
 import {
   type ActiveNote,
   groupNoteTimingsByPart,
+  resolveActiveMeasure,
   resolveActiveNotes,
 } from './playbackCursorPosition'
+import { cursorsInMeasure, revealPlaybackCursors } from './playbackCursorReveal'
 import { hitTargetsIn, paintLayer, tagMatches } from './previewHitTargets'
 
 export const PLAYBACK_CURSOR_FILL = 'rgba(220,38,38,0.25)'
@@ -16,11 +18,11 @@ function noteKey(note: ActiveNote): string {
 }
 
 /** Paints the sounding notes' cursor rects, and their syllables', and
- * returns the first note's rect. */
+ * returns the notes' rects. */
 function paintActiveNotes(
   container: HTMLElement,
   active: ActiveNote[],
-): SVGRectElement | undefined {
+): SVGRectElement[] {
   const fill = { rectAttributes: { fill: PLAYBACK_CURSOR_FILL } }
   const sounding = (kind: 'note' | 'playback-lyric') => (tag: Tag) =>
     active.some((note) =>
@@ -44,7 +46,7 @@ function paintActiveNotes(
       .filter(({ target }) => sounding('playback-lyric')(target.tag))
       .map((placed) => ({ placed, ...fill })),
   )
-  return notes[0]
+  return notes
 }
 
 /**
@@ -73,29 +75,32 @@ export function usePlaybackCursor(
       noteTimings.some((timing) => timing.sequenceEntryIndex !== undefined)
     const timingsByPart = groupNoteTimingsByPart(noteTimings)
     let activeKey = ''
-    let painted: SVGRectElement | undefined
+    let painted: SVGRectElement[] = []
     let rafId: number | null = null
 
-    const reveal = (rect: SVGRectElement) => {
-      showPageOf?.(rect)
-      if (revealNote) {
-        revealNote(container, rect)
-        return
-      }
-      const noteBounds = rect.getBoundingClientRect()
-      const viewBounds = container.getBoundingClientRect()
-      const isVisible =
-        noteBounds.top >= viewBounds.top &&
-        noteBounds.bottom <= viewBounds.bottom
-      if (!isVisible) {
-        rect.scrollIntoView({ block: 'center', inline: 'nearest' })
-      }
+    const reveal = (rects: SVGRectElement[]) => {
+      const measure = resolveActiveMeasure(audio.currentTime, noteTimings)
+      const playing = cursorsInMeasure(
+        container,
+        rects,
+        measure && {
+          ...measure,
+          sequenceEntryIndex: matchSequenceEntry
+            ? measure.sequenceEntryIndex
+            : undefined,
+        },
+      )
+      const [first] = playing
+      if (!first) return
+      showPageOf?.(first)
+      if (revealNote) revealNote(container, first)
+      else revealPlaybackCursors(container, playing)
     }
 
     const clearActive = () => {
       paintActiveNotes(container, [])
       activeKey = ''
-      painted = undefined
+      painted = []
     }
 
     const updatePosition = () => {
@@ -107,11 +112,11 @@ export function usePlaybackCursor(
       )
       const key = active.map(noteKey).join(',')
       // Repaints when a re-render replaced the page under the cursor too.
-      if (key === activeKey && (painted?.isConnected ?? true)) return
+      if (key === activeKey && painted.every((rect) => rect.isConnected)) return
       const changed = key !== activeKey
       activeKey = key
       painted = paintActiveNotes(container, active)
-      if (changed && painted) reveal(painted)
+      if (changed) reveal(painted)
     }
 
     const tick = () => {
