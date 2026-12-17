@@ -27,7 +27,7 @@ function buildLongSource(count: number): string {
   return [...lines, '""",'].join('\n')
 }
 
-const measureCount = 60
+const measureCount = 120
 let scrollTopBefore: number
 
 /**
@@ -36,7 +36,7 @@ let scrollTopBefore: number
  * becomes visible (Preview.tsx calls `scrollIntoView({ block: 'center' })`
  * whenever `highlightedDocuments` changes).
  */
-Given('a 60-measure autoscroll test fixture is loaded', async ({ page }) => {
+Given('a 120-measure autoscroll test fixture is loaded', async ({ page }) => {
   const source = buildLongSource(measureCount)
 
   await page.addInitScript((src) => {
@@ -86,7 +86,7 @@ Then('the preview has not scrolled away from the top', async ({ page }) => {
 When("I jump the caret to the last measure's line", async ({ page }) => {
   const lastMeasureIndex = measureCount - 1
   // Jump the caret to the last measure's line, which should be scrolled far
-  // out of view given 60 measures.
+  // out of view given 120 measures.
   const lastMeasureLine = 6 + lastMeasureIndex * 2
   await page.keyboard.press('Control+g')
   await page.keyboard.type(String(lastMeasureLine))
