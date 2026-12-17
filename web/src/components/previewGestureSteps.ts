@@ -1,5 +1,6 @@
 import type { RefObject } from 'react'
 import type { ClickableElementId } from '../poentaroWasm'
+import { type PerformedRange, spanPerformedRanges } from './performedRange'
 import type { PreviewAnchorState } from './previewAnchorState'
 import {
   fireCommit,
@@ -30,7 +31,11 @@ export function anchorAndCommit(
   // ahead of the self-commit below, same ordering rationale as
   // `suppressNextRevealRef` above.
   args.onPendingSecondClickChange?.(true)
-  fireCommit(resolveSelection(newState, undefined, undefined, args), args)
+  fireCommit(
+    resolveSelection(newState, undefined, undefined, args),
+    newState.performedRange,
+    args,
+  )
 }
 
 /** Resets `anchorStateRef` to idle and re-applies the highlight `anchorState`'s
@@ -61,12 +66,14 @@ export function cancelAnchor(
 
 /** Resolves the range between `anchorState`'s anchor and the second click
  * at `point` (or `currentIdHint`, when the caller already knows what was
- * clicked — see `resolveSelection`), commits it, and returns
+ * clicked — see `resolveSelection`), on the occurrences `performedRange`,
+ * commits it, and returns
  * `anchorStateRef` to idle. */
 export function commitAnchoredGesture(
   anchorState: NonNullable<PreviewAnchorState>,
   point: { x: number; y: number },
   currentIdHint: ClickableElementId | undefined,
+  performedRange: PerformedRange | undefined,
   args: HandlePreviewClickArgs,
 ): void {
   // Arms the one-shot reveal suppression (see `HandlePreviewClickArgs`'s
@@ -77,7 +84,11 @@ export function commitAnchoredGesture(
   // click just made, fighting whatever scroll position the user is already
   // looking at.
   args.suppressNextRevealRef.current = true
-  fireCommit(resolveSelection(anchorState, point, currentIdHint, args), args)
+  fireCommit(
+    resolveSelection(anchorState, point, currentIdHint, args),
+    spanPerformedRanges(anchorState.performedRange, performedRange),
+    args,
+  )
   args.anchorStateRef.current = null
   args.onPendingSecondClickChange?.(false)
 }

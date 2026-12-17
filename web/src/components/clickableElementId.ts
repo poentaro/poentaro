@@ -44,6 +44,7 @@ export function clickableElementIdFromTag(
 function barLineMeasure({
   measureIndexNext,
   measureIndexPrev,
+  sequenceEntryIndex,
 }: Extract<Tag, { tag: 'bar-line' }>['val']): ClickableElementId | undefined {
   if (measureIndexNext === undefined && measureIndexPrev === undefined) {
     return undefined
@@ -52,8 +53,14 @@ function barLineMeasure({
     .map(({ target }) => target.tag)
     .find((tag) =>
       measureIndexNext !== undefined
-        ? tagMatches(tag, 'measure', { index: measureIndexNext })
-        : tagMatches(tag, 'measure', { end: measureIndexPrev }),
+        ? tagMatches(tag, 'measure', {
+            index: measureIndexNext,
+            sequenceEntryIndex,
+          })
+        : tagMatches(tag, 'measure', {
+            end: measureIndexPrev,
+            sequenceEntryIndex,
+          }),
     )
   if (measure?.tag !== 'measure') return undefined
   return {

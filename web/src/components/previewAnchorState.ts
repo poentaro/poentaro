@@ -1,4 +1,5 @@
 import type { ClickableElementId } from '../poentaroWasm'
+import type { PerformedRange } from './performedRange'
 import type { MeasureRange } from './previewSelection'
 
 // One discriminated ref rather than a separate ref per mode: a single click
@@ -25,7 +26,7 @@ import type { MeasureRange } from './previewSelection'
 // pixel) anchors 'measure' mode directly, the same as holding Cmd/Ctrl at
 // the first click or landing exactly on a bar line's own divider (see
 // `previewClickHandler.ts`).
-export type PreviewAnchorState =
+type PreviewAnchor =
   | {
       mode: 'measure'
       anchor: MeasureRange
@@ -74,6 +75,11 @@ export type PreviewAnchorState =
       anchorId: Extract<ClickableElementId, { tag: 'lyric' }>
       currentId: ClickableElementId
     }
+
+/** `performedRange` is the occurrences the anchoring click landed on, in
+ * expanded order. */
+export type PreviewAnchorState =
+  | (PreviewAnchor & { performedRange?: PerformedRange })
   | null
 
 /** The anchored modes whose ends are click targets rather than measures. */

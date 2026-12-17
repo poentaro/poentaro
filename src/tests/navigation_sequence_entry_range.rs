@@ -1,4 +1,5 @@
 use super::*;
+use itertools::Itertools;
 
 fn sequence_omission_source() -> &'static str {
     r#"metadata { title "t", author "a" },
@@ -103,4 +104,55 @@ fn non_adjacent_sequence_entries_skip_unselected_occurrences() {
         .filter_map(|timing| timing.sequence_entry_index)
         .collect();
     assert_eq!(played_entries, [0, 2, 2]);
+}
+
+/// What written measures `start_index` to `end_index` of `entries` play, as
+/// `(written measure, sequence entry)`.
+fn played_measures(
+    start_index: usize,
+    end_index: usize,
+    entries: std::ops::RangeInclusive<usize>,
+) -> Vec<(usize, Option<usize>)> {
+    let source = r#"parts ["a": notes],
+
+sequence ["Chorus", "Bridge", "Chorus" WITH [a] 2, "Coda"],
+
+score """
+    time=4/4 key=C4 bpm=120 label="Chorus"
+    [a] 1 - - -
+
+    [a] 2 - - -
+    [a] 3 - - -
+
+    label="Bridge"
+    [a] 4 - - -
+
+    label="Coda"
+    [a] 5 - - -
+    """,
+"#;
+    let selection = MeasureRangeSelection {
+        range: start_index..=end_index,
+        extend_to_last_occurrence: false,
+        respect_sequence: true,
+        sequence_entry_ranges: Some(vec![entries]),
+    };
+    note_timings_for_range_from_source(source, "test.poentaro", &selection, None, None, &[])
+        .unwrap()
+        .iter()
+        .map(|timing| (timing.measure_index, timing.sequence_entry_index))
+        .dedup()
+        .collect()
+}
+
+#[test]
+fn one_measure_of_a_repeated_section_plays_in_the_chosen_occurrence() {
+    assert_eq!(played_measures(1, 1, 0..=0), [(1, Some(0))]);
+    assert_eq!(played_measures(1, 1, 2..=2), [(1, Some(2))]);
+}
+
+#[test]
+fn a_range_across_entries_plays_in_performance_order() {
+    assert_eq!(played_measures(1, 3, 2..=3), [(1, Some(2)), (3, Some(3))]);
+    assert_eq!(played_measures(2, 0, 1..=2), [(2, Some(1)), (0, Some(2))]);
 }

@@ -57,6 +57,31 @@ pub(in crate::midi) fn expand_for_sequence_entries(
     Some((expanded, origins, start, kept_end))
 }
 
+/// Narrows the clip `start..=end` of `origins` to begin at written measure
+/// `start_index` of its first `sequence` entry and stop at `end_index` of its
+/// last, so part of an occurrence can play on its own. An end its entry
+/// doesn't play leaves that entry whole.
+fn clip_within_entries(
+    origins: &[super::ExpandedMeasureOrigin],
+    clip: std::ops::RangeInclusive<usize>,
+    start_index: usize,
+    end_index: usize,
+) -> std::ops::RangeInclusive<usize> {
+    let position_in_entry_of = |position: usize, written_index: usize| {
+        let entry = origins.get(position)?.sequence_entry_index;
+        origins.iter().position(|origin| {
+            origin.sequence_entry_index == entry && origin.written_measure_index == written_index
+        })
+    };
+    let start = position_in_entry_of(*clip.start(), start_index).unwrap_or(*clip.start());
+    let end = position_in_entry_of(*clip.end(), end_index).unwrap_or(*clip.end());
+    if start <= end {
+        start..=end
+    } else {
+        clip
+    }
+}
+
 /// Maps a `start..=end` written range to a playback position range: maps
 /// `start` to its earliest playback position at or after position 0.
 ///
@@ -79,8 +104,8 @@ pub(in crate::midi) fn expand_for_sequence_entries(
 ///   occurrence(s) of it a `sequence` entry might otherwise select.
 /// - `sequence_entry_ranges`, when `Some`, names the exact `sequence`
 ///   entry/entries to play by their 0-based index into `score.sequence`
-///   (see [`expand_for_sequence_entries`]) instead of resolving
-///   `start_index`/`end_index` by written-index search — the only way to
+///   (see [`expand_for_sequence_entries`]), and `start_index`/`end_index`
+///   are then read within the first and last of them — the only way to
 ///   correctly select a specific occurrence of a repeated label. Ignored
 ///   when `score.sequence` is `None`.
 ///
@@ -95,16 +120,16 @@ pub fn expand_for_measure_range(
     sequence_entry_ranges: Option<&[std::ops::RangeInclusive<usize>]>,
 ) -> Result<(Score, usize, usize), IrrecoverableError> {
     // Checked ahead of the `start_index > end_index` guard below: an entry
-    // range is resolved directly from `score.sequence`, independent of
-    // `start_index`/`end_index`, so it must not be skipped just because the
+    // range is resolved in performance order, so it must not be skipped just because the
     // selected entries' *written* measure indices happen to run in reverse
     // (e.g. selecting `Y, X` in `X, Y(-b), Y, X`, where `Y`'s written measure
     // comes after `X`'s despite `Y` being selected first).
     if respect_sequence {
-        if let Some((expanded, _, start, end)) =
+        if let Some((expanded, origins, start, end)) =
             sequence_entry_ranges.and_then(|entries| expand_for_sequence_entries(score, entries))
         {
-            return Ok((expanded, start, end));
+            let clip = clip_within_entries(&origins, start..=end, start_index, end_index);
+            return Ok((expanded, *clip.start(), *clip.end()));
         }
     }
     if start_index > end_index {

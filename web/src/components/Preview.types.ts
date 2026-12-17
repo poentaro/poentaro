@@ -7,6 +7,7 @@ import type {
 } from '../poentaroWasm'
 import type { LyricSpan, MeasureSelection, NoteSpan } from '../types'
 import type { StaffScore } from '../worker/messages'
+import type { PerformedRange } from './performedRange'
 import type { LyricCell, NoteCell } from './previewSelection'
 import type { ElementSize } from './useElementSize'
 
@@ -95,6 +96,7 @@ export interface PreviewProps {
   onMeasureRangeSelect?: (
     noteCells: NoteCell[],
     lyricCells: LyricCell[],
+    performedRange?: PerformedRange,
   ) => void
   /** The measure selection to highlight and scroll into view. */
   selectedMeasureRange?: MeasureSelection | null

@@ -1,6 +1,7 @@
 import type { RefObject } from 'react'
 import type { FontBytesByFamily } from '../poentaroWasm'
 import type { PartToggleState } from '../types'
+import type { PreviewSelectionPlayback } from './useMeasureRangeSelection'
 import { usePoentaroWorkerActions } from './usePoentaroWorkerActions'
 import { usePoentaroWorkerState } from './usePoentaroWorkerState'
 import type { PoentaroWorkerState } from './usePoentaroWorkerTypes'
@@ -33,7 +34,7 @@ export function usePoentaroWorker(
    * derives it) can run. See `useAppSelectionAndNavigation`'s matching
    * parameter doc comment.
    */
-  measureRangeSelectedPartNamesRef: RefObject<string[] | undefined>,
+  previewSelectionPlaybackRef: RefObject<PreviewSelectionPlayback>,
   debounceMs = 300,
 ): PoentaroWorkerState {
   const state = usePoentaroWorkerState(
@@ -85,7 +86,7 @@ export function usePoentaroWorker(
   const actions = usePoentaroWorkerActions({
     state,
     selectedSequenceRangeRef,
-    measureRangeSelectedPartNamesRef,
+    previewSelectionPlaybackRef,
     source,
     activeFile,
     soundfontBytes,

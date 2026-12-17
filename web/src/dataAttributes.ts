@@ -97,6 +97,7 @@ const TAG_FIELD_ATTRIBUTES = {
   'bar-number': {
     index: 'data-measure-index',
     end: 'data-measure-index-end',
+    sequenceEntryIndex: 'data-sequence-entry-index',
   },
   'section-label': {
     label: 'data-section-label',
@@ -108,6 +109,8 @@ const TAG_FIELD_ATTRIBUTES = {
     sourcePartIndex: 'data-part-index',
     measureIndexStart: 'data-measure-index-start',
     measureIndexEnd: 'data-measure-index-end',
+    sequenceEntryIndexStart: 'data-sequence-entry-index-start',
+    sequenceEntryIndexEnd: 'data-sequence-entry-index-end',
   },
   lyric: {
     sourcePartIndex: 'data-part-index',
@@ -117,10 +120,13 @@ const TAG_FIELD_ATTRIBUTES = {
     sourcePartIndex: 'data-part-index',
     measureIndexStart: 'data-measure-index-start',
     measureIndexEnd: 'data-measure-index-end',
+    sequenceEntryIndexStart: 'data-sequence-entry-index-start',
+    sequenceEntryIndexEnd: 'data-sequence-entry-index-end',
   },
   'bar-line': {
     measureIndexNext: 'data-measure-index-next',
     measureIndexPrev: 'data-measure-index-prev',
+    sequenceEntryIndex: 'data-sequence-entry-index',
   },
   'guitar-diagram': {
     frets: 'data-guitar-frets',
@@ -239,22 +245,15 @@ export function tagFromElement(el: Element): Tag | undefined {
       const index = readIntField(el, tagType, 'index')
       const end = readIntField(el, tagType, 'end')
       if (index === undefined || end === undefined) return undefined
-      if (tagType === 'measure') {
-        const sequenceEntryIndex = readIntField(
-          el,
-          tagType,
-          'sequenceEntryIndex',
-        )
-        return {
-          tag: tagType,
-          val: {
-            index,
-            end,
-            ...(sequenceEntryIndex === undefined ? {} : { sequenceEntryIndex }),
-          },
-        }
+      const sequenceEntryIndex = readIntField(el, tagType, 'sequenceEntryIndex')
+      return {
+        tag: tagType,
+        val: {
+          index,
+          end,
+          ...(sequenceEntryIndex === undefined ? {} : { sequenceEntryIndex }),
+        },
       }
-      return { tag: tagType, val: { index, end } }
     }
     case 'section-label': {
       const label = el.getAttribute(tagFieldAttribute(tagType, 'label'))
@@ -292,7 +291,21 @@ export function tagFromElement(el: Element): Tag | undefined {
         return undefined
       return {
         tag: 'part-label',
-        val: { sourcePartIndex, measureIndexStart, measureIndexEnd },
+        val: {
+          sourcePartIndex,
+          measureIndexStart,
+          measureIndexEnd,
+          sequenceEntryIndexStart: readIntField(
+            el,
+            tagType,
+            'sequenceEntryIndexStart',
+          ),
+          sequenceEntryIndexEnd: readIntField(
+            el,
+            tagType,
+            'sequenceEntryIndexEnd',
+          ),
+        },
       }
     }
     case 'lyric': {
@@ -314,7 +327,21 @@ export function tagFromElement(el: Element): Tag | undefined {
         return undefined
       return {
         tag: 'lyric-label',
-        val: { sourcePartIndex, measureIndexStart, measureIndexEnd },
+        val: {
+          sourcePartIndex,
+          measureIndexStart,
+          measureIndexEnd,
+          sequenceEntryIndexStart: readIntField(
+            el,
+            tagType,
+            'sequenceEntryIndexStart',
+          ),
+          sequenceEntryIndexEnd: readIntField(
+            el,
+            tagType,
+            'sequenceEntryIndexEnd',
+          ),
+        },
       }
     }
     case 'bar-line': {
@@ -323,6 +350,7 @@ export function tagFromElement(el: Element): Tag | undefined {
         val: {
           measureIndexNext: readIntField(el, tagType, 'measureIndexNext'),
           measureIndexPrev: readIntField(el, tagType, 'measureIndexPrev'),
+          sequenceEntryIndex: readIntField(el, tagType, 'sequenceEntryIndex'),
         },
       }
     }

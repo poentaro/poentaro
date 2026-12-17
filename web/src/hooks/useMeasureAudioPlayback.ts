@@ -8,6 +8,8 @@ import type {
 } from '../types'
 import type { NoteCell } from '../utils/noteSpanSelection'
 import type { WorkerRequest } from '../worker/poentaro.worker'
+import type { PreviewSelectionPlayback } from './useMeasureRangeSelection'
+import { useOccurrencePlayback } from './useOccurrencePlayback'
 import type { SelectedSequenceRange } from './useSequenceNavigation'
 
 export type MeasurePlaybackMode = 'selection' | 'sequence' | 'all'
@@ -25,14 +27,9 @@ interface UseMeasureAudioPlaybackParams {
    * dependency of threading a fresh value back into this hook's own call.
    */
   selectedSequenceRangeRef: RefObject<SelectedSequenceRange | null>
-  /** The visible-part abbreviations a no-mounted-editor (Synced/shared
-   * viewer) measure/bar-line/part-label selection touched — `undefined`
-   * when there's no such restriction to apply (an editor is mounted, no
-   * selection has been made, or the selection covers every visible part).
-   * Read at click time by `playSelectedMeasures`, same reasoning as
-   * `selectedSequenceRangeRef` above — see
-   * `useAppSelectionAndNavigation`'s matching parameter doc comment. */
-  measureRangeSelectedPartNamesRef: RefObject<string[] | undefined>
+  /** The parts and occurrences the latest preview selection plays. Read at
+   * click time, same reasoning as `selectedSequenceRangeRef` above. */
+  previewSelectionPlaybackRef: RefObject<PreviewSelectionPlayback>
   /** Total measures in the score (`measureSpans.length`), used by `playAll`
    * to span from the first measure through the last written one. */
   totalMeasures: number
@@ -49,7 +46,7 @@ export function useMeasureAudioPlayback({
   renderedTracksRef,
   selectedMeasureRange,
   selectedSequenceRangeRef,
-  measureRangeSelectedPartNamesRef,
+  previewSelectionPlaybackRef,
   totalMeasures,
   sequenceEntryCount,
 }: UseMeasureAudioPlaybackParams) {
@@ -217,7 +214,12 @@ export function useMeasureAudioPlayback({
     [playMeasureRange],
   )
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: measureRangeSelectedPartNamesRef is a stable ref read at call time, not a reactive dependency
+  const playSelectedOccurrence = useOccurrencePlayback(
+    playMeasureRange,
+    previewSelectionPlaybackRef,
+  )
+
+  // biome-ignore lint/correctness/useExhaustiveDependencies: previewSelectionPlaybackRef is a stable ref read at call time, not a reactive dependency
   const playSelectedMeasures = useCallback(() => {
     if (selectedMeasureRange === null) return
     if (
@@ -225,6 +227,8 @@ export function useMeasureAudioPlayback({
       playSelectedSequenceEntry(selectedMeasureRange)
     )
       return
+    const { partNames } = previewSelectionPlaybackRef.current
+    if (playSelectedOccurrence(partNames)) return
     // Exact range: stop at the end measure's first occurrence, so a
     // single-measure selection (e.g. "play current measure") doesn't
     // overrun into a later D.C./D.S. al Coda repeat pass. Ignore
@@ -247,9 +251,14 @@ export function useMeasureAudioPlayback({
       false,
       false,
       undefined,
-      measureRangeSelectedPartNamesRef.current,
+      partNames,
     )
-  }, [selectedMeasureRange, playMeasureRange, playSelectedSequenceEntry])
+  }, [
+    selectedMeasureRange,
+    playMeasureRange,
+    playSelectedSequenceEntry,
+    playSelectedOccurrence,
+  ])
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: selectedSequenceRangeRef is a stable ref read at call time, not a reactive dependency
   const playFromCurrentMeasure = useCallback(() => {
@@ -310,6 +319,7 @@ export function useMeasureAudioPlayback({
       selectedPartNames: string[],
       selectedCells: NoteCell[],
     ) => {
+      if (playSelectedOccurrence(selectedPartNames, selectedCells)) return
       if (
         playSelectedSequenceEntry({
           start: minMeasureIndex,
@@ -328,7 +338,7 @@ export function useMeasureAudioPlayback({
         selectedCells,
       )
     },
-    [playMeasureRange, playSelectedSequenceEntry],
+    [playMeasureRange, playSelectedSequenceEntry, playSelectedOccurrence],
   )
 
   const playScoreInputRange = useCallback<PlayScoreInputRange>(

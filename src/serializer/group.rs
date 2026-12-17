@@ -9,7 +9,7 @@ pub(super) fn serialize_group(out: &mut String, children: &[SvgElement], tag: &O
                 r#"<g data-tag="measure" data-measure-index="{index}" data-measure-index-end="{end}">"#
             ));
         }
-        Some(Tag::BarNumber { index, end }) => {
+        Some(Tag::BarNumber { index, end, .. }) => {
             out.push_str(&format!(
                 r#"<g data-tag="bar-number" data-measure-index="{index}" data-measure-index-end="{end}">"#
             ));
@@ -33,6 +33,7 @@ pub(super) fn serialize_group(out: &mut String, children: &[SvgElement], tag: &O
             source_part_index,
             measure_index_start,
             measure_index_end,
+            ..
         }) => {
             out.push_str(&format!(
                 r#"<g data-tag="part-label" data-part-index="{source_part_index}" data-measure-index-start="{measure_index_start}" data-measure-index-end="{measure_index_end}" style="cursor:pointer">"#
@@ -50,6 +51,7 @@ pub(super) fn serialize_group(out: &mut String, children: &[SvgElement], tag: &O
             source_part_index,
             measure_index_start,
             measure_index_end,
+            ..
         }) => {
             out.push_str(&format!(
                 r#"<g data-tag="lyric-label" data-part-index="{source_part_index}" data-measure-index-start="{measure_index_start}" data-measure-index-end="{measure_index_end}" style="cursor:pointer">"#
@@ -63,6 +65,7 @@ pub(super) fn serialize_group(out: &mut String, children: &[SvgElement], tag: &O
         Some(Tag::BarLine {
             measure_index_next,
             measure_index_prev,
+            ..
         }) => serialize_bar_line_group(out, *measure_index_next, *measure_index_prev),
         Some(Tag::PlaybackLyric { .. }) => return,
         None => {

@@ -13,7 +13,10 @@ import type {
 } from '../types'
 import type { NoteCell } from '../utils/noteSpanSelection'
 import { useLyricSelection } from './useLyricSelection'
-import { useMeasureRangeSelection } from './useMeasureRangeSelection'
+import {
+  type PreviewSelectionPlayback,
+  useMeasureRangeSelection,
+} from './useMeasureRangeSelection'
 import { useNoteSelection } from './useNoteSelection'
 import { useSectionNavigation } from './useSectionNavigation'
 import {
@@ -62,7 +65,7 @@ export function useAppSelectionAndNavigation(
    * the one that derives it. Synced via a `useEffect` below rather than
    * threaded back as a return value, since `playSelectedMeasures` reads it
    * at click time, not render time. */
-  measureRangeSelectedPartNamesRef: RefObject<string[] | undefined>,
+  previewSelectionPlaybackRef: RefObject<PreviewSelectionPlayback>,
 ) {
   const {
     handleNoteRangeSelect,
@@ -70,6 +73,7 @@ export function useAppSelectionAndNavigation(
     selectedNoteRangePlaybackInfo,
     selectedNoteCells: noteSelectionCells,
     selectedNoteRuns: noteSelectionRuns,
+    followsEditorSelection,
     applyNoteSelectionSilently,
     clearNoteSelection,
   } = useNoteSelection(noteSpans, editorRef)
@@ -88,6 +92,7 @@ export function useAppSelectionAndNavigation(
     measureRangeLyricCells,
     measureRangeNoteByteRanges,
     measureRangeSelectedPartNames,
+    performedRange,
     clearMeasureRangeSelection,
   } = useMeasureRangeSelection(
     editorRef,
@@ -99,17 +104,25 @@ export function useAppSelectionAndNavigation(
     notifySelection,
   )
 
-  // `measureRangeSelectedPartNames` is only read at click time by
-  // `useMeasureAudioPlayback.playSelectedMeasures` (via this ref) — synced
-  // the same way `selectedSequenceRangeRef` is (see that param's doc
+  // Only read at click time by `useMeasureAudioPlayback` (via this ref) —
+  // synced the same way `selectedSequenceRangeRef` is (see that param's doc
   // comment in `usePoentaroWorker.ts`), since `useMeasureAudioPlayback` is
-  // built earlier in the hook tree than this hook runs.
+  // built earlier in the hook tree than this hook runs. A selection made in
+  // the editor names written text, not an occurrence.
   useEffect(() => {
-    measureRangeSelectedPartNamesRef.current =
-      measureRangeSelectedPartNames.length > 0
-        ? measureRangeSelectedPartNames
-        : undefined
-  }, [measureRangeSelectedPartNames, measureRangeSelectedPartNamesRef])
+    previewSelectionPlaybackRef.current = {
+      partNames:
+        measureRangeSelectedPartNames.length > 0
+          ? measureRangeSelectedPartNames
+          : undefined,
+      performedRange: followsEditorSelection ? undefined : performedRange,
+    }
+  }, [
+    measureRangeSelectedPartNames,
+    performedRange,
+    followsEditorSelection,
+    previewSelectionPlaybackRef,
+  ])
 
   // Fed to `useSectionNavigation`/`useSequenceNavigation` below — a section
   // or sequence jump replaces whatever a prior no-mounted-editor (Synced/

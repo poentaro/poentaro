@@ -165,6 +165,17 @@ When(
   },
 )
 
+When(
+  /^I click the (note|bar number) in occurrence (\d+) of section A$/,
+  async ({ page }, target: string, occurrence: number) => {
+    const role =
+      target === 'note' ? 'note-click-target' : 'bar-number-click-target'
+    await previewTarget(page, role)
+      .nth(occurrence === 1 ? 0 : 2)
+      .click()
+  },
+)
+
 Then(
   'only occurrence {int} of section A is selected',
   async ({ page }, occurrence: number) => {

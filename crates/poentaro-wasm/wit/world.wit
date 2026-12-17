@@ -156,6 +156,7 @@ world poentaro-wasm {
     record bar-number-tag {
         index: u32,
         end: u32,
+        sequence-entry-index: option<u32>,
     }
 
     record section-label-tag {
@@ -173,6 +174,8 @@ world poentaro-wasm {
         source-part-index: u32,
         measure-index-start: u32,
         measure-index-end: u32,
+        sequence-entry-index-start: option<u32>,
+        sequence-entry-index-end: option<u32>,
     }
 
     record lyric-tag {
@@ -184,11 +187,16 @@ world poentaro-wasm {
         source-part-index: u32,
         measure-index-start: u32,
         measure-index-end: u32,
+        sequence-entry-index-start: option<u32>,
+        sequence-entry-index-end: option<u32>,
     }
 
     record bar-line-tag {
         measure-index-next: option<u32>,
         measure-index-prev: option<u32>,
+        /// The `sequence` entry of the measure the bar line introduces, or of
+        /// the one it closes when none follows.
+        sequence-entry-index: option<u32>,
     }
 
     /// A guitar chord diagram (the guitar chord view): its absolute frets,

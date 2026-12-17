@@ -161,6 +161,8 @@ fn render_part_label_click_target(
             source_part_index,
             measure_index_start,
             measure_index_end,
+            sequence_entry_index_start: None,
+            sequence_entry_index_end: None,
         },
     )
 }
@@ -193,6 +195,8 @@ fn render_lyric_label_click_target(
             source_part_index: args.source_part_index,
             measure_index_start: args.measure_index_start,
             measure_index_end: args.measure_index_end,
+            sequence_entry_index_start: None,
+            sequence_entry_index_end: None,
         },
     )
 }
@@ -305,6 +309,7 @@ pub(super) fn render_bar_number_click_target(
         Tag::BarNumber {
             index: measure_index,
             end: measure_index_end,
+            sequence_entry_index: None,
         },
     )
 }
@@ -330,6 +335,7 @@ pub(super) fn render_bar_line_click_target(
         Tag::BarLine {
             measure_index_next,
             measure_index_prev,
+            sequence_entry_index: None,
         },
     )
 }

@@ -50,6 +50,17 @@ const sampleTags: Tag[] = [
     },
   },
   { tag: 'bar-line', val: { measureIndexNext: 4, measureIndexPrev: 3 } },
+  { tag: 'bar-number', val: { index: 3, end: 3, sequenceEntryIndex: 1 } },
+  {
+    tag: 'part-label',
+    val: {
+      sourcePartIndex: 0,
+      measureIndexStart: 5,
+      measureIndexEnd: 2,
+      sequenceEntryIndexStart: 1,
+      sequenceEntryIndexEnd: 2,
+    },
+  },
 ]
 
 /** Just enough of `Element` for `tagFromElement`: attributes as written by

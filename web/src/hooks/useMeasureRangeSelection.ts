@@ -1,5 +1,6 @@
 import type { RefObject } from 'react'
 import { useCallback, useState } from 'react'
+import type { PerformedRange } from '../components/performedRange'
 import type { LyricCell, NoteCell } from '../components/previewSelection'
 import type {
   EditorHandle,
@@ -18,10 +19,20 @@ import {
   noteRunByteRange,
 } from './useNoteSelection'
 
+/** What playback needs to know about a selection made in the preview. */
+export interface PreviewSelectionPlayback {
+  /** See `UseMeasureRangeSelectionResult.measureRangeSelectedPartNames`;
+   * absent when every part plays. */
+  partNames?: string[]
+  /** The occurrences to play; absent plays the selection as written. */
+  performedRange?: PerformedRange
+}
+
 export interface UseMeasureRangeSelectionResult {
   handleMeasureRangeSelect: (
     noteCells: NoteCell[],
     lyricCells: LyricCell[],
+    performedRange?: PerformedRange,
   ) => Promise<void>
   /** The note/lyric cells behind the most recent no-mounted-editor
    * measure/bar-line selection — `[]` once an editor is mounted, since that
@@ -48,12 +59,14 @@ export interface UseMeasureRangeSelectionResult {
    * `useNoteSelection`'s `selectedNoteRangePlaybackInfo` instead), or when
    * the selection covers every visible part (no restriction to apply). Fed
    * into `useMeasureAudioPlayback.playSelectedMeasures` via
-   * `measureRangeSelectedPartNamesRef` so a viewer's part-label range-select
+   * `previewSelectionPlaybackRef` so a viewer's part-label range-select
    * mutes every other part on playback the same way the editor's "play
    * selection" already does — without flipping `notePlaybackSelectionActive`
    * (and so without hijacking the play-measure button's "Measures N–M"
    * label into "Selection"; see the note below). */
   measureRangeSelectedPartNames: string[]
+  /** The occurrences the most recent preview selection was made on. */
+  performedRange: PerformedRange | undefined
   /** Resets `measureRangeNoteCells`/`measureRangeLyricCells` back to empty —
    * for a caller that needs to drop a stale no-mounted-editor measure/
    * bar-line highlight this hook is still holding (e.g. a section/sequence
@@ -110,10 +123,15 @@ export function useMeasureRangeSelection(
   >([])
   const [measureRangeSelectedPartNames, setMeasureRangeSelectedPartNames] =
     useState<string[]>([])
+  const [performedRange, setPerformedRange] = useState<PerformedRange>()
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: editorRef is a ref object with a stable identity across renders (standard React convention); listing editorRef.current/.setSelections would stale-capture the ref's value at callback-creation time instead of reading it live on each call.
   const handleMeasureRangeSelect = useCallback(
-    async (noteCells: NoteCell[], lyricCells: LyricCell[]) => {
+    async (
+      noteCells: NoteCell[],
+      lyricCells: LyricCell[],
+      newPerformedRange?: PerformedRange,
+    ) => {
       if (!editorRef.current) {
         // No mounted editor (Synced/shared view) — deliberately doesn't route
         // through `handleNoteRangeSelect`/`handleLyricRangeSelect` here (each
@@ -146,6 +164,7 @@ export function useMeasureRangeSelection(
         // permanently stale/empty) persisted-highlight state instead.
         setMeasureRangeNoteCells(noteCells)
         setMeasureRangeLyricCells(lyricCells)
+        setPerformedRange(newPerformedRange)
         const [noteRuns, lyricRuns] = await Promise.all([
           groupSelectedNotesIntoContiguousRuns(noteCells, noteSpans),
           groupSelectedLyricsIntoContiguousRuns(lyricCells, lyricSpans),
@@ -193,6 +212,7 @@ export function useMeasureRangeSelection(
         ...noteRuns.map(noteRunByteRange),
         ...lyricRuns.map(lyricRunByteRange),
       ]
+      setPerformedRange(newPerformedRange)
       const resumeNoteSync = applyNoteSelectionSilently(noteCells, noteRuns)
       const resumeLyricSync = applyLyricSelectionSilently(lyricCells, lyricRuns)
       try {
@@ -217,6 +237,7 @@ export function useMeasureRangeSelection(
     setMeasureRangeLyricCells([])
     setMeasureRangeNoteByteRanges([])
     setMeasureRangeSelectedPartNames([])
+    setPerformedRange(undefined)
   }, [])
 
   return {
@@ -225,6 +246,7 @@ export function useMeasureRangeSelection(
     measureRangeLyricCells,
     measureRangeNoteByteRanges,
     measureRangeSelectedPartNames,
+    performedRange,
     clearMeasureRangeSelection,
   }
 }

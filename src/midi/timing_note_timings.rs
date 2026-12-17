@@ -195,13 +195,10 @@ pub fn note_timings_seconds_for_range(
 
     let score = visible_score(score, visible_tracks);
     let score = &score;
-    let (mut expanded, mut origins, start_pos, end_pos) =
+    let (mut expanded, mut origins) =
         match sequence_entries.and_then(|entries| expand_for_sequence_entries(score, entries)) {
-            Some(expansion) => expansion,
-            None => {
-                let (expanded, origins) = expand_navigation_with_note_positions(score)?;
-                (expanded, origins, start_pos, end_pos)
-            }
+            Some((expanded, origins, _, _)) => (expanded, origins),
+            None => expand_navigation_with_note_positions(score)?,
         };
     filter_expanded_tracks(&mut expanded, &mut origins, enabled_tracks);
     if end_pos >= expanded.measures.len() {

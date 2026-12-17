@@ -11,6 +11,7 @@ import { useFileImport } from './useFileImport'
 import { useFileOperations } from './useFileOperations'
 import { useFontsLoader } from './useFontsLoader'
 import { useKeyboardShortcuts } from './useKeyboardShortcuts'
+import type { PreviewSelectionPlayback } from './useMeasureRangeSelection'
 import { useOpenFile } from './useOpenFile'
 import { usePartFocusSelectionRouting } from './usePartFocusSelectionRouting'
 import { usePartTogglePruning } from './usePartTogglePruning'
@@ -97,9 +98,7 @@ export function useAppController() {
   const { partFocusHandleRef, selectionEditorRef } =
     usePartFocusSelectionRouting(editorRef)
   const selectedSequenceRangeRef = useRef<SelectedSequenceRange | null>(null)
-  const measureRangeSelectedPartNamesRef = useRef<string[] | undefined>(
-    undefined,
-  )
+  const previewSelectionPlaybackRef = useRef<PreviewSelectionPlayback>({})
   const soundfont = useAssetLoader('/fonts/GeneralUser_GS.sf2')
   const fonts = useFontsLoader()
   const wasm = useWasmLoader()
@@ -169,7 +168,7 @@ export function useAppController() {
     soundfont.bytes,
     fonts.fonts,
     selectedSequenceRangeRef,
-    measureRangeSelectedPartNamesRef,
+    previewSelectionPlaybackRef,
   )
   const previewRendering =
     wasm.status === 'loading' ||
@@ -276,7 +275,7 @@ export function useAppController() {
     playNoteSelection,
     editRange,
     handleSourceChange,
-    measureRangeSelectedPartNamesRef,
+    previewSelectionPlaybackRef,
   )
 
   const notePlaybackSelectionActive =

@@ -4,6 +4,7 @@ import type { ScoreOrder } from '../poentaroWasm'
 import type { LyricSpan, MeasureSelection, NoteSpan } from '../types'
 import type { StaffScore } from '../worker/messages'
 import { clickableElementIdFromTag } from './clickableElementId'
+import type { PerformedRange } from './performedRange'
 import type { PreviewAnchorState } from './previewAnchorState'
 import { cancelAnchor } from './previewGestureSteps'
 import type { PlacedHitTarget } from './previewHitTargets'
@@ -63,6 +64,7 @@ export function usePreviewClickSelection(
   onMeasureRangeSelect?: (
     noteCells: NoteCell[],
     lyricCells: LyricCell[],
+    performedRange?: PerformedRange,
   ) => void,
   // Set while the preview shows staff notation, whose hover preview is
   // measure-only (`hoverStaffMeasure`) and whose selection highlight is
