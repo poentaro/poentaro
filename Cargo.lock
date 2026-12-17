@@ -97,14 +97,51 @@ checksum = "330a5ed07fa54e4702c9d6c4174f74427fc0ef6e214bbd677ae50a5099946470"
 [[package]]
 name = "anyx"
 version = "0.1.0"
+source = "git+https://github.com/wongjiahau/anyx?rev=5a3ae98732c5a90e90c5a09770bbcb02a0204968#5a3ae98732c5a90e90c5a09770bbcb02a0204968"
+
+[[package]]
+name = "anyx"
+version = "0.1.0"
 source = "git+https://github.com/wongjiahau/anyx?rev=e7bb1c27121cc4a8b5bc5713d2e149e95d3731d4#e7bb1c27121cc4a8b5bc5713d2e149e95d3731d4"
+
+[[package]]
+name = "anyx-config"
+version = "0.1.0"
+source = "git+https://github.com/wongjiahau/anyx?rev=5a3ae98732c5a90e90c5a09770bbcb02a0204968#5a3ae98732c5a90e90c5a09770bbcb02a0204968"
+dependencies = [
+ "anyx 0.1.0 (git+https://github.com/wongjiahau/anyx?rev=5a3ae98732c5a90e90c5a09770bbcb02a0204968)",
+ "anyx-core",
+ "anyx-core-generate",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "anyx-core"
+version = "0.1.0"
+source = "git+https://github.com/wongjiahau/anyx?rev=5a3ae98732c5a90e90c5a09770bbcb02a0204968#5a3ae98732c5a90e90c5a09770bbcb02a0204968"
+dependencies = [
+ "anyx 0.1.0 (git+https://github.com/wongjiahau/anyx?rev=5a3ae98732c5a90e90c5a09770bbcb02a0204968)",
+ "regex",
+ "stacker",
+]
+
+[[package]]
+name = "anyx-core-generate"
+version = "0.1.0"
+source = "git+https://github.com/wongjiahau/anyx?rev=5a3ae98732c5a90e90c5a09770bbcb02a0204968#5a3ae98732c5a90e90c5a09770bbcb02a0204968"
+dependencies = [
+ "anyx 0.1.0 (git+https://github.com/wongjiahau/anyx?rev=5a3ae98732c5a90e90c5a09770bbcb02a0204968)",
+ "anyx-core",
+ "serde_json",
+]
 
 [[package]]
 name = "anyx-generator"
 version = "0.1.0"
 source = "git+https://github.com/wongjiahau/anyx?rev=e7bb1c27121cc4a8b5bc5713d2e149e95d3731d4#e7bb1c27121cc4a8b5bc5713d2e149e95d3731d4"
 dependencies = [
- "anyx",
+ "anyx 0.1.0 (git+https://github.com/wongjiahau/anyx?rev=e7bb1c27121cc4a8b5bc5713d2e149e95d3731d4)",
  "regex",
  "regex-automata",
 ]
@@ -114,7 +151,7 @@ name = "anyx-protocol"
 version = "0.1.0"
 source = "git+https://github.com/wongjiahau/anyx?rev=e7bb1c27121cc4a8b5bc5713d2e149e95d3731d4#e7bb1c27121cc4a8b5bc5713d2e149e95d3731d4"
 dependencies = [
- "anyx",
+ "anyx 0.1.0 (git+https://github.com/wongjiahau/anyx?rev=e7bb1c27121cc4a8b5bc5713d2e149e95d3731d4)",
  "base64",
  "regex",
  "serde_json",
@@ -127,6 +164,15 @@ source = "git+https://github.com/wongjiahau/anyx?rev=e7bb1c27121cc4a8b5bc5713d2e
 dependencies = [
  "anyx-generator",
  "anyx-protocol",
+]
+
+[[package]]
+name = "ar_archive_writer"
+version = "0.5.5"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "523e5e187fff36fcb8d1d19ccf0ca4ca43ec3d158316057f66dc6f72716bc5ec"
+dependencies = [
+ "object",
 ]
 
 [[package]]
@@ -1629,7 +1675,7 @@ dependencies = [
 name = "migrate-comments"
 version = "0.1.0"
 dependencies = [
- "anyx",
+ "anyx 0.1.0 (git+https://github.com/wongjiahau/anyx?rev=e7bb1c27121cc4a8b5bc5713d2e149e95d3731d4)",
  "live-share-worker",
  "poentaro",
  "serde",
@@ -1756,6 +1802,15 @@ checksum = "071dfc062690e90b734c0b2273ce72ad0ffa95f0c74596bc250dcfd960262841"
 dependencies = [
  "autocfg",
  "libm",
+]
+
+[[package]]
+name = "object"
+version = "0.39.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "2e5a6c098c7a3b6547378093f5cc30bc54fd361ce711e05293a5cc589562739b"
+dependencies = [
+ "memchr",
 ]
 
 [[package]]
@@ -1966,7 +2021,7 @@ dependencies = [
 name = "poentaro"
 version = "0.1.0"
 dependencies = [
- "anyx",
+ "anyx 0.1.0 (git+https://github.com/wongjiahau/anyx?rev=e7bb1c27121cc4a8b5bc5713d2e149e95d3731d4)",
  "ariadne",
  "base64",
  "clap",
@@ -1978,6 +2033,7 @@ dependencies = [
  "nonempty",
  "oxisynth",
  "pdf-writer",
+ "poentaro-config",
  "poentaro-grammar",
  "poentaro-singer",
  "quickcheck",
@@ -1991,10 +2047,24 @@ dependencies = [
 ]
 
 [[package]]
+name = "poentaro-config"
+version = "0.1.0"
+dependencies = [
+ "anyx 0.1.0 (git+https://github.com/wongjiahau/anyx?rev=5a3ae98732c5a90e90c5a09770bbcb02a0204968)",
+ "anyx 0.1.0 (git+https://github.com/wongjiahau/anyx?rev=e7bb1c27121cc4a8b5bc5713d2e149e95d3731d4)",
+ "anyx-config",
+ "anyx-core-generate",
+ "itertools 0.13.0",
+ "poentaro-grammar",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "poentaro-grammar"
 version = "0.1.0"
 dependencies = [
- "anyx",
+ "anyx 0.1.0 (git+https://github.com/wongjiahau/anyx?rev=e7bb1c27121cc4a8b5bc5713d2e149e95d3731d4)",
  "anyx-generator",
 ]
 
@@ -2113,6 +2183,16 @@ dependencies = [
  "rusty-fork",
  "tempfile",
  "unarray",
+]
+
+[[package]]
+name = "psm"
+version = "0.1.32"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "4dcd034599e63b970727f70d79e02d62390a4a84f7c6b827c27c46d5ac3fa622"
+dependencies = [
+ "ar_archive_writer",
+ "cc",
 ]
 
 [[package]]
@@ -2879,6 +2959,19 @@ name = "stable_deref_trait"
 version = "1.2.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "6ce2be8dc25455e1f91df71bfa12ad37d7af1092ae736f3a6cd0e37bc7810596"
+
+[[package]]
+name = "stacker"
+version = "0.1.25"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "707f49d46706bacf8a2b00d51dace3f9de527c13eec3778f570c411f89e69967"
+dependencies = [
+ "cc",
+ "cfg-if",
+ "libc",
+ "psm",
+ "windows-sys 0.61.2",
+]
 
 [[package]]
 name = "strict-num"

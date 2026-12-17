@@ -13,6 +13,8 @@ mod read;
 mod words;
 mod write;
 
+#[cfg(test)]
+pub(crate) use read::{empty_score, score_text_at};
 pub(crate) use read::{notation_of, read, read_metadata_field, source_part_declarations};
 pub(crate) use words::{abbreviation, label, quoted};
 pub(crate) use write::{key_value_field as field_text, part_kind_text, PartKindText};

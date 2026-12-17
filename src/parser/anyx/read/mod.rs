@@ -88,7 +88,7 @@ pub(crate) fn source_part_declarations(
     crate::parser::parts_parser::source_declarations(raw, source)
 }
 
-fn empty_score() -> ScoreText {
+pub(crate) fn empty_score() -> ScoreText {
     ScoreText {
         text: String::new(),
         offset: 0,
@@ -108,11 +108,15 @@ fn score_text(
             "write the score as a raw string, without escapes, like `score \"\"\" … \"\"\"`",
         ));
     }
-    let content = content_span(literal);
-    Ok(ScoreText {
+    Ok(score_text_at(content_span(literal), source))
+}
+
+/// The score whose text is at `content`, with its comments blanked.
+pub(crate) fn score_text_at(content: Span, source: &str) -> ScoreText {
+    ScoreText {
         text: strip_comments(source.get(content.start..content.end).unwrap_or_default()),
         offset: content.start,
-    })
+    }
 }
 
 /// Blanks out `//` line comments with spaces, preserving byte length and line
