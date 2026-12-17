@@ -6,10 +6,8 @@ use crate::coordinate_resolver::resolve::{
 
 /// The page frame these tests resolve against: the default 25pt page margin
 /// and a 40pt part-label column.
-pub(super) const TEST_PAGE_FRAME: crate::grid_layout::PageFrame = crate::grid_layout::PageFrame {
-    margin_pt: 25.0,
-    part_label_width_pt: 40.0,
-};
+pub(super) const TEST_PAGE_FRAME: crate::grid_layout::PageFrame =
+    crate::grid_layout::PageFrame { margin_pt: 25.0 };
 
 /// Shared default padding used across this file's `ResolveFontSizes` literals, factored out to keep each test under clippy's line-count cap.
 const DEFAULT_PADDINGS: ElementPaddings = ElementPaddings {
@@ -29,7 +27,7 @@ fn single_row_page(element: GridElement) -> GridPage {
         rows: vec![GridRow {
             height_pt: 30.0,
             column_count: 10,
-            has_label_region: false,
+            label_width_pt: None,
             measure_layout: vec![],
             elements: vec![element],
         }],
@@ -236,7 +234,7 @@ fn column_weight_test_page(column_weight: f32) -> GridPage {
         rows: vec![GridRow {
             height_pt: 30.0,
             column_count: 3,
-            has_label_region: true,
+            label_width_pt: Some(40.0),
             measure_layout: vec![MeasureColumnLayout {
                 start_col: 2,
                 col_count: 1,

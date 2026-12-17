@@ -210,11 +210,6 @@ pub enum NumberField {
         number: Positive,
         span: Span,
     },
-    PartLabelWidthPt {
-        key: Span,
-        number: Positive,
-        span: Span,
-    },
     PageMarginPt {
         key: Span,
         number: Positive,
@@ -645,7 +640,6 @@ impl NumberField {
             | NumberField::MaxMeasuresPerSystem { span, .. }
             | NumberField::NoteNumberWidth { span, .. }
             | NumberField::PartsListColumns { span, .. }
-            | NumberField::PartLabelWidthPt { span, .. }
             | NumberField::PageMarginPt { span, .. }
             | NumberField::DynamicsFontSize { span, .. } => *span,
         }
@@ -1027,10 +1021,6 @@ impl support::Errors for NumberField {
                 support::Errors::errors(number, found);
             }
             NumberField::PartsListColumns { key, number, .. } => {
-                support::Errors::errors(key, found);
-                support::Errors::errors(number, found);
-            }
-            NumberField::PartLabelWidthPt { key, number, .. } => {
                 support::Errors::errors(key, found);
                 support::Errors::errors(number, found);
             }
@@ -1911,7 +1901,6 @@ pub fn decode_number_field(node: &Node) -> Result<NumberField, DecodeError> {
         .or_else(|error| error.or(decode_number_field_max_measures_per_system(node)))
         .or_else(|error| error.or(decode_number_field_note_number_width(node)))
         .or_else(|error| error.or(decode_number_field_parts_list_columns(node)))
-        .or_else(|error| error.or(decode_number_field_part_label_width_pt(node)))
         .or_else(|error| error.or(decode_number_field_page_margin_pt(node)))
         .or_else(|error| error.or(decode_number_field_dynamics_font_size(node)))
 }
@@ -1953,17 +1942,6 @@ fn decode_number_field_parts_list_columns(node: &Node) -> Result<NumberField, De
     let mut parts = support::call(node, "the call `parts list columns _`")?;
     let decoded = NumberField::PartsListColumns {
         key: parts.word_span("parts list columns")?,
-        number: parts.one(decode_positive, "a positive")?,
-        span: node.span,
-    };
-    parts.finish()?;
-    Ok(decoded)
-}
-
-fn decode_number_field_part_label_width_pt(node: &Node) -> Result<NumberField, DecodeError> {
-    let mut parts = support::call(node, "the call `part label width pt _`")?;
-    let decoded = NumberField::PartLabelWidthPt {
-        key: parts.word_span("part label width pt")?,
         number: parts.one(decode_positive, "a positive")?,
         span: node.span,
     };

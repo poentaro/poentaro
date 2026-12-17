@@ -12,6 +12,8 @@ use crate::grid_layout::types::{
 };
 
 pub(crate) struct LyricPartParams<'a> {
+    /// See `part_label_width`.
+    pub(crate) label_width_pt: f32,
     pub(crate) part_idx: usize,
     pub(crate) base: f32,
     pub(crate) column_count: u32,
@@ -103,7 +105,7 @@ pub(crate) fn expand_lyric_part(system: &[MeasureBlock], params: &LyricPartParam
             params.lyric_sizing.click_target_padding_pt,
         ) + ruby_band_pt,
         column_count,
-        has_label_region: true,
+        label_width_pt: Some(params.label_width_pt),
         measure_layout: params.measure_layout.to_vec(),
         elements: vec![],
     };

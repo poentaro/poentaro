@@ -24,8 +24,8 @@ import {
   handlePreviewPercussion,
 } from './previewMessageHandlers'
 import {
-  renderLatest,
-  renderWithHighlightRangeLatest,
+  latestRender,
+  latestRenderWithHighlightRange,
 } from './renderMessageHandlers'
 import { staffClefFor } from './staffClef'
 import {
@@ -68,9 +68,14 @@ function ensureInit(): Promise<void> {
 // fonts land just use the character-bucket fallback for that render, the
 // same graceful degradation as a font fetch that fails outright. Blocking
 // render on a network fetch would turn a slow or failed fetch into a stuck
-// preview instead of a merely imprecise one.
+// preview instead of a merely imprecise one. The preview on show is then
+// rendered again, so text is spaced by its real width without an edit.
 function applyCoreFontsWhenReady(fonts: FontBytesByFamily): void {
-  ensureInit().then(() => poentaroWasm().setLayoutFonts(fonts))
+  ensureInit().then(() => {
+    poentaroWasm().setLayoutFonts(fonts)
+    latestRender.rerunLatest()
+    latestRenderWithHighlightRange.rerunLatest()
+  })
 }
 
 let loadedSoundfont: Uint8Array | null = null
@@ -243,7 +248,7 @@ self.onmessage = async (event: MessageEvent<WorkerRequest>) => {
   }
 
   if (msg.type === 'renderWithHighlightRange') {
-    renderWithHighlightRangeLatest(msg)
+    latestRenderWithHighlightRange.request(msg)
     return
   }
 
@@ -300,5 +305,5 @@ self.onmessage = async (event: MessageEvent<WorkerRequest>) => {
     return
   }
 
-  if (msg.type === 'render') renderLatest(msg)
+  if (msg.type === 'render') latestRender.request(msg)
 }

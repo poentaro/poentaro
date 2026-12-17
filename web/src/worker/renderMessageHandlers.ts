@@ -67,7 +67,7 @@ function handleRenderWithHighlightRange(
 /** Each keystroke asks for a render of the whole score and each caret move
  * for a highlighted one. Rendering only the newest of each keeps a burst of
  * typing from queueing a full render per key. */
-export const renderLatest = latestOnly(handleRender)
-export const renderWithHighlightRangeLatest = latestOnly(
+export const latestRender = latestOnly(handleRender)
+export const latestRenderWithHighlightRange = latestOnly(
   handleRenderWithHighlightRange,
 )

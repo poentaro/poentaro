@@ -223,10 +223,17 @@ Then(
 
     // A measure that wraps onto the next system starts back at the left
     // margin, so only compare neighbours drawn on the same line.
+    // Read from the section label's box, because a line's text box is taller
+    // when it has a tempo, by an amount that depends on the platform's fonts.
     async function top(groupIndex: number): Promise<number> {
-      const boxes = await groupBoxes(groupIndex)
-      expect(boxes.length).toBeGreaterThan(0)
-      return Math.min(...boxes.map((box) => box.y))
+      const box = await stableBoundingBox(
+        sectionLabelGroups
+          .nth(groupIndex)
+          .locator(rectVariantSelector('section-label-click-target'))
+          .first(),
+      )
+      if (!box) throw new Error('A section label has no bounding box.')
+      return box.y
     }
 
     let sameSystemPairs = 0

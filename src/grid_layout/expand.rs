@@ -20,6 +20,14 @@ mod lyric;
 use lyric::expand_lyric_part;
 pub(crate) use lyric::LyricPartParams;
 
+/// How a system's line is divided: its part-label column, then its measures.
+#[derive(Clone, Copy)]
+pub(crate) struct SystemColumns<'a> {
+    /// See `part_label_width`.
+    pub(crate) label_width_pt: f32,
+    pub(crate) measure_layout: &'a [MeasureColumnLayout],
+}
+
 pub(crate) struct NotePartParams<'a> {
     pub(crate) part_template: &'a MeasureRow,
     pub(crate) part_idx: usize,
@@ -36,6 +44,8 @@ pub(crate) struct NotePartParams<'a> {
     pub(crate) has_guitar_diagrams: bool,
     pub(crate) articulation_clearance: f32,
     pub(crate) dynamics_band_height: f32,
+    /// See `part_label_width`.
+    pub(crate) label_width_pt: f32,
     pub(crate) measure_layout: &'a [MeasureColumnLayout],
     /// See `Metadata::notes.vertical_padding_pt` / `note_part_sub_row_heights`.
     pub(crate) notes_vertical_padding_pt: f32,
@@ -97,7 +107,7 @@ fn build_part_sub_rows(params: &NotePartParams<'_>) -> PartSubRows {
         .map(|&h| GridRow {
             height_pt: h,
             column_count: params.column_count,
-            has_label_region: true,
+            label_width_pt: Some(params.label_width_pt),
             measure_layout: params.measure_layout.to_vec(),
             elements: vec![],
         })
@@ -145,11 +155,11 @@ pub(crate) fn expand_note_part(
                 column_span: 1,
                 // `Start`, not `Center`: this column's width tracks each
                 // system's musical density, but its x_start is pinned to the
-                // fixed-width label region's right edge (see
+                // label region's right edge (see
                 // `GridRow::column_geometry`). Centering here would offset
                 // the line by half of a density-dependent column width,
                 // making it drift left/right between systems even though
-                // the label region itself is now fixed-width.
+                // the label region itself has its own width.
                 halign: HAlign::Start,
                 valign: VAlign::Top,
                 content: GridContent::BarLine {
@@ -199,12 +209,16 @@ pub(crate) fn expand_system_to_rows(
     base: f32,
     system_arcs: &HashMap<usize, Vec<GridElement>>,
     system_tuplet_brackets: &HashMap<usize, Vec<GridElement>>,
-    measure_layout: &[MeasureColumnLayout],
+    columns: SystemColumns<'_>,
     lyric_sizing: LyricSizing,
 ) -> Vec<GridRow> {
     let Some(first) = system.first() else {
         return vec![];
     };
+    let SystemColumns {
+        label_width_pt,
+        measure_layout,
+    } = columns;
     let total_musical_cols: u32 = system.iter().map(block_column_width).sum();
     let column_count = MUSIC_START_COL + total_musical_cols;
     let bands = SystemBands::of(system, system_tuplet_brackets.keys().copied().collect());
@@ -219,6 +233,7 @@ pub(crate) fn expand_system_to_rows(
                     base,
                     column_count,
                     bar_height,
+                    label_width_pt,
                     measure_layout,
                     lyric_sizing,
                 },
@@ -246,6 +261,7 @@ pub(crate) fn expand_system_to_rows(
                         base,
                         lyric_sizing.dynamics_font_extra_height,
                     ),
+                    label_width_pt,
                     measure_layout,
                     notes_vertical_padding_pt: lyric_sizing.notes_vertical_padding_pt,
                 },
@@ -266,7 +282,7 @@ pub(crate) fn make_footer_row(
     GridRow {
         height_pt,
         column_count: 1,
-        has_label_region: false,
+        label_width_pt: None,
         measure_layout: vec![],
         elements: vec![GridElement {
             column: 0,

@@ -4,6 +4,7 @@ mod header_fit;
 pub(crate) mod highlight;
 pub mod layout;
 pub mod page_layout;
+mod part_label_width;
 pub(crate) mod playback_cursor;
 pub(crate) mod slur_placement;
 pub(crate) mod system_walk;
@@ -18,15 +19,13 @@ pub use types::{
 };
 
 /// Where a page's content sits: the blank margin on every side of the page
-/// (`Metadata::page_margin_pt`) and the fixed-width part-label column at the
-/// start of each system (`Metadata::part_label_width_pt`). Shared by
+/// (`Metadata::page_margin_pt`). Shared by
 /// `layout::layout` (system width, page breaks) and
 /// `coordinate_resolver::resolve` (absolute positions), so the width a system
 /// is packed into is the same width its columns are later spread across.
 #[derive(Debug, Clone, Copy)]
 pub struct PageFrame {
     pub margin_pt: f32,
-    pub part_label_width_pt: f32,
 }
 
 impl PageFrame {
@@ -40,20 +39,11 @@ impl PageFrame {
         page_height_pt - 2.0 * self.margin_pt
     }
 
-    /// The music region's width: the usable width minus the part-label
-    /// column.
-    pub(crate) fn usable_music_width_pt(&self, page_width_pt: f32) -> f32 {
-        self.usable_width_pt(page_width_pt) - self.part_label_width_pt
-    }
-
     /// `row`'s column geometry placed on a page `page_width_pt` wide, so its
     /// `x_start` returns page coordinates (left margin included).
     pub(crate) fn row_geometry(&self, row: &GridRow, page_width_pt: f32) -> types::ColumnGeometry {
-        row.column_geometry(
-            self.usable_width_pt(page_width_pt),
-            self.part_label_width_pt,
-        )
-        .offset_by(self.margin_pt)
+        row.column_geometry(self.usable_width_pt(page_width_pt))
+            .offset_by(self.margin_pt)
     }
 }
 

@@ -184,7 +184,7 @@ pub enum AbsoluteContent {
     },
     /// Invisible click hit target laid over a part's `RowLabel` text
     /// (see `grid_layout::types::PartLabelClickTarget`), spanning that
-    /// part's own sub-rows within the fixed-width label region. Clicking or
+    /// part's own sub-rows within the label region. Clicking or
     /// range-selecting it selects every note/rest that part sounds across
     /// `measure_index_start..=measure_index_end` (the whole system the
     /// label sits in).

@@ -1,6 +1,7 @@
 use super::make_header_rows;
 use crate::grid_layout::expand::make_footer_row;
 use crate::grid_layout::page_layout::PageLayout;
+use crate::grid_layout::part_label_width::part_label_width_pt;
 use crate::grid_layout::types::GridRow;
 use crate::grid_layout::types::Header;
 use crate::render_config::RenderConfig;
@@ -95,7 +96,7 @@ pub(super) fn page_width_pt(
     if !matches!(page_layout, PageLayout::Screen(_)) {
         return width_pt;
     }
-    let beside_music_pt = width_pt - config.page_frame().usable_music_width_pt(width_pt);
+    let margins_pt = width_pt - config.page_frame().usable_width_pt(width_pt);
     systems
         .iter()
         .map(|system| {
@@ -103,7 +104,8 @@ pub(super) fn page_width_pt(
                 .iter()
                 .map(|measure| measure.rod_pt)
                 .sum::<f32>()
-                + beside_music_pt
+                + part_label_width_pt(system, config)
+                + margins_pt
         })
         .fold(width_pt, f32::max)
 }

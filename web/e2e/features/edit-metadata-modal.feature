@@ -107,13 +107,6 @@ Feature: Edit Metadata modal
     And I close the metadata modal with Escape
     Then the editor source and stored source both contain "hide system dividers: no"
 
-  Scenario: Editing the Part Label Width updates the source
-    Given the edit-metadata-modal test fixture is loaded
-    When I open the Edit Metadata modal
-    And I fill the "Part Label Width" field with "60"
-    And I close the metadata modal with Escape
-    Then the editor source and stored source both contain "part label width pt 60"
-
   Scenario: Editing the Page Margin updates the source
     Given the edit-metadata-modal test fixture is loaded
     When I open the Edit Metadata modal

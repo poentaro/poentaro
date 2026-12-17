@@ -1,5 +1,7 @@
 import { expect, type Page } from '@playwright/test'
+import { waitForAssetLoadingBannerGone } from '../../assetLoadingHelpers'
 import { partSetting, togglePart, withPartsMenu } from '../../partMenuHelpers'
+import { stableBoundingBox } from '../../rangeSelectHelpers'
 import { Given, Then, When } from './fixtures'
 
 const SOURCE = [
@@ -153,7 +155,9 @@ When('I reload the part toggles page', async ({ page }) => {
 Given(
   'I note the horizontal position of the first {string} lyric',
   async ({ page }, _partName: string) => {
-    const box = await firstLyricLocator(page).boundingBox()
+    // The preview is laid out again with real text widths once fonts load.
+    await waitForAssetLoadingBannerGone(page)
+    const box = await stableBoundingBox(firstLyricLocator(page))
     if (!box) throw new Error('First lyric has no bounding box')
     recordedLyricX = box.x
   },

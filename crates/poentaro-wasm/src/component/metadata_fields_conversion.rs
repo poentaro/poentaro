@@ -78,7 +78,6 @@ fn metadata_number_key_from_wit(key: MetadataNumberKey) -> parsed::MetadataNumbe
         MetadataNumberKey::MaxMeasuresPerSystem => parsed::MetadataNumberKey::MaxMeasuresPerSystem,
         MetadataNumberKey::NoteNumberWidth => parsed::MetadataNumberKey::NoteNumberWidth,
         MetadataNumberKey::PartsListColumns => parsed::MetadataNumberKey::PartsListColumns,
-        MetadataNumberKey::PartLabelWidthPt => parsed::MetadataNumberKey::PartLabelWidthPt,
         MetadataNumberKey::PageMarginPt => parsed::MetadataNumberKey::PageMarginPt,
     }
 }
@@ -167,7 +166,6 @@ fn metadata_defaults_to_wit(defaults: &grouped::Metadata) -> MetadataDefaults {
         max_measures_per_system: defaults.max_measures_per_system,
         note_number_width: defaults.note_number_width,
         parts_list_columns: defaults.parts_list_columns,
-        part_label_width_pt: defaults.part_label_width_pt,
         page_margin_pt: defaults.page_margin_pt,
         directive_row_offset: defaults.directive_row_offset.to_string(),
     }
@@ -230,7 +228,6 @@ pub(super) fn metadata_fields_to_wit(fields: source_edit::MetadataFields) -> Met
         max_measures_per_system: metadata.max_measures_per_system,
         note_number_width: metadata.note_number_width,
         parts_list_columns: metadata.parts_list_columns,
-        part_label_width_pt: metadata.part_label_width_pt,
         page_margin_pt: metadata.page_margin_pt,
         directive_row_offset,
     }

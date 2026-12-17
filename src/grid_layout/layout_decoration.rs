@@ -6,6 +6,7 @@ use crate::grid_layout::layout::{
     block_column_width, decoration_row_height, header_gap_row_height, separator_row_height,
     text_row_height, title_block_gap_row_height, LABEL_COLS, MUSIC_START_COL,
 };
+use crate::grid_layout::part_label_width::part_label_width_pt;
 use crate::grid_layout::types::{
     GridContent, GridElement, GridRow, HAlign, Header, MeasureColumnLayout, PartListEntry, VAlign,
 };
@@ -151,7 +152,7 @@ pub(super) fn make_decoration_row(
     GridRow {
         height_pt,
         column_count: music_column_count,
-        has_label_region: true,
+        label_width_pt: Some(part_label_width_pt(system, config)),
         measure_layout: measure_layout.to_vec(),
         elements,
     }
@@ -161,7 +162,7 @@ pub(super) fn make_separator_row(hide_system_dividers: bool) -> GridRow {
     GridRow {
         height_pt: separator_row_height(),
         column_count: 1,
-        has_label_region: false,
+        label_width_pt: None,
         measure_layout: vec![],
         elements: (!hide_system_dividers)
             .then_some(GridElement {
@@ -180,7 +181,7 @@ fn make_blank_row(height_pt: f32) -> GridRow {
     GridRow {
         height_pt,
         column_count: 1,
-        has_label_region: false,
+        label_width_pt: None,
         measure_layout: vec![],
         elements: vec![],
     }
@@ -197,7 +198,7 @@ fn make_sequence_rows(header: &Header, base: f32) -> Vec<GridRow> {
                     height_pt: decoration_row_height(base)
                         + 2.0 * header.sequence_vertical_padding_pt,
                     column_count: 1,
-                    has_label_region: false,
+                    label_width_pt: None,
                     measure_layout: vec![],
                     elements: vec![GridElement {
                         column: 0,
@@ -219,7 +220,7 @@ fn make_title_row(header: &Header) -> Option<GridRow> {
     header.title.as_ref().map(|title| GridRow {
         height_pt: text_row_height(header.title_font_size, header.title_vertical_padding_pt),
         column_count: 1,
-        has_label_region: false,
+        label_width_pt: None,
         measure_layout: vec![],
         elements: vec![GridElement {
             column: 0,
@@ -292,7 +293,7 @@ fn make_subtitle_author_row(header: &Header) -> Option<GridRow> {
     Some(GridRow {
         height_pt,
         column_count: 1,
-        has_label_region: false,
+        label_width_pt: None,
         measure_layout: vec![],
         elements,
     })
@@ -339,7 +340,7 @@ fn make_part_list_rows(entries: &[&PartListEntry], header: &Header) -> Vec<GridR
                 header.part_legend_vertical_padding_pt,
             ),
             column_count: header.parts_list_columns,
-            has_label_region: false,
+            label_width_pt: None,
             measure_layout: vec![],
             elements: chunk
                 .iter()

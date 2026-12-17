@@ -48,7 +48,6 @@ keyword_enum! {
         MaxMeasuresPerSystem => "max_measures_per_system",
         NoteNumberWidth => "note_number_width",
         PartsListColumns => "parts_list_columns",
-        PartLabelWidthPt => "part_label_width_pt",
         PageMarginPt => "page_margin_pt",
     }
 }

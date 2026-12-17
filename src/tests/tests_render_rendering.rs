@@ -223,20 +223,20 @@ score """
 /// system ("a" only) followed by a denser one (extra chord-symbol part "b"),
 /// forced into two systems via `max_measures_per_system = 2` — union-of-parts
 /// packing packs purely by count now, so without this cap all 3 measures
-/// (despite "a"-only vs "a"+"b" differing parts) would land in a single
+/// (despite "aa"-only vs "aa"+"b" differing parts) would land in a single
 /// system and there'd be nothing cross-system to compare. Returns page 0's
 /// resolved absolute elements.
 fn density_fixture_page_elements() -> Vec<compositor::types::AbsoluteElement> {
     let input = r#"metadata { max measures per system 2 },
 
-parts ["a": notes, "b": chords],
+parts ["aa": notes, "b": chords],
 
 score """
-    [a] 1
+    [aa] 1
 
-    [a]1
+    [aa]1
 
-    [a]1
+    [aa]1
     [b] 6m __~_6m__0_
     """,
 "#;
@@ -292,23 +292,24 @@ score """
 
 #[test]
 fn part_label_width_is_consistent_across_systems_of_differing_density() {
-    // Regression test: a system containing only a sparse part ("a") must
+    // Regression test: a system containing only a sparse part ("aa") must
     // render its part label at the same x-position as a denser system
     // containing an extra chord-symbol part ("b"), even though the two
-    // systems have very different musical column counts.
+    // systems have very different musical column counts. "aa" is the widest
+    // label in both, so both label columns are the same width.
     let elements = density_fixture_page_elements();
 
     let label_x_positions: Vec<f32> = elements
         .iter()
         .filter_map(|e| match &e.content {
-            AbsoluteContent::Text { content, .. } if content == "a" => Some(e.x),
+            AbsoluteContent::Text { content, .. } if content == "aa" => Some(e.x),
             _ => None,
         })
         .collect();
 
     assert!(
         label_x_positions.len() >= 2,
-        "expected at least two 'a' part labels across systems, got {}",
+        "expected at least two 'aa' part labels across systems, got {}",
         label_x_positions.len()
     );
     let first = label_x_positions[0];
@@ -324,7 +325,7 @@ fn leading_and_trailing_bar_lines_align_across_systems_of_differing_density() {
     // Regression test: the leading bar line (right after the part label) and
     // the trailing bar line (closing the last measure) of every system must
     // land at the same x-position, even though systems differ in musical
-    // density — a sparse one-measure system ("a" only) vs. a denser system
+    // density — a sparse one-measure system ("aa" only) vs. a denser system
     // with an extra chord-symbol part ("b"). Uses the same fixture as
     // `part_label_width_is_consistent_across_systems_of_differing_density`.
     let elements = density_fixture_page_elements();

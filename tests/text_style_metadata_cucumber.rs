@@ -3,9 +3,7 @@
 //! `<kind> = { font_size: N, horizontal_padding_pt: N, vertical_padding_pt: N }`
 //! replacing the old flat per-component keys (`lyrics_font_size`,
 //! `lyric_click_target_padding_pt`, `notes_horizontal_padding_pt`, etc.)
-//! with one object-valued key per text kind. `part_label_width_pt` is a
-//! separate flat scalar field (not part of any `TextStyle` object), since
-//! it's a layout constant rather than a text style component.
+//! with one object-valued key per text kind.
 //!
 //! Each scenario's `metadata` lines are spliced into a minimal otherwise-valid
 //! `.poentaro` document and run through the public `compile` entry point, so

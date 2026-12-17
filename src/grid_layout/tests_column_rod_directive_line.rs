@@ -10,7 +10,7 @@ use crate::compiler::types::{
     ColumnElement, Decoration, ElementContent, MeasureBlock, MeasureRow, RowId,
 };
 use crate::coordinate_resolver::LyricFontSizes;
-use crate::grid_layout::expand::expand_system_to_rows;
+use crate::grid_layout::expand::{expand_system_to_rows, SystemColumns};
 use crate::grid_layout::layout::{
     build_measure_column_layout, directive_line_rod_width, LyricSizing,
 };
@@ -21,7 +21,6 @@ fn test_config() -> RenderConfig {
     RenderConfig {
         row_height: 30,
         note_number_width: 12,
-        part_label_width_pt: 40,
         max_measures_per_system: Some(48),
         lyrics_font_size: 18,
         notes_font_size: 18,
@@ -133,7 +132,10 @@ fn measure_rod_widens_to_fit_a_long_directive_line() {
         30.0,
         &HashMap::new(),
         &HashMap::new(),
-        &measure_layout,
+        SystemColumns {
+            label_width_pt: 40.0,
+            measure_layout: &measure_layout,
+        },
         LyricSizing {
             font_sizes: LyricFontSizes {
                 base: 18.0,
@@ -144,7 +146,7 @@ fn measure_rod_widens_to_fit_a_long_directive_line() {
             dynamics_font_extra_height: 0.0,
         },
     );
-    let geometry = rows[0].column_geometry(usable_width, label_width);
+    let geometry = rows[0].column_geometry(usable_width);
     let m0 = &measure_layout[0];
     let bar_line_col = (m0.start_col + m0.col_count - 1) as f32;
     // The next measure's directive line is anchored at (and starts drawing
@@ -210,7 +212,10 @@ fn two_adjacent_directive_lines_do_not_overlap() {
         30.0,
         &HashMap::new(),
         &HashMap::new(),
-        &measure_layout,
+        SystemColumns {
+            label_width_pt: 40.0,
+            measure_layout: &measure_layout,
+        },
         LyricSizing {
             font_sizes: LyricFontSizes {
                 base: 18.0,
@@ -221,7 +226,7 @@ fn two_adjacent_directive_lines_do_not_overlap() {
             dynamics_font_extra_height: 0.0,
         },
     );
-    let geometry = rows[0].column_geometry(usable_width, label_width);
+    let geometry = rows[0].column_geometry(usable_width);
 
     let m0 = &measure_layout[0];
     let bar_line_col = (m0.start_col + m0.col_count - 1) as f32;

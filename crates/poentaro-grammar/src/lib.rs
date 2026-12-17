@@ -94,7 +94,6 @@ keyed!(NumberField {
     MaxMeasuresPerSystem,
     NoteNumberWidth,
     PartsListColumns,
-    PartLabelWidthPt,
     PageMarginPt,
     DynamicsFontSize,
 });
@@ -136,7 +135,7 @@ value!(TextStyle {
 } . style: StyleRecord);
 value!(NumberField {
     RowHeight, MaxMeasuresPerSystem, NoteNumberWidth, PartsListColumns,
-    PartLabelWidthPt, PageMarginPt,
+    PageMarginPt,
     DynamicsFontSize,
 } . number: Positive);
 value!(FlagField { MergeDuplicateMeasuresAcrossParts, HideRestingParts, HideSystemDividers, ShowPinyin } . flag: Flag);

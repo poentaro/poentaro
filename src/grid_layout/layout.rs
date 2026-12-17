@@ -69,7 +69,8 @@ mod page_sections;
 pub use page_sections::PageSection;
 #[path = "layout_running_title.rs"]
 mod running_title;
-pub(crate) use super::expand::expand_system_to_rows;
+pub(crate) use super::expand::{expand_system_to_rows, SystemColumns};
+use super::part_label_width::part_label_width_pt;
 pub(crate) use decoration::{
     directive_line_rod_width, directive_line_should_emit, make_header_rows,
     system_needs_directive_row,
@@ -110,7 +111,8 @@ fn system_overflow_diagnostic(
     config: &RenderConfig,
 ) -> Option<Diagnostic> {
     let total_rod: f32 = measure_layout.iter().map(|m| m.rod_pt).sum();
-    let available = config.page_frame().usable_music_width_pt(page_width_pt);
+    let available =
+        config.page_frame().usable_width_pt(page_width_pt) - part_label_width_pt(system, config);
     if total_rod <= available {
         return None;
     }
@@ -216,7 +218,10 @@ fn build_page_rows(params: &PageRowsParams<'_>) -> PageRowsResult {
             base,
             &system_arcs,
             &system_tuplet_brackets,
-            &measure_layout,
+            SystemColumns {
+                label_width_pt: part_label_width_pt(system, config),
+                measure_layout: &measure_layout,
+            },
             config.lyric_sizing(),
         );
         if is_last_page && sys_idx + 1 == systems.len() {
@@ -297,7 +302,7 @@ pub fn layout(
     let blocks = &compile_result.blocks;
     let frame = config.page_frame();
     let header = &*page_layout.fit_header(header, page_width_pt - 2.0 * frame.margin_pt);
-    let systems = pack_into_systems(blocks, config, frame.usable_music_width_pt(page_width_pt));
+    let systems = pack_into_systems(blocks, config, frame.usable_width_pt(page_width_pt));
 
     let measure_placements = build_measure_placements(&systems);
     let arc_map = resolve_slur_spans(&compile_result.slur_spans, &measure_placements, &systems);

@@ -77,7 +77,6 @@ number field: ONE OF [
   max measures per system: ANYFIX CALL [key: WORDS "max measures per system", number: positive],
   note number width: ANYFIX CALL [key: WORDS "note number width", number: positive],
   parts list columns: ANYFIX CALL [key: WORDS "parts list columns", number: positive],
-  part label width pt: ANYFIX CALL [key: WORDS "part label width pt", number: positive],
   page margin pt: ANYFIX CALL [key: WORDS "page margin pt", number: positive],
   dynamics font size: ANYFIX CALL [key: WORDS "dynamics font size", number: positive],
 ],

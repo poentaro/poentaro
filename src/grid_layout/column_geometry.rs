@@ -2,9 +2,8 @@ use super::GridRow;
 use crate::grid_layout::layout::LABEL_COLS;
 
 impl GridRow {
-    /// Column geometry for this row, given the usable page width and the
-    /// score-wide fixed part-label width. Rows with `has_label_region: true`
-    /// (system rows) get a label column width independent of the row's own
+    /// Column geometry for this row, given the usable page width.
+    /// Rows with a `label_width_pt` (system rows) get a label column width independent of the row's own
     /// musical density; the music region is split across `measure_layout`'s
     /// measures, and each measure's own width in turn across its columns,
     /// by the spring-and-rod model (see **Rod and spring** in
@@ -19,8 +18,8 @@ impl GridRow {
     /// overflow diagnostic). Rows without a label region (headers, footers)
     /// or an empty `measure_layout` divide the full width evenly, as
     /// before.
-    pub fn column_geometry(&self, usable_width_pt: f32, label_width_pt: f32) -> ColumnGeometry {
-        if self.has_label_region {
+    pub fn column_geometry(&self, usable_width_pt: f32) -> ColumnGeometry {
+        if let Some(label_width_pt) = self.label_width_pt {
             let label_col_width = label_width_pt / LABEL_COLS as f32;
             if self.measure_layout.is_empty() {
                 let music_cols = self.column_count - LABEL_COLS;
@@ -133,7 +132,7 @@ struct ColumnSegment {
 }
 
 /// Resolves a grid column index to a pixel x-offset (from the row's left
-/// edge) and column width, so the fixed-width label region (columns
+/// edge) and column width, so the label region (columns
 /// `0..label_cols`) and the variable-width music region (`label_cols..`)
 /// can share a `GridRow` without the label's rendered width depending on
 /// how many musical columns the row has. The music region may itself be

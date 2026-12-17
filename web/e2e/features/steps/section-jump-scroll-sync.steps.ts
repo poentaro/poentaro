@@ -15,7 +15,7 @@ import { Given, Then, When } from './fixtures'
  * off. Preview.tsx now also scrolls to the plain `[data-tag="measure"]`
  * group for the selection's first measure when no highlight rect exists.
  *
- * Builds a source with section "A" (measure 0) followed by 59 more
+ * Builds a source with section "A" (measure 0) followed by 119 more
  * measures, then section "B" starting at the last measure — enough content
  * to overflow `.preview-pages` vertically so a scroll is observable.
  */
@@ -39,7 +39,7 @@ function buildLongSectionedSource(totalMeasures: number): string {
   return [...lines, '""",'].join('\n')
 }
 
-const TOTAL_MEASURES = 60
+const TOTAL_MEASURES = 120
 const LAST_MEASURE_INDEX = TOTAL_MEASURES - 1
 
 let scrollTopBeforeJump: number | undefined

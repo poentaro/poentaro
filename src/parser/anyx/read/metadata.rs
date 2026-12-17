@@ -94,7 +94,6 @@ fn number_slot<'m>(metadata: &'m mut ParsedMetadata, field: &NumberField) -> &'m
         NumberField::MaxMeasuresPerSystem { .. } => MetadataNumberKey::MaxMeasuresPerSystem,
         NumberField::NoteNumberWidth { .. } => MetadataNumberKey::NoteNumberWidth,
         NumberField::PartsListColumns { .. } => MetadataNumberKey::PartsListColumns,
-        NumberField::PartLabelWidthPt { .. } => MetadataNumberKey::PartLabelWidthPt,
         NumberField::PageMarginPt { .. } => MetadataNumberKey::PageMarginPt,
         NumberField::DynamicsFontSize { .. } => return &mut metadata.dynamics_style.font_size,
     };

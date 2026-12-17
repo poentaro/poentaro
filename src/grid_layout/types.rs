@@ -92,13 +92,13 @@ pub struct MeasureColumnLayout {
 pub struct GridRow {
     pub height_pt: f32,
     pub column_count: u32,
-    /// True for rows belonging to a system (note/lyric/decoration rows),
-    /// which reserve `LABEL_COLS` columns at the start for the part label
-    /// (see [`GridRow::column_geometry`]). False for header/footer/separator
-    /// rows, which divide their full width evenly across `column_count`.
-    pub has_label_region: bool,
+    /// The width of this row's system's part-label column, the same in every
+    /// row of the system (see `part_label_width`). `None` for header, footer
+    /// and separator rows, which have no label column and divide their full
+    /// width evenly across `column_count`.
+    pub label_width_pt: Option<f32>,
     /// Per-measure column layout for this row's system, shared by every row
-    /// in the system. Empty for rows with `has_label_region: false`.
+    /// in the system. Empty for rows with `label_width_pt: None`.
     pub measure_layout: Vec<MeasureColumnLayout>,
     pub elements: Vec<GridElement>,
 }

@@ -11,7 +11,6 @@ fn test_config() -> RenderConfig {
     RenderConfig {
         row_height: 30,
         note_number_width: 12,
-        part_label_width_pt: 40,
         max_measures_per_system: Some(48),
         lyrics_font_size: 18,
         notes_font_size: 18,
@@ -184,11 +183,11 @@ fn glyph_left_anchor_x_shifts_right_by_the_column_s_accidental_lead() {
     let row = GridRow {
         height_pt: 30.0,
         column_count: start_col + measure_layout[0].col_count,
-        has_label_region: true,
+        label_width_pt: Some(40.0),
         measure_layout,
         elements: Vec::new(),
     };
-    let geometry = row.column_geometry(500.0, 40.0);
+    let geometry = row.column_geometry(500.0);
     let padding = 4.0;
 
     assert!(

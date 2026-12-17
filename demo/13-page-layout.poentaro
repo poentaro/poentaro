@@ -3,14 +3,13 @@ metadata {
     title style { vertical padding pt 0 },
     page margin pt 50,
     row height 32,
-    part label width pt 60,
     max measures per system 1,
 },
 
 parts ["Melody" [M]: notes, "Lyrics" [L]: lyrics [M], "Chords" [C]: chords],
 
 score """
-    label="Wider page margin and part-label column"
+    label="Wider page margin"
     [M] 1 2 3 4
 
     label="18 pt notes, lyrics and chords at a 32 pt row height"

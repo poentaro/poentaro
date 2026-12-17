@@ -6,9 +6,6 @@ use crate::ast::parsed::TextStyleKind;
 pub const DEFAULT_ROW_HEIGHT: u32 = 24;
 /// Default `note_number_width` in points, used when unset in `metadata`.
 pub const DEFAULT_NOTE_NUMBER_WIDTH: u32 = 8;
-/// Default `part_label_width_pt`, used when unset in `metadata`.
-pub const DEFAULT_PART_LABEL_WIDTH_PT: u32 = 40;
-
 /// Default `page_margin_pt`, used when unset in `metadata`.
 pub const DEFAULT_PAGE_MARGIN_PT: u32 = 25;
 

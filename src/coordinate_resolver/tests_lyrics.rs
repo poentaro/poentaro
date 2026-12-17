@@ -21,7 +21,7 @@ fn single_row_page(element: GridElement) -> GridPage {
         rows: vec![GridRow {
             height_pt: 30.0,
             column_count: 10,
-            has_label_region: false,
+            label_width_pt: None,
             measure_layout: vec![],
             elements: vec![element],
         }],
@@ -57,7 +57,7 @@ fn lyric_syllable_halign_center_is_independent_of_column_weight() {
             rows: vec![GridRow {
                 height_pt: 30.0,
                 column_count: 3,
-                has_label_region: true,
+                label_width_pt: Some(40.0),
                 measure_layout: vec![MeasureColumnLayout {
                     start_col: 2,
                     col_count: 1,

@@ -27,12 +27,11 @@ fn parses_optional_row_height() {
 }
 
 #[test]
-fn parses_optional_part_label_width_pt_and_page_margin_pt() {
-    let content = r#"metadata { title "t", part label width pt 60, page margin pt 40 }
+fn parses_optional_page_margin_pt() {
+    let content = r#"metadata { title "t", page margin pt 40 }
 "#;
     let (meta, errors) = parse_metadata(content);
     assert!(errors.is_empty());
-    assert_eq!(meta.part_label_width_pt, Some(60));
     assert_eq!(meta.page_margin_pt, Some(40));
 }
 
