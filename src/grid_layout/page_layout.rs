@@ -9,8 +9,10 @@ pub enum PageLayout {
     /// score's own margins and a page number at the foot of each page. Print,
     /// export and the preview's default view use [`PageSize::A4`].
     Paged(PageSize),
-    /// One page as tall as the score, so it never breaks, with no page
-    /// number and only a thin margin. The input dialogs' previews use it.
+    /// One endless sheet, as tall as the score, with no page number and only
+    /// a thin margin around it. [`SheetCuts`] says whether it comes as one
+    /// page or several. Scroll view, the input dialogs' previews and the
+    /// exported video use it.
     Continuous(ContinuousPage),
     /// The preview's Screen view: pages the size of the preview, turned one
     /// at a time, each holding as many systems as fit. Like a continuous
@@ -41,11 +43,16 @@ impl PageLayout {
         }
     }
 
+    /// Whether the pages are cuts of one sheet, stacked with no gap.
+    pub(crate) fn joins_pages(&self) -> bool {
+        matches!(self, PageLayout::Continuous(_))
+    }
+
     /// `header` as this layout shows it, `content_width_pt` wide: a fixed-size
     /// page keeps the score's own sizes, which print as written, while a
     /// continuous or screen page, often as narrow as a phone, shrinks the
-    /// title and part legend to fit. Screen pages after the first drop the
-    /// running title too.
+    /// title and part legend to fit, and drops the running title from the
+    /// pages after the first.
     pub(crate) fn fit_header<'a>(
         &self,
         header: &'a Header,
@@ -53,8 +60,7 @@ impl PageLayout {
     ) -> Cow<'a, Header> {
         match self {
             PageLayout::Paged(_) => Cow::Borrowed(header),
-            PageLayout::Continuous(_) => Cow::Owned(fit_header_to_width(header, content_width_pt)),
-            PageLayout::Screen(_) => Cow::Owned(Header {
+            PageLayout::Continuous(_) | PageLayout::Screen(_) => Cow::Owned(Header {
                 hide_running_title: true,
                 ..fit_header_to_width(header, content_width_pt)
             }),
@@ -79,6 +85,18 @@ impl PageSize {
 pub struct ContinuousPage {
     /// The width systems wrap to, normally the preview's own width.
     pub width_pt: f32,
+    pub cuts: SheetCuts,
+}
+
+/// Where a continuous sheet is cut into pages.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum SheetCuts {
+    /// A page per system. The pages stack flush, so the cuts don't show.
+    /// Redrawing one system then leaves the others alone, and a browser can
+    /// skip those out of view.
+    PerSystem,
+    /// The whole sheet is one page.
+    Uncut,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq)]

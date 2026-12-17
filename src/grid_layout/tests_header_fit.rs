@@ -2,7 +2,7 @@
 
 use crate::compositor::types::FontFamily;
 use crate::font_metrics::text_width_for_family;
-use crate::grid_layout::page_layout::{ContinuousPage, PageLayout};
+use crate::grid_layout::page_layout::{ContinuousPage, PageLayout, SheetCuts};
 use crate::grid_layout::types::{Header, PartListEntry};
 use std::borrow::Cow;
 
@@ -35,7 +35,10 @@ fn header() -> Header {
 }
 
 fn continuous() -> PageLayout {
-    PageLayout::Continuous(ContinuousPage { width_pt: 300.0 })
+    PageLayout::Continuous(ContinuousPage {
+        width_pt: 300.0,
+        cuts: SheetCuts::PerSystem,
+    })
 }
 
 fn fitted(width_pt: f32) -> Header {

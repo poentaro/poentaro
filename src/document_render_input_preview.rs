@@ -78,6 +78,7 @@ fn render_input_preview(
     let view = RenderView {
         page_layout: PageLayout::Continuous(crate::grid_layout::ContinuousPage {
             width_pt: INPUT_PREVIEW_WIDTH_PT,
+            cuts: crate::grid_layout::SheetCuts::PerSystem,
         }),
         ..RenderView::default()
     };

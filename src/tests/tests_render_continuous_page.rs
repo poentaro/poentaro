@@ -1,7 +1,7 @@
-// ── `PageLayout::Continuous`: one page as tall as the score ──────────────────
+// ── `PageLayout::Continuous`: one endless sheet, cut per system ─────────────
 
 use super::*;
-use grid_layout::{ContinuousPage, PageLayout};
+use grid_layout::{ContinuousPage, PageLayout, SheetCuts};
 use itertools::Itertools;
 
 const MEASURE: &str = "[S] 1_ 2_ 3_ 4_ 5_ 6_ 7_ 1'_";
@@ -16,8 +16,12 @@ fn source(measure_count: usize) -> String {
 }
 
 fn render(page_layout: PageLayout) -> Vec<String> {
+    render_source(&source(120), page_layout)
+}
+
+fn render_source(source: &str, page_layout: PageLayout) -> Vec<String> {
     let output = render_documents_from_source_with_visibility(
-        &source(120),
+        source,
         "test.poentaro",
         &ResolvedPartVisibility::default(),
         &[],
@@ -32,7 +36,10 @@ fn render(page_layout: PageLayout) -> Vec<String> {
 }
 
 fn continuous(width_pt: f32) -> PageLayout {
-    PageLayout::Continuous(ContinuousPage { width_pt })
+    PageLayout::Continuous(ContinuousPage {
+        width_pt,
+        cuts: SheetCuts::PerSystem,
+    })
 }
 
 /// One `part-label` per system, since the score has a single part.
@@ -41,9 +48,45 @@ fn system_count(svgs: &[String]) -> usize {
 }
 
 #[test]
-fn a_continuous_page_holds_the_whole_score_on_one_page() {
-    assert!(render(PageLayout::A4).len() > 1);
-    assert_eq!(render(continuous(595.0)).len(), 1);
+fn a_continuous_layout_gives_every_system_its_own_page() {
+    let svgs = render(continuous(595.0));
+    assert!(svgs.len() > 1);
+    assert!(svgs
+        .iter()
+        .all(|svg| system_count(std::slice::from_ref(svg)) == 1));
+}
+
+#[test]
+fn an_uncut_sheet_is_one_page_with_the_same_systems() {
+    let svgs = render(PageLayout::Continuous(ContinuousPage {
+        width_pt: 595.0,
+        cuts: SheetCuts::Uncut,
+    }));
+    assert_eq!(svgs.len(), 1);
+    assert_eq!(system_count(&svgs), render(continuous(595.0)).len());
+}
+
+#[test]
+fn only_the_first_continuous_page_carries_the_title() {
+    let svgs = render(continuous(595.0));
+    assert!(svgs[0].contains("Max View"));
+    assert!(svgs.iter().skip(1).all(|svg| !svg.contains("Max View")));
+}
+
+#[test]
+fn editing_one_system_leaves_the_other_continuous_pages_alone() {
+    let before = source(120);
+    let last_measure = before.rfind("[S] 1_").unwrap();
+    let mut after = before.clone();
+    after.replace_range(
+        last_measure..,
+        &before[last_measure..].replacen("1_", "2_", 1),
+    );
+    let before = render_source(&before, continuous(595.0));
+    let after = render_source(&after, continuous(595.0));
+    assert_eq!(before.len(), after.len());
+    let changed = before.iter().zip(&after).filter(|(a, b)| a != b).count();
+    assert_eq!(changed, 1);
 }
 
 #[test]
@@ -65,7 +108,7 @@ fn a_narrower_continuous_page_wraps_into_more_systems() {
 }
 
 #[test]
-fn a_continuous_page_is_as_wide_as_asked_and_as_tall_as_its_content() {
+fn a_continuous_page_is_as_wide_as_asked_and_as_tall_as_its_system() {
     let output = render_documents_from_source_with_visibility(
         &source(120),
         "test.poentaro",
@@ -78,7 +121,8 @@ fn a_continuous_page_is_as_wide_as_asked_and_as_tall_as_its_content() {
         },
     )
     .unwrap();
-    let page = &output.documents[0];
-    assert_eq!(page.width_pt, 400.0);
-    assert!(page.height_pt > 842.0, "height: {}", page.height_pt);
+    for page in &output.documents {
+        assert_eq!(page.width_pt, 400.0);
+        assert!(page.height_pt < 200.0, "height: {}", page.height_pt);
+    }
 }

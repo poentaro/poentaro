@@ -90,8 +90,13 @@ Feature: Preview Screen view
 
   Scenario: The preview opens as one continuous score
     Then the page view toggle reads "Scroll"
-    And the preview shows one continuous page
+    And the preview shows one continuous score
     And I can scroll to the bottom of the preview
+
+  Scenario: Editing one measure in Scroll view redraws only its system
+    When I mark every system the preview has drawn
+    And I change the first measure in the editor
+    Then only the first system is redrawn
 
   Scenario: Staff notation also scrolls continuously
     When I switch the preview notation to "violin"
@@ -105,7 +110,7 @@ Feature: Preview Screen view
     And the preview doesn't scroll
     When I reload the page
     Then the page view toggle reads "Scroll"
-    And the preview shows one continuous page
+    And the preview shows one continuous score
 
   Scenario: A4 view resets to scrolling after a reload
     When I switch the preview to "pages" view
@@ -113,7 +118,7 @@ Feature: Preview Screen view
     And every page shows
     When I reload the page
     Then the page view toggle reads "Scroll"
-    And the preview shows one continuous page
+    And the preview shows one continuous score
 
   Scenario: The page picker jumps to a page and names each page's sections
     When I switch the preview to "screen" view

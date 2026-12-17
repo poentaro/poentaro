@@ -200,6 +200,7 @@ pub(super) fn page_layout_from_wit(layout: PageLayout) -> poentaro::grid_layout:
         PageLayout::Continuous(page) => {
             poentaro::grid_layout::PageLayout::Continuous(poentaro::grid_layout::ContinuousPage {
                 width_pt: page.width_px,
+                cuts: poentaro::grid_layout::SheetCuts::PerSystem,
             })
         }
         PageLayout::Screen(page) => {

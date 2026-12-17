@@ -13,7 +13,7 @@ pub use scene::{CursorSpan, PageJump};
 use itertools::Itertools;
 
 use crate::error::{IrrecoverableError, IrrecoverableErrorKind, Span};
-use crate::grid_layout::{ContinuousPage, PageLayout};
+use crate::grid_layout::{ContinuousPage, PageLayout, SheetCuts};
 use crate::parser::parts_parser::InstrumentInfo;
 use crate::renderer::new_types::SvgDocument;
 use crate::{NoteLabels, RenderView, ResolvedPartVisibility, ScoreOrder};
@@ -148,7 +148,10 @@ fn page_of_width(export: &VideoExport, width_pt: f32) -> Result<SvgDocument, Irr
         export.instruments,
         RenderView {
             note_labels: export.note_labels,
-            page_layout: PageLayout::Continuous(ContinuousPage { width_pt }),
+            page_layout: PageLayout::Continuous(ContinuousPage {
+                width_pt,
+                cuts: SheetCuts::Uncut,
+            }),
             score_order: ScoreOrder::Expanded,
         },
     )?
@@ -158,7 +161,7 @@ fn page_of_width(export: &VideoExport, width_pt: f32) -> Result<SvgDocument, Irr
     .ok_or_else(|| {
         IrrecoverableError::new(IrrecoverableErrorKind::internal_invariant(
             Span::new(0, 0),
-            "internal invariant: a continuous layout has one page",
+            "internal invariant: an uncut continuous layout has one page",
         ))
     })
 }

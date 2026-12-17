@@ -362,6 +362,7 @@ pub fn layout(
         abs_system_index_start += page_sys.len();
         let page_targets = PageHighlightsAndTargets::for_page(&highlight_and_click_infos, page_idx);
         pages.push(GridPage {
+            continues_previous: page_layout.joins_pages() && page_idx > 0,
             width_pt: page_width_pt,
             height_pt: page_height_pt,
             rows,

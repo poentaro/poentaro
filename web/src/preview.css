@@ -110,6 +110,13 @@
   width: 100%;
 }
 
+/* Scroll view has a page per system: the browser skips drawing those out of
+ * view, and the aspect ratio keeps their height while it does. */
+.preview-pages--screen-scroll .preview-page--numbered {
+  content-visibility: auto;
+  aspect-ratio: var(--page-aspect-ratio);
+}
+
 /* The page on show fills the preview. A page taller than it (one system
  * that doesn't fit, or a render made for a taller preview that hasn't caught
  * up yet) shrinks to fit rather than scroll. */

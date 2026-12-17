@@ -1,4 +1,5 @@
 import { expect, type Page } from '@playwright/test'
+import { waitForAssetLoadingBannerGone } from '../../assetLoadingHelpers'
 import { previewTarget } from '../../previewTargets'
 import { Given, Then, When } from './fixtures'
 
@@ -164,6 +165,81 @@ Then('the preview shows one continuous page', async ({ page }) => {
     page.locator('.preview-pages--screen-scroll .preview-page'),
   ).toHaveCount(1)
   await expect(page.getByTestId('page-turn-position')).toHaveCount(0)
+})
+
+/** Scroll view's pages are cuts of one sheet, so no gap shows between them. */
+Then('the preview shows one continuous score', async ({ page }) => {
+  const pages = page.locator('.preview-pages--screen-scroll .preview-page')
+  await expect.poll(() => pages.count()).toBeGreaterThan(1)
+  await expect(page.getByTestId('page-turn-position')).toHaveCount(0)
+  const largestGap = await pages.evaluateAll((elements) => {
+    const boxes = elements.map((element) => element.getBoundingClientRect())
+    return Math.max(
+      ...boxes
+        .slice(1)
+        .map((box, i) => Math.abs(box.top - (boxes[i]?.bottom ?? 0))),
+    )
+  })
+  expect(largestGap).toBeLessThan(0.5)
+})
+
+const redrawnSystems = (page: Page) =>
+  page.evaluate(() => [
+    ...(window as unknown as { redrawnSystems: Set<number> }).redrawnSystems,
+  ])
+
+const markDrawnSystems = (page: Page) =>
+  page.evaluate(() => {
+    const redrawn = new Set<number>()
+    document.querySelectorAll('.preview-page').forEach((element, index) => {
+      new MutationObserver(() => redrawn.add(index)).observe(element, {
+        childList: true,
+        characterData: true,
+        subtree: true,
+      })
+    })
+    Object.assign(window, { redrawnSystems: redrawn })
+  })
+
+When('I mark every system the preview has drawn', async ({ page }) => {
+  await expect
+    .poll(() => page.locator('.preview-page').count())
+    .toBeGreaterThan(1)
+  // The preview draws once before the fonts load, then lays every system out
+  // again with real text widths, shortly after the banner goes.
+  await waitForAssetLoadingBannerGone(page)
+  await expect(async () => {
+    await markDrawnSystems(page)
+    await page.waitForTimeout(1_000)
+    expect(await redrawnSystems(page)).toEqual([])
+  }).toPass({ timeout: 15_000 })
+})
+
+When('I change the first measure in the editor', async ({ page }) => {
+  await page.evaluate((lineNumber) => {
+    const model = window.monaco?.editor.getEditors()[0]?.getModel()
+    const line = model?.getLineContent(lineNumber) ?? ''
+    const column = line.indexOf('1') + 1
+    model?.pushEditOperations(
+      [],
+      [
+        {
+          range: {
+            startLineNumber: lineNumber,
+            endLineNumber: lineNumber,
+            startColumn: column,
+            endColumn: column + 1,
+          },
+          text: '7',
+        },
+      ],
+      () => null,
+    )
+  }, measureLine(1))
+})
+
+Then('only the first system is redrawn', async ({ page }) => {
+  await expect.poll(() => redrawnSystems(page)).toEqual([0])
 })
 
 Then('every page shows', async ({ page }) => {

@@ -27,6 +27,8 @@ pub struct TextStyleFlags {
 
 #[derive(Debug, Clone)]
 pub struct GridPage {
+    /// Sits flush under the page before it, so it has no top margin.
+    pub continues_previous: bool,
     pub width_pt: f32,
     pub height_pt: f32,
     pub rows: Vec<GridRow>,

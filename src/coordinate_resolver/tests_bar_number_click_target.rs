@@ -42,6 +42,7 @@ fn bar_number_click_target_resolves_to_a_small_rect_sized_to_its_digits() {
     // exactly where a bar number would sit if this were a real directive
     // row (see `compute_all_bar_number_click_targets`).
     let page = GridPage {
+        continues_previous: false,
         width_pt: 595.0,
         height_pt: 842.0,
         rows: vec![GridRow {

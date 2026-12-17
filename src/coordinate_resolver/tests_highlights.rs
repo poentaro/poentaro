@@ -53,6 +53,7 @@ use crate::grid_layout::types::{
 #[test]
 fn measure_highlight_produces_prepended_rect_element() {
     let page = GridPage {
+        continues_previous: false,
         width_pt: 595.0,
         height_pt: 842.0,
         rows: vec![
@@ -121,6 +122,7 @@ fn error_highlight_resolves_to_absolute_error_highlight() {
     use crate::compositor::types::AbsolutePage;
 
     let page = GridPage {
+        continues_previous: false,
         width_pt: 595.0,
         height_pt: 842.0,
         rows: vec![GridRow {
@@ -175,6 +177,7 @@ fn error_highlight_resolves_to_absolute_error_highlight() {
 #[test]
 fn page_with_no_highlight_produces_no_extra_element() {
     let page = GridPage {
+        continues_previous: false,
         width_pt: 595.0,
         height_pt: 842.0,
         rows: vec![GridRow {
@@ -219,6 +222,7 @@ fn playback_cursor_reaches_final_bar_line_of_its_measure() {
     // system's final bar line in `expand_elements.rs`). The bar-line column
     // is much thinner than the note column, mirroring `THIN_MARK_WEIGHT`.
     let page = GridPage {
+        continues_previous: false,
         width_pt: 595.0,
         height_pt: 842.0,
         rows: vec![GridRow {
