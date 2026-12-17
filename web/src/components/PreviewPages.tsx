@@ -1,4 +1,4 @@
-import { memo } from 'react'
+import { type CSSProperties, memo } from 'react'
 import type { SvgDocument } from '../poentaroWasm'
 import type { StaffScore } from '../worker/messages'
 import { renderSvgDocument } from './PreviewSvgRenderer'
@@ -69,7 +69,15 @@ const NumberedPage = memo(
     hidden: boolean
   }) {
     return (
-      <div className="preview-page" hidden={hidden}>
+      <div
+        className="preview-page preview-page--numbered"
+        hidden={hidden}
+        style={
+          {
+            '--page-aspect-ratio': `${Math.round(doc.widthPt)} / ${Math.round(doc.heightPt)}`,
+          } as CSSProperties
+        }
+      >
         {renderSvgDocument(doc, index)}
       </div>
     )

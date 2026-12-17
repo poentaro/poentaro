@@ -76,7 +76,8 @@ world poentaro-wasm {
     }
 
     /// The page(s) the preview lays the numbered layout out on
-    /// (`poentaro::grid_layout::PageLayout`): A4, continuous scrolling, or
+    /// (`poentaro::grid_layout::PageLayout`): A4, continuous scrolling (a
+    /// page per system, to be stacked with no gap), or
     /// pages the size of the preview, turned one at a time.
     variant page-layout {
         a4,

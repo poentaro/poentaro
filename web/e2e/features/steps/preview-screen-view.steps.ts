@@ -166,6 +166,71 @@ Then('the preview shows one continuous page', async ({ page }) => {
   await expect(page.getByTestId('page-turn-position')).toHaveCount(0)
 })
 
+/** Scroll view's pages are cuts of one sheet, so no gap shows between them. */
+Then('the preview shows one continuous score', async ({ page }) => {
+  const pages = page.locator('.preview-pages--screen-scroll .preview-page')
+  await expect.poll(() => pages.count()).toBeGreaterThan(1)
+  await expect(page.getByTestId('page-turn-position')).toHaveCount(0)
+  const largestGap = await pages.evaluateAll((elements) => {
+    const boxes = elements.map((element) => element.getBoundingClientRect())
+    return Math.max(
+      ...boxes
+        .slice(1)
+        .map((box, i) => Math.abs(box.top - (boxes[i]?.bottom ?? 0))),
+    )
+  })
+  expect(largestGap).toBeLessThan(0.5)
+})
+
+// A note's own element survives a render only if its page is left alone.
+When('I mark every system the preview has drawn', async ({ page }) => {
+  await expect
+    .poll(() => page.locator('.preview-page').count())
+    .toBeGreaterThan(1)
+  await page.evaluate(() => {
+    const state = { redrawn: new Set<number>() }
+    document.querySelectorAll('.preview-page').forEach((element, index) => {
+      new MutationObserver(() => state.redrawn.add(index)).observe(element, {
+        childList: true,
+        characterData: true,
+        subtree: true,
+      })
+    })
+    Object.assign(window, { redrawnSystems: state.redrawn })
+  })
+})
+
+When('I change the first measure in the editor', async ({ page }) => {
+  await page.evaluate((lineNumber) => {
+    const model = window.monaco?.editor.getEditors()[0]?.getModel()
+    const line = model?.getLineContent(lineNumber) ?? ''
+    const column = line.indexOf('1') + 1
+    model?.pushEditOperations(
+      [],
+      [
+        {
+          range: {
+            startLineNumber: lineNumber,
+            endLineNumber: lineNumber,
+            startColumn: column,
+            endColumn: column + 1,
+          },
+          text: '7',
+        },
+      ],
+      () => null,
+    )
+  }, measureLine(1))
+})
+
+Then('only the first system is redrawn', async ({ page }) => {
+  const redrawn = () =>
+    page.evaluate(() => [
+      ...(window as unknown as { redrawnSystems: Set<number> }).redrawnSystems,
+    ])
+  await expect.poll(redrawn).toEqual([0])
+})
+
 Then('every page shows', async ({ page }) => {
   await expect(page.locator('.preview-page[hidden]')).toHaveCount(0)
   await expect(page.getByTestId('page-turn-position')).toHaveCount(0)

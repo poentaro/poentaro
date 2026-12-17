@@ -270,7 +270,11 @@ fn resolve_page(
         page_width_pt: page.width_pt,
     };
     let mut elements: Vec<AbsoluteElement> = Vec::new();
-    let mut row_y = page_frame.margin_pt;
+    let mut row_y = if page.continues_previous {
+        0.0
+    } else {
+        page_frame.margin_pt
+    };
     let mut row_tops: Vec<f32> = Vec::with_capacity(page.rows.len());
 
     let row_config = RowResolveConfig {

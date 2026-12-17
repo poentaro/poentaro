@@ -18,6 +18,7 @@ use crate::parser::sequence_parser::PartFilterKind;
 
 fn single_row_page(element: GridElement) -> GridPage {
     GridPage {
+        continues_previous: false,
         width_pt: 595.0,
         height_pt: 842.0,
         rows: vec![GridRow {

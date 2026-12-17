@@ -16,6 +16,7 @@ use crate::grid_layout::types::{
 
 fn single_row_page(element: GridElement) -> GridPage {
     GridPage {
+        continues_previous: false,
         width_pt: 595.0,
         height_pt: 842.0,
         rows: vec![GridRow {
@@ -52,6 +53,7 @@ fn lyric_syllable_halign_center_is_independent_of_column_weight() {
             content: la_syllable(),
         };
         GridPage {
+            continues_previous: false,
             width_pt: 595.0,
             height_pt: 842.0,
             rows: vec![GridRow {

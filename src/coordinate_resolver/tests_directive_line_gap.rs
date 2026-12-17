@@ -5,6 +5,7 @@ use crate::grid_layout::types::{GridContent, GridElement, GridPage, GridRow, HAl
 
 fn resolve_directive_line(bar_number: Option<u32>, key: Option<&str>) -> AbsoluteContent {
     let page = GridPage {
+        continues_previous: false,
         width_pt: 595.0,
         height_pt: 842.0,
         rows: vec![GridRow {

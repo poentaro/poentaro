@@ -1,5 +1,5 @@
 use super::*;
-use grid_layout::{ContinuousPage, PageLayout};
+use grid_layout::{ContinuousPage, PageLayout, SheetCuts};
 
 const VERSE: &str = "[M] 1 2 3 4\n\n    [M] 5 6 5 3\n\n    [M] 2 - - -";
 const CHORUS: &str = "[M] 5 5 6 6\n\n    [M] 5 4 3 2\n\n    [M] 1 - - -";
@@ -64,7 +64,10 @@ fn system_count(svg: &str) -> usize {
 }
 
 fn phone_width() -> PageLayout {
-    PageLayout::Continuous(ContinuousPage { width_pt: 390.0 })
+    PageLayout::Continuous(ContinuousPage {
+        width_pt: 390.0,
+        cuts: SheetCuts::PerSystem,
+    })
 }
 
 #[test]

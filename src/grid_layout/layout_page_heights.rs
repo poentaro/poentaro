@@ -1,6 +1,7 @@
+use super::decoration::make_separator_row;
 use super::make_header_rows;
 use crate::grid_layout::expand::make_footer_row;
-use crate::grid_layout::page_layout::PageLayout;
+use crate::grid_layout::page_layout::{PageLayout, SheetCuts};
 use crate::grid_layout::part_label_width::part_label_width_pt;
 use crate::grid_layout::types::GridRow;
 use crate::grid_layout::types::Header;
@@ -8,8 +9,9 @@ use crate::render_config::RenderConfig;
 
 /// Height (points) available to systems on the first page versus every later
 /// page, which differ because later pages carry only the small running title.
-/// A continuous page has no height limit, so every system lands on it. A
-/// screen page is as tall as the preview, minus its thin margins.
+/// A continuous sheet cut per system has no room for a second system on a
+/// page; an uncut one has no height limit. A screen page is as tall as the
+/// preview, minus its thin margins.
 #[derive(Clone, Copy)]
 pub(super) struct PageUsableHeights {
     first_page: f32,
@@ -20,7 +22,10 @@ impl PageUsableHeights {
     pub(super) fn new(header: &Header, config: &RenderConfig, page_layout: PageLayout) -> Self {
         let page_height_pt = match page_layout {
             PageLayout::Paged(size) => size.height_pt,
-            PageLayout::Continuous(_) => f32::INFINITY,
+            PageLayout::Continuous(page) => match page.cuts {
+                SheetCuts::PerSystem => 0.0,
+                SheetCuts::Uncut => f32::INFINITY,
+            },
             PageLayout::Screen(page) => page.page_height_pt(),
         };
         let base = config.row_height as f32;
@@ -53,7 +58,7 @@ impl PageUsableHeights {
 
 /// Adds a fixed-size page's footer, the page number, to `rows`, and
 /// returns the page's height: the page size's, a continuous page's content
-/// plus its margins, or a screen page's own height, unless one system is
+/// (see [`finish_continuous_page`]), or a screen page's own height, unless one system is
 /// taller.
 pub(super) fn finish_page(
     rows: &mut Vec<GridRow>,
@@ -75,11 +80,36 @@ pub(super) fn finish_page(
             ));
             size.height_pt
         }
-        PageLayout::Continuous(_) => body_height + 2.0 * frame.margin_pt,
+        PageLayout::Continuous(_) => {
+            finish_continuous_page(rows, body_height, config, page_num, total_pages)
+        }
         PageLayout::Screen(page) => page
             .page_height_pt()
             .max(body_height + 2.0 * frame.margin_pt),
     }
+}
+
+/// Ends a continuous page so that the pages stacked flush look like one sheet:
+/// the system divider closes every page but the last, and only the sheet's
+/// own top and bottom get a margin. Returns the page's height.
+fn finish_continuous_page(
+    rows: &mut Vec<GridRow>,
+    body_height: f32,
+    config: &RenderConfig,
+    page_num: u32,
+    total_pages: u32,
+) -> f32 {
+    let margin_pt = config.page_frame().margin_pt;
+    let top_margin_pt = if page_num == 1 { margin_pt } else { 0.0 };
+    let below_pt = if page_num == total_pages {
+        margin_pt
+    } else {
+        let divider = make_separator_row(config.hide_system_dividers);
+        let divider_height_pt = divider.height_pt;
+        rows.push(divider);
+        divider_height_pt
+    };
+    top_margin_pt + body_height + below_pt
 }
 
 /// How wide a page holding `systems` is. A screen page is as wide as the
