@@ -1219,7 +1219,9 @@ The WIT exports are `outbox-enqueue`, `outbox-begin-send`,
 `outbox-record-revision`, `outbox-encode-queue`, `outbox-decode-queue`,
 `outbox-summarize`, `outbox-record-sent` and `outbox-history-rows`
 (conversions in `history_conversion.rs`). `merge_three_way` has no `outbox-*`
-WIT export.
+WIT export; it is reached through `merge-three-way`, which retries a
+conflicting merge with all three texts put through `format_anyx_for_save`, so
+a format-on-save does not conflict with an edit on a neighbouring line.
 
 ### Key types (`src/types.rs`)
 

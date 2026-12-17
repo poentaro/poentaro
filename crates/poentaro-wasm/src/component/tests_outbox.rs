@@ -128,3 +128,31 @@ fn merge_three_way_reports_markers_for_the_same_line() {
         })
     ));
 }
+
+const UNFORMATTED: &str =
+    "## heading\nparts [\"Melody\" [M]: notes],\nscore \"\"\"\n    1 2 3 4\n    \"\"\",";
+
+#[test]
+fn merge_three_way_ignores_formatting_next_to_the_other_edit() {
+    let edited = UNFORMATTED.replace("## heading", "## heading edited");
+    let mine = Component::format_score(edited.clone(), ScoreFormatMode::Save);
+    assert_ne!(mine, edited);
+    let theirs = UNFORMATTED.replace("1 2 3 4", "1 2 3 5");
+    let outcome = Component::merge_three_way(UNFORMATTED.to_string(), mine, theirs);
+    let MergeOutcome::Clean(merged) = outcome else {
+        panic!("expected a clean merge, got {outcome:?}");
+    };
+    assert!(merged.text.contains("## heading edited"));
+    assert!(merged.text.contains("1 2 3 5"));
+}
+
+#[test]
+fn merge_three_way_keeps_the_written_text_when_formatting_does_not_help() {
+    let mine = UNFORMATTED.replace("1 2 3 4", "1 2 3   5");
+    let theirs = UNFORMATTED.replace("1 2 3 4", "1 2 3 6");
+    let outcome = Component::merge_three_way(UNFORMATTED.to_string(), mine, theirs);
+    let MergeOutcome::Conflicted(conflict) = outcome else {
+        panic!("expected a conflict, got {outcome:?}");
+    };
+    assert!(conflict.text.contains("1 2 3   5"));
+}
