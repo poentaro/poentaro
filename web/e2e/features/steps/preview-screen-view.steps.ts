@@ -1,4 +1,5 @@
 import { expect, type Page } from '@playwright/test'
+import { waitForAssetLoadingBannerGone } from '../../assetLoadingHelpers'
 import { previewTarget } from '../../previewTargets'
 import { Given, Then, When } from './fixtures'
 
@@ -182,22 +183,36 @@ Then('the preview shows one continuous score', async ({ page }) => {
   expect(largestGap).toBeLessThan(0.5)
 })
 
-// A note's own element survives a render only if its page is left alone.
-When('I mark every system the preview has drawn', async ({ page }) => {
-  await expect
-    .poll(() => page.locator('.preview-page').count())
-    .toBeGreaterThan(1)
-  await page.evaluate(() => {
-    const state = { redrawn: new Set<number>() }
+const redrawnSystems = (page: Page) =>
+  page.evaluate(() => [
+    ...(window as unknown as { redrawnSystems: Set<number> }).redrawnSystems,
+  ])
+
+const markDrawnSystems = (page: Page) =>
+  page.evaluate(() => {
+    const redrawn = new Set<number>()
     document.querySelectorAll('.preview-page').forEach((element, index) => {
-      new MutationObserver(() => state.redrawn.add(index)).observe(element, {
+      new MutationObserver(() => redrawn.add(index)).observe(element, {
         childList: true,
         characterData: true,
         subtree: true,
       })
     })
-    Object.assign(window, { redrawnSystems: state.redrawn })
+    Object.assign(window, { redrawnSystems: redrawn })
   })
+
+When('I mark every system the preview has drawn', async ({ page }) => {
+  await expect
+    .poll(() => page.locator('.preview-page').count())
+    .toBeGreaterThan(1)
+  // The preview draws once before the fonts load, then lays every system out
+  // again with real text widths, shortly after the banner goes.
+  await waitForAssetLoadingBannerGone(page)
+  await expect(async () => {
+    await markDrawnSystems(page)
+    await page.waitForTimeout(1_000)
+    expect(await redrawnSystems(page)).toEqual([])
+  }).toPass({ timeout: 15_000 })
 })
 
 When('I change the first measure in the editor', async ({ page }) => {
@@ -224,11 +239,7 @@ When('I change the first measure in the editor', async ({ page }) => {
 })
 
 Then('only the first system is redrawn', async ({ page }) => {
-  const redrawn = () =>
-    page.evaluate(() => [
-      ...(window as unknown as { redrawnSystems: Set<number> }).redrawnSystems,
-    ])
-  await expect.poll(redrawn).toEqual([0])
+  await expect.poll(() => redrawnSystems(page)).toEqual([0])
 })
 
 Then('every page shows', async ({ page }) => {
