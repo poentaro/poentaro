@@ -27,7 +27,6 @@ export default function App() {
     autosaveDeadline,
     preference,
     switchBackend,
-    forceSave,
     refreshSaveStatus,
     editorCollapsed,
     setPartFocusDraft,
@@ -322,7 +321,6 @@ export default function App() {
           notifySelection={notifySelection}
           setEditPartsOpen={panels.setEditPartsOpen}
           setEditMetadataOpen={panels.setEditMetadataOpen}
-          forceSave={forceSave}
           audioAvailable={audioAvailable}
           selectedSequenceRange={selectedSequenceRange}
           playFromCurrentMeasure={playFromCurrentMeasure}

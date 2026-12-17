@@ -106,7 +106,6 @@ export function usePoentaroWorkerState(
     new Map<number, (source: string) => void>(),
   )
   const formatScoreRequestIdRef = useRef(0)
-  const latestFormatScoreIdRef = useRef(0)
   const pendingFormatScoreRequestsRef = useRef(
     new Map<number, (source: string) => void>(),
   )
@@ -335,7 +334,6 @@ export function usePoentaroWorkerState(
     latestUpdatePartDeclarationIdRef,
     pendingPartDeclarationUpdatesRef,
     formatScoreRequestIdRef,
-    latestFormatScoreIdRef,
     pendingFormatScoreRequestsRef,
     shiftPartOctaveTracker,
     editRangeTracker,

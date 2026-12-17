@@ -5,6 +5,7 @@ import type {
   NoteTiming,
   PageLayout,
   PlaybackClicks,
+  ScoreFormatMode,
   ScoreOrder,
   SequenceEntryRange,
   StaffClef,
@@ -225,6 +226,7 @@ export type WorkerRequest =
   | {
       type: 'formatScore'
       source: string
+      mode: ScoreFormatMode
       id: number
     }
   | {

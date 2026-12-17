@@ -35,7 +35,6 @@ export interface WorkerMessageHandlerDeps {
   pendingPartDeclarationUpdatesRef: RefObject<
     Map<number, (source: string) => void>
   >
-  latestFormatScoreIdRef: RefObject<number>
   pendingFormatScoreRequestsRef: RefObject<
     Map<number, (source: string) => void>
   >
@@ -139,7 +138,6 @@ export function createWorkerMessageHandler(deps: WorkerMessageHandlerDeps) {
     }
 
     if (msg.type === 'scoreFormatted') {
-      if (msg.id !== deps.latestFormatScoreIdRef.current) return
       deps.pendingFormatScoreRequestsRef.current.get(msg.id)?.(msg.source)
       deps.pendingFormatScoreRequestsRef.current.delete(msg.id)
       return

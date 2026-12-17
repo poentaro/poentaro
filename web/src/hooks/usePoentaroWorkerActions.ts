@@ -127,7 +127,6 @@ export function usePoentaroWorkerActions({
     setPartDeclarations: state.setPartDeclarations,
     latestUpdatePartDeclarationIdRef: state.latestUpdatePartDeclarationIdRef,
     pendingPartDeclarationUpdatesRef: state.pendingPartDeclarationUpdatesRef,
-    latestFormatScoreIdRef: state.latestFormatScoreIdRef,
     pendingFormatScoreRequestsRef: state.pendingFormatScoreRequestsRef,
     shiftPartOctaveTracker: state.shiftPartOctaveTracker,
     editRangeTracker: state.editRangeTracker,
@@ -289,7 +288,6 @@ export function usePoentaroWorkerActions({
   const { formatScore } = usePoentaroWorkerFormat({
     workerRef: state.workerRef,
     formatScoreRequestIdRef: state.formatScoreRequestIdRef,
-    latestFormatScoreIdRef: state.latestFormatScoreIdRef,
     pendingFormatScoreRequestsRef: state.pendingFormatScoreRequestsRef,
   })
 

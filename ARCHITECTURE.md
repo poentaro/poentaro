@@ -463,7 +463,7 @@ a runtime `JsValue`/`any` surprise.
 | `toggle_notation_mark(source, ranges, mark)` | Toggles a mark selected from the WIT `notation-mark` enum and returns a `RangeEditResponse`. |
 | `compress_share_payload(payload) -> Vec<u8>` | Brotli-compresses a share-link JSON payload (quality 11); caller base64url-encodes the result |
 | `decompress_share_payload(bytes) -> Option<String>` | Inverse of the above; `None` if `bytes` isn't valid brotli or decodes to invalid UTF-8 |
-| `format_score(source)` | "Format" toolbar action: drops redundant implicit-fill-equivalent `[Key]` lines, sorts surviving lines into `parts` declaration order, and normalizes whitespace in `score` (see **Score formatting (source-level)**); returns the updated source directly, no response envelope (same infallible shape as `update_part_declaration`) |
+| `format_score(source, mode)` | "Format" toolbar action: drops redundant implicit-fill-equivalent `[Key]` lines, sorts surviving lines into `parts` declaration order, and normalizes whitespace in `score` (see **Score formatting (source-level)**); returns the updated source directly. The keyboard shortcut uses the `save` mode, which calls `format_anyx_for_save` and requires the score to retain its explicit lines in the same measures and order, allowing whitespace changes outside quoted values. |
 | `describe_selection(source, ranges) -> Option<PitchDescription>` | The pitch drawer: letter names (plus chord name, bass note and guitar-diagram SVG for a chord) of the one note/chord `ranges` covers, or `none` for any other selection (see **Pitch description (source-level)**) |
 | `extract_source_from_svg(svg_bytes) -> Option<String>` | Recovers the `.poentaro` source embedded in a previously exported SVG (`source_embed::extract_embedded_source`); `None` if absent/invalid |
 | `extract_source_from_pdf(pdf_bytes) -> Option<String>` | Recovers the `.poentaro` source embedded in a previously exported PDF (`source_embed::extract_embedded_source_from_pdf`); `None` if absent/invalid |
@@ -1221,7 +1221,9 @@ The WIT exports are `outbox-enqueue`, `outbox-begin-send`,
 `outbox-record-revision`, `outbox-encode-queue`, `outbox-decode-queue`,
 `outbox-summarize`, `outbox-record-sent` and `outbox-history-rows`
 (conversions in `history_conversion.rs`). `merge_three_way` has no `outbox-*`
-WIT export.
+WIT export; it is reached through `merge-three-way`, which retries a
+conflicting merge with all three texts put through `format_anyx_for_save`, so
+a format-on-save does not conflict with an edit on a neighbouring line.
 
 ### Key types (`src/types.rs`)
 

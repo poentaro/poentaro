@@ -117,10 +117,22 @@ pub(super) fn outbox_history_rows(
     .collect()
 }
 
+/// Saving from the keyboard formats the score, so one side can differ from
+/// the base in whitespace next to the other side's edit. When the texts as
+/// written conflict, the merge is tried again with all three formatted alike.
 pub(super) fn merge_three_way(base: String, mine: String, theirs: String) -> MergeOutcome {
-    merge::merge_three_way(&base, &mine, &theirs, |text| {
+    let accepts = |text: &str| {
         poentaro::document::anyx_errors(text, &[]).is_empty()
             && poentaro::parser::parse(text, "merge.poentaro", &[]).is_ok()
-    })
-    .into()
+    };
+    let as_written = merge::merge_three_way(&base, &mine, &theirs, accepts);
+    if matches!(as_written, cloud_outbox::types::MergeOutcome::Clean { .. }) {
+        return as_written.into();
+    }
+    let [base, mine, theirs] =
+        [base, mine, theirs].map(|text| poentaro::format_anyx::format_anyx_for_save(&text));
+    match merge::merge_three_way(&base, &mine, &theirs, accepts) {
+        formatted @ cloud_outbox::types::MergeOutcome::Clean { .. } => formatted.into(),
+        _ => as_written.into(),
+    }
 }

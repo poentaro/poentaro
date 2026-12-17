@@ -254,7 +254,7 @@ fn normalize_data_line(content: &str) -> String {
 
 /// Collapses whitespace to single spaces outside of `"..."` quoted spans, so
 /// a `label="Two Words"` token survives as one token.
-fn normalize_directive_line(content: &str) -> String {
+pub(crate) fn normalize_directive_line(content: &str) -> String {
     let mut tokens: Vec<String> = Vec::new();
     let mut current = String::new();
     let mut in_quotes = false;

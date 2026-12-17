@@ -43,7 +43,6 @@ export function AppWorkspace(props: AppWorkspaceProps) {
     notifySelection,
     setEditPartsOpen,
     setEditMetadataOpen,
-    forceSave,
     measurePlaybackMode,
     stopMeasurePlayback,
     selectedMeasureRange,
@@ -227,7 +226,6 @@ export function AppWorkspace(props: AppWorkspaceProps) {
                     onSelectionOffsetChange={handleSelectionOffsetChange}
                     onEditPartsClick={() => setEditPartsOpen(true)}
                     onEditMetadataClick={() => setEditMetadataOpen(true)}
-                    onForceSave={forceSave}
                     onPlayMeasure={
                       measurePlaybackMode !== null
                         ? stopMeasurePlayback

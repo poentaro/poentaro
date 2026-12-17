@@ -1,16 +1,32 @@
 import { expect } from '@playwright/test'
 import {
+  DEFAULT_CLOUD_FILE_CONTENT,
+  seedCloudFile,
+} from '../../cloudFileHelpers'
+import {
   fileSwitcherTrigger,
   fileTabByExactName,
   openFileList,
   typeAtEditorEnd,
 } from '../../fileSwitcherHelpers'
+import { currentSignedInEmail } from './cloud-account.steps'
 import { gotoCloudApp } from './cloud-account-helpers'
 import {
   currentContentSaveTracker,
   installContentSaveTracking,
 } from './cloud-content-save-tracking'
 import { Given, Then, When } from './fixtures'
+
+Given(
+  'a cloud file named {string} with a keyed note line is seeded for the signed-in account',
+  async ({}, name: string) => {
+    await seedCloudFile(
+      currentSignedInEmail(),
+      name,
+      DEFAULT_CLOUD_FILE_CONTENT.replace('    1 2 3 4', '    [M] 1 2 3 4'),
+    )
+  },
+)
 
 Given(
   'a fake clock is installed to prevent an autosave race with force save',

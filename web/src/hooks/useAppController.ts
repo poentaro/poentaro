@@ -17,6 +17,7 @@ import { usePartTogglePruning } from './usePartTogglePruning'
 import { usePartToggles } from './usePartToggles'
 import { usePoentaroWorker } from './usePoentaroWorker'
 import { usePresetMenu } from './usePresetMenu'
+import { useScoreFormatting } from './useScoreFormatting'
 import { useScoreSource } from './useScoreSource'
 import type { SelectedSequenceRange } from './useSequenceNavigation'
 import { useStorageBackend } from './useStorageBackend'
@@ -27,6 +28,7 @@ import { noPartsSelected as computeNoPartsSelected } from './workerHelpers'
 /** Wires every hook `App` needs into the one flat object its JSX renders
  * from. Split out of `App` to keep it under the line-count cap. */
 export function useAppController() {
+  const storage = useStorageBackend()
   const {
     store,
     setStore,
@@ -38,10 +40,9 @@ export function useAppController() {
     autosaveDeadline,
     preference,
     switchBackend,
-    forceSave,
     flushPendingSave,
     refreshSaveStatus,
-  } = useStorageBackend()
+  } = storage
   const [editorCollapsed, setEditorCollapsed] = useState(false)
 
   const {
@@ -204,9 +205,10 @@ export function useAppController() {
     },
     [openFile, flushPendingSave],
   )
-  const handleFormatScore = useCallback(() => {
-    void formatScore(source).then(handleSourceChange)
-  }, [formatScore, source, handleSourceChange])
+  const { handleFormatScore, handleKeyboardSave } = useScoreFormatting(
+    storage,
+    { source, readOnly, formatScore },
+  )
   const { importingFile, handleImportFile } = useFileImport(
     store,
     backend,
@@ -292,7 +294,7 @@ export function useAppController() {
     notePlaybackSelectionActive,
     playNoteSelection: handlePlayNoteSelection,
     stopMeasurePlayback,
-    forceSave,
+    forceSave: handleKeyboardSave,
   })
 
   const noPartsSelected = computeNoPartsSelected(parts, visibility)
@@ -319,7 +321,6 @@ export function useAppController() {
     autosaveDeadline,
     preference,
     switchBackend,
-    forceSave,
     refreshSaveStatus,
     editorCollapsed,
     setEditorCollapsed,

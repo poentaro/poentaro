@@ -142,7 +142,7 @@ self.onmessage = async (event: MessageEvent<WorkerRequest>) => {
     postMessage({
       type: 'scoreFormatted',
       id: msg.id,
-      source: poentaroWasm().formatScore(msg.source),
+      source: poentaroWasm().formatScore(msg.source, msg.mode),
     } satisfies WorkerResponse)
     return
   }

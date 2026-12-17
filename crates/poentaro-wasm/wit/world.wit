@@ -1493,7 +1493,12 @@ world poentaro-wasm {
 
     export apply-recorded-rhythm: func(source: string, recording: rhythm-recording) -> option<rhythm-take>;
 
-    export format-score: func(source: string) -> string;
+    enum score-format-mode {
+        manual,
+        save,
+    }
+
+    export format-score: func(source: string, mode: score-format-mode) -> string;
 
     // ==================== part stream editing ====================
     // `poentaro::part_stream`: edit one part of the `score` as a

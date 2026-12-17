@@ -1,26 +1,24 @@
 import type { RefObject } from 'react'
 import { useCallback } from 'react'
+import type { ScoreFormatMode } from '../poentaroWasm'
 import type { WorkerRequest } from '../worker/poentaro.worker'
 
 interface UsePoentaroWorkerFormatParams {
   workerRef: RefObject<Worker | null>
   formatScoreRequestIdRef: RefObject<number>
-  latestFormatScoreIdRef: RefObject<number>
   pendingFormatScoreRequestsRef: RefObject<
     Map<number, (source: string) => void>
   >
 }
 
-/** Sends the Zipped-view "Format" request to the worker and resolves once it
- * replies with the reformatted `.poentaro` source. */
+/** Bounds the wait for the formatter so a stalled worker cannot block saving. */
 export function usePoentaroWorkerFormat({
   workerRef,
   formatScoreRequestIdRef,
-  latestFormatScoreIdRef,
   pendingFormatScoreRequestsRef,
 }: UsePoentaroWorkerFormatParams) {
   const formatScore = useCallback(
-    (source: string) =>
+    (source: string, mode: ScoreFormatMode) =>
       new Promise<string>((resolve) => {
         const worker = workerRef.current
         if (!worker) {
@@ -28,20 +26,23 @@ export function usePoentaroWorkerFormat({
           return
         }
         const id = ++formatScoreRequestIdRef.current
-        latestFormatScoreIdRef.current = id
-        pendingFormatScoreRequestsRef.current.set(id, resolve)
+        const pending = pendingFormatScoreRequestsRef.current
+        const timeout = setTimeout(() => {
+          pending.delete(id)
+          resolve(source)
+        }, 2_000)
+        pending.set(id, (formatted) => {
+          clearTimeout(timeout)
+          resolve(formatted)
+        })
         worker.postMessage({
           type: 'formatScore',
           source,
+          mode,
           id,
         } satisfies WorkerRequest)
       }),
-    [
-      workerRef,
-      formatScoreRequestIdRef,
-      latestFormatScoreIdRef,
-      pendingFormatScoreRequestsRef,
-    ],
+    [workerRef, formatScoreRequestIdRef, pendingFormatScoreRequestsRef],
   )
 
   return { formatScore }
