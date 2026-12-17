@@ -1828,6 +1828,52 @@ world poentaro-wasm {
     // exactly, only encoding to MP3 instead of WAV.
     export generate-mp3-for-measure-range: func(source: string, start-index: u32, end-index: u32, extend-to-last-occurrence: bool, respect-sequence: bool, sequence-entries: option<list<sequence-entry-range>>, enabled-tracks: option<list<string>>, trim-start-s: option<f64>, trim-end-s: option<f64>, trim-next-note-start-s: option<f64>, soundfont: list<u8>, vocals: list<f32>) -> generate-mp3-response;
 
+    // `VideoShape` (`src/video/mod.rs`): 9:16 or 16:9.
+    enum video-shape {
+        portrait,
+        landscape,
+    }
+
+    // A box on the video's page, in points, lit from `start-s` to `end-s`.
+    record video-cursor-span {
+        start-s: f64,
+        end-s: f64,
+        x: f32,
+        y: f32,
+        width: f32,
+        height: f32,
+    }
+
+    // From `at-s`, the page's `y` is at the top of the frame, in points.
+    record video-page-jump {
+        at-s: f64,
+        y: f32,
+    }
+
+    // Everything the frames of a play-along video show, and its soundtrack.
+    record score-video {
+        page: svg-document,
+        wav: list<u8>,
+        duration-s: f64,
+        // Frame `n` shows the moment halfway through it.
+        frames-per-second: f64,
+        frame-width-px: u32,
+        frame-height-px: u32,
+        // Frame pixels per page point.
+        scale: f32,
+        cursor-spans: list<video-cursor-span>,
+        // In order; the page starts at its top.
+        page-jumps: list<video-page-jump>,
+    }
+
+    variant generate-video-response {
+        ok(score-video),
+        err(diagnostics-error),
+    }
+
+    // `vocals` sings the `singing-plan` of `visibility`'s sounding tracks.
+    export generate-video: func(source: string, visibility: resolved-part-visibility, shape: video-shape, raw-instruments: list<instrument-info>, note-labels: note-labels, soundfont: list<u8>, vocals: list<f32>) -> generate-video-response;
+
     record generate-split-mp3s-success {
         zip: list<u8>,
     }

@@ -4,6 +4,7 @@ pub use types::*;
 mod beam;
 
 mod lyric_playback;
+use lyric_playback::LyricPlayback;
 mod lyric_slice;
 mod part_slice;
 use part_slice::{compile_part_slice, PartSliceInput};
@@ -191,29 +192,6 @@ impl MeasureSource<'_> {
             .copied()
             .unwrap_or(index)
     }
-
-    fn lyric_playback_notes(
-        &self,
-        measure: &MultiPartMeasure,
-        states: &[PartCrossState],
-    ) -> Vec<Option<PlaybackNote>> {
-        measure
-            .parts
-            .iter()
-            .map(|part| {
-                let lyrics = part.slice().lyrics.as_ref()?;
-                let target_index = measure
-                    .parts
-                    .iter()
-                    .position(|target| target.name() == Some(&lyrics.target_name))?;
-                Some(PlaybackNote {
-                    source_part_index: self.part_index(target_index),
-                    note_id: states.get(target_index)?.next_note_id,
-                    sequence_entry_index: self.sequence_entry_index,
-                })
-            })
-            .collect()
-    }
 }
 
 fn compile_measure(
@@ -229,7 +207,7 @@ fn compile_measure(
     }
 
     let visible = visible_part_indices(measure);
-    let lyric_playback_notes = source.lyric_playback_notes(measure, cross_states);
+    let lyric_playbacks = lyric_playback::lyric_playbacks(source, measure, cross_states);
 
     let decorations = collect_decorations(measure, measure_index + 1);
     let mut rows: Vec<MeasureRow> = Vec::new();
@@ -272,7 +250,7 @@ fn compile_measure(
                 next_note_id: init_next_note_id,
                 measure_index,
                 part_index: source_part,
-                lyric_playback_note: lyric_playback_notes.get(part_idx).copied().flatten(),
+                lyric_playback: lyric_playbacks.get(part_idx).cloned().flatten(),
             },
             slur_spans,
             tuplet_spans,

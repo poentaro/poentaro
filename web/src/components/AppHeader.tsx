@@ -121,6 +121,7 @@ interface AppHeaderProps {
   onExportMp3?: () => void
   splitMp3Exporting?: boolean
   onExportSplitMp3?: () => void
+  onExportVideo?: () => void
   partsCount?: number
   importing?: boolean
   onImportFile?: (file: File, folder?: string) => void
@@ -197,6 +198,7 @@ export function AppHeader({
   onExportMp3,
   splitMp3Exporting,
   onExportSplitMp3,
+  onExportVideo,
   partsCount,
   importing,
   onImportFile,
@@ -321,6 +323,7 @@ export function AppHeader({
           onExportMp3={onExportMp3}
           splitMp3Exporting={splitMp3Exporting}
           onExportSplitMp3={onExportSplitMp3}
+          onExportVideo={onExportVideo}
           partsCount={partsCount}
           isLoadingCloud={isLoadingCloud || fileTextLoading}
         />

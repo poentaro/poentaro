@@ -1,0 +1,78 @@
+.video-export-shapes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+}
+
+.video-export-shape {
+  display: grid;
+  grid-template-rows: 7.5rem auto;
+  place-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem 0.5rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--editor-bg);
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.video-export-shape:hover,
+.video-export-shape:focus-visible {
+  border-color: var(--accent-selected-border);
+  background: var(--accent-selected-bg);
+}
+
+.video-export-status {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.video-export-progress {
+  height: 0.5rem;
+  border-radius: 0.25rem;
+  background: var(--border);
+  overflow: hidden;
+}
+
+.video-export-progress-indicator {
+  height: 100%;
+  background: #2563eb;
+  transition: width 200ms linear;
+}
+
+/* Drawing the score and playing it come before the first frame. */
+.video-export-progress[data-state="indeterminate"]
+.video-export-progress-indicator {
+  width: 30%;
+  animation: video-export-slide 1.4s ease-in-out infinite;
+}
+
+@keyframes video-export-slide {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(340%);
+  }
+}
+
+.video-export-result {
+  align-self: center;
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  /* Leaves the dialog room for its title and buttons without scrolling. */
+  max-height: min(100dvh - 13rem, 24rem);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+}
+
+.video-export-download {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+}

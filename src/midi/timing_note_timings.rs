@@ -34,7 +34,7 @@ use crate::compiler::compile;
 /// render, so it must never influence block/note_id structure — it's applied
 /// afterward, to the expanded timeline, on top of whatever this function
 /// already resolved.
-fn visible_score(score: &Score, visible_tracks: Option<&[String]>) -> Score {
+pub(super) fn visible_score(score: &Score, visible_tracks: Option<&[String]>) -> Score {
     if visible_tracks.is_none() {
         return score.clone();
     }
@@ -301,7 +301,7 @@ pub fn note_timings_for_pitch_input(
     ))
 }
 
-fn collect_note_timings(
+pub(super) fn collect_note_timings(
     written: &Score,
     range_score: &Score,
     origins: &[ExpandedMeasureOrigin],

@@ -327,6 +327,11 @@ export default defineConfig({
   worker: {
     format: 'es',
   },
+  optimizeDeps: {
+    // Only the video encoder's worker imports these. Found late, they would
+    // reload the page in the middle of the first export.
+    include: ['mediabunny', '@mediabunny/aac-encoder'],
+  },
   server: {
     fs: {
       allow: ['..'],

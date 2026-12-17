@@ -11,6 +11,7 @@ import {
   SharedViewerNotice,
   showsSharedViewerNotice,
 } from './components/SharedViewerNotice'
+import { VideoExportDialog } from './components/VideoExportDialog'
 import { useAppController } from './hooks/useAppController'
 export default function App() {
   const {
@@ -99,6 +100,7 @@ export default function App() {
     exportMp3,
     splitMp3Exporting,
     exportSplitMp3,
+    videoExport,
     generateFullAudio,
     selectedMeasureRange,
     measureAudioGenerating,
@@ -223,6 +225,7 @@ export default function App() {
         onExportMp3={exportMp3}
         splitMp3Exporting={splitMp3Exporting}
         onExportSplitMp3={exportSplitMp3}
+        onExportVideo={videoExport.open}
         partsCount={parts.length}
         importing={importingFile}
         onImportFile={handleImportFile}
@@ -230,6 +233,7 @@ export default function App() {
         syncedShare={syncedShare}
         onSignOut={handleAccountSignOut}
       />
+      <VideoExportDialog videoExport={videoExport} />
       <AppOverlays
         fileOpError={fileOpError}
         setFileOpError={setFileOpError}

@@ -88,3 +88,7 @@ pub(crate) fn lcm(a: u32, b: u32) -> u32 {
         a / gcd(a, b) * b
     }
 }
+
+#[cfg(test)]
+#[path = "tuplet_tests.rs"]
+mod tests;

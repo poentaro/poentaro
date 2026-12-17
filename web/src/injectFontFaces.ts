@@ -1,3 +1,4 @@
+import { uniqueBy } from 'remeda'
 import { pinnedPreviewRoles } from './fontRoles'
 
 // index.css can't import a JSON/JS constant, so the `@font-face` rules it
@@ -35,36 +36,39 @@ function bareFamilyName(familyCss: string): string {
   return name
 }
 
+interface PinnedFontFace {
+  familyName: string
+  format: string
+  url: string
+}
+
+/** The font files the preview's text is drawn with. `baseUrl` must be Vite's
+ * `import.meta.env.BASE_URL`-shaped value: an absolute path ending in `/`.
+ *
+ * A role with a `previewFamilyCss` renders in the preview with that generic
+ * family instead (see `previewFontFamilyCss`), so it has no face here. Two
+ * roles can point at the same font file/family (e.g. while experimenting with
+ * a single typeface for both), which gives one face. */
+export function pinnedFontFaces(baseUrl: string): PinnedFontFace[] {
+  return uniqueBy(
+    pinnedPreviewRoles.map((role) => ({
+      familyName: bareFamilyName(role.familyCss),
+      format: fontFormat(role.filename),
+      url: `${baseUrl}fonts/${role.filename}`,
+    })),
+    ({ familyName }) => familyName,
+  )
+}
+
 /** Builds the `@font-face` rules as a plain string — split out from
  * `injectFontFaces` so the URL-prefixing logic is unit-testable without a
- * DOM (see injectFontFaces.test.ts). `baseUrl` must be Vite's
- * `import.meta.env.BASE_URL`-shaped value: an absolute path ending in `/`. */
+ * DOM (see injectFontFaces.test.ts). */
 export function buildFontFaceCss(baseUrl: string): string {
-  // A role with a `previewFamilyCss` renders in the preview with that
-  // generic family instead (see `previewFontFamilyCss`), so there's nothing
-  // in the browser for its `@font-face` rule to back.
-  const roles = pinnedPreviewRoles
-  // Two roles can point at the same font file/family (e.g. while
-  // experimenting with a single typeface for both) — dedupe by family name
-  // so that doesn't produce two identical `@font-face` rules.
-  const seenFamilyNames = new Set<string>()
-  return roles
-    .map((role) => {
-      const familyName = bareFamilyName(role.familyCss)
-      const format = fontFormat(role.filename)
-      return { familyName, format, filename: role.filename }
-    })
-    .filter(({ familyName }) => {
-      if (seenFamilyNames.has(familyName)) {
-        return false
-      }
-      seenFamilyNames.add(familyName)
-      return true
-    })
+  return pinnedFontFaces(baseUrl)
     .map(
-      ({ familyName, format, filename }) => `@font-face {
+      ({ familyName, format, url }) => `@font-face {
   font-family: "${familyName}";
-  src: url("${baseUrl}fonts/${filename}") format("${format}");
+  src: url("${url}") format("${format}");
   font-display: swap;
 }`,
     )

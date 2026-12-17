@@ -24,6 +24,10 @@ mod wav_trim;
 use wav_trim::trim_and_fade;
 pub use wav_trim::TrimWindow;
 
+#[path = "wav_count_in.rs"]
+mod wav_count_in;
+pub(crate) use wav_count_in::write_counted_in_wav;
+
 #[cfg(feature = "mp3")]
 #[path = "wav_vocals.rs"]
 mod wav_vocals;

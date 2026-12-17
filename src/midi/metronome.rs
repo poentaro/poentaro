@@ -3,9 +3,9 @@ use crate::ast::grouped::{MultiPartMeasure, TimeSignature};
 use super::{tempo_events, RawEvent, RawKind, DEFAULT_MICROS_PER_BEAT, PERCUSSION_CHANNEL, TPQ};
 
 /// General MIDI percussion key for "Metronome Bell", used on the first beat of a measure.
-pub(super) const ACCENT_KEY: u8 = 34;
+pub(crate) const ACCENT_KEY: u8 = 34;
 /// General MIDI percussion key for "Metronome Click", used on every other beat.
-pub(super) const BEAT_KEY: u8 = 33;
+pub(crate) const BEAT_KEY: u8 = 33;
 
 const TICK_LENGTH: u32 = TPQ as u32 / 8;
 const DEFAULT_TIME_SIGNATURE_NUMERATOR: u8 = 4;
