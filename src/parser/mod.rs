@@ -3,6 +3,8 @@ use crate::error::{IrrecoverableError, RecoverableError};
 
 pub(crate) mod alternative_lines;
 pub mod anyx;
+#[cfg(test)]
+mod config;
 pub mod lyrics;
 pub mod parts_parser;
 pub mod preset_parser;
@@ -37,8 +39,15 @@ pub fn parse(
     filename: &str,
     instruments: &[parts_parser::InstrumentInfo],
 ) -> Result<ParsedDocument, IrrecoverableError> {
+    parse_score(read_document(input, instruments), filename)
+}
+
+/// The document `read` describes, with its score's notes read.
+fn parse_score(
+    mut read: ReadDocument,
+    filename: &str,
+) -> Result<ParsedDocument, IrrecoverableError> {
     let path = std::path::Path::new(filename);
-    let mut read = read_document(input, instruments);
     read.declarations =
         alternative_lines::with_alternative_lines(read.declarations, &read.score.text);
 

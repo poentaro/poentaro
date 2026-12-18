@@ -158,3 +158,7 @@ mutants-lyrics:
 # Cargo.toml pins.
 generate-parser:
     UPDATE_GENERATED=1 cargo test -p poentaro-grammar --test generated
+
+# Write crates/poentaro-config/src/generated.rs again after its schema changes.
+generate-config:
+    UPDATE_GENERATED=1 cargo test -p poentaro-config --test generated
