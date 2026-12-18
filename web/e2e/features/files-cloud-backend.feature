@@ -1,4 +1,6 @@
-@smoke
+# Each scenario signs in, reloads and waits on the local worker, which took
+# up to 33s on a slow CI runner.
+@smoke @timeout:60_000
 Feature: File operations on the cloud (D1) storage backend
 
   Background:

@@ -97,83 +97,6 @@ async function waitForEditor(page: import('@playwright/test').Page) {
   await page.waitForSelector('.monaco-editor .view-lines', { timeout: 30_000 })
 }
 
-/** Finds the byte offsets of `startNeedle`/`endNeedle` (searched from the
- * first `[Key]`-prefixed data line onward, so a short needle like "4" can't
- * spuriously match the directive line's `time=4/4` above it — both needles
- * must appear exactly once in whatever fixture calls this) and returns the
- * on-screen pixel center of each, via Monaco's own coordinate mapping. */
-async function findDragCoords(
-  page: import('@playwright/test').Page,
-  startNeedle: string,
-  endNeedle: string,
-) {
-  return page.evaluate(
-    ({ startNeedle, endNeedle }) => {
-      const ed = window.monaco?.editor.getEditors()[0]
-      const model = ed?.getModel()
-      if (!ed || !model) throw new Error('editor not mounted')
-      const text = model.getValue()
-      const dataLinesStart = text.indexOf('[', text.indexOf('score """'))
-      const startIndex = text.indexOf(startNeedle, dataLinesStart)
-      const endIndex = text.indexOf(endNeedle, startIndex) + endNeedle.length
-      const startPos = model.getPositionAt(startIndex)
-      const endPos = model.getPositionAt(endIndex)
-      const editorRect = ed.getDomNode()?.getBoundingClientRect()
-      if (!editorRect) throw new Error('editor has no dom node')
-      const startCoords = ed.getScrolledVisiblePosition(startPos)
-      const endCoords = ed.getScrolledVisiblePosition(endPos)
-      if (!startCoords || !endCoords) throw new Error('position not visible')
-      return {
-        start: {
-          x: editorRect.left + startCoords.left,
-          y: editorRect.top + startCoords.top + startCoords.height / 2,
-        },
-        end: {
-          x: editorRect.left + endCoords.left,
-          y: editorRect.top + endCoords.top + endCoords.height / 2,
-        },
-      }
-    },
-    { startNeedle, endNeedle },
-  )
-}
-
-/** Selects the source text between two needles (see `findDragCoords`) with
- * a genuine mouse drag over the editor's DOM — not Monaco's `setSelection`
- * API — so this exercises the exact same mouse-driven path a person
- * dragging across a measure/part boundary would. */
-async function selectRangeBetween(
-  page: import('@playwright/test').Page,
-  startNeedle: string,
-  endNeedle: string,
-) {
-  // Wait for `noteSpans` to have loaded (the async `listNoteSpans` worker
-  // round-trip, see `usePoentaroWorkerRenderRequests.ts`) before dragging —
-  // otherwise `useNoteSelection`'s `handleEditorSelectionChange` derives the
-  // SVG highlight from an empty span list, and since it only re-derives on
-  // the *next* selection-change event, a selection made before spans load
-  // never gets a highlight even after they arrive.
-  await previewTarget(page, 'note-click-target').waitFor({
-    timeout: 10_000,
-  })
-  // The rects existing in the DOM only means the SVG has rendered — it says
-  // nothing about whether `noteSpans` (the separate, debounced `listNoteSpans`
-  // worker round-trip `handleEditorSelectionChange` reads to resolve a text
-  // selection into highlighted notes) has arrived yet. There's no DOM signal
-  // for that, so give it a beat, matching the wait
-  // `note-range-select-highlight.steps.ts` uses for the same round-trip.
-  await page.waitForTimeout(700)
-  // Wait until the banner disappears so it cannot move the editor during the drag.
-  await expect(page.getByTestId('asset-loading-banner')).toBeHidden({
-    timeout: 20_000,
-  })
-  const { start, end } = await findDragCoords(page, startNeedle, endNeedle)
-  await page.mouse.move(start.x, start.y)
-  await page.mouse.down()
-  await page.mouse.move(end.x, end.y, { steps: 10 })
-  await page.mouse.up()
-}
-
 Given('the single-measure melody-bass fixture is loaded', async ({ page }) => {
   await loadSource(page, SINGLE_MEASURE_SOURCE)
   await page.goto('/')
@@ -246,33 +169,10 @@ Given(
   },
 )
 
-When('I select {string} on the Melody line', async ({ page }, text: string) => {
-  await selectRangeBetween(page, text, text)
-})
-
-When(
-  'I select from {string} to {string} across the blank line separating the measures',
-  async ({ page }, startNeedle: string, endNeedle: string) => {
-    await selectRangeBetween(page, startNeedle, endNeedle)
-  },
-)
-
-When(
-  'I select from {string} on the Melody line to {string} on the Bass line',
-  async ({ page }, startNeedle: string, endNeedle: string) => {
-    await selectRangeBetween(page, startNeedle, endNeedle)
-  },
-)
-
-// Sets the selection directly via the Monaco API instead of a physical mouse
-// drag (contrast `selectRangeBetween`). For scenarios that only care about
-// what an action does with a given selection, not that a drag gesture
-// produced it — the pixel-coordinate drag this file's other steps use
-// (`selectRangeBetween`) has a documented pre-existing flake (see
-// `HANDOFF-selection-octave-toolbar.md`), worse under parallel load, that
-// occasionally lands the selection a character or more off, which would
-// make pass/fail depend on drag-accuracy luck rather than the thing
-// actually under test.
+// Sets the selection through the Monaco API rather than a mouse drag. These
+// scenarios test what the octave buttons do with a selection, and a
+// pixel-coordinate drag landed a character or more off under parallel CI
+// load, so the wrong notes were shifted.
 async function selectPreciselyBetween(
   page: import('@playwright/test').Page,
   startNeedle: string,
@@ -328,14 +228,10 @@ When(
 When(
   'I precisely select the disjoint notes {string} in the first measure and {string} in the second',
   async ({ page }, firstNeedle: string, secondNeedle: string) => {
-    // Same `noteSpans`-readiness wait `selectRangeBetween` needs (see its own
-    // doc comment) — this step drives the selection via the Monaco API
-    // directly rather than a mouse drag, but still ends up going through the
-    // same `handleEditorSelectionChange` path that depends on `noteSpans`
-    // having loaded. Longer than that one because this step performs no
-    // mouse movement at all to eat up incidental real time first, so under
-    // heavy parallel test-worker load the round-trip can still be pending
-    // right at the 700ms mark.
+    // `handleEditorSelectionChange` derives the SVG highlight from
+    // `noteSpans`, the async `listNoteSpans` worker round-trip, and only on
+    // the next selection change. There's no DOM signal for it, so wait
+    // before selecting.
     await page.waitForTimeout(1500)
     await page.evaluate(
       ({ firstNeedle, secondNeedle }) => {

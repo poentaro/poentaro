@@ -1,3 +1,6 @@
+# Each scenario signs in, reloads and waits on the local worker, which took
+# up to 33s on a slow CI runner.
+@timeout:60_000
 Feature: Import a shared score via the cloud storage backend
 
   Scenario: Importing a shared score persists via the cloud storage backend

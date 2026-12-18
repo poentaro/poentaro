@@ -1,3 +1,6 @@
+# Each scenario signs in, reloads and waits on the local worker, which took
+# up to 33s on a slow CI runner.
+@timeout:60_000
 Feature: Viewing and importing a shared folder
 
   # A shared folder opens read-only for anyone with the link. Every scenario

@@ -2,7 +2,7 @@ Feature: Shift selected range octave from the editor toolbar
 
   Scenario: Octave up shifts only the selected notes
     Given the single-measure melody-bass fixture is loaded
-    When I select "2 3" on the Melody line
+    When I precisely select "2 3" on the Melody line
     And I click the "Octave up" editor toolbar button
     Then the editor source contains "[Melody] 1 2' 3' 4"
     And the stored source contains "[Melody] 1 2' 3' 4"
@@ -25,7 +25,7 @@ Feature: Shift selected range octave from the editor toolbar
 
   Scenario: A selection spanning two measures shifts notes in both measures
     Given the two-measure melody fixture is loaded
-    When I select from "4" to "5" across the blank line separating the measures
+    When I precisely select from "4" to "5" spanning the two measures
     And I click the "Octave up" editor toolbar button
     Then the editor source contains "[Melody] 1 2 3 4'"
     And the editor source contains "[Melody] 5' 6 7 1"
@@ -40,7 +40,7 @@ Feature: Shift selected range octave from the editor toolbar
 
   Scenario: A selection spanning two parts shifts notes in both parts
     Given the single-measure melody-bass fixture is loaded
-    When I select from "4" on the Melody line to "5" on the Bass line
+    When I precisely select from "4" on the Melody line to "5" on the Bass line
     And I click the "Octave up" editor toolbar button
     Then the editor source contains "[Melody] 1 2 3 4'"
     And the editor source contains "[Bass] 5' 6 7 1"
@@ -75,7 +75,7 @@ Feature: Shift selected range octave from the editor toolbar
 
   Scenario: Shifting a tied repeat-atom note up then down restores the original note
     Given the single-measure tied-repeat-note fixture is loaded
-    When I select "1~ _" on the Melody line
+    When I precisely select "1~ _" on the Melody line
     And I click the "Octave up" editor toolbar button
     And I click the "Octave down" editor toolbar button
     Then the editor source contains "[Melody] 1~ _ 5 5"
