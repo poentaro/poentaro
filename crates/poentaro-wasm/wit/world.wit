@@ -99,10 +99,12 @@ world poentaro-wasm {
 
     /// Which instrument the staff view is engraved for
     /// (`poentaro::mei_export::ClefChoice`): every staff in treble
-    /// clef for a violin, in bass clef for a cello.
+    /// clef for a violin, in bass clef for a cello, or as four-string tab
+    /// for a bass.
     enum staff-clef {
         violin,
         cello,
+        bass-tab,
     }
 
     enum text-anchor {
@@ -1216,6 +1218,7 @@ world poentaro-wasm {
         abc,
         guitar,
         harmonica,
+        bass-tab,
     }
 
     // One entry of the preset menu.

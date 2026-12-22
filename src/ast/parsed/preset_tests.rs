@@ -72,13 +72,16 @@ fn sets_any_text_style_only_counts_style_objects() {
 }
 
 #[test]
-fn only_staff_notations_ignore_text_styles() {
+fn only_verovio_notations_ignore_text_styles() {
     let ignoring: Vec<Notation> = Notation::ALL
         .iter()
         .copied()
         .filter(|notation| notation.ignores_text_styles())
         .collect();
-    assert_eq!(ignoring, [Notation::Violin, Notation::Cello]);
+    assert_eq!(
+        ignoring,
+        [Notation::Violin, Notation::Cello, Notation::BassTab]
+    );
 }
 
 fn document(source: &str) -> ParsedDocument {

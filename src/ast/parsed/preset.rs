@@ -26,14 +26,15 @@ keyword_enum! {
         Abc => "abc",
         Guitar => "guitar",
         Harmonica => "harmonica",
+        BassTab => "bass tab",
     }
 }
 
 impl Notation {
-    /// Whether this notation is drawn as staff notation by Verovio, which
+    /// Whether this notation is drawn by Verovio, on a staff or as tab, which
     /// ignores the `metadata` text styles.
     pub fn ignores_text_styles(self) -> bool {
-        matches!(self, Self::Violin | Self::Cello)
+        matches!(self, Self::Violin | Self::Cello | Self::BassTab)
     }
 }
 

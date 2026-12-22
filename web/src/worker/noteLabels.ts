@@ -8,6 +8,7 @@ const NOTE_LABELS: Record<Notation, NoteLabels> = {
   abc: 'letter-names',
   guitar: 'guitar-chords',
   harmonica: 'harmonica-tabs',
+  'bass-tab': 'degrees',
 }
 
 /** What the numbered layout's note heads read as for the preview's notation:

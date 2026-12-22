@@ -99,6 +99,33 @@ Then(
   },
 )
 
+Then(
+  'every staff on the staff notation page has {int} lines',
+  async ({ page }, count: number) => {
+    const staves = staffPage(page).locator('g.staff')
+    await expect(staves.first()).toBeVisible({ timeout: STAFF_RENDER_TIMEOUT })
+    const lineCounts = await staves.evaluateAll((elements) =>
+      elements.map((element) => {
+        // A tab staff's lines are broken around each fret number, so one
+        // line can be several paths at the same height.
+        const lines = element.querySelectorAll<SVGPathElement>(':scope > path')
+        return new Set(Array.from(lines, (line) => line.getBBox().y)).size
+      }),
+    )
+    expect(new Set(lineCounts)).toEqual(new Set([count]))
+  },
+)
+
+Then(
+  'the staff notation page shows the frets {string}',
+  async ({ page }, frets: string) => {
+    await expect(staffPage(page).locator('g.note')).toHaveText(
+      frets.split(' '),
+      { timeout: STAFF_RENDER_TIMEOUT },
+    )
+  },
+)
+
 When(
   'I hide the {string} part from the staff view',
   async ({ page }, abbreviation: string) => {

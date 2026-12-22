@@ -8,6 +8,7 @@ mod text;
 
 use group::serialize_group;
 use rect::serialize_rect_element;
+pub(crate) use text::UNPLAYABLE_FILL;
 use text::{serialize_text, serialize_text_with_tspans, TextWithTspansStyle};
 
 pub fn serialize(documents: &[SvgDocument], source: Option<&str>) -> Vec<String> {

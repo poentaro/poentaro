@@ -24,29 +24,34 @@ pub(super) enum Clef {
     Treble,
     TrebleOctaveDown,
     Bass,
+    /// Not a pitch clef: the staff is four strings, its notes fret numbers.
+    BassTab,
 }
 
 impl Clef {
-    /// MEI `staffDef` clef attributes.
-    pub(super) fn attributes(self) -> &'static str {
+    /// MEI `staffDef` attributes: its lines and clef.
+    pub(super) fn staff_attributes(self) -> &'static str {
         match self {
-            Self::Treble => r#"clef.shape="G" clef.line="2""#,
+            Self::Treble => r#"lines="5" clef.shape="G" clef.line="2""#,
             Self::TrebleOctaveDown => {
-                r#"clef.shape="G" clef.line="2" clef.dis="8" clef.dis.place="below""#
+                r#"lines="5" clef.shape="G" clef.line="2" clef.dis="8" clef.dis.place="below""#
             }
-            Self::Bass => r#"clef.shape="F" clef.line="4""#,
+            Self::Bass => r#"lines="5" clef.shape="F" clef.line="4""#,
+            Self::BassTab => super::bass_tab::STAFF_ATTRIBUTES,
         }
     }
 }
 
 /// Which clef every staff gets: the staff view is engraved for a violin
-/// (every staff in treble clef) or a cello (every staff in bass clef), while
+/// (every staff in treble clef), a cello (every staff in bass clef) or a bass
+/// (every staff as four-string tab), while
 /// the CLI's MEI export picks each part's clef from its range.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ClefChoice {
     Automatic,
     Violin,
     Cello,
+    BassTab,
 }
 
 /// MIDI pitch below which a part's average sits on a bass staff.
@@ -78,6 +83,7 @@ pub(super) fn collect_staves(
                     ClefChoice::Automatic => choose_clef(score, &name, slice.octave_offset),
                     ClefChoice::Violin => Clef::Treble,
                     ClefChoice::Cello => Clef::Bass,
+                    ClefChoice::BassTab => Clef::BassTab,
                 },
                 label,
                 octave_offset: slice.octave_offset,

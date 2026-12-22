@@ -79,6 +79,7 @@ pub(crate) fn notation_of(notation: &NotationChoice) -> Spanned<Notation> {
         NotationChoice::Abc(at) => (Notation::Abc, at),
         NotationChoice::Guitar(at) => (Notation::Guitar, at),
         NotationChoice::Harmonica(at) => (Notation::Harmonica, at),
+        NotationChoice::BassTab { span: at } => (Notation::BassTab, at),
     };
     Spanned::new(value, span(*at))
 }

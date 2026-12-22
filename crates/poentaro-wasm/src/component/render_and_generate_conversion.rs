@@ -220,5 +220,6 @@ pub(super) fn clef_choice_from_wit(clef: StaffClef) -> poentaro::mei_export::Cle
     match clef {
         StaffClef::Violin => poentaro::mei_export::ClefChoice::Violin,
         StaffClef::Cello => poentaro::mei_export::ClefChoice::Cello,
+        StaffClef::BassTab => poentaro::mei_export::ClefChoice::BassTab,
     }
 }

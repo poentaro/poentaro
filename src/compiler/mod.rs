@@ -33,7 +33,7 @@ pub(crate) mod test_chord_degrees;
 
 mod element_position;
 mod harmonica_tabs;
-mod least_movement_path;
+pub(crate) mod least_movement_path;
 mod letter_names;
 pub(crate) use letter_names::label_note_heads_with_parts;
 pub use letter_names::{label_note_heads, NoteLabels};
