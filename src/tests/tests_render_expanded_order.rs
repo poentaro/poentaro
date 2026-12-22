@@ -116,7 +116,7 @@ fn expanded_staff_order_keeps_omitted_parts_as_rests_and_maps_measure_ids() {
     let document = render_mei_in_order(
         SOURCE,
         "test.poentaro",
-        &ResolvedPartVisibility::default(),
+        excerpt::ExportScope::whole(&ResolvedPartVisibility::default()),
         &[],
         mei_export::ClefChoice::Violin,
         ScoreOrder::Expanded,

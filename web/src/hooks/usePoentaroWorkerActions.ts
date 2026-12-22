@@ -15,6 +15,7 @@ import { usePoentaroWorkerRenderRequests } from './usePoentaroWorkerRenderReques
 import { usePoentaroWorkerShiftOctave } from './usePoentaroWorkerShiftOctave'
 import type { usePoentaroWorkerState } from './usePoentaroWorkerState'
 import { usePreviewLayout } from './usePreviewLayout'
+import { useSelectionExport } from './useSelectionExport'
 import type { SelectedSequenceRange } from './useSequenceNavigation'
 import { useStaffNotation } from './useStaffNotation'
 import { useVideoExport } from './useVideoExport'
@@ -288,6 +289,22 @@ export function usePoentaroWorkerActions({
     notation: staffNotation.notation,
   })
 
+  const selectionExport = useSelectionExport({
+    workerRef: state.workerRef,
+    sourceRef: state.sourceRef,
+    activeFileRef: state.activeFileRef,
+    filenameLabelsRef: state.filenameLabelsRef,
+    visibility: state.visibility,
+    notation: staffNotation.notation,
+    scoreOrder: previewLayout.scoreOrder,
+    selectedMeasureRange: state.selectedMeasureRange,
+    selectedSequenceRangeRef,
+    previewSelectionPlaybackRef,
+    requestDownload: state.requestDownload,
+    setDiagnostics: state.setDiagnostics,
+    videoExport,
+  })
+
   const { updatePartDeclaration } = usePoentaroWorkerPartDeclaration({
     workerRef: state.workerRef,
     sourceRef: state.sourceRef,
@@ -351,6 +368,7 @@ export function usePoentaroWorkerActions({
     exportMp3,
     exportSplitMp3,
     videoExport,
+    selectionExport,
     updatePartDeclaration,
     formatScore,
     shiftPartOctave,

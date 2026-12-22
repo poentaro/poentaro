@@ -98,6 +98,7 @@ pub fn group(doc: ParsedDocument) -> Result<Score, IrrecoverableError> {
             .chain(combiner_diagnostics)
             .collect(),
         sequence: None,
+        first_measure_number: 1,
     };
     validate_ties(&mut score);
     validate_ranges(&mut score, &declarations);

@@ -51,6 +51,7 @@ pub(super) fn compile_in_order(
         .collect();
 
     super::lyric_playback::link_slurred_lyrics(&mut blocks, &slur_spans, order);
+    super::renumber_measures(&mut blocks, score.first_measure_number - 1);
 
     if !merge_rests {
         return CompileResult {

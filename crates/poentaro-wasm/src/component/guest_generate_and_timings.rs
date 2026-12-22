@@ -157,13 +157,18 @@ pub(super) fn generate_pdf(
     fonts: FontBytesByFamily,
     note_labels: NoteLabels,
     score_order: ScoreOrder,
+    excerpt: Option<ExportExcerpt>,
 ) -> GeneratePdfResponse {
     generate_pdf_response_to_wit(crate::responses::generate_pdf_response(
         &source,
         &resolved_part_visibility_from_wit(visibility),
         &font_bytes_by_family_from_wit(fonts),
-        note_labels_from_wit(note_labels),
-        score_order_from_wit(score_order),
+        poentaro::RenderView {
+            note_labels: note_labels_from_wit(note_labels),
+            score_order: score_order_from_wit(score_order),
+            ..poentaro::RenderView::default()
+        },
+        excerpt.map(export_excerpt_from_wit).as_ref(),
     ))
 }
 
@@ -188,10 +193,12 @@ pub(super) fn generate_split_pdfs(
 pub(super) fn generate_midi(
     source: String,
     enabled_tracks: Option<Vec<String>>,
+    excerpt: Option<ExportExcerpt>,
 ) -> GenerateMidiResponse {
     generate_midi_response_to_wit(crate::responses::generate_midi_response(
         &source,
         enabled_tracks.as_deref(),
+        excerpt.map(export_excerpt_from_wit).as_ref(),
     ))
 }
 
@@ -359,6 +366,17 @@ pub(super) fn note_selection_trim_window(
             next_note_start_s: window.next_note_start_s,
         }
     })
+}
+
+pub(super) fn export_excerpt_from_wit(
+    excerpt: ExportExcerpt,
+) -> poentaro::excerpt::MeasureRangeSelection {
+    poentaro::excerpt::MeasureRangeSelection {
+        range: excerpt.start_index as usize..=excerpt.end_index as usize,
+        extend_to_last_occurrence: false,
+        respect_sequence: excerpt.respect_sequence,
+        sequence_entry_ranges: sequence_entry_ranges_from_wit(excerpt.sequence_entries),
+    }
 }
 
 pub(super) fn sequence_entry_ranges_from_wit(

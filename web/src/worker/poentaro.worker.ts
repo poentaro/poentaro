@@ -27,6 +27,7 @@ import {
   latestRender,
   latestRenderWithHighlightRange,
 } from './renderMessageHandlers'
+import { handleExportSelection } from './selectionExportHandler'
 import { staffClefFor } from './staffClef'
 import {
   handleGenerateSplitStaffPdf,
@@ -220,6 +221,11 @@ self.onmessage = async (event: MessageEvent<WorkerRequest>) => {
 
   if (msg.type === 'generateMp3') {
     void handleGenerateMp3(msg, loadedSoundfont)
+    return
+  }
+
+  if (msg.type === 'exportSelection') {
+    void handleExportSelection(msg, loadedFonts, loadedSoundfont)
     return
   }
 

@@ -1,4 +1,5 @@
 import type {
+  ExportExcerpt,
   FontBytesByFamily,
   MeasureRangeIn,
   MeasureRangeWav,
@@ -33,6 +34,7 @@ import type {
 } from '../types'
 import type { NoteCell } from '../utils/noteSpanSelection'
 import type { VideoProgress } from '../video/videoProgress'
+import type { SelectionExportRequest } from './selectionExportMessages'
 
 /** Which notation the preview (and so PDF export) shows. `violin` and `cello`
  * are western staff notation, every staff in treble or bass clef. `abc` is the numbered
@@ -137,7 +139,10 @@ export type WorkerRequest =
       visibility: ResolvedPartVisibility
       shape: VideoShape
       notation: Notation
+      /** Only these measures, with a count-in of their own. */
+      excerpt?: ExportExcerpt
     }
+  | SelectionExportRequest
   | {
       type: 'generateSplitMp3'
       source: string
@@ -331,6 +336,8 @@ export type WorkerResponse =
   | { type: 'video'; id: number; video: ScoreVideo }
   | { type: 'videoProgress'; id: number; progress: VideoProgress }
   | { type: 'videoErr'; id: number; message: string }
+  | { type: 'selectionExport'; id: number; bytes: ArrayBuffer }
+  | { type: 'selectionExportErr'; id: number; diagnostics: Diagnostic[] }
   | { type: 'splitMp3'; id: number; zip: ArrayBuffer }
   | { type: 'splitMp3Err'; id: number; diagnostics: Diagnostic[] }
   | ({

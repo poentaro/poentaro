@@ -83,30 +83,26 @@ impl Guest for Component {
         raw_instruments: Vec<InstrumentInfo>,
         clef: StaffClef,
         score_order: ScoreOrder,
+        excerpt: Option<ExportExcerpt>,
     ) -> RenderMeiResponse {
-        render_mei(source, visibility, raw_instruments, clef, score_order)
+        render_mei(
+            source,
+            visibility,
+            raw_instruments,
+            clef,
+            score_order,
+            excerpt,
+        )
     }
 
     forward_to_free_functions! {
         generate_mp3(source: String, enabled_tracks: Option<Vec<String>>, soundfont: Vec<u8>, vocals: Vec<f32>) -> GenerateMp3Response;
-        generate_video(source: String, visibility: ResolvedPartVisibility, shape: VideoShape, raw_instruments: Vec<InstrumentInfo>, note_labels: NoteLabels, soundfont: Vec<u8>, vocals: Vec<f32>) -> GenerateVideoResponse;
+        generate_video(source: String, visibility: ResolvedPartVisibility, shape: VideoShape, raw_instruments: Vec<InstrumentInfo>, note_labels: NoteLabels, soundfont: Vec<u8>, vocals: Vec<f32>, excerpt: Option<ExportExcerpt>) -> GenerateVideoResponse;
         singing_plan(source: String, enabled_tracks: Option<Vec<String>>) -> Option<Vec<u8>>;
         singing_plan_for_measure_range(source: String, start_index: u32, end_index: u32, extend_to_last_occurrence: bool, respect_sequence: bool, sequence_entries: Option<Vec<SequenceEntryRange>>, enabled_tracks: Option<Vec<String>>, visible_tracks: Option<Vec<String>>) -> Option<Vec<u8>>;
         split_singing_plans(source: String, preset_name: Option<String>) -> Vec<TrackSingingPlan>;
-    }
-
-    fn generate_pdf(
-        source: String,
-        visibility: ResolvedPartVisibility,
-        fonts: FontBytesByFamily,
-        note_labels: NoteLabels,
-        score_order: ScoreOrder,
-    ) -> GeneratePdfResponse {
-        generate_pdf(source, visibility, fonts, note_labels, score_order)
-    }
-
-    fn generate_midi(source: String, enabled_tracks: Option<Vec<String>>) -> GenerateMidiResponse {
-        generate_midi(source, enabled_tracks)
+        generate_pdf(source: String, visibility: ResolvedPartVisibility, fonts: FontBytesByFamily, note_labels: NoteLabels, score_order: ScoreOrder, excerpt: Option<ExportExcerpt>) -> GeneratePdfResponse;
+        generate_midi(source: String, enabled_tracks: Option<Vec<String>>, excerpt: Option<ExportExcerpt>) -> GenerateMidiResponse;
     }
 
     fn generate_mp3_for_measure_range(

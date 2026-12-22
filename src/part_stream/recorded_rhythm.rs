@@ -79,7 +79,6 @@ impl RecordedRhythmTake {
         });
         let (documents, timings) = crate::document_render::render_rhythm_preview(
             &mut range,
-            first_measure,
             &self.timeline,
             &mut latest_onset,
         )

@@ -26,10 +26,19 @@ export async function handleGenerateVideo(
     return
   }
   try {
-    const plan = poentaroWasm().singingPlan(
-      msg.source,
-      msg.visibility.soundingTracks,
-    )
+    const { excerpt, visibility } = msg
+    const plan = excerpt
+      ? poentaroWasm().singingPlanForMeasureRange(
+          msg.source,
+          excerpt.startIndex,
+          excerpt.endIndex,
+          false,
+          excerpt.respectSequence,
+          excerpt.sequenceEntries,
+          visibility.soundingTracks,
+          visibility.renderedTracks,
+        )
+      : poentaroWasm().singingPlan(msg.source, visibility.soundingTracks)
     if (plan) report({ stage: 'singing' })
     const vocals = await sing(plan)
     report({ stage: 'sound' })
@@ -41,6 +50,7 @@ export async function handleGenerateVideo(
       noteLabelsFor(msg.notation),
       loadedSoundfont,
       vocals,
+      excerpt,
     )
     if (result.tag === 'err') {
       fail(result.val.diagnostics.map(({ message }) => message).join('\n'))

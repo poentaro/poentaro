@@ -8,6 +8,7 @@ import type {
 } from '../types'
 import type { NoteCell } from '../utils/noteSpanSelection'
 import type { WorkerRequest } from '../worker/poentaro.worker'
+import { selectionExcerpt } from './selectionExcerpt'
 import type { PreviewSelectionPlayback } from './useMeasureRangeSelection'
 import { useOccurrencePlayback } from './useOccurrencePlayback'
 import type { SelectedSequenceRange } from './useSequenceNavigation'
@@ -219,46 +220,31 @@ export function useMeasureAudioPlayback({
     previewSelectionPlaybackRef,
   )
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: previewSelectionPlaybackRef is a stable ref read at call time, not a reactive dependency
+  // The measures `selectionExcerpt` resolves, which the Selection exports
+  // cover too. A preview or measure-number selection mutes every part
+  // outside it, the way the editor's "play selection" mutes every part
+  // outside a note range-select (see `playNoteSelection` below); a
+  // `sequence` toolbar entry plays every part.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: the selection refs are stable refs read at call time, not reactive dependencies
   const playSelectedMeasures = useCallback(() => {
     if (selectedMeasureRange === null) return
-    if (
-      selectedMeasureRange.sequenceSelection &&
-      playSelectedSequenceEntry(selectedMeasureRange)
+    const { excerpt, fromSequenceToolbar } = selectionExcerpt(
+      selectedMeasureRange,
+      selectedSequenceRangeRef.current,
+      previewSelectionPlaybackRef.current,
     )
-      return
-    const { partNames } = previewSelectionPlaybackRef.current
-    if (playSelectedOccurrence(partNames)) return
-    // Exact range: stop at the end measure's first occurrence, so a
-    // single-measure selection (e.g. "play current measure") doesn't
-    // overrun into a later D.C./D.S. al Coda repeat pass. Ignore
-    // sequence/D.C./D.S. entirely, so "play current measure" always plays
-    // exactly what is written, regardless of any part omission a sequence
-    // entry might apply to this measure's occurrence(s).
-    //
-    // `enabledTracksOverride` mutes every part outside a no-mounted-editor
-    // (Synced/shared viewer) part-label/measure/bar-line selection, the same
-    // way the editor's "play selection" mutes every part outside a note
-    // range-select (see `playNoteSelection` below) — without switching this
-    // button over to that "Selection" flow, since a viewer's selection never
-    // flips `notePlaybackSelectionActive` (see
-    // `measureRangeSelectedPartNames`'s doc comment in
-    // `useMeasureRangeSelection.ts`).
     playMeasureRange(
       'selection',
-      selectedMeasureRange.start,
-      selectedMeasureRange.end,
+      excerpt.startIndex,
+      excerpt.endIndex,
       false,
-      false,
-      undefined,
-      partNames,
+      excerpt.respectSequence,
+      excerpt.sequenceEntries,
+      fromSequenceToolbar
+        ? undefined
+        : previewSelectionPlaybackRef.current.partNames,
     )
-  }, [
-    selectedMeasureRange,
-    playMeasureRange,
-    playSelectedSequenceEntry,
-    playSelectedOccurrence,
-  ])
+  }, [selectedMeasureRange, playMeasureRange])
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: selectedSequenceRangeRef is a stable ref read at call time, not a reactive dependency
   const playFromCurrentMeasure = useCallback(() => {

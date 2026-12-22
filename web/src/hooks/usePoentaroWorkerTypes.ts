@@ -24,6 +24,7 @@ import type { NoteCell } from '../utils/noteSpanSelection'
 import type { StaffRenderResult } from '../worker/messages'
 import type { MeasurePlaybackMode } from './useMeasureAudioPlayback'
 import type { PreviewLayout } from './usePreviewLayout'
+import type { SelectionExport } from './useSelectionExport'
 import type { StaffNotation } from './useStaffNotation'
 import type { VideoExport } from './useVideoExport'
 
@@ -137,6 +138,7 @@ export interface PoentaroWorkerState {
   exportMp3: () => void
   exportSplitMp3: () => void
   videoExport: VideoExport
+  selectionExport: SelectionExport
   generateFullAudio: () => void
   selectedMeasureRange: MeasureSelection | null
   measureAudioGenerating: boolean

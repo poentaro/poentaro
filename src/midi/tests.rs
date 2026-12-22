@@ -206,6 +206,7 @@ pub(super) fn one_measure_score() -> Score {
         }],
         document_diagnostics: vec![],
         sequence: None,
+        first_measure_number: 1,
     }
 }
 
@@ -298,6 +299,7 @@ fn one_note_score_with_octave_offset(octave_offset: i8) -> Score {
             diagnostics: vec![],
         }],
         document_diagnostics: vec![],
+        first_measure_number: 1,
         sequence: None,
     }
 }

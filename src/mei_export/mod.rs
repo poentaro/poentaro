@@ -349,7 +349,7 @@ fn document_xml(score: &Score, score_def: &str, measures: &[MeasureXml]) -> Stri
                 "{}<measure xml:id=\"{}\" n=\"{}\"{right}>\n{}{}</measure>\n",
                 measure.preamble,
                 measure_element_id(index),
-                index + 1,
+                score.first_measure_number + index,
                 measure.staves,
                 measure.controls
             )

@@ -309,6 +309,31 @@ fn format_key(key: &KeyChange) -> String {
     format!("1={name}{accidental}")
 }
 
+/// Adds `offset` to every printed measure number in `blocks`, for a score
+/// cut from a longer one.
+pub(crate) fn renumber_measures(blocks: &mut [MeasureBlock], offset: usize) {
+    if offset == 0 {
+        return;
+    }
+    for number in blocks
+        .iter_mut()
+        .flat_map(|block| &mut block.decorations)
+        .filter_map(|decoration| {
+            if let Decoration::DirectiveLine {
+                bar_number: Some(number),
+                ..
+            } = decoration
+            {
+                Some(number)
+            } else {
+                None
+            }
+        })
+    {
+        *number += offset as u32;
+    }
+}
+
 fn collect_decorations(measure: &MultiPartMeasure, bar_number: usize) -> Vec<Decoration> {
     vec![Decoration::DirectiveLine {
         annotation: measure.annotation.clone(),

@@ -76,6 +76,7 @@ fn score_with_sequence(measures: Vec<MultiPartMeasure>, sequence: Vec<SequenceSp
         measures,
         document_diagnostics: vec![],
         sequence: Some(sequence),
+        first_measure_number: 1,
     }
 }
 

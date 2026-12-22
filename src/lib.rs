@@ -28,6 +28,7 @@ mod document_render;
 mod dynamic_glyphs;
 pub mod error;
 pub mod error_reporter;
+pub mod excerpt;
 pub mod file_tree;
 pub mod filters;
 mod font_metrics;
@@ -84,8 +85,8 @@ pub use audio_source::*;
 pub use compiler::NoteLabels;
 pub use document_render::{
     render_documents_from_source_with_visibility,
-    render_documents_with_highlight_range_and_visibility, render_mei_in_order, MeasureHighlight,
-    RenderDocumentOutput, RenderView, ScoreOrder,
+    render_documents_with_highlight_range_and_visibility, render_excerpt_from_source,
+    render_mei_in_order, MeasureHighlight, RenderDocumentOutput, RenderView, ScoreOrder,
 };
 #[cfg(feature = "midi")]
 pub use document_render::{render_pitch_input, PitchInputRender};

@@ -97,6 +97,7 @@ fn tied_notes_produce_single_note_on() {
         ],
         document_diagnostics: vec![],
         sequence: None,
+        first_measure_number: 1,
     };
 
     let midi_bytes = write_midi(&score).unwrap();

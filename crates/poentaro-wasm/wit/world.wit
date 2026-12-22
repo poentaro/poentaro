@@ -627,6 +627,18 @@ world poentaro-wasm {
         end: u32,
     }
 
+    // The measures an export covers, as Play Selection plays them: written
+    // measures `start-index` to `end-index`, or, with `respect-sequence`,
+    // that span of the `sequence` entries `sequence-entries` names. The
+    // excerpt opens with the key, time signature and tempo in force there,
+    // and keeps the written measure numbers.
+    record export-excerpt {
+        start-index: u32,
+        end-index: u32,
+        respect-sequence: bool,
+        sequence-entries: option<list<sequence-entry-range>>,
+    }
+
     export render-svg-with-highlight-range: func(source: string, raw-measure-ranges: list<measure-range-in>, sequence-entries: option<list<sequence-entry-range>>, visibility: resolved-part-visibility, raw-instruments: list<instrument-info>, view: render-view) -> render-response;
 
     /// Which `<measure>` in the MEI (and so which `id` in Verovio's SVG)
@@ -652,7 +664,7 @@ world poentaro-wasm {
     // (`poentaro::render_mei_from_source_with_visibility`), for the
     // worker to engrave with Verovio. Takes the same visibility as
     // `render-svg`, so hidden parts get no staff.
-    export render-mei: func(source: string, visibility: resolved-part-visibility, raw-instruments: list<instrument-info>, clef: staff-clef, score-order: score-order) -> render-mei-response;
+    export render-mei: func(source: string, visibility: resolved-part-visibility, raw-instruments: list<instrument-info>, clef: staff-clef, score-order: score-order, excerpt: option<export-excerpt>) -> render-mei-response;
 
     /// A box in whichever space its caller measured it in: client pixels
     /// to hit-test, the SVG's user units to paint.
@@ -1737,7 +1749,7 @@ world poentaro-wasm {
     }
 
     // Phase 3, group 5 of PLAN-wit-bindgen-migration.md.
-    export generate-pdf: func(source: string, visibility: resolved-part-visibility, fonts: font-bytes-by-family, note-labels: note-labels, score-order: score-order) -> generate-pdf-response;
+    export generate-pdf: func(source: string, visibility: resolved-part-visibility, fonts: font-bytes-by-family, note-labels: note-labels, score-order: score-order, excerpt: option<export-excerpt>) -> generate-pdf-response;
 
     record generate-split-pdfs-success {
         zip: list<u8>,
@@ -1761,7 +1773,7 @@ world poentaro-wasm {
     }
 
     // Phase 3, group 5 of PLAN-wit-bindgen-migration.md.
-    export generate-midi: func(source: string, enabled-tracks: option<list<string>>) -> generate-midi-response;
+    export generate-midi: func(source: string, enabled-tracks: option<list<string>>, excerpt: option<export-excerpt>) -> generate-midi-response;
 
     record generate-split-midis-success {
         zip: list<u8>,
@@ -1873,7 +1885,7 @@ world poentaro-wasm {
     }
 
     // `vocals` sings the `singing-plan` of `visibility`'s sounding tracks.
-    export generate-video: func(source: string, visibility: resolved-part-visibility, shape: video-shape, raw-instruments: list<instrument-info>, note-labels: note-labels, soundfont: list<u8>, vocals: list<f32>) -> generate-video-response;
+    export generate-video: func(source: string, visibility: resolved-part-visibility, shape: video-shape, raw-instruments: list<instrument-info>, note-labels: note-labels, soundfont: list<u8>, vocals: list<f32>, excerpt: option<export-excerpt>) -> generate-video-response;
 
     record generate-split-mp3s-success {
         zip: list<u8>,

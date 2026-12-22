@@ -13,8 +13,8 @@ fn reference_poentaro_generates_pdf() {
             &source,
             &ResolvedPartVisibility::default(),
             &fonts,
-            NoteLabels::Degrees,
-            poentaro::ScoreOrder::Written,
+            poentaro::RenderView::default(),
+            None,
         );
         match resp {
             GeneratePdfResponse::Ok { pdf } => {

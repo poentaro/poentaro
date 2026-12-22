@@ -53,7 +53,7 @@ pub fn write_pdf_from_source_with_visibility(
     write_pdf_in_order(
         source,
         filename,
-        visibility,
+        crate::excerpt::ExportScope::whole(visibility),
         fonts,
         instruments,
         crate::RenderView {
@@ -63,23 +63,18 @@ pub fn write_pdf_from_source_with_visibility(
     )
 }
 
-/// Write a PDF in the selected score order.
+/// Write a PDF in the selected score order, of the scope's parts and measures.
 #[cfg(feature = "pdf")]
 pub fn write_pdf_in_order(
     source: &str,
     filename: &str,
-    visibility: &ResolvedPartVisibility,
+    scope: crate::excerpt::ExportScope<'_>,
     fonts: &crate::fonts::FontBytesByFamily,
     instruments: &[InstrumentInfo],
     view: crate::RenderView,
 ) -> Result<Vec<u8>, IrrecoverableError> {
-    let render_output = crate::render_documents_from_source_with_visibility(
-        source,
-        filename,
-        visibility,
-        instruments,
-        view,
-    )?;
+    let render_output =
+        crate::render_excerpt_from_source(source, filename, scope, instruments, view)?;
     let svgs = crate::serializer::serialize(&render_output.documents, None);
     crate::pdf::write_pdf(&svgs, fonts, Some(source))
 }

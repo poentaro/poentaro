@@ -107,6 +107,7 @@ async function renderStaff(
     GM_INSTRUMENTS,
     msg.clef,
     msg.scoreOrder,
+    undefined,
   )
   if (mei.tag === 'err') {
     return {

@@ -20,6 +20,7 @@ pub use order::ScoreOrder;
 use crate::ast::grouped::Score;
 use crate::compiler::NoteLabels;
 use crate::error::IrrecoverableError;
+use crate::excerpt::ExportScope;
 use crate::filters::ResolvedPartVisibility;
 use crate::grid_layout::{MeasureRange, PageLayout};
 use crate::part_info::PartInfo;
@@ -242,7 +243,25 @@ pub fn render_documents_from_source_with_visibility(
     instruments: &[crate::parser::parts_parser::InstrumentInfo],
     view: RenderView,
 ) -> Result<RenderDocumentOutput, IrrecoverableError> {
-    render_documents_from_source(source, filename, None, visibility, instruments, view)
+    render_excerpt_from_source(
+        source,
+        filename,
+        ExportScope::whole(visibility),
+        instruments,
+        view,
+    )
+}
+
+/// Like [`render_documents_from_source_with_visibility`], drawing only the
+/// scope's excerpt (see [`crate::excerpt`]) when it has one.
+pub fn render_excerpt_from_source(
+    source: &str,
+    filename: &str,
+    scope: ExportScope<'_>,
+    instruments: &[crate::parser::parts_parser::InstrumentInfo],
+    view: RenderView,
+) -> Result<RenderDocumentOutput, IrrecoverableError> {
+    render_documents_from_source(source, filename, scope, None, instruments, view)
 }
 
 /// Which measures the preview highlights in each score order.
@@ -264,8 +283,8 @@ pub fn render_documents_with_highlight_range_and_visibility(
     render_documents_from_source(
         source,
         filename,
+        ExportScope::whole(visibility),
         Some(highlight),
-        visibility,
         instruments,
         view,
     )
@@ -274,17 +293,24 @@ pub fn render_documents_with_highlight_range_and_visibility(
 fn render_documents_from_source(
     source: &str,
     filename: &str,
+    scope: ExportScope<'_>,
     highlight: Option<MeasureHighlight<'_>>,
-    visibility: &ResolvedPartVisibility,
     instruments: &[crate::parser::parts_parser::InstrumentInfo],
     view: RenderView,
 ) -> Result<RenderDocumentOutput, IrrecoverableError> {
+    let ExportScope {
+        visibility,
+        excerpt,
+    } = scope;
     let enabled_tracks = visibility.rendered_tracks.as_deref();
     let parts = crate::filter_part_list(
         crate::list_parts_from_source(source, filename, instruments)?,
         enabled_tracks,
     );
-    let score = crate::filters::compile_visible_score(source, filename, instruments, visibility)?;
+    let score = crate::excerpt::cut(
+        crate::filters::compile_visible_score(source, filename, instruments, visibility)?,
+        excerpt,
+    )?;
     let mut diagnostics = crate::collect_measure_diagnostics(&score);
     let expanded = view.score_order.expand(&score)?;
     let highlighted_measure_ranges = highlight.map(|highlight| match &expanded {
@@ -313,17 +339,21 @@ fn render_documents_from_source(
     })
 }
 
-/// Parse, group, apply a resolved part visibility, and export the score as
+/// Parse, group, cut to the scope's parts and measures, and export the score as
 /// MEI for Verovio to engrave as staff notation (see `mei_export`). Parts
 /// outside `visibility.rendered_tracks` get no staff, chord line or verse.
 pub fn render_mei_in_order(
     source: &str,
     filename: &str,
-    visibility: &ResolvedPartVisibility,
+    scope: ExportScope<'_>,
     instruments: &[crate::parser::parts_parser::InstrumentInfo],
     clef_choice: crate::mei_export::ClefChoice,
     order: ScoreOrder,
 ) -> Result<crate::mei_export::MeiDocument, IrrecoverableError> {
+    let ExportScope {
+        visibility,
+        excerpt,
+    } = scope;
     let enabled_tracks = visibility.rendered_tracks.as_deref();
     let display_names = crate::filter_part_list(
         crate::list_parts_from_source(source, filename, instruments)?,
@@ -332,7 +362,10 @@ pub fn render_mei_in_order(
     .into_iter()
     .map(|part| (part.abbreviation, part.display_name))
     .collect();
-    let score = crate::filters::compile_visible_score(source, filename, instruments, visibility)?;
+    let score = crate::excerpt::cut(
+        crate::filters::compile_visible_score(source, filename, instruments, visibility)?,
+        excerpt,
+    )?;
     score_to_mei_in_order(&score, &display_names, clef_choice, order)
 }
 
