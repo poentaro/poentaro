@@ -48,6 +48,7 @@ fn chord_row_and_chord_lyric_row() -> Vec<MeasureRow> {
                     ElementContent::NoteDash {
                         dotted: false,
                         double_dotted: false,
+                        bass_string: None,
                     },
                     Some(0),
                 ),

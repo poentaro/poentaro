@@ -1,5 +1,6 @@
 use super::is_chord_only_row;
 use crate::compiler::types::{ElementContent, MeasureBlock, MeasureRow};
+use crate::grid_layout::bass_tab_band;
 use crate::grid_layout::types::GridElement;
 use std::collections::{HashMap, HashSet};
 
@@ -21,6 +22,18 @@ pub(crate) struct SystemBands {
     dynamic_level_part_indices: HashSet<usize>,
     articulation_clearances: HashMap<usize, f32>,
     pub(crate) guitar_diagram_part_indices: HashSet<usize>,
+    /// Parts with a fret in the system, whose note band is four strings tall.
+    bass_tab_part_indices: HashSet<usize>,
+}
+
+/// The parts with any element in `system` whose content is `wanted`.
+fn parts_with(system: &[MeasureBlock], wanted: impl Fn(&ElementContent) -> bool) -> HashSet<usize> {
+    system
+        .iter()
+        .flat_map(|block| block.rows.iter().enumerate())
+        .filter(|(_, row)| row.elements.iter().any(|element| wanted(&element.content)))
+        .map(|(part_idx, _)| part_idx)
+        .collect()
 }
 
 impl SystemBands {
@@ -29,32 +42,17 @@ impl SystemBands {
         let part_count = system.first().map_or(0, |first| first.rows.len());
         SystemBands {
             tuplet_part_indices,
-            dynamics_part_indices: (0..part_count)
-                .filter(|&idx| {
-                    system
-                        .iter()
-                        .filter_map(|block| block.rows.get(idx))
-                        .any(|row| {
-                            row.elements.iter().any(|element| {
-                                matches!(
-                                    element.content,
-                                    ElementContent::DynamicLevel(_)
-                                        | ElementContent::Hairpin(_)
-                                        | ElementContent::Breath
-                                )
-                            })
-                        })
-                })
-                .collect(),
-            dynamic_level_part_indices: (0..part_count)
-                .filter(|&idx| {
-                    system
-                        .iter()
-                        .filter_map(|block| block.rows.get(idx))
-                        .flat_map(|row| &row.elements)
-                        .any(|element| matches!(element.content, ElementContent::DynamicLevel(_)))
-                })
-                .collect(),
+            dynamics_part_indices: parts_with(system, |content| {
+                matches!(
+                    content,
+                    ElementContent::DynamicLevel(_)
+                        | ElementContent::Hairpin(_)
+                        | ElementContent::Breath
+                )
+            }),
+            dynamic_level_part_indices: parts_with(system, |content| {
+                matches!(content, ElementContent::DynamicLevel(_))
+            }),
             articulation_clearances: (0..part_count)
                 .filter_map(|idx| {
                     let clearance = system
@@ -84,23 +82,30 @@ impl SystemBands {
                     Some((idx, clearance))
                 })
                 .collect(),
-            guitar_diagram_part_indices: (0..part_count)
-                .filter(|&idx| {
-                    system.iter().any(|block| {
-                        block.rows.get(idx).is_some_and(|row| {
-                            row.elements.iter().any(|element| {
-                                matches!(
-                                    element.content,
-                                    ElementContent::ChordSymbol {
-                                        guitar_voicing: Some(_),
-                                        ..
-                                    }
-                                )
-                            })
-                        })
-                    })
-                })
-                .collect(),
+            guitar_diagram_part_indices: parts_with(system, |content| {
+                matches!(
+                    content,
+                    ElementContent::ChordSymbol {
+                        guitar_voicing: Some(_),
+                        ..
+                    }
+                )
+            }),
+            bass_tab_part_indices: parts_with(system, bass_tab_band::is_on_string),
+        }
+    }
+
+    /// Whether the part's note band is four strings tall.
+    pub(crate) fn is_bass_tab(&self, part_idx: usize) -> bool {
+        self.bass_tab_part_indices.contains(&part_idx)
+    }
+
+    /// What a bass tab part's note band adds to the usual one.
+    pub(crate) fn bass_tab_extra_height(&self, part_idx: usize, base: f32) -> f32 {
+        if self.is_bass_tab(part_idx) {
+            bass_tab_band::extra_height(base)
+        } else {
+            0.0
         }
     }
 

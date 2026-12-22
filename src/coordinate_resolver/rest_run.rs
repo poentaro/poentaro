@@ -67,6 +67,7 @@ pub(super) fn resolve_implicit_fill_rest(
             double_dotted,
             fermata: false,
             implicit_fill: true,
+            symbol: crate::compiler::RestSymbol::default(),
         },
     }
 }

@@ -107,6 +107,20 @@ pub(crate) fn text_vertical_extent(family: FontFamily, font_size: f32) -> f32 {
     face_vertical_extent(font_source::face_for_family(family), font_size)
 }
 
+/// How far below `DominantBaseline::Middle` a digit has to be drawn for its
+/// own middle to land there. That baseline is half a lowercase `x` up, and
+/// digits are taller. `0.0` if the font failed to parse or isn't loaded yet.
+pub(crate) fn digit_centering_drop(family: FontFamily, font_size: f32) -> f32 {
+    font_source::face_for_family(family)
+        .and_then(|face| {
+            let digit = face.glyph_bounding_box(face.glyph_index('0')?)?;
+            let digit_middle = f32::from(digit.y_min + digit.y_max) / 2.0;
+            let middle_baseline = f32::from(face.x_height()?) / 2.0;
+            Some((digit_middle - middle_baseline) / f32::from(face.units_per_em()) * font_size)
+        })
+        .unwrap_or(0.0)
+}
+
 /// Whether `c` falls in the CJK Unified Ideographs block, the single check
 /// shared by every place that needs to pick a CJK-sized font/glyph metric
 /// for a character or decide a string counts as CJK (a lyric syllable's

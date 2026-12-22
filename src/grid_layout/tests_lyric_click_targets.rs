@@ -79,6 +79,7 @@ fn notes_row_with_a_two_beat_note() -> MeasureRow {
                 content: ElementContent::NoteDash {
                     dotted: false,
                     double_dotted: false,
+                    bass_string: None,
                 },
                 note_id: Some(0),
             },

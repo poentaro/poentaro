@@ -84,6 +84,24 @@ pub(super) fn written_underline_count(
     }
 }
 
+/// A dash extending the note or rest `note_id` by a beat, or by a dotted one.
+pub(super) fn note_dash(
+    column: u32,
+    dotted: bool,
+    double_dotted: bool,
+    note_id: usize,
+) -> ColumnElement {
+    ColumnElement {
+        column,
+        content: ElementContent::NoteDash {
+            dotted,
+            double_dotted,
+            bass_string: None,
+        },
+        note_id: Some(note_id),
+    }
+}
+
 pub(super) fn compile_unit(
     state: &mut PartState<'_>,
     unit: CompiledUnit,
@@ -159,14 +177,12 @@ pub(super) fn compile_unit(
     };
     let note_col = *state.col;
     for dash_col in (note_col + beat..note_col + unit.duration).step_by(beat as usize) {
-        state.elements.push(ColumnElement {
-            column: dash_col,
-            content: ElementContent::NoteDash {
-                dotted: unit.dotted,
-                double_dotted: unit.double_dotted,
-            },
-            note_id: Some(note_id),
-        });
+        state.elements.push(note_dash(
+            dash_col,
+            unit.dotted,
+            unit.double_dotted,
+            note_id,
+        ));
     }
 
     if underline_count > 0 {

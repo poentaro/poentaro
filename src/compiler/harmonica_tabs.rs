@@ -182,7 +182,7 @@ pub(super) fn place_harmonica_tabs(
                     .map(|note| note.fingerings.clone())
                     .collect_vec(),
                 &PathCosts {
-                    node: |_| 0,
+                    node: |_, _: &Fingering| 0,
                     movement: |from: &Fingering, to: &Fingering| {
                         u32::from(from.hole.abs_diff(to.hole))
                     },

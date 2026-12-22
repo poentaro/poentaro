@@ -67,8 +67,8 @@ fn serialize_element(el: &SvgElement, out: &mut String) {
                 r
             ));
         }
-        SvgKind::RingCircle { .. } | SvgKind::RoundedBar { .. } => {
-            serialize_guitar_diagram_shape(el, out);
+        SvgKind::RingCircle { .. } | SvgKind::RoundedBar { .. } | SvgKind::DottedLine { .. } => {
+            serialize_tab_shape(el, out);
         }
         SvgKind::FilledOutline { path, scale } => {
             out.push_str(&format!(
@@ -123,9 +123,9 @@ fn serialize_element(el: &SvgElement, out: &mut String) {
     }
 }
 
-/// The two shapes only guitar chord diagrams use (an open string's ring and
-/// a barre), split out of `serialize_element` to keep it short.
-fn serialize_guitar_diagram_shape(el: &SvgElement, out: &mut String) {
+/// The shapes only guitar chord diagrams (an open string's ring and a barre)
+/// and bass tab (a dotted string) use, split out of `serialize_element` to keep it short.
+fn serialize_tab_shape(el: &SvgElement, out: &mut String) {
     match &el.kind {
         SvgKind::RingCircle { r, stroke_width } => {
             out.push_str(&format!(
@@ -146,6 +146,22 @@ fn serialize_guitar_diagram_shape(el: &SvgElement, out: &mut String) {
                 width,
                 height,
                 height * 0.5
+            ));
+        }
+        // One stroke of zero-length dashes, whose round caps are the dots.
+        SvgKind::DottedLine {
+            width,
+            dot_diameter,
+            spacing,
+            color,
+        } => {
+            out.push_str(&format!(
+                r#"<line x1="{:.2}" y1="{:.2}" x2="{:.2}" y2="{:.2}"{} stroke="{color}" stroke-width="{dot_diameter:.2}" stroke-linecap="round" stroke-dasharray="0 {spacing:.2}"/>"#,
+                el.x,
+                el.y,
+                el.x + width,
+                el.y,
+                variant_attr(el.variant),
             ));
         }
         _ => {}

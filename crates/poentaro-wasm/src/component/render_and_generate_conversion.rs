@@ -191,6 +191,7 @@ pub(super) fn note_labels_from_wit(labels: NoteLabels) -> poentaro::NoteLabels {
         NoteLabels::LetterNames => poentaro::NoteLabels::LetterNames,
         NoteLabels::HarmonicaTabs => poentaro::NoteLabels::HarmonicaTabs,
         NoteLabels::GuitarChords => poentaro::NoteLabels::GuitarChords,
+        NoteLabels::BassTab => poentaro::NoteLabels::BassTab,
     }
 }
 
