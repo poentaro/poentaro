@@ -113,6 +113,18 @@ function paintElement(context: Context, page: SvgDocument, index: number) {
       context.lineTo(kind.x2, kind.y2)
       context.stroke()
       return
+    case 'dotted-line':
+      context.save()
+      context.strokeStyle = kind.color
+      context.lineWidth = kind.dotDiameter
+      context.lineCap = 'round'
+      context.setLineDash([0, kind.spacing])
+      context.beginPath()
+      context.moveTo(x, y)
+      context.lineTo(x + kind.width, y)
+      context.stroke()
+      context.restore()
+      return
     case 'circle':
       context.beginPath()
       context.arc(x, y, kind.r, 0, 2 * Math.PI)

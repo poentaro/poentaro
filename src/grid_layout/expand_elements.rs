@@ -1,7 +1,14 @@
-use crate::compiler::types::{BarLineKind, ElementContent, MeasureRow, MULTI_MEASURE_REST_WIDTH};
+use crate::compiler::types::{
+    BarLineKind, ElementContent, MeasureRow, RestSymbol, MULTI_MEASURE_REST_WIDTH,
+};
+use crate::grid_layout::bass_tab_band;
 use crate::grid_layout::layout::MUSIC_START_COL;
 use crate::grid_layout::types::{GridContent, GridElement, GridRow, HAlign, VAlign};
 use crate::pitch_description::GuitarVoicing;
+
+#[path = "expand_underlines.rs"]
+mod underlines;
+use underlines::{runs_per_string, underline_depth, underline_sub_row, UnderlineRun};
 
 pub(crate) fn grid_el(
     column: u32,
@@ -23,16 +30,21 @@ pub(crate) fn push_head(
     head_sub: usize,
     column: u32,
     content: GridContent,
+    valign: VAlign,
 ) {
     if let Some(row) = sub_rows.get_mut(head_sub) {
         row.elements
-            .push(grid_el(column, content, HAlign::Center, VAlign::Center));
+            .push(grid_el(column, content, HAlign::Center, valign));
     }
 }
 
 pub(crate) struct MeasureRenderParams {
     pub(crate) head_sub: usize,
     pub(crate) guitar_diagram_sub: Option<usize>,
+    /// The height the note band's strings are spaced by (see `bass_tab_band`).
+    pub(crate) base: f32,
+    /// Whether the note band is four strings tall in this system.
+    pub(crate) is_bass_tab: bool,
     pub(crate) bar_height: f32,
     pub(crate) part_idx: usize,
     /// True when this measure is the last one in its system, so its closing
@@ -119,6 +131,7 @@ fn push_implicit_fill_rest(
                 double_dotted,
                 fermata: false,
                 implicit_fill: true,
+                symbol: RestSymbol::default(),
             },
         });
     }
@@ -192,16 +205,15 @@ pub(crate) fn expand_measure_elements(
                 level,
                 ..
             } => {
-                let span = last_head_column.saturating_sub(*from_column) + 1;
-                let ul_sub = underline_sub_row(head_sub, *level);
-                if let Some(row) = sub_rows.get_mut(ul_sub) {
-                    row.elements.push(GridElement {
-                        column: MUSIC_START_COL + measure_col_offset + from_column,
-                        column_span: span,
-                        halign: HAlign::Start,
-                        valign: VAlign::Center,
-                        content: GridContent::Underline { level: *level },
-                    });
+                let runs = if params.is_bass_tab {
+                    runs_per_string(row, *from_column, *last_head_column, params.base)
+                } else {
+                    vec![UnderlineRun::centered(*from_column, *last_head_column)]
+                };
+                if let Some(row) = sub_rows.get_mut(underline_sub_row(head_sub, *level)) {
+                    let first_column = MUSIC_START_COL + measure_col_offset;
+                    row.elements
+                        .extend(runs.iter().map(|run| run.element(first_column, *level)));
                 }
             }
             ElementContent::BarLine => {
@@ -220,45 +232,20 @@ pub(crate) fn expand_measure_elements(
                 ..
             } => {
                 push_guitar_diagram(sub_rows, params.guitar_diagram_sub, grid_col, voicing);
-                push_note_element(sub_rows, head_sub, grid_col, &el.content);
+                push_note_element(sub_rows, params, grid_col, &el.content);
             }
             ElementContent::NoteHead { octave, .. } if *octave < 0 => {
                 push_low_octave_note_head(
                     sub_rows,
-                    head_sub,
+                    params,
                     grid_col,
                     &el.content,
                     underline_depth(row, el.column),
                 );
             }
-            content => push_note_element(sub_rows, head_sub, grid_col, content),
+            content => push_note_element(sub_rows, params, grid_col, content),
         }
     }
-}
-
-/// The sub-row holding underlines of `level` (0 = half-beat, 1 =
-/// quarter-beat), which sit directly under the note head band (see
-/// `note_part_sub_row_heights` / `chord_part_sub_row_heights`).
-fn underline_sub_row(head_sub: usize, level: u32) -> usize {
-    head_sub + 1 + level as usize
-}
-
-/// How many underlines run beneath the note head at `column`: one more than
-/// the deepest `Underline` level whose span covers it, or 0 if none does.
-fn underline_depth(row: &MeasureRow, column: u32) -> u32 {
-    row.elements
-        .iter()
-        .filter_map(|el| match &el.content {
-            ElementContent::Underline {
-                from_column,
-                last_head_column,
-                level,
-                ..
-            } if (*from_column..=*last_head_column).contains(&column) => Some(level + 1),
-            _ => None,
-        })
-        .max()
-        .unwrap_or(0)
 }
 
 /// A below-octave note head. Without underlines its dots are drawn inline
@@ -268,7 +255,7 @@ fn underline_depth(row: &MeasureRow, column: u32) -> u32 {
 /// itself is pushed with no octave dots of its own.
 fn push_low_octave_note_head(
     sub_rows: &mut [GridRow],
-    head_sub: usize,
+    params: &MeasureRenderParams,
     grid_col: u32,
     content: &ElementContent,
     underline_depth: u32,
@@ -287,12 +274,12 @@ fn push_low_octave_note_head(
         return;
     };
     if underline_depth == 0 {
-        push_note_element(sub_rows, head_sub, grid_col, content);
+        push_note_element(sub_rows, params, grid_col, content);
         return;
     }
     push_head(
         sub_rows,
-        head_sub,
+        params.head_sub,
         grid_col,
         GridContent::NoteHead {
             pitch: pitch.clone(),
@@ -304,22 +291,24 @@ fn push_low_octave_note_head(
             accent: *accent,
             head_label: head_label.clone(),
         },
+        VAlign::Center,
     );
     push_head(
         sub_rows,
-        underline_sub_row(head_sub, underline_depth - 1),
+        underline_sub_row(params.head_sub, underline_depth - 1),
         grid_col,
         GridContent::LowOctaveDots {
             count: octave.unsigned_abs(),
             pitch: pitch.clone(),
             head_label: head_label.clone(),
         },
+        VAlign::Center,
     );
 }
 
 fn push_note_element(
     sub_rows: &mut [GridRow],
-    head_sub: usize,
+    params: &MeasureRenderParams,
     grid_col: u32,
     content: &ElementContent,
 ) {
@@ -348,19 +337,22 @@ fn push_note_element(
             double_dotted,
             fermata,
             implicit_fill,
+            symbol,
         } => GridContent::Rest {
             dotted: *dotted,
             double_dotted: *double_dotted,
             fermata: *fermata,
             implicit_fill: *implicit_fill,
+            symbol: *symbol,
         },
         ElementContent::MultiMeasureRest { count } => {
-            push_multi_measure_rest(sub_rows, head_sub, grid_col, *count as u32);
+            push_multi_measure_rest(sub_rows, params.head_sub, grid_col, *count as u32);
             return;
         }
         ElementContent::NoteDash {
             dotted,
             double_dotted,
+            ..
         } => GridContent::NoteDash {
             dotted: *dotted,
             double_dotted: *double_dotted,
@@ -384,5 +376,11 @@ fn push_note_element(
         | ElementContent::DynamicLevel(_)
         | ElementContent::Hairpin(_) => return,
     };
-    push_head(sub_rows, head_sub, grid_col, grid_content);
+    push_head(
+        sub_rows,
+        params.head_sub,
+        grid_col,
+        grid_content,
+        bass_tab_band::valign(content, params.base),
+    );
 }

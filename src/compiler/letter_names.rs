@@ -28,11 +28,14 @@ pub enum NoteLabels {
     /// Degrees followed by their letter names (`1 (C)`, `6m (Am)`), plus a
     /// guitar chord diagram above every chord symbol (see `guitar_chords`).
     GuitarChords,
+    /// The fret of a four-string bass, at its string's height (see
+    /// `bass_tab`).
+    BassTab,
 }
 
 /// `result`, compiled from `score`, labelled as `labels` says: unchanged for
 /// degrees, each note head's `head_label` set for letter names and harmonica
-/// tabs, and for guitar chords each note head's `head_label` set to follow
+/// tabs, each note's fret and string for bass tab, and for guitar chords each note head's `head_label` set to follow
 /// its degree and each chord symbol's `guitar_voicing` set.
 pub fn label_note_heads(result: CompileResult, score: &Score, labels: NoteLabels) -> CompileResult {
     label_note_heads_with_parts(result, score, score, labels)
@@ -56,6 +59,7 @@ pub(crate) fn label_note_heads_with_parts(
         NoteLabels::HarmonicaTabs => {
             super::harmonica_tabs::place_harmonica_tabs(result, score, part_source)
         }
+        NoteLabels::BassTab => super::bass_tab::place_bass_tab(result, score, part_source),
         NoteLabels::GuitarChords => relabel_blocks(
             super::guitar_chords::place_guitar_voicings(result, score),
             score,

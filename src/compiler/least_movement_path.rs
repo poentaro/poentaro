@@ -3,11 +3,12 @@
 //! each of its nodes one way to play it, and each edge the movement between
 //! two consecutive ways. A Viterbi-style dynamic program finds the global
 //! optimum in O(n · k²). Shared by the guitar chord view (one voicing per
-//! chord) and the harmonica-tab view (one hole per note).
+//! chord), the harmonica-tab view (one hole per note) and the bass tab view
+//! (one fret per note).
 
 use itertools::Itertools;
 
-/// What a path costs: `node` for picking the node at an index of its layer,
+/// What a path costs: `node` for picking a node, given its index in its layer,
 /// `movement` for going from one node to the next.
 pub(crate) struct PathCosts<Node, Movement> {
     pub(crate) node: Node,
@@ -19,7 +20,7 @@ pub(crate) struct PathCosts<Node, Movement> {
 /// result is stable.
 pub(crate) fn least_movement_path<T>(
     layers: &[Vec<T>],
-    costs: &PathCosts<impl Fn(usize) -> u32, impl Fn(&T, &T) -> u32>,
+    costs: &PathCosts<impl Fn(usize, &T) -> u32, impl Fn(&T, &T) -> u32>,
 ) -> Vec<usize> {
     let Some(first) = layers.first() else {
         return vec![];
@@ -28,7 +29,11 @@ pub(crate) fn least_movement_path<T>(
     // `j`; `back_pointers[i][j]`: that path's node on layer `i`.
     let (path_costs, back_pointers) = layers.iter().tuple_windows().fold(
         (
-            (0..first.len()).map(&costs.node).collect_vec(),
+            first
+                .iter()
+                .enumerate()
+                .map(|(index, node)| (costs.node)(index, node))
+                .collect_vec(),
             Vec::<Vec<usize>>::new(),
         ),
         |(path_costs, mut back_pointers), (previous, layer)| {
@@ -43,7 +48,7 @@ pub(crate) fn least_movement_path<T>(
                         .enumerate()
                         .min_by_key(|&(_, cost)| cost)
                         .unwrap_or_default();
-                    (cost + (costs.node)(index), from)
+                    (cost + (costs.node)(index, node), from)
                 })
                 .unzip();
             back_pointers.push(pointers);

@@ -6,6 +6,8 @@ preset "Melody only" { visible parts [M], notation: numbered },
 
 preset "Bass on staff" { visible parts [B], notation: cello },
 
+preset "Bass tab" { visible parts [B], notation: bass tab },
+
 score """
     [M] 1 2 3 4
     [B] 1 5 1 5

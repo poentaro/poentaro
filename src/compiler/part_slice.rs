@@ -1,13 +1,17 @@
 use super::beam::{flush_beam_buffer, BeamEntry};
 use super::lyric_slice::compile_lyrics_slice;
-use super::part_slice_unit::{compile_unit, written_underline_count, CompiledUnit, PartState};
+use super::part_slice_unit::{
+    compile_unit, note_dash, written_underline_count, CompiledUnit, PartState,
+};
 use super::slur_chains::{extend_note_chains, PendingSlurOpen, SlurChainContext, SlurKey};
 use super::timed_unit::TimedUnit;
 use super::tuplet_spans::{finish_tuplet_spans, record_tuplet_tag, TupletSpanContext};
 use super::{LyricPlayback, PartSliceResult};
 use crate::ast::grouped::{GroupedRest, NoteEvent, PartSlice};
 use crate::ast::parsed::PartMark;
-use crate::compiler::types::{ArcKind, ColumnElement, ElementContent, SlurSpan, TupletSpan};
+use crate::compiler::types::{
+    ArcKind, ColumnElement, ElementContent, RestSymbol, SlurSpan, TupletSpan,
+};
 
 pub(super) struct PartSliceInput {
     pub(super) pending_opens: Vec<Option<PendingSlurOpen>>,
@@ -271,6 +275,7 @@ fn compile_rest(
             double_dotted: rest.double_dotted,
             fermata: rest.fermata.is_some(),
             implicit_fill: rest.implicit_fill,
+            symbol: RestSymbol::default(),
         },
         note_id: Some(note_id),
     });
@@ -312,14 +317,12 @@ fn compile_rest(
     };
     let rest_col = *state.col;
     for dash_col in (rest_col + beat..rest_col + rest.duration).step_by(beat as usize) {
-        state.elements.push(ColumnElement {
-            column: dash_col,
-            content: ElementContent::NoteDash {
-                dotted: rest.dotted,
-                double_dotted: rest.double_dotted,
-            },
-            note_id: Some(note_id),
-        });
+        state.elements.push(note_dash(
+            dash_col,
+            rest.dotted,
+            rest.double_dotted,
+            note_id,
+        ));
     }
 
     *state.col += rest.duration;

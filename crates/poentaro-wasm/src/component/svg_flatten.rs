@@ -81,6 +81,12 @@ pub(super) fn svg_kind_out_to_wit(kind: &crate::svg_types::SvgKindOut) -> SvgKin
             y2,
             stroke_width,
         } => SvgKind::Line(svg_line_kind_to_wit(*x2, *y2, *stroke_width)),
+        SvgKindOut::DottedLine {
+            width,
+            dot_diameter,
+            spacing,
+            color,
+        } => svg_dotted_line_to_wit(*width, *dot_diameter, *spacing, color),
         SvgKindOut::Circle { r } => SvgKind::Circle(svg_circle_kind_to_wit(*r)),
         SvgKindOut::RingCircle { r, stroke_width } => {
             SvgKind::RingCircle(svg_ring_circle_kind_to_wit(*r, *stroke_width))
@@ -110,11 +116,7 @@ pub(super) fn svg_kind_out_to_wit(kind: &crate::svg_types::SvgKindOut) -> SvgKin
             width,
             height,
             fill,
-        } => SvgKind::FilledRect(SvgFilledRectKind {
-            width: *width,
-            height: *height,
-            fill: fill.clone(),
-        }),
+        } => svg_filled_rect_to_wit(*width, *height, fill),
         SvgKindOut::ErrorRect { width, height } => {
             SvgKind::ErrorRect(svg_error_rect_kind_to_wit(*width, *height))
         }

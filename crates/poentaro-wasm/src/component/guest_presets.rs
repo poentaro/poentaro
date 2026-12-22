@@ -16,6 +16,7 @@ fn notation_to_wit(notation: CoreNotation) -> Notation {
         CoreNotation::Abc => Notation::Abc,
         CoreNotation::Guitar => Notation::Guitar,
         CoreNotation::Harmonica => Notation::Harmonica,
+        CoreNotation::BassTab => Notation::BassTab,
     }
 }
 
@@ -27,6 +28,7 @@ fn notation_from_wit(notation: Notation) -> CoreNotation {
         Notation::Abc => CoreNotation::Abc,
         Notation::Guitar => CoreNotation::Guitar,
         Notation::Harmonica => CoreNotation::Harmonica,
+        Notation::BassTab => CoreNotation::BassTab,
     }
 }
 

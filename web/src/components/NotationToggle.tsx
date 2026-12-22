@@ -2,6 +2,7 @@ import { CheckIcon, ChevronDownIcon } from '@radix-ui/react-icons'
 import { CaseUpper, Guitar } from 'lucide-react'
 import type { ReactNode } from 'react'
 import type { Notation } from '../hooks/useStaffNotation'
+import { BassTabIcon } from './icons/BassTabIcon'
 import { HarmonicaIcon } from './icons/HarmonicaIcon'
 import { ResponsiveMenu } from './ResponsiveMenu'
 import { TooltipButton } from './ToolbarTooltip'
@@ -20,6 +21,7 @@ const OPTIONS: { value: Notation; icon: ReactNode; label: string }[] = [
   { value: 'abc', icon: <CaseUpper />, label: 'ABC' },
   { value: 'guitar', icon: <Guitar />, label: 'Guitar' },
   { value: 'harmonica', icon: <HarmonicaIcon />, label: 'Harmonica' },
+  { value: 'bass-tab', icon: <BassTabIcon />, label: 'Bass tab' },
 ]
 
 function OptionLabel({ icon, label }: { icon: ReactNode; label: string }) {
@@ -37,8 +39,9 @@ function OptionLabel({ icon, label }: { icon: ReactNode; label: string }) {
  * (treble clef) or a cello (bass clef), ABC (the
  * numbered layout with letter names in place of degree numbers), Guitar (the
  * numbered layout with each degree followed by its letter name, `1 (C)`, and
- * a chord diagram at each chord symbol), and Harmonica
- * (the numbered layout with chromatic harmonica tabs). A dropdown rather than a
+ * a chord diagram at each chord symbol), Harmonica
+ * (the numbered layout with chromatic harmonica tabs), and Bass tab (the
+ * numbered layout with fret numbers on four dotted strings). A dropdown rather than a
  * row of buttons so it stays compact as views are added; `ResponsiveMenu`
  * opens it as a bottom sheet on mobile. */
 export function NotationToggle({ notation, onChange }: NotationToggleProps) {

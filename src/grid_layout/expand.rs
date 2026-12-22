@@ -1,4 +1,5 @@
 use crate::compiler::types::{BarLineKind, MeasureBlock, MeasureRow};
+use crate::grid_layout::bass_tab_band::string_lines;
 use crate::grid_layout::layout::{
     block_column_width, chord_part_sub_row_heights, compute_bar_height, is_chord_only_row,
     is_lyric_row, note_part_sub_row_heights, LyricSizing, SystemBands, LABEL_COLS, MUSIC_START_COL,
@@ -42,12 +43,15 @@ pub(crate) struct NotePartParams<'a> {
     /// Whether this part draws a guitar-diagram band above everything else
     /// in this system (see `SystemBands`).
     pub(crate) has_guitar_diagrams: bool,
+    /// Whether this part's note band is four strings tall in this system.
+    pub(crate) is_bass_tab: bool,
     pub(crate) articulation_clearance: f32,
     pub(crate) dynamics_band_height: f32,
     /// See `part_label_width`.
     pub(crate) label_width_pt: f32,
     pub(crate) measure_layout: &'a [MeasureColumnLayout],
-    /// See `Metadata::notes.vertical_padding_pt` / `note_part_sub_row_heights`.
+    /// See `Metadata::notes.vertical_padding_pt` / `note_part_sub_row_heights`,
+    /// plus what a bass tab's four strings need (see `bass_tab_band`).
     pub(crate) notes_vertical_padding_pt: f32,
 }
 
@@ -137,6 +141,13 @@ pub(crate) fn expand_note_part(
         head_sub,
         guitar_diagram_sub,
     } = build_part_sub_rows(params);
+    if params.is_bass_tab {
+        // First in the row, so everything else is drawn over them.
+        if let Some(row) = sub_rows.get_mut(head_sub) {
+            row.elements
+                .extend(string_lines(params.column_count, params.base));
+        }
+    }
     if !part_template.label.is_empty() {
         if let Some(row) = sub_rows.get_mut(head_sub) {
             row.elements.push(GridElement {
@@ -181,6 +192,8 @@ pub(crate) fn expand_note_part(
                 &MeasureRenderParams {
                     head_sub,
                     guitar_diagram_sub,
+                    base: params.base,
+                    is_bass_tab: params.is_bass_tab,
                     bar_height,
                     part_idx,
                     is_last_block: block_idx == last_block_idx,
@@ -255,6 +268,7 @@ pub(crate) fn expand_system_to_rows(
                     part_arcs,
                     part_tuplet_brackets,
                     has_guitar_diagrams: bands.has_guitar_diagrams(part_idx),
+                    is_bass_tab: bands.is_bass_tab(part_idx),
                     articulation_clearance: bands.articulation_clearance(part_idx, base),
                     dynamics_band_height: bands.dynamics_band_height(
                         part_idx,
@@ -263,7 +277,8 @@ pub(crate) fn expand_system_to_rows(
                     ),
                     label_width_pt,
                     measure_layout,
-                    notes_vertical_padding_pt: lyric_sizing.notes_vertical_padding_pt,
+                    notes_vertical_padding_pt: lyric_sizing.notes_vertical_padding_pt
+                        + bands.bass_tab_extra_height(part_idx, base),
                 },
             ));
         }

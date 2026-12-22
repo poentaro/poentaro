@@ -121,6 +121,7 @@ fn make_block_with_dash(row_id: &str, bar_col: u32) -> MeasureBlock {
                     content: ElementContent::NoteDash {
                         dotted: false,
                         double_dotted: false,
+                        bass_string: None,
                     },
                     note_id: None,
                 },

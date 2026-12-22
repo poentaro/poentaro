@@ -104,6 +104,21 @@ function renderSvgElement(doc: SvgDocument, index: number): ReactNode {
           strokeWidth={kind.strokeWidth}
         />
       )
+    case 'dotted-line':
+      return (
+        <line
+          key={key}
+          x1={el.x}
+          y1={el.y}
+          x2={el.x + kind.width}
+          y2={el.y}
+          stroke={kind.color}
+          strokeWidth={kind.dotDiameter}
+          strokeLinecap="round"
+          strokeDasharray={`0 ${kind.spacing}`}
+          pointerEvents="none"
+        />
+      )
     case 'circle':
       return (
         <circle

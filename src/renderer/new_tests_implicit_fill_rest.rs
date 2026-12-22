@@ -52,6 +52,7 @@ fn implicit_fill_rest_draws_a_vector_glyph_instead_of_zero_text() {
         double_dotted: false,
         fermata: false,
         implicit_fill: true,
+        symbol: crate::compiler::RestSymbol::default(),
     });
     let docs = render_new(&[page], &cfg());
 
