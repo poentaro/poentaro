@@ -37,6 +37,7 @@ export async function handleGenerateStaffPdf(
     GM_INSTRUMENTS,
     clef,
     msg.scoreOrder,
+    undefined,
   )
   if (mei.tag === 'err') return fail(mei.val.diagnostics)
   const engraved = await engraveMei(mei.val.mei, { tag: 'a4' })

@@ -58,6 +58,7 @@ pub fn build_measure_range_score(
         measures,
         document_diagnostics: vec![],
         sequence: None,
+        first_measure_number: score.first_measure_number + start_index,
     })
 }
 

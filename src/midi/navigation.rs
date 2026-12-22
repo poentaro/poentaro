@@ -179,6 +179,7 @@ fn build_expanded(
             measures,
             document_diagnostics: score.document_diagnostics.clone(),
             sequence: None,
+            first_measure_number: score.first_measure_number,
         },
         origins,
     )

@@ -5,9 +5,11 @@ import { sortedBinNames } from '../fileStore'
 import type { CloudLoadFailure } from '../hooks/useCloudStoreLoader'
 import type { FolderShares } from '../hooks/useFolderShares'
 import { MOBILE_BREAKPOINT_QUERY, useMediaQuery } from '../hooks/useMediaQuery'
+import type { SelectionExport } from '../hooks/useSelectionExport'
 import type { SharedFolderViewer } from '../hooks/useSharedFolderViewer'
 import type { DisplaySaveStatus } from '../hooks/useStorageBackend'
 import type { SyncedShareViewerStatus } from '../hooks/useSyncedShareViewer'
+import type { VideoExport } from '../hooks/useVideoExport'
 import type { SelectionMove, SelectionUnit } from '../poentaroWasm'
 import type { SharePayload } from '../shareUrl'
 import type { SyncedShareFailure } from '../syncedShare/errors'
@@ -19,6 +21,7 @@ import { ShareBanner } from './ShareBanner'
 import { SharedFolderSwitcher } from './SharedFolderSwitcher'
 import { SyncedShareErrorDialog } from './SyncedShareErrorDialog'
 import { TooltipButton } from './ToolbarTooltip'
+import { VideoExportDialog } from './VideoExportDialog'
 import './AppHeader.css'
 
 declare const __BUILD_COMMIT__: string
@@ -121,7 +124,9 @@ interface AppHeaderProps {
   onExportMp3?: () => void
   splitMp3Exporting?: boolean
   onExportSplitMp3?: () => void
-  onExportVideo?: () => void
+  /** Exports the whole score, or the selection, as a video. */
+  videoExport?: VideoExport
+  selectionExport?: SelectionExport
   partsCount?: number
   importing?: boolean
   onImportFile?: (file: File, folder?: string) => void
@@ -198,7 +203,8 @@ export function AppHeader({
   onExportMp3,
   splitMp3Exporting,
   onExportSplitMp3,
-  onExportVideo,
+  videoExport,
+  selectionExport,
   partsCount,
   importing,
   onImportFile,
@@ -323,7 +329,8 @@ export function AppHeader({
           onExportMp3={onExportMp3}
           splitMp3Exporting={splitMp3Exporting}
           onExportSplitMp3={onExportSplitMp3}
-          onExportVideo={onExportVideo}
+          onExportVideo={videoExport?.open}
+          selectionExport={selectionExport}
           partsCount={partsCount}
           isLoadingCloud={isLoadingCloud || fileTextLoading}
         />
@@ -361,6 +368,7 @@ export function AppHeader({
           onSignOut={onSignOut}
         />
       </div>
+      {videoExport && <VideoExportDialog videoExport={videoExport} />}
     </header>
   )
 }

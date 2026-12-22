@@ -132,6 +132,7 @@ export function usePoentaroWorker(
     exportMp3: actions.exportMp3,
     exportSplitMp3: actions.exportSplitMp3,
     videoExport: actions.videoExport,
+    selectionExport: actions.selectionExport,
     generateFullAudio: actions.generateFullAudio,
     selectedMeasureRange,
     measureAudioGenerating: actions.measureAudioGenerating,

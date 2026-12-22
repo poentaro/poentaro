@@ -279,6 +279,9 @@ pub struct Score {
     /// valid: each span is a labeled section's inclusive measure-index range
     /// in `measures`, in the order they should play.
     pub sequence: Option<Vec<SequenceSpan>>,
+    /// The number printed on `measures[0]`: 1, or where an excerpt (see
+    /// [`crate::excerpt`]) starts in the written score.
+    pub first_measure_number: usize,
 }
 
 // ── Intermediate grouper types (not part of the public API) ─────────────────

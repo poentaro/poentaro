@@ -1,3 +1,4 @@
+import { measureLabel } from '../utils/measureLabel'
 import { PauseIcon, PlayIcon } from './icons/PlaybackIcons'
 import { TooltipButton } from './ToolbarTooltip'
 
@@ -13,13 +14,6 @@ interface PlayMeasureButtonProps {
   onClick: () => void
   onPause: () => void
   shortcutLabel: string
-}
-
-function measureLabel(range: { start: number; end: number }): string {
-  if (range.start === range.end) {
-    return `Measure ${range.start + 1}`
-  }
-  return `Measures ${range.start + 1}–${range.end + 1}`
 }
 
 export function PlayMeasureButton({

@@ -5,6 +5,8 @@ import {
   SpeakerLoudIcon,
   VideoIcon,
 } from '@radix-ui/react-icons'
+import type { SelectionExport } from '../hooks/useSelectionExport'
+import type { SelectionExportFormat } from '../worker/selectionExportMessages'
 import {
   ExportMenuButton,
   type ExportMenuItem,
@@ -39,6 +41,8 @@ interface ExportControlsProps {
   splitMp3Exporting?: boolean
   onExportSplitMp3?: () => void
   onExportVideo?: () => void
+  /** Present while something is selected: adds the Selection section. */
+  selectionExport?: SelectionExport
   partsCount?: number
   isLoadingCloud?: boolean
 }
@@ -71,6 +75,7 @@ export function ExportControls({
   splitMp3Exporting = false,
   onExportSplitMp3,
   onExportVideo,
+  selectionExport,
   partsCount = 0,
   isLoadingCloud = false,
 }: ExportControlsProps) {
@@ -245,10 +250,30 @@ export function ExportControls({
       : []),
   ]
 
+  const selectionTitle = selectionExport?.label ?? undefined
+  const selectionItems = selectionExport?.label
+    ? selectionMenuItems(selectionExport, {
+        pdf: pdfAvailable ? canExportPdf : undefined,
+        wav: audioAvailable ? canExportWav : undefined,
+        midi: midiAvailable ? canExportMidi : undefined,
+        mp3: mp3Available ? canExportMp3 : undefined,
+        video: audioAvailable && onExportVideo ? canExportVideo : undefined,
+      })
+    : []
+
   const sections: ExportMenuSection[] = [
-    { title: canExportParts ? 'Visible Parts' : undefined, items: exportItems },
+    {
+      title:
+        canExportParts || selectionItems.length > 0
+          ? 'Visible Parts'
+          : undefined,
+      items: exportItems,
+    },
     ...(canExportParts
       ? [{ title: 'All Parts', items: exportPartsItems }]
+      : []),
+    ...(selectionItems.length > 0
+      ? [{ title: selectionTitle, items: selectionItems }]
       : []),
   ]
   const exportDisabled = sections.every((section) =>
@@ -267,4 +292,49 @@ export function ExportControls({
       ) : null}
     </div>
   )
+}
+
+/** The section for the selected measures: each format the Visible Parts section offers
+ * (`true`/`false` for whether it can export now; absent when unavailable),
+ * covering only the selected measures. */
+function selectionMenuItems(
+  selection: SelectionExport,
+  formats: Partial<Record<SelectionExportFormat | 'video', boolean>>,
+): ExportMenuItem[] {
+  const icons = {
+    pdf: <FileTextIcon aria-hidden="true" />,
+    wav: <SpeakerLoudIcon aria-hidden="true" />,
+    midi: <DiscIcon aria-hidden="true" />,
+    mp3: <SpeakerLoudIcon aria-hidden="true" />,
+  }
+  const labels = { pdf: 'PDF', wav: 'WAV', midi: 'MIDI', mp3: 'MP3' }
+  const files = (['pdf', 'wav', 'midi', 'mp3'] as const).flatMap((format) => {
+    const canExport = formats[format]
+    if (canExport === undefined) return []
+    return [
+      {
+        key: `${format}-selection`,
+        label: labels[format],
+        busyLabel: `Exporting ${labels[format]}…`,
+        busy: selection.exporting === format,
+        disabled: !canExport || selection.exporting !== null,
+        onSelect: () => selection.export(format),
+        icon: icons[format],
+      },
+    ]
+  })
+  return formats.video === undefined
+    ? files
+    : [
+        ...files,
+        {
+          key: 'video-selection',
+          label: 'Video',
+          busyLabel: 'Video',
+          busy: false,
+          disabled: !formats.video,
+          onSelect: selection.exportVideo,
+          icon: <VideoIcon aria-hidden="true" />,
+        },
+      ]
 }

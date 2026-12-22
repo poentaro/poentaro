@@ -72,6 +72,8 @@ pub struct VideoExport<'a> {
     /// [`crate::singing_plan_from_source_filtered`] of the parts that sound; empty
     /// when nothing sings.
     pub vocals: &'a [f32],
+    /// Only these measures, with a count-in of their own, when given.
+    pub excerpt: Option<&'a crate::excerpt::MeasureRangeSelection>,
 }
 
 pub struct ScoreVideo {
@@ -92,7 +94,10 @@ pub struct ScoreVideo {
 }
 
 pub fn export_video(export: &VideoExport) -> Result<ScoreVideo, IrrecoverableError> {
-    let score = crate::compile(export.source, export.filename, export.instruments)?;
+    let score = crate::excerpt::cut(
+        crate::compile(export.source, export.filename, export.instruments)?,
+        export.excerpt,
+    )?;
     let timeline = crate::midi::practice_timeline(
         &score,
         export.visibility.rendered_tracks.as_deref(),
@@ -141,10 +146,13 @@ fn fitted_page(export: &VideoExport) -> Result<SvgDocument, IrrecoverableError> 
 }
 
 fn page_of_width(export: &VideoExport, width_pt: f32) -> Result<SvgDocument, IrrecoverableError> {
-    crate::render_documents_from_source_with_visibility(
+    crate::render_excerpt_from_source(
         export.source,
         export.filename,
-        export.visibility,
+        crate::excerpt::ExportScope {
+            visibility: export.visibility,
+            excerpt: export.excerpt,
+        },
         export.instruments,
         RenderView {
             note_labels: export.note_labels,

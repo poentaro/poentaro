@@ -35,6 +35,7 @@ export function handleGeneratePdf(
     loadedFonts,
     noteLabelsFor(msg.notation),
     msg.scoreOrder,
+    undefined,
   )
   if (result.tag === 'ok') {
     const pdfBuffer = binaryBufferFromResult(result.val.pdf)
@@ -99,7 +100,11 @@ export function handleGenerateSplitPdf(
 export function handleGenerateMidi(
   msg: Extract<WorkerRequest, { type: 'generateMidi' }>,
 ): void {
-  const result = poentaroWasm().generateMidi(msg.source, msg.enabledTracks)
+  const result = poentaroWasm().generateMidi(
+    msg.source,
+    msg.enabledTracks,
+    undefined,
+  )
   if (result.tag === 'ok') {
     const midiBuffer = binaryBufferFromResult(result.val.midi)
     postMessage(

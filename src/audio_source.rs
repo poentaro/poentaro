@@ -130,10 +130,10 @@ pub struct MeasureRangeAudioOptions<'a> {
 }
 
 /// The measures `selection` plays, as their own score starting at time zero
-/// (see [`crate::midi::build_measure_range_score`]), keeping the parts
+/// (see [`MeasureRangeSelection::excerpt`]), keeping the parts
 /// `kept` chooses from the compiled, unfiltered score; `None` for no
 /// measures.
-#[cfg(feature = "wav")]
+#[cfg(feature = "midi")]
 fn measure_range_score(
     source: &str,
     filename: &str,
@@ -144,15 +144,7 @@ fn measure_range_score(
     let mut score = compile(source, filename, instruments)?;
     let tracks = kept(&score);
     apply_track_filter(&mut score, tracks.as_deref());
-    let (score, start, end) = crate::midi::expand_for_measure_range(
-        &score,
-        *selection.range.start(),
-        *selection.range.end(),
-        selection.extend_to_last_occurrence,
-        selection.respect_sequence,
-        selection.sequence_entry_ranges.as_deref(),
-    )?;
-    Ok(crate::midi::build_measure_range_score(&score, start, end))
+    selection.excerpt(&score)
 }
 
 /// What the measure-range audio of the same arguments sings, like
@@ -368,4 +360,21 @@ pub fn write_midi_from_source_filtered(
         enabled_tracks,
         instruments,
     )?)
+}
+
+/// Like [`write_midi_from_source_filtered`], for only the measures
+/// `excerpt` plays (see [`MeasureRangeSelection::excerpt`]).
+#[cfg(feature = "midi")]
+pub fn write_midi_excerpt_from_source(
+    source: &str,
+    filename: &str,
+    excerpt: &MeasureRangeSelection,
+    enabled_tracks: Option<&[String]>,
+    instruments: &[InstrumentInfo],
+) -> Result<Vec<u8>, IrrecoverableError> {
+    let kept = |_: &Score| excerpt.sounding_tracks(enabled_tracks);
+    match measure_range_score(source, filename, excerpt, instruments, kept)? {
+        Some(score) => crate::midi::write_midi(&score),
+        None => crate::midi::write_midi(&compile(source, filename, instruments)?),
+    }
 }

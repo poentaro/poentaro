@@ -218,10 +218,10 @@ score """
     let mei = crate::render_mei_in_order(
         source,
         "test.poentaro",
-        &crate::ResolvedPartVisibility {
+        crate::excerpt::ExportScope::whole(&crate::ResolvedPartVisibility {
             rendered_tracks: Some(vec!["S".into()]),
             ..Default::default()
-        },
+        }),
         &[],
         ClefChoice::Automatic,
         crate::ScoreOrder::Written,
@@ -247,10 +247,10 @@ score """
     let mei = crate::render_mei_in_order(
         source,
         "test.poentaro",
-        &crate::ResolvedPartVisibility {
+        crate::excerpt::ExportScope::whole(&crate::ResolvedPartVisibility {
             rendered_tracks: Some(vec!["sus".into(), "w".into()]),
             ..Default::default()
-        },
+        }),
         &[],
         ClefChoice::Automatic,
         crate::ScoreOrder::Written,

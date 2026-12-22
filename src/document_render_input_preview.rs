@@ -2,7 +2,6 @@ use super::{render_documents, DocumentOrder, RenderView};
 use crate::{ast::grouped::Score, error::IrrecoverableError, grid_layout::PageLayout};
 
 pub(super) struct InputPreview {
-    first_measure: usize,
     engrave_rests: bool,
 }
 
@@ -14,32 +13,16 @@ pub(super) struct RhythmCursor<'a> {
 
 impl InputPreview {
     pub(super) fn compile(&self, score: &Score) -> crate::compiler::CompileResult {
-        let mut result = if self.engrave_rests {
+        if self.engrave_rests {
             crate::compiler::compile_for_pitch_input(score)
         } else {
             crate::compiler::compile(score)
-        };
-        // Keep layout and note identities local to the cropped score.
-        for decoration in result
-            .blocks
-            .iter_mut()
-            .flat_map(|block| &mut block.decorations)
-        {
-            if let crate::compiler::Decoration::DirectiveLine {
-                bar_number: Some(number),
-                ..
-            } = decoration
-            {
-                *number += self.first_measure as u32;
-            }
         }
-        result
     }
 }
 
 pub(crate) fn render_rhythm_preview(
     score: &mut Score,
-    first_measure: usize,
     timeline: &crate::midi::PlaybackTimeline,
     latest_onset: &mut Option<crate::note_spans::NoteSourceSpan>,
 ) -> Result<
@@ -56,7 +39,6 @@ pub(crate) fn render_rhythm_preview(
         timings: &mut timings,
     };
     let settings = InputPreview {
-        first_measure,
         engrave_rests: false,
     };
     let documents = render_input_preview(score, DocumentOrder::Rhythm(settings, cursor))?;
@@ -101,10 +83,8 @@ pub fn render_pitch_input(
 ) -> Option<PitchInputRender> {
     let score = crate::compile(source, "pitch-preview.poentaro", &[]).ok()?;
     let mut range = crate::midi::build_measure_range_score(&score, start, end)?;
-    let first_measure = start.min(end).min(score.measures.len().saturating_sub(1));
     crate::apply_track_filter(&mut range, Some(&[part.to_owned()]));
     let settings = InputPreview {
-        first_measure,
         engrave_rests: true,
     };
     Some(PitchInputRender {

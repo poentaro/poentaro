@@ -47,6 +47,7 @@ fn video_of(
         instruments: &[],
         sf2_bytes: SF2_BYTES,
         vocals: &[],
+        excerpt: None,
     })
     .unwrap()
 }

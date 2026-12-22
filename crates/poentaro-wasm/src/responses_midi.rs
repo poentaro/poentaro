@@ -7,12 +7,23 @@ use crate::types::{GenerateMidiResponse, GenerateSplitMidisResponse};
 pub(crate) fn generate_midi_response(
     source: &str,
     enabled_tracks: Option<&[String]>,
+    excerpt: Option<&poentaro::excerpt::MeasureRangeSelection>,
 ) -> GenerateMidiResponse {
     if let Err(diagnostics) = open_checked(source, &[]) {
         return GenerateMidiResponse::Err { diagnostics };
     }
 
-    match write_midi_from_source_filtered(source, "input.poentaro", enabled_tracks, &[]) {
+    let midi = match excerpt {
+        None => write_midi_from_source_filtered(source, "input.poentaro", enabled_tracks, &[]),
+        Some(excerpt) => poentaro::write_midi_excerpt_from_source(
+            source,
+            "input.poentaro",
+            excerpt,
+            enabled_tracks,
+            &[],
+        ),
+    };
+    match midi {
         Ok(midi) => GenerateMidiResponse::Ok { midi },
         Err(e) => GenerateMidiResponse::Err {
             diagnostics: vec![diagnostic_from_error(&e)],

@@ -122,6 +122,7 @@ fn chord_major_expands_to_three_notes() {
         }],
         document_diagnostics: vec![],
         sequence: None,
+        first_measure_number: 1,
     };
     let midi_bytes = write_midi(&score).unwrap();
     // MIDI bytes must be non-empty and start with MThd
@@ -254,6 +255,7 @@ fn slurred_same_pitch_notes_produce_two_note_ons() {
             diagnostics: vec![],
         }],
         document_diagnostics: vec![],
+        first_measure_number: 1,
         sequence: None,
     };
 

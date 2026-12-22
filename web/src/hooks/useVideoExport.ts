@@ -1,5 +1,5 @@
 import { type RefObject, useCallback, useEffect, useRef, useState } from 'react'
-import type { ScoreVideo, VideoShape } from '../poentaroWasm'
+import type { ExportExcerpt, ScoreVideo, VideoShape } from '../poentaroWasm'
 import type { ResolvedPartVisibility } from '../types'
 import type { VideoEncoderResponse } from '../video/videoEncoder.worker'
 import type { VideoProgress } from '../video/videoProgress'
@@ -20,9 +20,16 @@ export type VideoExportStatus =
     }
   | { type: 'failed'; message: string }
 
+export interface VideoSelection {
+  excerpt: ExportExcerpt
+  label: string
+}
+
 export interface VideoExport {
   status: VideoExportStatus
-  open: () => void
+  /** Opens the dialog for the whole score, or for only the measures of
+   * `selection`, whose `label` suffixes the file. */
+  open: (selection?: VideoSelection) => void
   start: (shape: VideoShape) => void
   /** Cancels an export still running. */
   close: () => void
@@ -102,6 +109,7 @@ export function useVideoExport({
 }: UseVideoExportParams): VideoExport {
   const [status, setStatus] = useState<VideoExportStatus>({ type: 'closed' })
   const runRef = useRef<AbortController | null>(null)
+  const selectionRef = useRef<VideoSelection | undefined>(undefined)
   const urlRef = useRef<string | null>(null)
 
   const discard = useCallback(() => {
@@ -117,7 +125,10 @@ export function useVideoExport({
     setStatus({ type: 'closed' })
   }, [discard])
 
-  const open = useCallback(() => setStatus({ type: 'choosing' }), [])
+  const open = useCallback((selection?: VideoSelection) => {
+    selectionRef.current = selection
+    setStatus({ type: 'choosing' })
+  }, [])
 
   const start = useCallback(
     async (shape: VideoShape) => {
@@ -126,10 +137,11 @@ export function useVideoExport({
       discard()
       const run = new AbortController()
       runRef.current = run
-      const filename = videoFilenameFromActiveFile(
-        activeFileRef.current,
-        filenameLabelsRef.current,
-      )
+      const selection = selectionRef.current
+      const filename = videoFilenameFromActiveFile(activeFileRef.current, [
+        ...(filenameLabelsRef.current ?? []),
+        ...(selection ? [selection.label] : []),
+      ])
       const update = (next: VideoExportStatus) => {
         if (!run.signal.aborted) setStatus(next)
       }
@@ -145,6 +157,7 @@ export function useVideoExport({
             visibility,
             shape,
             notation,
+            excerpt: selection?.excerpt,
           },
           run.signal,
           onProgress,

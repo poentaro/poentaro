@@ -12,8 +12,8 @@ pub(crate) fn generate_pdf_response(
     source: &str,
     visibility: &ResolvedPartVisibility,
     fonts: &FontBytesByFamily,
-    note_labels: NoteLabels,
-    score_order: ScoreOrder,
+    view: poentaro::RenderView,
+    excerpt: Option<&poentaro::excerpt::MeasureRangeSelection>,
 ) -> GeneratePdfResponse {
     if let Err(diagnostics) = open_checked(source, &[]) {
         return GeneratePdfResponse::Err { diagnostics };
@@ -22,14 +22,13 @@ pub(crate) fn generate_pdf_response(
     match write_pdf_in_order(
         source,
         "input.poentaro",
-        visibility,
+        poentaro::excerpt::ExportScope {
+            visibility,
+            excerpt,
+        },
         fonts,
         &[],
-        poentaro::RenderView {
-            note_labels,
-            score_order,
-            ..poentaro::RenderView::default()
-        },
+        view,
     ) {
         Ok(pdf) => GeneratePdfResponse::Ok { pdf },
         Err(e) => GeneratePdfResponse::Err {

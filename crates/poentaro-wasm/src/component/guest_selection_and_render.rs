@@ -269,6 +269,7 @@ pub(super) fn render_mei(
     raw_instruments: Vec<InstrumentInfo>,
     clef: StaffClef,
     score_order: ScoreOrder,
+    excerpt: Option<ExportExcerpt>,
 ) -> RenderMeiResponse {
     let instruments: Vec<poentaro::parser::parts_parser::InstrumentInfo> = raw_instruments
         .into_iter()
@@ -277,10 +278,15 @@ pub(super) fn render_mei(
     if let Err(diagnostics) = crate::opened_document::open_checked(&source, &instruments) {
         return RenderMeiResponse::Err(diagnostics_error_to_wit(&diagnostics));
     }
+    let visibility = resolved_part_visibility_from_wit(visibility);
+    let excerpt = excerpt.map(export_excerpt_from_wit);
     match poentaro::render_mei_in_order(
         &source,
         "input.poentaro",
-        &resolved_part_visibility_from_wit(visibility),
+        poentaro::excerpt::ExportScope {
+            visibility: &visibility,
+            excerpt: excerpt.as_ref(),
+        },
         &instruments,
         clef_choice_from_wit(clef),
         score_order_from_wit(score_order),

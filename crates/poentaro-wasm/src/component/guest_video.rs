@@ -14,7 +14,9 @@ pub(super) fn generate_video(
     note_labels: NoteLabels,
     soundfont: Vec<u8>,
     vocals: Vec<f32>,
+    excerpt: Option<ExportExcerpt>,
 ) -> GenerateVideoResponse {
+    let excerpt = excerpt.map(super::guest_generate_and_timings::export_excerpt_from_wit);
     let instruments: Vec<poentaro::parser::parts_parser::InstrumentInfo> = raw_instruments
         .into_iter()
         .map(instrument_info_from_wit)
@@ -34,6 +36,7 @@ pub(super) fn generate_video(
         instruments: &instruments,
         sf2_bytes: &soundfont,
         vocals: &vocals,
+        excerpt: excerpt.as_ref(),
     }) {
         Ok(video) => GenerateVideoResponse::Ok(score_video_to_wit(video)),
         Err(error) => GenerateVideoResponse::Err(diagnostics_error_to_wit(&[
