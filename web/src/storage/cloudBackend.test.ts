@@ -26,11 +26,10 @@ describe('createCloudBackend: load()', () => {
     expect(server.callsTo('list files')).toHaveLength(1)
     expect(server.callsTo('read file _')).toHaveLength(0)
     expect(state.userFiles).toEqual({ 'a.poentaro': NOT_LOADED })
-    expect(state.bin).toEqual({ 'b.poentaro': NOT_LOADED })
-    expect(state.fileIds).toEqual({
-      'a.poentaro': 'id-a',
-      'b.poentaro': 'id-b',
+    expect(state.bin).toEqual({
+      'id-b': { path: 'b.poentaro', text: NOT_LOADED },
     })
+    expect(state.fileIds).toEqual({ 'a.poentaro': 'id-a' })
   })
 })
 
@@ -40,7 +39,7 @@ describe('createCloudBackend: createFile()', () => {
     const state: FileStoreState = {
       active: DEMO_FILE_NAMES[0] ?? '',
       userFiles: loadedFiles({}),
-      bin: loadedFiles({}),
+      bin: {},
       fileIds: {},
     }
     const nextState = await backend.createFile(state, undefined, 'untitled')
@@ -58,7 +57,7 @@ describe('createCloudBackend: saveContent()', () => {
     return {
       active: 'a.poentaro',
       userFiles: loadedFiles({ 'a.poentaro': 'new content' }),
-      bin: loadedFiles({}),
+      bin: {},
       fileIds: { 'a.poentaro': 'id-a' },
     }
   }

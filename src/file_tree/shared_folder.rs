@@ -74,7 +74,7 @@ pub fn shared_folder_view(
 
 /// Copies the shared folder into `state` as a new top-level folder named like
 /// the shared one, or `Name 2`, `Name 3`, ... when that name is taken by a
-/// file, folder, demo file or the bin. Nothing existing is touched. Files
+/// file, folder or demo file. Nothing existing is touched. Files
 /// keep their relative paths and take their ids from `file_ids` in snapshot
 /// order (falling back to ids derived from `context.new_file_id`); the first
 /// file in tree order becomes active. A folder without files is added as an
@@ -88,7 +88,7 @@ pub fn import_shared_folder(
     let first_file = shared_folder_first_file(snapshot);
     viewer_state(snapshot, "")?;
     let desired = TreePath::parse(&snapshot.folder)?;
-    let root = unique_folder_path(&desired, &state.reserved_paths(context))?;
+    let root = unique_folder_path(&desired, &state.occupied_paths(context))?;
     let full = |relative: &str| TreePath::parse(&format!("{}/{relative}", root.as_str()));
     let mut next = state.clone();
     for (index, file) in snapshot

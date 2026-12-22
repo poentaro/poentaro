@@ -44,8 +44,8 @@ interface AppOverlaysProps {
   /** Id of the active file, whose history the History panel shows. */
   fileId: string
   onRestoreVersion: (content: string) => void
-  onRestore: (name: string) => void
-  restoringFileName?: string | null
+  onRestore: (fileId: string) => void
+  restoringFileId?: string | null
   pendingDownload: PendingDownload | null
   onConfirmDownload: (filename: string) => void
   onCancelDownload: () => void
@@ -82,7 +82,7 @@ export function AppOverlays({
   fileId,
   onRestoreVersion,
   onRestore,
-  restoringFileName,
+  restoringFileId,
   pendingDownload,
   onConfirmDownload,
   onCancelDownload,
@@ -127,7 +127,7 @@ export function AppOverlays({
         onOpenChange={setBinOpen}
         entries={binOpen ? binEntries(store) : []}
         onRestore={onRestore}
-        restoringName={restoringFileName}
+        restoringId={restoringFileId}
       />
       <SyncPanelContainer
         open={syncPanelOpen}

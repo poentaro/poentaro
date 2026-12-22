@@ -2,7 +2,7 @@
 //! `poentaro::file_tree` types, call it, convert back. No logic
 //! beyond conversion.
 #![allow(clippy::needless_pass_by_value)]
-use super::guest_file_text::{text_entries, text_map_of};
+use super::guest_file_text::{bin_entries_of, bin_map_of, text_entries, text_map_of};
 use super::*;
 use poentaro::file_tree as tree;
 use std::collections::BTreeMap;
@@ -113,7 +113,8 @@ pub(super) fn file_store_bin_entries(state: FileStoreState) -> Vec<BinEntry> {
     tree::bin_entries(&state.into())
         .into_iter()
         .map(|entry| BinEntry {
-            key: entry.key,
+            id: entry.id,
+            path: entry.path,
             name: entry.name,
             location: entry.location,
         })
@@ -154,10 +155,10 @@ pub(super) fn file_store_delete_file(
 
 pub(super) fn file_store_restore_file(
     state: FileStoreState,
-    bin_key: String,
+    id: String,
     context: FileOperationContext,
 ) -> FileStoreResponse {
-    store_response(tree::restore_file(&state.into(), &bin_key, &context.into()))
+    store_response(tree::restore_file(&state.into(), &id, &context.into()))
 }
 
 pub(super) fn file_store_delete_folder(
@@ -314,7 +315,7 @@ impl From<FileStoreState> for tree::FileStoreState {
         Self {
             active: state.active,
             user_files: text_map_of(state.user_files),
-            bin: text_map_of(state.bin),
+            bin: bin_map_of(state.bin),
             file_ids: map_of(state.file_ids),
             // A malformed stored folder path is dropped rather than failing
             // every operation; the files themselves are unaffected.
@@ -332,7 +333,7 @@ impl From<tree::FileStoreState> for FileStoreState {
         Self {
             active: state.active,
             user_files: text_entries(state.user_files),
-            bin: text_entries(state.bin),
+            bin: bin_entries_of(state.bin),
             file_ids: entries(state.file_ids),
             folders: state
                 .folders

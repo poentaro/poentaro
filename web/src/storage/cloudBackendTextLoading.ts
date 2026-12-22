@@ -13,8 +13,8 @@ export interface TextLoadingDependencies {
   fetchServerFile(fileId: string): Promise<ServerFile | undefined>
   /** The server revision each listed file had at the last `load()`. */
   revisionById: ReadonlyMap<string, number>
-  /** The id of the file `name` in the state's active files or bin. */
-  idOf(state: FileStoreState, name: string): string
+  /** The id of the file `name` in the state's active files. */
+  activeFileId(state: FileStoreState, name: string): string
 }
 
 /** The text of one file, from unsent edits, the on-device cache or the
@@ -61,13 +61,11 @@ export function createTextLoader(deps: TextLoadingDependencies) {
       state: FileStoreState,
       name: string,
     ): Promise<FileStoreState> {
-      const inFiles = name in state.userFiles
-      const entry = inFiles ? state.userFiles[name] : state.bin[name]
-      if (entry === undefined || entry.tag === 'loaded') return state
-      const text = loadedFileText(await shared(deps.idOf(state, name)))
-      return inFiles
-        ? { ...state, userFiles: { ...state.userFiles, [name]: text } }
-        : { ...state, bin: { ...state.bin, [name]: text } }
+      if (state.userFiles[name]?.tag !== 'not-loaded') return state
+      const text = loadedFileText(await shared(deps.activeFileId(state, name)))
+      return { ...state, userFiles: { ...state.userFiles, [name]: text } }
     },
+    /** The text of the file `fileId`, in use or in the bin. */
+    readText: shared,
   }
 }

@@ -39,7 +39,7 @@ export interface FileActionsMenuProps {
     creatingFolder: boolean
     importing: boolean
     isLoadingCloud: boolean
-    binNames: string[]
+    binCount: number
     onImportFile?: (file: File) => void
     onNewFile: (folder: string | undefined) => void
     onNewFolder: (folder: string | undefined) => void
@@ -193,14 +193,14 @@ export function FileActionsMenu({
             <TrashIcon aria-hidden="true" />
             <SpinnerLabel pending={deletingName === path} label="Delete" />
           </ResponsiveMenu.Item>
-          {toolbar && toolbar.binNames.length > 0 ? (
+          {toolbar && toolbar.binCount > 0 ? (
             <ResponsiveMenu.Item
               className="export-menu-item file-tab-bar-bin-trigger"
               aria-haspopup="dialog"
               onSelect={toolbar.onOpenBin}
             >
               <ArchiveIcon aria-hidden="true" />
-              {`Bin (${toolbar.binNames.length})`}
+              {`Bin (${toolbar.binCount})`}
             </ResponsiveMenu.Item>
           ) : null}
           {toolbar ? (

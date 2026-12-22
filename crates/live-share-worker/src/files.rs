@@ -122,7 +122,7 @@ pub fn classify_content_write(
 /// Checks that `name` is a valid file path: slash-separated, no empty
 /// segments, no `.`/`..`, at most 1024 UTF-8 bytes in total. The rules are
 /// `poentaro::file_tree::TreePath`'s, shared with the web app. The
-/// unique index `idx_files_owner_name` is on the whole string, so two
+/// unique index `idx_files_owner_live_name` is on the whole string, so two
 /// files in different folders may share a last segment.
 pub fn validate_file_name(name: &str) -> Result<(), ApiError> {
     TreePath::parse(name)

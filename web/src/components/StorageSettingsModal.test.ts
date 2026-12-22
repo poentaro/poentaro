@@ -8,7 +8,7 @@ function makeStore(active: string, content: string): FileStoreState {
   return {
     active,
     userFiles: loadedFiles({ [active]: content }),
-    bin: loadedFiles({}),
+    bin: {},
     fileIds: { [active]: 'id-1' },
   }
 }

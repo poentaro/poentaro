@@ -14,8 +14,8 @@ import type { OutboxLooper } from './outbox/outboxLooper'
  */
 interface PlaceholderRow {
   fileId: string
-  /** Its folder was deleted: the row is hidden but still holds its name, so
-   * creating the folder again restores it rather than creating a new row. */
+  /** Its folder was deleted: the row is hidden, and creating the folder again
+   * restores it rather than piling up new rows. */
   trashed: boolean
 }
 
@@ -87,19 +87,10 @@ export function createPlaceholders(
     },
 
     /** The folder `from` became `to`: the placeholder rename that belongs in
-     * the folder move's batch, or undefined when there is none. If a deleted
-     * folder's placeholder already holds the name `to/.keep`, that row is
-     * brought back instead (a rename onto it would be a `name_taken`) and the
-     * old one is trashed, which no batch can express. */
+     * the folder move's batch, or undefined when there is none. */
     async rename(from: string, to: string): Promise<RenameMove | undefined> {
       const row = rowByFolder.get(from)
       if (!row || row.trashed) return undefined
-      const target = rowByFolder.get(to)
-      if (target?.trashed) {
-        await this.trash(from)
-        await this.create(to)
-        return undefined
-      }
       await whenReady()
       rowByFolder.delete(from)
       rowByFolder.set(to, row)

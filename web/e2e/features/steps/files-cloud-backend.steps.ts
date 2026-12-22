@@ -37,6 +37,15 @@ When(
   },
 )
 
+When(
+  'I create a file named {string} from the file actions menu',
+  async ({ page }, name: string) => {
+    await openFileActions(page)
+    await newButton({ page }).click()
+    await nameNewFile(page, name)
+  },
+)
+
 Then('the active tab becomes {string}', async ({ page }, name: string) => {
   await expect(fileSwitcherTrigger(page)).toContainText(name)
 })

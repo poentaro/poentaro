@@ -70,7 +70,8 @@ export interface StorageBackend {
   /** Moves every file in the folder to the bin; the cloud backend trashes
    * each file on its own, not as one batch, until Phase 3. */
   deleteFolder(state: FileStoreState, folder: string): Promise<FileStoreState>
-  restoreFile(state: FileStoreState, name: string): Promise<FileStoreState>
+  /** Brings the binned file `fileId` back, under a free name. */
+  restoreFile(state: FileStoreState, fileId: string): Promise<FileStoreState>
   updateActiveContent(state: FileStoreState, content: string): FileStoreState
   saveContent(state: FileStoreState): Promise<void>
   status(): SaveStatus

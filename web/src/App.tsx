@@ -36,7 +36,7 @@ export default function App() {
     deletingFileName,
     duplicatingFile,
     renamingFileName,
-    restoringFileName,
+    restoringFileId,
     fileOpError,
     setFileOpError,
     handleCreate,
@@ -257,7 +257,7 @@ export default function App() {
         fileId={fileId}
         onRestoreVersion={handleSourceChange}
         onRestore={handleRestore}
-        restoringFileName={restoringFileName}
+        restoringFileId={restoringFileId}
         pendingDownload={pendingDownload}
         onConfirmDownload={confirmPendingDownload}
         onCancelDownload={cancelPendingDownload}

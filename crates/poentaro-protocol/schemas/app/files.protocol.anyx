@@ -26,7 +26,7 @@ PUBLIC ERRORS file errors [
 PUBLIC ERRORS conflict errors [(path: Text) would be both file and folder],
 
 PUBLIC ERRORS path errors [
-    # Another file, in the trash or not, has this path.
+    # Another file has this path. Files in the trash hold no path.
     taken,
 ] + conflict errors + bad path,
 

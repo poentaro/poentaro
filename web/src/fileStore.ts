@@ -55,11 +55,20 @@ export function generateFileId(): string {
   return crypto.randomUUID()
 }
 
+export interface BinnedFile {
+  /** The name it was deleted under. */
+  path: string
+  text: FileText
+}
+
 export interface FileStoreState {
   active: string
   userFiles: Record<string, FileText>
-  bin: Record<string, FileText>
-  /** Stable ID per file name (active and binned); survives renames. */
+  /** Deleted files by file ID: a deleted file no longer holds its name, so
+   * several may have been deleted under one name. */
+  bin: Record<string, BinnedFile>
+  /** Stable ID per name in `userFiles`; survives renames, and becomes the
+   * file's key in `bin` when it is deleted. */
   fileIds: Record<string, string>
   /** Explicitly created (possibly empty) folders. Optional so stores saved
    * before folders existed still load; folders that merely hold files are
@@ -97,9 +106,9 @@ export function loadedText(
 /** The text of a binned file when it is loaded. */
 export function loadedBinText(
   state: FileStoreState,
-  name: string,
+  fileId: string,
 ): string | undefined {
-  const text = state.bin[name]
+  const text = state.bin[fileId]?.text
   return text?.tag === 'loaded' ? text.val : undefined
 }
 
@@ -116,16 +125,19 @@ function activeFileNames(state: FileStoreState): string[] {
   return [...DEMO_FILE_NAME_SET, ...sortedUserFileNames(state)]
 }
 
-export function sortedBinNames(state: FileStoreState): string[] {
-  return Object.keys(state.bin).sort((a, b) => a.localeCompare(b))
+/** The name of the file `fileId`, in use or in the bin. */
+export function nameOfFileId(
+  state: FileStoreState,
+  fileId: string,
+): string | undefined {
+  return (
+    Object.entries(state.fileIds).find(([, id]) => id === fileId)?.[0] ??
+    state.bin[fileId]?.path
+  )
 }
 
-function reservedNames(state: FileStoreState): Set<string> {
-  return new Set([
-    ...DEMO_FILE_NAMES,
-    ...Object.keys(state.userFiles),
-    ...Object.keys(state.bin),
-  ])
+function takenNames(state: FileStoreState): Set<string> {
+  return new Set([...DEMO_FILE_NAMES, ...Object.keys(state.userFiles)])
 }
 
 function uniqueName(base: string, taken: Set<string>): string {
@@ -277,12 +289,13 @@ export function deleteFile(
   )
 }
 
+/** Brings the binned file `fileId` back, under a free name. */
 export function restoreFile(
   state: FileStoreState,
-  name: string,
+  fileId: string,
 ): FileStoreState {
   return applyOrKeep(state, (wasmState, context) =>
-    poentaroWasm().fileStoreRestoreFile(wasmState, name, context),
+    poentaroWasm().fileStoreRestoreFile(wasmState, fileId, context),
   )
 }
 
@@ -312,7 +325,7 @@ export function moveFolder(
     : { ok: false, failure: response.val }
 }
 
-/** Moves every file in the folder to the bin (each under its full path). */
+/** Moves every file in the folder to the bin. */
 export function deleteFolder(
   state: FileStoreState,
   folder: string,
@@ -336,8 +349,7 @@ export function importSharedFile(
     name = 'shared.poentaro'
   }
 
-  const taken = reservedNames(state)
-  name = uniqueName(name, taken)
+  name = uniqueName(name, takenNames(state))
 
   return {
     ...state,

@@ -21,31 +21,19 @@ pub struct FileSummaryRow {
 
 /// The path file `file_id` comes back to from the trash: `desired` (where
 /// it was trashed from) if free, else `stem 2.ext`, `stem 3.ext`, ... in the
-/// same folder. Every other file's path is taken, trashed or not (the
-/// unique index covers both), and so is every folder of a file not in the
-/// trash.
+/// same folder. The path of every other live file is taken, and so is every
+/// folder holding one; files in the trash hold no path.
 pub fn restored_path(
     file_id: &str,
     desired: &str,
     files: &[FileSummaryRow],
 ) -> Result<TreePath, PathError> {
     let desired = TreePath::parse(desired)?;
-    let others: Vec<(TreePath, bool)> = files
+    let taken: HashSet<TreePath> = files
         .iter()
-        .filter(|file| file.id != file_id)
-        .filter_map(|file| {
-            let path = TreePath::parse(&file.name).ok()?;
-            Some((path, file.trashed_at.is_none()))
-        })
-        .collect();
-    let folders = others
-        .iter()
-        .filter(|(_, live)| *live)
-        .flat_map(|(path, _)| path.ancestors());
-    let taken: HashSet<TreePath> = others
-        .iter()
-        .map(|(path, _)| path.clone())
-        .chain(folders)
+        .filter(|file| file.id != file_id && file.trashed_at.is_none())
+        .filter_map(|file| TreePath::parse(&file.name).ok())
+        .flat_map(|path| path.ancestors().into_iter().chain([path]))
         .collect();
     unique_path(&desired, &taken)
 }

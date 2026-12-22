@@ -1,5 +1,10 @@
 import { useEffect, useMemo, useState } from 'react'
-import { type FileStoreState, loadedBinText, loadedText } from '../../fileStore'
+import {
+  type FileStoreState,
+  loadedBinText,
+  loadedText,
+  nameOfFileId,
+} from '../../fileStore'
 import { useFocusRevisionCheck } from '../../hooks/useFocusRevisionCheck'
 import type { CloudBackend, LocalRename } from '../../storage/cloudBackendTypes'
 import type { ConflictDetails } from '../../storage/outbox/conflictFlow'
@@ -29,9 +34,7 @@ export interface SyncPanelContainerProps {
 }
 
 function nameOfFile(store: FileStoreState, fileId: string): string {
-  return (
-    Object.entries(store.fileIds).find(([, id]) => id === fileId)?.[0] ?? fileId
-  )
+  return nameOfFileId(store, fileId) ?? fileId
 }
 
 function useOutboxSnapshot(backend: CloudBackend): OutboxSnapshot {
@@ -53,9 +56,17 @@ function CloudSyncPanel(
   const [mergingFileId, setMergingFileId] = useState<string | null>(null)
   const [notice, setNotice] = useState<string | null>(null)
   const historyFiles = useMemo(
-    () =>
-      Object.entries(store.fileIds).map(([name, fileId]) => ({ fileId, name })),
-    [store.fileIds],
+    () => [
+      ...Object.entries(store.fileIds).map(([name, fileId]) => ({
+        fileId,
+        name,
+      })),
+      ...Object.entries(store.bin).map(([fileId, { path }]) => ({
+        fileId,
+        name: path,
+      })),
+    ],
+    [store.fileIds, store.bin],
   )
   useEffect(
     () => backend.onLocalRename(props.onLocalRename),
@@ -86,9 +97,11 @@ function CloudSyncPanel(
 
   const download = async (fileId: string) => {
     const name = nameOfFile(store, fileId)
-    const loaded = await backend.ensureLoaded(store, name)
-    const text = loadedText(loaded, name) ?? loadedBinText(loaded, name)
-    if (text !== undefined) downloadLocalCopy(name, text)
+    const text =
+      store.fileIds[name] === fileId
+        ? loadedText(store, name)
+        : loadedBinText(store, fileId)
+    downloadLocalCopy(name, text ?? (await backend.readText(fileId)))
   }
 
   const discard = async (fileId: string) => {

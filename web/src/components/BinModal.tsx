@@ -9,8 +9,8 @@ export interface BinModalProps {
   onOpenChange: (open: boolean) => void
   /** Binned files with their original locations, from Rust (`binEntries`). */
   entries: BinEntry[]
-  onRestore: (name: string) => void
-  restoringName?: string | null
+  onRestore: (fileId: string) => void
+  restoringId?: string | null
 }
 
 const overlayStyle: React.CSSProperties = {
@@ -69,7 +69,7 @@ export function BinModal({
   onOpenChange,
   entries,
   onRestore,
-  restoringName = null,
+  restoringId = null,
 }: BinModalProps) {
   useEffect(() => {
     if (open && entries.length === 0) onOpenChange(false)
@@ -103,7 +103,7 @@ export function BinModal({
           <div style={bodyStyle}>
             <div className="file-tab-bar-bin-items" role="menu">
               {entries.map((entry) => (
-                <div key={entry.key} className="file-tab-bar-bin-item">
+                <div key={entry.id} className="file-tab-bar-bin-item">
                   <span className="file-tab-bar-bin-name">
                     {displayFileName(entry.name)}
                   </span>
@@ -114,11 +114,11 @@ export function BinModal({
                     type="button"
                     role="menuitem"
                     className="file-tab-bar-restore"
-                    aria-label={`Restore ${entry.key}`}
-                    onClick={() => onRestore(entry.key)}
-                    disabled={restoringName === entry.key}
+                    aria-label={`Restore ${entry.path}`}
+                    onClick={() => onRestore(entry.id)}
+                    disabled={restoringId === entry.id}
                   >
-                    <RestoreIcon pending={restoringName === entry.key} />
+                    <RestoreIcon pending={restoringId === entry.id} />
                   </button>
                 </div>
               ))}

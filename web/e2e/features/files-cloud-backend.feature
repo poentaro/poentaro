@@ -32,6 +32,19 @@ Feature: File operations on the cloud (D1) storage backend
     When I reload the page and reopen the file list
     Then the bin shows "todelete" after reload
 
+  Scenario: A new file takes the name of a deleted one
+    Given a cloud file named "reused.poentaro" is seeded for the signed-in account
+    When the app loads the cloud-backed file list
+    And I choose Delete from the file actions menu of the active file
+    And I confirm the delete file dialog
+    Then the file list no longer shows "reused"
+    When I create a file named "reused" from the file actions menu
+    Then the active tab becomes "reused"
+    When I reload the page and reopen the file list
+    Then the file list shows "reused" after reload
+    And the file list does not show "reused 2"
+    And the bin shows "reused"
+
   Scenario: Delete asks for confirmation before moving the file to the bin
     Given a cloud file named "askfirst.poentaro" is seeded for the signed-in account
     When the app loads the cloud-backed file list
@@ -63,6 +76,8 @@ Feature: File operations on the cloud (D1) storage backend
     And I click the restore button for "original.poentaro"
     Then a "original 2" tab appears within 5 seconds
     And both "original" and "original 2" tabs exist exactly once each
+    When I reload the page and reopen the file list
+    Then both "original" and "original 2" tabs exist exactly once each
 
   Scenario: Editing a file schedules a debounced autosave to the cloud storage backend
     Given a cloud file named "auto.poentaro" with content "1 2 3 4" is seeded for the signed-in account

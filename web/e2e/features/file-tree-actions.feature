@@ -41,6 +41,16 @@ Feature: Creating, nesting and moving files and folders from the file actions me
     And I type "Scratch" in the new file dialog
     Then the new file dialog cannot be confirmed
 
+  Scenario: The name of a file in the bin can be used again
+    Given the file tree bin also holds "Gone.poentaro"
+    When the file tree app loads
+    And I choose "New" from the file actions menu
+    And I name the new file "Gone"
+    Then the file switcher toolbar button shows no folder prefix and the file name "Gone"
+    When I open the bin
+    And I restore "Gone.poentaro" from the bin
+    Then the file switcher toolbar button shows no folder prefix and the file name "Gone 2"
+
   Scenario: New folder asks for a name before creating anything
     When the file tree app loads
     And I choose "New folder" from the file actions menu

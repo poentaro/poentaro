@@ -5,7 +5,7 @@
 // becomes "no change" or a returned failure. All tree, path and naming logic
 // lives in Rust. Every call needs the component initialised (`ensureWasmInit`).
 
-import type { FileStoreState } from './fileStore'
+import type { BinnedFile, FileStoreState } from './fileStore'
 import type {
   FileOperationContext,
   FileStoreFailure,
@@ -13,6 +13,7 @@ import type {
   FileTextEntry,
   poentaroWasm,
   StringEntry,
+  BinnedFile as WasmBinnedFile,
   FileStoreState as WasmFileStoreState,
 } from './poentaroWasm'
 
@@ -28,11 +29,17 @@ const textEntriesOf = (record: Record<string, FileText>): FileTextEntry[] =>
 const textRecordOf = (entries: FileTextEntry[]): Record<string, FileText> =>
   Object.fromEntries(entries.map(({ key, value }) => [key, value]))
 
+const binEntriesOf = (bin: FileStoreState['bin']): WasmBinnedFile[] =>
+  Object.entries(bin).map(([id, { path, text }]) => ({ id, path, text }))
+
+const binRecordOf = (entries: WasmBinnedFile[]): Record<string, BinnedFile> =>
+  Object.fromEntries(entries.map(({ id, path, text }) => [id, { path, text }]))
+
 export function toWasmState(state: FileStoreState): WasmFileStoreState {
   return {
     active: state.active,
     userFiles: textEntriesOf(state.userFiles),
-    bin: textEntriesOf(state.bin),
+    bin: binEntriesOf(state.bin),
     fileIds: entriesOf(state.fileIds),
     folders: state.folders ?? [],
   }
@@ -44,7 +51,7 @@ export function fromWasmState(state: WasmFileStoreState): FileStoreState {
   return {
     active: state.active,
     userFiles: textRecordOf(state.userFiles),
-    bin: textRecordOf(state.bin),
+    bin: binRecordOf(state.bin),
     fileIds: recordOf(state.fileIds),
     ...(state.folders.length > 0 ? { folders: state.folders } : {}),
   }

@@ -10,7 +10,7 @@ const state: FileStoreState = {
     'Hymns/Amazing.poentaro': 'b',
     'Scratch.poentaro': 'c',
   }),
-  bin: loadedFiles({}),
+  bin: {},
   fileIds: {
     'Hymns/Advent/O Come.poentaro': 'id-come',
     'Hymns/Amazing.poentaro': 'id-amazing',
@@ -83,10 +83,11 @@ describe('createCloudBackend: folder operations', () => {
 
     const next = await backend.deleteFolder(state, 'Hymns')
 
-    expect(Object.keys(next.bin).sort()).toEqual([
-      'Hymns/Advent/O Come.poentaro',
-      'Hymns/Amazing.poentaro',
-    ])
+    expect(
+      Object.values(next.bin)
+        .map(({ path }) => path)
+        .sort(),
+    ).toEqual(['Hymns/Advent/O Come.poentaro', 'Hymns/Amazing.poentaro'])
     expect(queued(looper, 'id-come')).toEqual([{ tag: 'trash-file' }])
     expect(queued(looper, 'id-amazing')).toEqual([{ tag: 'trash-file' }])
     expect(queued(looper, 'id-scratch')).toEqual([])

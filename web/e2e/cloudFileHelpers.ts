@@ -86,9 +86,8 @@ export async function seedCloudFile(
   throw new Error(`seedCloudFile: ${JSON.stringify(result.error)}`)
 }
 
-/** Reuses a pre-existing row already sitting under `name` for this account
- * (restoring it out of the bin first if a previous run's scenario trashed
- * it) and overwrites its content, so a colliding `seedCloudFile` call ends
+/** Reuses the live row already sitting under `name` for this account and
+ * overwrites its content, so a colliding `seedCloudFile` call ends
  * up in exactly the state a fresh create would have produced. */
 async function reseedExistingFile(
   email: string,
@@ -97,10 +96,10 @@ async function reseedExistingFile(
 ) {
   const client = await appClient(await seedTokenFor(email))
   const files = await valueOrFail('list files', client.listFiles())
-  const existing = files.find((file) => file.path === name)
+  const existing = files.find(
+    (file) => file.path === name && file.trashedAt === undefined,
+  )
   if (!existing) throw new Error(`No existing file at ${name}`)
-  if (existing.trashedAt !== undefined)
-    await valueOrFail('restore file', client.restoreFile(existing.id))
   const revision = await valueOrFail(
     'write file',
     client.writeFileAtRevisionContent(existing.id, existing.revision, content),

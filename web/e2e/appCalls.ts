@@ -134,28 +134,3 @@ export async function answerCall(
 export function refuseCall(route: Route, kind: AppRefusal): Promise<void> {
   return answerCall(route, { kind: 'error', error: { kind } })
 }
-
-/** Lets the worker answer every request whose calls are of `method`, then
- * hands the page `rewrite`'s version of each call's answer instead. */
-export function rewriteAnswers(
-  page: Page,
-  method: AppMethod,
-  rewrite: (outcome: AppOutcome, call: AppCall) => AppOutcome,
-): Promise<() => Promise<void>> {
-  return routeAppCall(page, method, async (route) => {
-    const calls = await appCallsOf(route.request())
-    const response = await route.fetch()
-    const outcomes = await outcomesOf(
-      calls.map((call) => call.method),
-      await response.text(),
-    )
-    await answerCalls(
-      route,
-      outcomes.map((outcome, index) => {
-        const call = calls[index]
-        if (!call) throw new Error(`no call for outcome ${index} of ${method}`)
-        return rewrite(outcome, call)
-      }),
-    )
-  })
-}

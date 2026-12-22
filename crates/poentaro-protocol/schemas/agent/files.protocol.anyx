@@ -69,8 +69,8 @@ METHOD create file (path: Text) content (content: Text)
 METHOD move file (path: Text) to (destination: Text)
     RETURNS NOTHING
     ERRORS [
-        # Another file, in the trash or not, has `destination`. Nothing was
-        # overwritten: pick another path.
+        # Another file has `destination`. Nothing was overwritten: pick another
+        # path.
         taken,
     ] + new path errors + file errors
     EXAMPLES [

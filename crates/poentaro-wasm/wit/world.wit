@@ -2322,10 +2322,17 @@ world poentaro-wasm {
         value: file-text,
     }
 
+    // A file in the bin: its file id, and the path it was deleted from. Several may share a path.
+    record binned-file {
+        id: string,
+        path: string,
+        text: file-text,
+    }
+
     record file-store-state {
         active: string,
         user-files: list<file-text-entry>,
-        bin: list<file-text-entry>,
+        bin: list<binned-file>,
         file-ids: list<string-entry>,
         folders: list<string>,
     }
@@ -2548,9 +2555,10 @@ world poentaro-wasm {
         depth: u32,
     }
 
-    // One binned file: `key` is what to hand to `file-store-restore-file`, `name` its own name, `location` the folder it was deleted from (none = top level).
+    // One binned file: `id` is what to hand to `file-store-restore-file`, `path` the full path it was deleted from, `name` its own name, `location` the folder it was deleted from (none = top level).
     record bin-entry {
-        key: string,
+        id: string,
+        path: string,
         name: string,
         location: option<string>,
     }
@@ -2578,7 +2586,7 @@ world poentaro-wasm {
 
     record cloud-listing-classification {
         folders: list<folder-placeholder>,
-        // Placeholders of deleted folders: hidden, but they still hold their name in the cloud.
+        // Placeholders of deleted folders: hidden, and restored when the folder is created again.
         trashed-folders: list<folder-placeholder>,
         // Every placeholder row (active or trashed): not a file, drop it from the listing.
         hidden-file-ids: list<string>,
@@ -2636,7 +2644,7 @@ world poentaro-wasm {
     export file-store-rename-legacy-extensions: func(state: file-store-state, context: file-operation-context) -> option<file-store-state>;
     export file-store-rename-file: func(state: file-store-state, from-path: string, to-path: string, context: file-operation-context) -> file-store-response;
     export file-store-delete-file: func(state: file-store-state, path: string, context: file-operation-context) -> file-store-response;
-    export file-store-restore-file: func(state: file-store-state, bin-key: string, context: file-operation-context) -> file-store-response;
+    export file-store-restore-file: func(state: file-store-state, id: string, context: file-operation-context) -> file-store-response;
     export file-store-move-folder: func(state: file-store-state, from-path: string, to-path: string, context: file-operation-context) -> folder-move-response;
     export file-store-delete-folder: func(state: file-store-state, folder: string, context: file-operation-context) -> file-store-response;
     export file-store-tree: func(state: file-store-state) -> file-tree-response;

@@ -13,7 +13,7 @@ pub enum ApiError {
     /// No such row for the caller (or not the caller's).
     NotFound,
     /// A create/rename/restore collided with another of the caller's file
-    /// names (`idx_files_owner_name`).
+    /// names (`idx_files_owner_live_name`).
     NameTaken,
     /// A batch rename was refused as a whole because these destinations are
     /// held by other files (`names`); nothing was applied.

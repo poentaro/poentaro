@@ -115,15 +115,33 @@ fn a_carried_id_already_in_use_is_replaced() {
 #[test]
 fn carried_bin_entries_move_under_the_folder_too() {
     let current = store(&[("a.poentaro", "id-1")], &[]);
+    let binned = |path: &str| BinnedFile {
+        path: path.to_string(),
+        text: "gone".into(),
+    };
     let carried = FileStoreState {
-        bin: [("old.poentaro".to_string(), "gone".into())].into(),
+        bin: [
+            ("id-1".to_string(), binned("used.poentaro")),
+            ("id-2".to_string(), binned("old.poentaro")),
+        ]
+        .into(),
         ..FileStoreState::default()
     };
 
     let merged = merge_migrated_file_store(&current, &carried, &context()).unwrap();
 
     assert_eq!(
-        keys(&merged.bin),
-        ["From jianpu-generator.pages.dev/old.poentaro"]
+        merged.bin,
+        [
+            (
+                "fresh-0".to_string(),
+                binned("From jianpu-generator.pages.dev/used.poentaro")
+            ),
+            (
+                "id-2".to_string(),
+                binned("From jianpu-generator.pages.dev/old.poentaro")
+            ),
+        ]
+        .into()
     );
 }

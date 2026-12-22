@@ -21,6 +21,8 @@ pub(crate) const SHARES_POINT_AT_FILES: &str =
     include_str!("../../../../live-share-worker/migrations/0004_shares_reference_files.sql");
 pub(crate) const FOLDER_SHARES: &str =
     include_str!("../../../../live-share-worker/migrations/0005_folder_shares.sql");
+pub(crate) const BINNED_FILES_FREE_THEIR_PATH: &str =
+    include_str!("../../../../live-share-worker/migrations/0013_binned_files_free_their_path.sql");
 
 pub(crate) const UPSERT_SHARE: &str = include_str!("../../queries/upsert_share.sql");
 pub(crate) const END_SHARE: &str = include_str!("../../queries/end_share.sql");

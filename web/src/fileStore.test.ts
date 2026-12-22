@@ -3,6 +3,7 @@ import {
   type FileStoreState,
   loadedBinText,
   loadedFiles,
+  loadedFileText,
   loadedText,
   mergeBackendResult,
   NOT_LOADED,
@@ -12,7 +13,7 @@ function makeState(overrides: Partial<FileStoreState>): FileStoreState {
   return {
     active: 'a.poentaro',
     userFiles: loadedFiles({}),
-    bin: loadedFiles({}),
+    bin: {},
     fileIds: {},
     ...overrides,
   }
@@ -119,25 +120,59 @@ describe('mergeBackendResult', () => {
         'a.poentaro': 'content a',
         'b.poentaro': 'content b',
       }),
+      fileIds: { 'a.poentaro': 'id-a', 'b.poentaro': 'id-b' },
     })
     const next = makeState({
       active: 'b.poentaro',
       userFiles: loadedFiles({ 'b.poentaro': 'content b' }),
-      bin: loadedFiles({ 'a.poentaro': 'content a' }),
+      bin: {
+        'id-a': { path: 'a.poentaro', text: loadedFileText('content a') },
+      },
+      fileIds: { 'b.poentaro': 'id-b' },
     })
     const prev = makeState({
       active: 'b.poentaro',
       userFiles: loadedFiles({
-        'a.poentaro': 'content a',
+        'a.poentaro': 'edited a',
         'b.poentaro': 'edited b',
       }),
+      fileIds: { 'a.poentaro': 'id-a', 'b.poentaro': 'id-b' },
     })
 
     const result = mergeBackendResult(prev, base, next)
 
     expect(result.userFiles['a.poentaro']).toBeUndefined()
-    expect(loadedBinText(result, 'a.poentaro')).toBe('content a')
+    expect(result.fileIds).toEqual({ 'b.poentaro': 'id-b' })
+    expect(result.bin['id-a']?.path).toBe('a.poentaro')
+    expect(loadedBinText(result, 'id-a')).toBe('edited a')
     expect(loadedText(result, 'b.poentaro')).toBe('edited b')
+  })
+
+  it('restores a file next to a new one of the same name', () => {
+    const live = { 'a.poentaro': loadedFileText('new') }
+    const base = makeState({
+      userFiles: live,
+      bin: { 'id-old': { path: 'a.poentaro', text: NOT_LOADED } },
+      fileIds: { 'a.poentaro': 'id-new' },
+    })
+    const next = makeState({
+      active: 'a 2.poentaro',
+      userFiles: { ...live, 'a 2.poentaro': NOT_LOADED },
+      fileIds: { 'a.poentaro': 'id-new', 'a 2.poentaro': 'id-old' },
+    })
+    // The binned text finished loading while the restore was in flight.
+    const prev = {
+      ...base,
+      bin: {
+        'id-old': { path: 'a.poentaro', text: loadedFileText('old') },
+      },
+    }
+
+    const result = mergeBackendResult(prev, base, next)
+
+    expect(loadedText(result, 'a.poentaro')).toBe('new')
+    expect(loadedText(result, 'a 2.poentaro')).toBe('old')
+    expect(result.bin).toEqual({})
   })
 
   it('finds the renamed file by id when two files hold the same text', () => {

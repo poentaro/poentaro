@@ -21,9 +21,7 @@ export function useFileOperations(
   const [creatingFolder, setCreatingFolder] = useState(false)
   const [duplicatingFile, setDuplicatingFile] = useState(false)
   const [renamingFileName, setRenamingFileName] = useState<string | null>(null)
-  const [restoringFileName, setRestoringFileName] = useState<string | null>(
-    null,
-  )
+  const [restoringFileId, setRestoringFileId] = useState<string | null>(null)
   const [fileOpError, setFileOpError] = useState<FileOpError | null>(null)
 
   const runFileOp = useCallback(
@@ -165,11 +163,11 @@ export function useFileOperations(
   )
 
   const handleRestore = useCallback(
-    (name: string) =>
+    (fileId: string) =>
       runFileOp(
         'Could not restore file',
-        (pending) => setRestoringFileName(pending ? name : null),
-        (base) => backend.restoreFile(base, name),
+        (pending) => setRestoringFileId(pending ? fileId : null),
+        (base) => backend.restoreFile(base, fileId),
       ),
     [runFileOp, backend],
   )
@@ -180,7 +178,7 @@ export function useFileOperations(
     deletingFileName,
     duplicatingFile,
     renamingFileName,
-    restoringFileName,
+    restoringFileId,
     fileOpError,
     setFileOpError,
     handleCreate,

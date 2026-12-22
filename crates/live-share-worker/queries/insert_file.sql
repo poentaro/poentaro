@@ -1,7 +1,7 @@
 -- Creates a new file row (new file / duplicate / import). `id` is
 -- client-generated (fileStore.ts's generateFileId()) -- safe because every
 -- write is additionally gated on owner_user_id everywhere else. Can fail
--- the idx_files_owner_name unique index on a genuine name-collision race --
+-- the idx_files_owner_live_name unique index on a genuine name-collision race --
 -- see `handlers.rs`'s `is_unique_constraint_violation` handling.
 INSERT INTO files (
     id,

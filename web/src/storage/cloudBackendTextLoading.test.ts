@@ -26,10 +26,9 @@ describe('createCloudBackend: ensureLoaded()', () => {
     expect(server.callsTo(READ)).toHaveLength(1)
   })
 
-  it('loads a file in the bin', async () => {
-    const { backend, state } = await loaded()
-    const next = await backend.ensureLoaded(state, 't.poentaro')
-    expect(next.bin['t.poentaro']).toEqual({ tag: 'loaded', val: 'T text' })
+  it('reads the text of a file in the bin by its id', async () => {
+    const { backend } = await loaded()
+    expect(await backend.readText('id-t')).toBe('T text')
   })
 
   it('does not read a file that is loaded already', async () => {

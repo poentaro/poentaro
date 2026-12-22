@@ -1,7 +1,4 @@
 import { expect } from '@playwright/test'
-import type { File, FileSummary } from '../../../src/generated/protocol/app'
-import type { AppOutcome } from '../../appCalls'
-import { rewriteAnswers } from '../../appCalls'
 import { seedCloudFile, trashCloudFile } from '../../cloudFileHelpers'
 import {
   fileTabByExactName,
@@ -39,47 +36,15 @@ const COLLISION_RESTORED_CONTENT = [
 
 Given(
   'the signed-in account has "original.poentaro" active and "original.poentaro" binned via a separate delete, for a restore collision',
-  async ({ page }) => {
+  async () => {
     const email = currentSignedInEmail()
-    await seedCloudFile(email, 'original.poentaro', COLLISION_ACTIVE_CONTENT)
-    // The real schema enforces one globally-unique name per owner across
-    // *both* active and trashed files (`idx_files_owner_name` in migration
-    // 0003) -- unlike the deleted GitHub backend, where `scores/original.poentaro`
-    // and `trash/original.poentaro` were genuinely different paths, a trashed
-    // and an active row can never really share a name here. This file is
-    // seeded under a distinct real name and trashed for real, then the
-    // listing the client's own `load()` receives is relabelled below --
-    // reproducing the state `fileStore.ts`'s pure `restoreFile` needs to
-    // exercise its local collision-avoidance (picking "original 2"). The
-    // server names restores itself (`naming::restored_path`), so it brings
-    // the row back under its real name; this scenario only checks the
-    // client's naming, not what a reload shows.
-    const trashSource = await seedCloudFile(
+    const binned = await seedCloudFile(
       email,
-      'original-collision-source.poentaro',
+      'original.poentaro',
       COLLISION_RESTORED_CONTENT,
     )
-    await trashCloudFile(email, trashSource.id)
-
-    // Only while still trashed: once restored, its real name shows.
-    type Summary = FileSummary
-    const relabel = (summary: Summary): Summary =>
-      summary.id === trashSource.id && summary.trashedAt !== undefined
-        ? { ...summary, path: 'original.poentaro' }
-        : summary
-    await rewriteAnswers(
-      page,
-      'list files',
-      (outcome): AppOutcome =>
-        outcome.kind === 'value'
-          ? { ...outcome, value: (outcome.value as Summary[]).map(relabel) }
-          : outcome,
-    )
-    await rewriteAnswers(page, 'read file _', (outcome): AppOutcome => {
-      if (outcome.kind !== 'value') return outcome
-      const file = outcome.value as File
-      return { ...outcome, value: { ...file, summary: relabel(file.summary) } }
-    })
+    await trashCloudFile(email, binned.id)
+    await seedCloudFile(email, 'original.poentaro', COLLISION_ACTIVE_CONTENT)
   },
 )
 
@@ -116,7 +81,7 @@ When(
     // `aria-hidden` sibling marker it stamps on the rest of the page while
     // open) mid-teardown, which intercepts the next click -- so wait for it
     // to actually leave the DOM. If it's still open (another scenario's
-    // file remains), force it closed instead of waiting on a `binNames`
+    // file remains), force it closed instead of waiting on a bin
     // count that may never reach zero here.
     const modal = page.locator('[data-testid="bin-modal"]')
     if (await modal.count()) {

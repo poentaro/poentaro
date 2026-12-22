@@ -23,11 +23,16 @@ fn store(files: &[&str], bin: &[&str]) -> FileStoreState {
             .collect(),
         bin: bin
             .iter()
-            .map(|name| (name.to_string(), format!("binned {name}").into()))
+            .map(|name| {
+                let binned = BinnedFile {
+                    path: name.to_string(),
+                    text: format!("binned {name}").into(),
+                };
+                (format!("id:{name}"), binned)
+            })
             .collect(),
         file_ids: files
             .iter()
-            .chain(bin)
             .map(|name| (name.to_string(), format!("id:{name}")))
             .collect(),
         folders: Vec::new(),
@@ -116,10 +121,10 @@ fn duplicate_stays_in_the_same_folder() {
 }
 
 #[test]
-fn duplicate_skips_binned_names_and_copies_demo_files_to_top_level() {
+fn duplicate_ignores_binned_names_and_copies_demo_files_to_top_level() {
     let state = store(&["a.poentaro"], &["a 2.poentaro"]);
     let next = duplicate_file(&state, &path("a.poentaro"), &context()).unwrap();
-    assert_eq!(next.active, "a 3.poentaro");
+    assert_eq!(next.active, "a 2.poentaro");
     let next = duplicate_file(&state, &path("Demo.poentaro"), &context()).unwrap();
     assert_eq!(next.active, "Demo 2.poentaro");
     assert_eq!(next.user_files["Demo 2.poentaro"], "demo content");
@@ -155,11 +160,8 @@ fn rename_to_same_path_is_a_no_op() {
 
 #[test]
 fn rename_collisions_are_rejected() {
-    let state = store(
-        &["a.poentaro", "b.poentaro", "F.poentaro/x.poentaro"],
-        &["gone.poentaro"],
-    );
-    for target in ["b.poentaro", "gone.poentaro", "F.poentaro", "Demo.poentaro"] {
+    let state = store(&["a.poentaro", "b.poentaro", "F.poentaro/x.poentaro"], &[]);
+    for target in ["b.poentaro", "F.poentaro", "Demo.poentaro"] {
         let result = rename_file(&state, "a.poentaro", target, &context());
         assert!(
             matches!(result, Err(FileStoreError::Collision { .. })),
@@ -210,9 +212,11 @@ fn demo_and_missing_files_cannot_be_renamed_or_deleted() {
 fn delete_bins_under_full_path_and_picks_next_active() {
     let state = store(&["A/a.poentaro", "b.poentaro"], &[]);
     let next = delete_file(&state, "A/a.poentaro", &context()).unwrap();
-    assert_eq!(next.bin["A/a.poentaro"], "content of A/a.poentaro");
+    let binned = &next.bin["id:A/a.poentaro"];
+    assert_eq!(binned.path, "A/a.poentaro");
+    assert_eq!(binned.text, "content of A/a.poentaro");
     assert_eq!(next.active, "b.poentaro");
-    assert_eq!(next.file_ids["A/a.poentaro"], "id:A/a.poentaro");
+    assert!(!next.file_ids.contains_key("A/a.poentaro"));
     let next = delete_file(&next, "b.poentaro", &context()).unwrap();
     assert_eq!(next.active, "Demo.poentaro");
 }
@@ -220,7 +224,7 @@ fn delete_bins_under_full_path_and_picks_next_active() {
 #[test]
 fn restore_goes_back_to_original_path_recreating_the_folder() {
     let state = store(&["b.poentaro"], &["Hymns/Advent/a.poentaro"]);
-    let next = restore_file(&state, "Hymns/Advent/a.poentaro", &context()).unwrap();
+    let next = restore_file(&state, "id:Hymns/Advent/a.poentaro", &context()).unwrap();
     assert_eq!(next.active, "Hymns/Advent/a.poentaro");
     assert_eq!(
         next.user_files["Hymns/Advent/a.poentaro"],
@@ -235,23 +239,54 @@ fn restore_goes_back_to_original_path_recreating_the_folder() {
 
 #[test]
 fn restore_picks_unique_name_when_path_is_taken() {
-    let state = store(&["F/a.poentaro"], &["F/a.poentaro_"]);
-    let mut state = state;
-    state.bin.insert("F/a.poentaro".into(), "old".into());
-    state.bin.remove("F/a.poentaro_");
-    // A live file now shares the bin key (e.g. from an older flat store).
-    let next = restore_file(&state, "F/a.poentaro", &context()).unwrap();
+    let deleted = delete_file(&store(&["F/a.poentaro"], &[]), "F/a.poentaro", &context()).unwrap();
+    let state = create_file(&deleted, Some(&path("F")), "a", "new", &context()).unwrap();
+    let next = restore_file(&state, "id:F/a.poentaro", &context()).unwrap();
     assert_eq!(next.active, "F/a 2.poentaro");
-    assert_eq!(next.user_files["F/a 2.poentaro"], "old");
-    assert_eq!(next.user_files["F/a.poentaro"], "content of F/a.poentaro");
+    assert_eq!(next.user_files["F/a 2.poentaro"], "content of F/a.poentaro");
+    assert_eq!(
+        next.user_files["F/a.poentaro"],
+        state.user_files["F/a.poentaro"]
+    );
     assert_eq!(next.file_ids["F/a 2.poentaro"], "id:F/a.poentaro");
+    assert_eq!(next.file_ids["F/a.poentaro"], "new-id");
+}
+
+#[test]
+fn a_binned_files_path_is_free_for_a_new_or_renamed_file() {
+    let state = store(&["b.poentaro"], &["a.poentaro"]);
+    let created = create_file(&state, None, "a", "new", &context()).unwrap();
+    assert_eq!(created.active, "a.poentaro");
+    assert_eq!(created.file_ids["a.poentaro"], "new-id");
+    let renamed = rename_file(&state, "b.poentaro", "a", &context()).unwrap();
+    assert_eq!(renamed.file_ids["a.poentaro"], "id:b.poentaro");
+    for next in [created, renamed] {
+        assert_eq!(next.bin, state.bin);
+    }
+}
+
+#[test]
+fn files_deleted_from_one_path_are_all_kept_and_restored() {
+    let first = delete_file(&store(&["a.poentaro"], &[]), "a.poentaro", &context()).unwrap();
+    let again = create_file(&first, None, "a", "second", &context()).unwrap();
+    let both = delete_file(&again, "a.poentaro", &context()).unwrap();
+    let ids: Vec<&str> = both.bin.keys().map(String::as_str).collect();
+    assert_eq!(ids, vec!["id:a.poentaro", "new-id"]);
+    assert!(both.bin.values().all(|file| file.path == "a.poentaro"));
+
+    let one = restore_file(&both, "id:a.poentaro", &context()).unwrap();
+    let two = restore_file(&one, "new-id", &context()).unwrap();
+    assert_eq!(file_names(&two), vec!["a 2.poentaro", "a.poentaro"]);
+    assert_eq!(two.user_files["a.poentaro"], "content of a.poentaro");
+    assert_eq!(two.file_ids["a 2.poentaro"], "new-id");
+    assert!(two.bin.is_empty());
 }
 
 #[test]
 fn restore_under_a_file_fails_and_keeps_the_bin() {
     let state = store(&["F"], &["F/a.poentaro"]);
     assert!(matches!(
-        restore_file(&state, "F/a.poentaro", &context()),
+        restore_file(&state, "id:F/a.poentaro", &context()),
         Err(FileStoreError::AncestorIsFile { .. })
     ));
     assert!(matches!(
@@ -317,7 +352,7 @@ fn rename_delete_and_restore_carry_a_file_that_is_not_loaded() {
     let renamed = rename_file(&state, "a.poentaro", "b", &context()).unwrap();
     assert_eq!(renamed.user_files["b.poentaro"], FileText::NotLoaded);
     let deleted = delete_file(&renamed, "b.poentaro", &context()).unwrap();
-    assert_eq!(deleted.bin["b.poentaro"], FileText::NotLoaded);
-    let restored = restore_file(&deleted, "b.poentaro", &context()).unwrap();
+    assert_eq!(deleted.bin["id:a.poentaro"].text, FileText::NotLoaded);
+    let restored = restore_file(&deleted, "id:a.poentaro", &context()).unwrap();
     assert_eq!(restored.user_files["b.poentaro"], FileText::NotLoaded);
 }

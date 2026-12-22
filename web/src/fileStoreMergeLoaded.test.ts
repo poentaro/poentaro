@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import {
   type FileStoreState,
   loadedFiles,
+  loadedFileText,
   mergeLoadedTexts,
   NOT_LOADED,
 } from './fileStore'
@@ -9,8 +10,8 @@ import {
 const unloaded: FileStoreState = {
   active: 'a.poentaro',
   userFiles: { 'a.poentaro': NOT_LOADED, 'b.poentaro': NOT_LOADED },
-  bin: { 't.poentaro': NOT_LOADED },
-  fileIds: { 'a.poentaro': 'id-a', 'b.poentaro': 'id-b', 't.poentaro': 'id-t' },
+  bin: { 'id-t': { path: 'a.poentaro', text: NOT_LOADED } },
+  fileIds: { 'a.poentaro': 'id-a', 'b.poentaro': 'id-b' },
 }
 
 describe('mergeLoadedTexts', () => {
@@ -28,11 +29,13 @@ describe('mergeLoadedTexts', () => {
   })
 
   it('fills a file in the bin', () => {
-    const loaded = { ...unloaded, bin: loadedFiles({ 't.poentaro': 'T' }) }
-    expect(mergeLoadedTexts(unloaded, loaded).bin['t.poentaro']).toEqual({
-      tag: 'loaded',
-      val: 'T',
-    })
+    const loaded = {
+      ...unloaded,
+      bin: { 'id-t': { path: 'a.poentaro', text: loadedFileText('T') } },
+    }
+    const merged = mergeLoadedTexts(unloaded, loaded)
+    expect(merged.bin).toEqual(loaded.bin)
+    expect(merged.userFiles['a.poentaro']).toEqual(NOT_LOADED)
   })
 
   it('keeps an edit made while the text was being read', () => {
