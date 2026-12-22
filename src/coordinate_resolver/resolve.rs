@@ -223,10 +223,11 @@ fn resolve_row_element(
         return Ok(Some(el));
     }
     match &el.content {
-        GridContent::MultiMeasureRest { count } => Ok(Some(resolve_multi_measure_rest(
+        GridContent::MultiMeasureRest { count, bar_lines } => Ok(Some(resolve_multi_measure_rest(
             *count,
-            x_start,
-            span_width,
+            el,
+            *bar_lines,
+            geometry,
             y,
             config.paddings.notes,
         ))),

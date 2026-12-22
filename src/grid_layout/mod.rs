@@ -3,6 +3,7 @@ pub(crate) mod expand;
 mod header_fit;
 pub(crate) mod highlight;
 pub mod layout;
+mod multi_measure_rest;
 pub mod page_layout;
 mod part_label_width;
 pub(crate) mod playback_cursor;
@@ -12,6 +13,7 @@ pub(crate) mod tuplet_placement;
 pub mod types;
 
 pub use layout::{layout, LayoutOutput, PageSection};
+pub use multi_measure_rest::EnclosingBarLines;
 pub use page_layout::{ContinuousPage, PageLayout, PageSize, ScreenPage, SheetCuts};
 pub use types::{
     GridContent, GridElement, GridPage, GridRow, HAlign, Header, MeasureRange, PostArcGridContent,

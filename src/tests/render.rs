@@ -24,6 +24,8 @@ mod tests_render_letter_names;
 mod tests_render_low_octave_dots;
 #[path = "tests_render_lyrics_only.rs"]
 mod tests_render_lyrics_only;
+#[path = "tests_render_multi_measure_rest_margins.rs"]
+mod tests_render_multi_measure_rest_margins;
 #[path = "tests_render_page_margin.rs"]
 mod tests_render_page_margin;
 #[path = "tests_render_rendering.rs"]

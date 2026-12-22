@@ -14,6 +14,7 @@ pub mod occurrence;
 pub mod ast;
 #[cfg(feature = "midi")]
 mod audio_source;
+mod bar_line_metrics;
 mod chord_lyric_placement;
 #[cfg(feature = "cli")]
 pub mod cli;

@@ -40,7 +40,7 @@ pub(super) fn to_post_arc_content(content: &GridContent) -> Option<PostArcGridCo
             fermata: *fermata,
             implicit_fill: *implicit_fill,
         }),
-        GridContent::MultiMeasureRest { count } => {
+        GridContent::MultiMeasureRest { count, .. } => {
             Some(PostArcGridContent::MultiMeasureRest { count: *count })
         }
         GridContent::NoteDash {
