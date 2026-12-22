@@ -4,9 +4,8 @@ use crate::renderer::new_types::{SvgElement, SvgKind, SvgVariant, TspanData};
 use super::{escape_xml, variant_attr};
 
 /// The red an unplayable note head (`SvgVariant::UnplayableNoteHead`) is
-/// drawn in; the web preview styles its `data-variant` the same. Bass tab
-/// draws an out-of-range fret in it too.
-pub(crate) const UNPLAYABLE_FILL: &str = "#d32f2f";
+/// drawn in; the web preview styles its `data-variant` the same.
+const UNPLAYABLE_FILL: &str = "#d32f2f";
 
 pub(super) fn serialize_text(el: &SvgElement, out: &mut String, kind: &SvgKind) {
     let SvgKind::Text {

@@ -1,7 +1,6 @@
 //! One part's measure as an MEI `<layer>`: notes, rests, ties, beams and the
 //! slurs its `( )` groups open and close.
 
-use super::bass_tab::BassTab;
 use super::duration::{split_duration, split_undotted_duration, SimpleDuration};
 use super::lyrics::{verses_xml, MeasureSyllables};
 use super::pitch::{spell, AccidentalTracker};
@@ -46,8 +45,6 @@ pub(super) struct LayerContext<'a> {
     pub(super) measure_index: usize,
     pub(super) key: &'a KeyChange,
     pub(super) verses: &'a [MeasureSyllables],
-    /// The part's frets, when its staff is bass tab.
-    pub(super) bass_tab: Option<&'a BassTab>,
 }
 
 /// One written note or rest, before beaming.
@@ -132,9 +129,6 @@ fn note_pieces(
     let accidental = accidentals.attribute(pitch);
     let id = note_id(note);
     let syllables = verses_xml(context.verses, written.event_index);
-    let fret = context
-        .bass_tab
-        .and_then(|tab| tab.fret(context.measure_index, written.event_index));
     let last = written.durations.len().saturating_sub(1);
     written
         .durations
@@ -151,30 +145,23 @@ fn note_pieces(
             } else {
                 ""
             };
-            let piece_id = if first {
-                id.clone()
+            let open = format!(
+                "<note xml:id=\"{}\" pname=\"{}\" oct=\"{}\" dur=\"{}\"{}{}{tie}{fermata}{accent}",
+                if first {
+                    id.clone()
+                } else {
+                    format!("{id}-{index}")
+                },
+                pitch.letter.pname(),
+                pitch.octave,
+                duration.dur,
+                duration.dots_attribute(),
+                if first { accidental.as_str() } else { "" },
+            );
+            let xml = if first && !syllables.is_empty() {
+                format!("{open}>{syllables}</note>")
             } else {
-                format!("{id}-{index}")
-            };
-            let syllables = if first { syllables.as_str() } else { "" };
-            let value = format!("dur=\"{}\"{}", duration.dur, duration.dots_attribute());
-            let xml = match fret {
-                Some(fret) => format!(
-                    "<tabGrp {value}><tabDurSym/>{}</tabGrp>",
-                    note_element(
-                        &format!("xml:id=\"{piece_id}\" {}{tie}{fermata}", fret.attributes()),
-                        syllables
-                    )
-                ),
-                None => note_element(
-                    &format!(
-                        "xml:id=\"{piece_id}\" pname=\"{}\" oct=\"{}\" {value}{}{tie}{fermata}{accent}",
-                        pitch.letter.pname(),
-                        pitch.octave,
-                        if first { accidental.as_str() } else { "" },
-                    ),
-                    syllables,
-                ),
+                format!("{open}/>")
             };
             Some(Piece {
                 xml,
@@ -184,14 +171,6 @@ fn note_pieces(
             })
         })
         .collect()
-}
-
-fn note_element(attributes: &str, syllables: &str) -> String {
-    if syllables.is_empty() {
-        format!("<note {attributes}/>")
-    } else {
-        format!("<note {attributes}>{syllables}</note>")
-    }
 }
 
 fn tie_attribute(tied_in: bool, tied_out: bool) -> &'static str {

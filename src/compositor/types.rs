@@ -45,6 +45,7 @@ pub enum AbsoluteContent {
         double_dotted: bool,
         fermata: bool,
         implicit_fill: bool,
+        symbol: crate::compiler::RestSymbol,
     },
     MultiMeasureRest {
         count: u32,

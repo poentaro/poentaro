@@ -40,8 +40,8 @@ function OptionLabel({ icon, label }: { icon: ReactNode; label: string }) {
  * numbered layout with letter names in place of degree numbers), Guitar (the
  * numbered layout with each degree followed by its letter name, `1 (C)`, and
  * a chord diagram at each chord symbol), Harmonica
- * (the numbered layout with chromatic harmonica tabs), and Bass tab (four
- * string lines with fret numbers). A dropdown rather than a
+ * (the numbered layout with chromatic harmonica tabs), and Bass tab (the
+ * numbered layout with fret numbers at four string heights). A dropdown rather than a
  * row of buttons so it stays compact as views are added; `ResponsiveMenu`
  * opens it as a bottom sheet on mobile. */
 export function NotationToggle({ notation, onChange }: NotationToggleProps) {

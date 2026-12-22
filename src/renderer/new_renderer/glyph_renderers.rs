@@ -192,7 +192,7 @@ pub(super) use note_dash::render_note_dash;
 
 #[path = "glyph_renderers_rest.rs"]
 mod rest;
-pub(super) use rest::render_rest;
+pub(super) use rest::{render_rest, RestGlyph};
 
 #[path = "glyph_renderers_chord_symbol.rs"]
 mod chord_symbol;

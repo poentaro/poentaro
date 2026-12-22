@@ -191,6 +191,7 @@ pub(super) fn note_labels_from_wit(labels: NoteLabels) -> poentaro::NoteLabels {
         NoteLabels::LetterNames => poentaro::NoteLabels::LetterNames,
         NoteLabels::HarmonicaTabs => poentaro::NoteLabels::HarmonicaTabs,
         NoteLabels::GuitarChords => poentaro::NoteLabels::GuitarChords,
+        NoteLabels::BassTab => poentaro::NoteLabels::BassTab,
     }
 }
 
@@ -220,6 +221,5 @@ pub(super) fn clef_choice_from_wit(clef: StaffClef) -> poentaro::mei_export::Cle
     match clef {
         StaffClef::Violin => poentaro::mei_export::ClefChoice::Violin,
         StaffClef::Cello => poentaro::mei_export::ClefChoice::Cello,
-        StaffClef::BassTab => poentaro::mei_export::ClefChoice::BassTab,
     }
 }

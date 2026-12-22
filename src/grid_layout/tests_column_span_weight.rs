@@ -87,6 +87,7 @@ fn rest(column: u32) -> ColumnElement {
             double_dotted: false,
             fermata: false,
             implicit_fill: false,
+            symbol: crate::compiler::RestSymbol::default(),
         },
         note_id: None,
     }

@@ -3,13 +3,14 @@ mod dynamics;
 
 use crate::ast::parsed::Offset;
 use crate::compositor::types::{AbsoluteContent, AbsoluteElement, AbsolutePage, FontFamily};
+use crate::grid_layout::bass_tab_band::below_top_string;
 use crate::render_config::RenderConfig;
 use crate::renderer::new_types::{SvgDocument, SvgElement};
 use glyph_renderers::{
     render_bar_line, render_chord_symbol, render_guitar_diagram, render_horizontal_line,
     render_low_octave_dots, render_lyric, render_lyric_line, render_multi_measure_rest,
     render_note_dash, render_note_head, render_percussion_hit, render_rest, render_tie_or_slur,
-    render_tuplet_bracket, render_underline, DotState, NoteHeadGlyph, NoteRenderParams,
+    render_tuplet_bracket, render_underline, DotState, NoteHeadGlyph, NoteRenderParams, RestGlyph,
 };
 use overlay::render_overlay_element;
 
@@ -223,6 +224,7 @@ fn render_note_glyph(
     params: &RenderElementParams,
 ) -> Vec<SvgElement> {
     let mut glyphs = render_note_body(elem, content, params);
+    let elem = &above_strings(elem, params.row_height);
     let (octave, fermata, accent) = match content {
         AbsoluteContent::NoteHead {
             octave,
@@ -251,6 +253,23 @@ fn render_note_glyph(
         ));
     }
     glyphs
+}
+
+/// Where the accent and fermata of the note or rest at `elem` are measured
+/// from: itself, or for a bass tab's fret the top string above it, so they
+/// sit over all four strings.
+fn above_strings(elem: &AbsoluteElement, row_height: f32) -> AbsoluteElement {
+    let string = match &elem.content {
+        AbsoluteContent::NoteHead {
+            head_label: Some(label),
+            ..
+        } => label.bass_string,
+        _ => None,
+    };
+    AbsoluteElement {
+        y: elem.y - string.map_or(0.0, |string| below_top_string(string, row_height)),
+        ..elem.clone()
+    }
 }
 
 fn render_note_body(
@@ -299,12 +318,16 @@ fn render_note_body(
             dotted,
             double_dotted,
             implicit_fill,
+            symbol,
             ..
         } => render_rest(
             elem,
             &DotState::new(*dotted, *double_dotted),
             notes_font_size,
-            *implicit_fill,
+            match implicit_fill {
+                true => RestGlyph::OmittedPart,
+                false => RestGlyph::Written(*symbol),
+            },
             *notes_style,
         ),
         AbsoluteContent::NoteDash {

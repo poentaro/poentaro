@@ -125,10 +125,11 @@ pub enum HAlign {
     End,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq)]
 pub enum VAlign {
     Top,
     Center,
+    OffCenter { below_pt: f32 },
     Bottom,
 }
 
@@ -167,6 +168,7 @@ pub enum GridContent {
         double_dotted: bool,
         fermata: bool,
         implicit_fill: bool,
+        symbol: crate::compiler::RestSymbol,
     },
     /// A single wide rest bar standing in for `count` consecutive
     /// all-rest source measures.

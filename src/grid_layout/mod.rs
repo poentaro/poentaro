@@ -1,3 +1,4 @@
+pub(crate) mod bass_tab_band;
 pub(crate) mod click_targets;
 pub(crate) mod expand;
 mod header_fit;

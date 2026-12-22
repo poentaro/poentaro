@@ -270,11 +270,13 @@ fn note_or_rest_to_absolute(content: &PostArcGridContent) -> Option<AbsoluteCont
             double_dotted,
             fermata,
             implicit_fill,
+            symbol,
         } => Some(AbsoluteContent::Rest {
             dotted: *dotted,
             double_dotted: *double_dotted,
             fermata: *fermata,
             implicit_fill: *implicit_fill,
+            symbol: *symbol,
         }),
         _ => None,
     }

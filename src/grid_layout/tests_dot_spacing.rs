@@ -109,6 +109,7 @@ fn rest(dotted: bool, double_dotted: bool) -> ElementContent {
         double_dotted,
         fermata: false,
         implicit_fill: false,
+        symbol: crate::compiler::RestSymbol::default(),
     }
 }
 
@@ -116,6 +117,7 @@ fn note_dash(dotted: bool, double_dotted: bool) -> ElementContent {
     ElementContent::NoteDash {
         dotted,
         double_dotted,
+        bass_string: None,
     }
 }
 

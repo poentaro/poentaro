@@ -138,6 +138,7 @@ fn rest_produces_zero_text() {
         double_dotted: false,
         fermata: false,
         implicit_fill: false,
+        symbol: crate::compiler::RestSymbol::default(),
     });
     let docs = render_new(&[page], &cfg());
     let has_zero = docs[0]

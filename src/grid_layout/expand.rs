@@ -47,7 +47,8 @@ pub(crate) struct NotePartParams<'a> {
     /// See `part_label_width`.
     pub(crate) label_width_pt: f32,
     pub(crate) measure_layout: &'a [MeasureColumnLayout],
-    /// See `Metadata::notes.vertical_padding_pt` / `note_part_sub_row_heights`.
+    /// See `Metadata::notes.vertical_padding_pt` / `note_part_sub_row_heights`,
+    /// plus what a bass tab's four strings need (see `bass_tab_band`).
     pub(crate) notes_vertical_padding_pt: f32,
 }
 
@@ -181,6 +182,7 @@ pub(crate) fn expand_note_part(
                 &MeasureRenderParams {
                     head_sub,
                     guitar_diagram_sub,
+                    base: params.base,
                     bar_height,
                     part_idx,
                     is_last_block: block_idx == last_block_idx,
@@ -263,7 +265,8 @@ pub(crate) fn expand_system_to_rows(
                     ),
                     label_width_pt,
                     measure_layout,
-                    notes_vertical_padding_pt: lyric_sizing.notes_vertical_padding_pt,
+                    notes_vertical_padding_pt: lyric_sizing.notes_vertical_padding_pt
+                        + bands.bass_tab_extra_height(part_idx, base),
                 },
             ));
         }

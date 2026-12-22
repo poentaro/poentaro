@@ -56,12 +56,13 @@ world poentaro-wasm {
     /// (`poentaro::NoteLabels`): degree digits, the letter names
     /// of the letter-name view, the tabs of the harmonica-tab view, or
     /// degree digits with a guitar chord diagram at each chord symbol (the
-    /// guitar chord view).
+    /// guitar chord view), or the frets of the bass tab view.
     enum note-labels {
         degrees,
         letter-names,
         harmonica-tabs,
         guitar-chords,
+        bass-tab,
     }
 
     enum score-order {
@@ -99,12 +100,10 @@ world poentaro-wasm {
 
     /// Which instrument the staff view is engraved for
     /// (`poentaro::mei_export::ClefChoice`): every staff in treble
-    /// clef for a violin, in bass clef for a cello, or as four-string tab
-    /// for a bass.
+    /// clef for a violin, in bass clef for a cello.
     enum staff-clef {
         violin,
         cello,
-        bass-tab,
     }
 
     enum text-anchor {

@@ -1,5 +1,5 @@
 //! Experimental: export a grouped `Score` as MEI, for engraving as western
-//! staff notation or bass tab by Verovio.
+//! staff notation by Verovio.
 //!
 //! One staff per `notes` part, chord parts become `<harm>` symbols over the
 //! top sounding staff, and lyric parts become verses on their target's
@@ -8,27 +8,22 @@
 //! [`MeiDocument::measures`]; Verovio carries both through to its SVG output.
 
 mod bar_line;
-mod bass_tab;
 mod duration;
 mod harmony;
 mod layer;
 mod lyrics;
 mod pitch;
-mod score_def;
 mod staves;
-mod timed_event;
 
 use crate::ast::grouped::{MultiPartMeasure, NoteEvent, PartSlice, Score, TimeSignature};
 use crate::ast::parsed::{KeyChange, PartKind};
-use bass_tab::{accents_xml, BassTab};
 use harmony::{harm_xml, HarmonyPlacement};
 use itertools::Itertools;
 use layer::{layer_xml, lyrics_only_layer_xml, LayerContext, Slur, StaffState};
 use lyrics::{collect_verses, measure_syllables, Verse};
 use pitch::key_signature;
-use score_def::score_def_xml;
 pub use staves::ClefChoice;
-use staves::{collect_staves, Clef, StaffPart};
+use staves::{collect_staves, StaffPart};
 use std::collections::HashMap;
 
 /// One `<measure>`'s pieces, kept apart until the slurs starting in it have
@@ -51,8 +46,6 @@ struct ScoreState {
 struct ScoreParts<'a> {
     staves: &'a [StaffPart],
     verses: &'a HashMap<String, Vec<Verse>>,
-    /// The frets of each part drawn as bass tab.
-    bass_tabs: &'a HashMap<String, BassTab>,
 }
 
 /// A score as MEI, plus which `<measure>` element engraves which measure.
@@ -98,18 +91,9 @@ pub(crate) fn score_to_mei_with_staves(
         expanded,
     );
     let verses = collect_verses(score);
-    let bass_tabs = staves
-        .iter()
-        .filter(|staff| staff.clef == Clef::BassTab)
-        .map(|staff| {
-            let tab = BassTab::for_part(score, &staff.name, staff.octave_offset);
-            (staff.name.clone(), tab)
-        })
-        .collect();
     let parts = ScoreParts {
         staves: &staves,
         verses: &verses,
-        bass_tabs: &bass_tabs,
     };
     let first = score.measures.first();
     let mut state = ScoreState {
@@ -192,7 +176,6 @@ fn measure_xml(
                             measure_index,
                             key: &state.key,
                             verses: &syllables,
-                            bass_tab: parts.bass_tabs.get(&staff.name),
                         };
                         layer_xml(slice, &context, staff_state, &mut state.slurs)
                     },
@@ -288,16 +271,7 @@ fn measure_controls(
             escape(text)
         )
     });
-    let accents = staves
-        .iter()
-        .enumerate()
-        .filter(|(_, staff)| staff.clef == Clef::BassTab)
-        .filter_map(|(index, staff)| {
-            let slice = part_slice(measure, &staff.name)?;
-            Some(accents_xml(slice, index + 1, state.time.denominator))
-        })
-        .join("");
-    format!("{rehearsal}{harmony}{annotation}{accents}")
+    format!("{rehearsal}{harmony}{annotation}")
 }
 
 /// The verses of a hidden part, on its rhythm as copied into the lyric parts
@@ -325,6 +299,44 @@ fn part_slice<'a>(measure: &'a MultiPartMeasure, name: &str) -> Option<&'a PartS
         .iter()
         .map(|row| row.slice())
         .find(|slice| slice.name.as_deref() == Some(name))
+}
+
+fn score_def_xml(staves: &[StaffPart], key: &KeyChange, time: &TimeSignature) -> String {
+    let staff_defs = staves
+        .iter()
+        .enumerate()
+        .map(|(index, staff)| {
+            if staff.lyrics_only {
+                return lyrics_only_staff_def(index + 1, key, time);
+            }
+            format!(
+                "<staffDef n=\"{}\" lines=\"5\" {}><label>{}</label><labelAbbr>{}</labelAbbr></staffDef>",
+                index + 1,
+                staff.clef.attributes(),
+                escape(&staff.label),
+                escape(&staff.name)
+            )
+        })
+        .join("\n");
+    // `optimize` lets Verovio's `condense: "encoded"` hide empty staves per system.
+    format!(
+        "<scoreDef optimize=\"true\" key.sig=\"{}\" meter.count=\"{}\" meter.unit=\"{}\">\n<staffGrp symbol=\"bracket\" bar.thru=\"false\">\n{staff_defs}\n</staffGrp>\n</scoreDef>",
+        key_signature(key),
+        time.numerator,
+        time.denominator
+    )
+}
+
+/// A one-line staff with its line, clef, key and meter hidden, so only the
+/// verses on its invisible notes show. Its own `takt` group shrinks its
+/// barlines to a short tick, the least Verovio draws.
+fn lyrics_only_staff_def(staff_number: usize, key: &KeyChange, time: &TimeSignature) -> String {
+    format!(
+        "<staffGrp bar.method=\"takt\"><staffDef n=\"{staff_number}\" lines=\"1\" lines.visible=\"false\"><clef shape=\"G\" line=\"1\" visible=\"false\"/><keySig sig=\"{}\" visible=\"false\"/><meterSig count=\"{}\" unit=\"{}\" visible=\"false\"/></staffDef></staffGrp>",
+        key_signature(key),
+        time.numerator,
+        time.denominator
+    )
 }
 
 fn document_xml(score: &Score, score_def: &str, measures: &[MeasureXml]) -> String {
@@ -375,10 +387,6 @@ fn escape(text: &str) -> String {
         .replace('>', "&gt;")
         .replace('"', "&quot;")
 }
-
-#[cfg(test)]
-#[path = "tests_bass_tab.rs"]
-mod tests_bass_tab;
 
 #[cfg(test)]
 #[path = "tests.rs"]

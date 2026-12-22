@@ -31,9 +31,12 @@ pub use chord_degrees::ChordDegrees;
 #[cfg(test)]
 pub(crate) mod test_chord_degrees;
 
+mod bass_string;
+pub use bass_string::BassString;
+mod bass_tab;
 mod element_position;
 mod harmonica_tabs;
-pub(crate) mod least_movement_path;
+mod least_movement_path;
 mod letter_names;
 pub(crate) use letter_names::label_note_heads_with_parts;
 pub use letter_names::{label_note_heads, NoteLabels};
@@ -353,6 +356,8 @@ fn collect_decorations(measure: &MultiPartMeasure, bar_number: usize) -> Vec<Dec
 mod tests;
 #[cfg(test)]
 mod tests_all_rest_notes_measures;
+#[cfg(test)]
+mod tests_bass_tab;
 #[cfg(test)]
 mod tests_blank_lyric_rows;
 #[cfg(test)]
