@@ -93,6 +93,10 @@ pub enum AbsoluteContent {
     HorizontalLine {
         width: f32,
     },
+    /// A bass tab string across the system, behind the frets.
+    BassString {
+        width: f32,
+    },
     /// `source_part_index`/`note_id` identify the syllable's source
     /// note, mirroring `GridContent::LyricSyllable` — used only by the
     /// renderer's `Tag::Lyric` click-target overlay, not by `render_lyric`

@@ -81,6 +81,12 @@ pub enum SvgKindOut {
         y2: f32,
         stroke_width: f32,
     },
+    DottedLine {
+        width: f32,
+        dot_diameter: f32,
+        spacing: f32,
+        color: String,
+    },
     Circle {
         r: f32,
     },

@@ -1,9 +1,10 @@
-//! The bass tab view's note band: four strings tall, with no lines drawn for
-//! them, each fret, with its dashes and underlines, at its string's height.
+//! The bass tab view's note band: four dotted strings, each fret, with its
+//! dashes and underlines, at its string's height.
 
 use crate::compiler::types::ElementContent;
 use crate::compiler::BassString;
-use crate::grid_layout::types::VAlign;
+use crate::grid_layout::layout::LABEL_COLS;
+use crate::grid_layout::types::{GridContent, GridElement, HAlign, VAlign};
 
 /// From one string to the next.
 fn string_spacing(row_height: f32) -> f32 {
@@ -38,11 +39,30 @@ fn center_to_bottom_string(row_height: f32) -> f32 {
     string_spacing(row_height) * (BassString::ALL.len() - 1) as f32 / 2.0
 }
 
+/// How far below the band's center `string` is.
+fn string_below_center(string: BassString, row_height: f32) -> f32 {
+    below_top_string(string, row_height) - center_to_bottom_string(row_height)
+}
+
 /// How far below the band's center `content` goes: to its string, or not at
 /// all for a rest.
 fn below_center(content: &ElementContent, row_height: f32) -> f32 {
-    bass_string(content).map_or(0.0, |string| {
-        below_top_string(string, row_height) - center_to_bottom_string(row_height)
+    bass_string(content).map_or(0.0, |string| string_below_center(string, row_height))
+}
+
+/// The four strings, from a system's leading barline to its closing one.
+pub(crate) fn string_lines(
+    column_count: u32,
+    row_height: f32,
+) -> impl Iterator<Item = GridElement> {
+    BassString::ALL.into_iter().map(move |string| GridElement {
+        column: LABEL_COLS,
+        column_span: column_count - LABEL_COLS,
+        halign: HAlign::Start,
+        valign: VAlign::OffCenter {
+            below_pt: string_below_center(string, row_height),
+        },
+        content: GridContent::BassString,
     })
 }
 

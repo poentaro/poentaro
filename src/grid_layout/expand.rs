@@ -1,4 +1,5 @@
 use crate::compiler::types::{BarLineKind, MeasureBlock, MeasureRow};
+use crate::grid_layout::bass_tab_band::string_lines;
 use crate::grid_layout::layout::{
     block_column_width, chord_part_sub_row_heights, compute_bar_height, is_chord_only_row,
     is_lyric_row, note_part_sub_row_heights, LyricSizing, SystemBands, LABEL_COLS, MUSIC_START_COL,
@@ -140,6 +141,13 @@ pub(crate) fn expand_note_part(
         head_sub,
         guitar_diagram_sub,
     } = build_part_sub_rows(params);
+    if params.is_bass_tab {
+        // First in the row, so everything else is drawn over them.
+        if let Some(row) = sub_rows.get_mut(head_sub) {
+            row.elements
+                .extend(string_lines(params.column_count, params.base));
+        }
+    }
     if !part_template.label.is_empty() {
         if let Some(row) = sub_rows.get_mut(head_sub) {
             row.elements.push(GridElement {

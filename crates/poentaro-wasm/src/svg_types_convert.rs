@@ -283,6 +283,12 @@ fn svg_kind_to_out(kind: &SvgKind) -> SvgKindOut {
             y2: *y2,
             stroke_width: *stroke_width,
         },
+        SvgKind::DottedLine {
+            width,
+            dot_diameter,
+            spacing,
+            color,
+        } => dotted_line_to_out(*width, *dot_diameter, *spacing, color),
         SvgKind::Circle { r } => SvgKindOut::Circle { r: *r },
         SvgKind::RingCircle { r, stroke_width } => ring_circle_to_out(*r, *stroke_width),
         SvgKind::RoundedBar { width, height } => rounded_bar_to_out(*width, *height),
@@ -327,6 +333,15 @@ fn svg_kind_to_out(kind: &SvgKind) -> SvgKindOut {
             children: children.iter().map(svg_element_to_out).collect(),
             tag: tag.as_ref().map(tag_to_out),
         },
+    }
+}
+
+fn dotted_line_to_out(width: f32, dot_diameter: f32, spacing: f32, color: &str) -> SvgKindOut {
+    SvgKindOut::DottedLine {
+        width,
+        dot_diameter,
+        spacing,
+        color: color.to_owned(),
     }
 }
 

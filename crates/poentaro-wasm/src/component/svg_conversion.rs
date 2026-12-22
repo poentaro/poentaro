@@ -276,6 +276,28 @@ pub(super) fn svg_line_kind_to_wit(x2: f32, y2: f32, stroke_width: f32) -> SvgLi
     }
 }
 
+pub(super) fn svg_dotted_line_to_wit(
+    width: f32,
+    dot_diameter: f32,
+    spacing: f32,
+    color: &str,
+) -> SvgKind {
+    SvgKind::DottedLine(SvgDottedLineKind {
+        width,
+        dot_diameter,
+        spacing,
+        color: color.to_owned(),
+    })
+}
+
+pub(super) fn svg_filled_rect_to_wit(width: f32, height: f32, fill: &str) -> SvgKind {
+    SvgKind::FilledRect(SvgFilledRectKind {
+        width,
+        height,
+        fill: fill.to_owned(),
+    })
+}
+
 pub(super) fn svg_circle_kind_to_wit(r: f32) -> SvgCircleKind {
     SvgCircleKind { r }
 }

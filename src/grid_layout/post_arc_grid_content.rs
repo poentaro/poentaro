@@ -55,6 +55,7 @@ pub enum PostArcGridContent {
         kind: BarLineKind,
     },
     HorizontalLine,
+    BassString,
     RowLabel(String),
     LyricSyllable {
         text: String,

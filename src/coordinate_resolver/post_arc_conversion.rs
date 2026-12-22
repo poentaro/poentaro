@@ -82,6 +82,7 @@ fn to_post_arc_text_content(content: &GridContent) -> Option<PostArcGridContent>
             kind: *kind,
         }),
         GridContent::HorizontalLine => Some(PostArcGridContent::HorizontalLine),
+        GridContent::BassString => Some(PostArcGridContent::BassString),
         GridContent::RowLabel(s) => Some(PostArcGridContent::RowLabel(s.clone())),
         GridContent::LyricSyllable {
             text,

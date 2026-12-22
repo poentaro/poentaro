@@ -1,6 +1,10 @@
 use super::*;
 use itertools::Itertools;
 
+/// Coordinates are written with one decimal, so two of them can be this far
+/// off from an equal distance.
+const ROUNDING: f32 = 0.21;
+
 fn render(notes: &str) -> String {
     render_svgs_from_source_with_visibility(
         &format!(
@@ -51,7 +55,30 @@ fn each_open_string_sits_at_its_own_height_evenly_spaced() {
     assert_eq!(gaps.len(), 3);
     assert!(gaps
         .iter()
-        .all(|gap| *gap > 0.0 && (gap - gaps[0]).abs() < 0.01));
+        .all(|gap| *gap > 0.0 && (gap - gaps[0]).abs() <= ROUNDING));
+}
+
+#[test]
+fn a_dotted_line_runs_through_the_middle_of_the_frets_on_each_string() {
+    // G, D, A and E string, each open.
+    let svg = render("3b' 7b 4 1");
+    let lines = svg
+        .split('<')
+        .filter(|element| element.contains("stroke-dasharray"))
+        .map(|element| number(element, "y1"))
+        .collect_vec();
+    // Text is placed by a baseline a little below the middle of a digit, the
+    // same little for every fret.
+    let drops = heights(&svg, "note-head", "y")
+        .into_iter()
+        .zip(&lines)
+        .map(|(fret, line)| fret - line)
+        .collect_vec();
+    assert_eq!(lines.len(), 4);
+    assert!(drops.iter().all(|drop| (0.5..2.0).contains(drop)));
+    assert!(drops.iter().all(|drop| (drop - drops[0]).abs() <= ROUNDING));
+    // Behind the notes: written before them.
+    assert!(svg.rfind("stroke-dasharray") < svg.find("data-variant=\"note-head\""));
 }
 
 #[test]
@@ -68,7 +95,7 @@ fn an_underline_sits_directly_under_its_own_fret_on_every_string() {
     assert_eq!(underlines.len(), 4);
     assert!(gaps
         .iter()
-        .all(|gap| *gap > 0.0 && (gap - gaps[0]).abs() < 0.01));
+        .all(|gap| *gap > 0.0 && (gap - gaps[0]).abs() <= ROUNDING));
 }
 
 #[test]
@@ -100,7 +127,8 @@ fn a_dash_is_level_with_the_fret_it_extends() {
             .unwrap()
     };
     let drop = |svg: &str| dash_y(svg) - heights(svg, "note-head", "y")[0];
-    assert_eq!(drop(&render("1 - 1 1")), drop(&render("3b' - 1 1")));
+    let difference = drop(&render("1 - 1 1")) - drop(&render("3b' - 1 1"));
+    assert!(difference.abs() <= ROUNDING);
 }
 
 #[test]

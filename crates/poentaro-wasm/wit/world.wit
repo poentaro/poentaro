@@ -242,6 +242,15 @@ world poentaro-wasm {
         r: f32,
     }
 
+    /// A level row of round dots from `x`/`y`, `spacing` from center to
+    /// center (a bass tab string).
+    record svg-dotted-line-kind {
+        width: f32,
+        dot-diameter: f32,
+        spacing: f32,
+        color: string,
+    }
+
     /// An unfilled circle, `x`/`y` its centre (a guitar diagram's open
     /// string).
     record svg-ring-circle-kind {
@@ -323,6 +332,7 @@ world poentaro-wasm {
     variant svg-kind {
         text(svg-text-kind),
         line(svg-line-kind),
+        dotted-line(svg-dotted-line-kind),
         circle(svg-circle-kind),
         ring-circle(svg-ring-circle-kind),
         rounded-bar(svg-rounded-bar-kind),

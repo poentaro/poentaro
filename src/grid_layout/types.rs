@@ -234,6 +234,8 @@ pub enum GridContent {
     },
     /// Full-width horizontal system separator.
     HorizontalLine,
+    /// A bass tab string, dotted, behind the frets.
+    BassString,
     /// Part name at column=0, column_span=4 in the note-head sub-row.
     RowLabel(String),
     /// `source_part_index` is the lyric part's own index and `note_id` the

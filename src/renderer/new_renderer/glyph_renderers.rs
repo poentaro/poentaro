@@ -137,7 +137,7 @@ pub(super) fn render_note_head(
 
     results.push(SvgElement {
         x: run_x,
-        y: elem.y,
+        y: elem.y + glyph.drop_onto_string(*font_family, **base_font_size),
         variant: Some(glyph.variant()),
         kind: SvgKind::Text {
             content: content.clone(),
@@ -304,6 +304,21 @@ pub(super) fn render_horizontal_line(elem: &AbsoluteElement, width: &f32) -> Vec
             )
         })
         .collect()
+}
+
+/// Light and small, so the fret drawn over a string stays easy to read.
+pub(super) fn render_bass_string(elem: &AbsoluteElement, width: f32) -> SvgElement {
+    SvgElement {
+        x: elem.x,
+        y: elem.y,
+        variant: None,
+        kind: SvgKind::DottedLine {
+            width,
+            dot_diameter: 0.7,
+            spacing: 2.5,
+            color: "#888",
+        },
+    }
 }
 
 /// Thin enough that stacked underlines (sixteenth notes) stay visibly
