@@ -42,6 +42,8 @@ pub(crate) struct NotePartParams<'a> {
     /// Whether this part draws a guitar-diagram band above everything else
     /// in this system (see `SystemBands`).
     pub(crate) has_guitar_diagrams: bool,
+    /// Whether this part's note band is four strings tall in this system.
+    pub(crate) is_bass_tab: bool,
     pub(crate) articulation_clearance: f32,
     pub(crate) dynamics_band_height: f32,
     /// See `part_label_width`.
@@ -183,6 +185,7 @@ pub(crate) fn expand_note_part(
                     head_sub,
                     guitar_diagram_sub,
                     base: params.base,
+                    is_bass_tab: params.is_bass_tab,
                     bar_height,
                     part_idx,
                     is_last_block: block_idx == last_block_idx,
@@ -257,6 +260,7 @@ pub(crate) fn expand_system_to_rows(
                     part_arcs,
                     part_tuplet_brackets,
                     has_guitar_diagrams: bands.has_guitar_diagrams(part_idx),
+                    is_bass_tab: bands.is_bass_tab(part_idx),
                     articulation_clearance: bands.articulation_clearance(part_idx, base),
                     dynamics_band_height: bands.dynamics_band_height(
                         part_idx,

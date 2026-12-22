@@ -95,9 +95,14 @@ impl SystemBands {
         }
     }
 
+    /// Whether the part's note band is four strings tall.
+    pub(crate) fn is_bass_tab(&self, part_idx: usize) -> bool {
+        self.bass_tab_part_indices.contains(&part_idx)
+    }
+
     /// What a bass tab part's note band adds to the usual one.
     pub(crate) fn bass_tab_extra_height(&self, part_idx: usize, base: f32) -> f32 {
-        if self.bass_tab_part_indices.contains(&part_idx) {
+        if self.is_bass_tab(part_idx) {
             bass_tab_band::extra_height(base)
         } else {
             0.0

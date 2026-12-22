@@ -45,10 +45,10 @@ pub(in crate::renderer::new_renderer) fn render_rest(
                 italic: style.italic,
                 underline: style.underline,
             },
-            // About as wide as the `0` the layout measures it as.
+            // Short enough to clear a short rest's underline.
             RestSymbol::QuarterRest => SvgKind::FilledOutline {
                 path: QUARTER_REST_PATH,
-                scale: *base_font_size * 1.2,
+                scale: *base_font_size,
             },
         },
     }];

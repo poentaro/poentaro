@@ -8,7 +8,7 @@ use crate::pitch_description::GuitarVoicing;
 
 #[path = "expand_underlines.rs"]
 mod underlines;
-use underlines::{underline_depth, underline_sub_row};
+use underlines::{runs_per_string, underline_depth, underline_sub_row, UnderlineRun};
 
 pub(crate) fn grid_el(
     column: u32,
@@ -43,6 +43,8 @@ pub(crate) struct MeasureRenderParams {
     pub(crate) guitar_diagram_sub: Option<usize>,
     /// The height the note band's strings are spaced by (see `bass_tab_band`).
     pub(crate) base: f32,
+    /// Whether the note band is four strings tall in this system.
+    pub(crate) is_bass_tab: bool,
     pub(crate) bar_height: f32,
     pub(crate) part_idx: usize,
     /// True when this measure is the last one in its system, so its closing
@@ -203,16 +205,15 @@ pub(crate) fn expand_measure_elements(
                 level,
                 ..
             } => {
-                let span = last_head_column.saturating_sub(*from_column) + 1;
-                let ul_sub = underline_sub_row(head_sub, *level);
-                if let Some(row) = sub_rows.get_mut(ul_sub) {
-                    row.elements.push(GridElement {
-                        column: MUSIC_START_COL + measure_col_offset + from_column,
-                        column_span: span,
-                        halign: HAlign::Start,
-                        valign: VAlign::Center,
-                        content: GridContent::Underline { level: *level },
-                    });
+                let runs = if params.is_bass_tab {
+                    runs_per_string(row, *from_column, *last_head_column, params.base)
+                } else {
+                    vec![UnderlineRun::centered(*from_column, *last_head_column)]
+                };
+                if let Some(row) = sub_rows.get_mut(underline_sub_row(head_sub, *level)) {
+                    let first_column = MUSIC_START_COL + measure_col_offset;
+                    row.elements
+                        .extend(runs.iter().map(|run| run.element(first_column, *level)));
                 }
             }
             ElementContent::BarLine => {

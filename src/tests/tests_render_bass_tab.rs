@@ -55,15 +55,39 @@ fn each_open_string_sits_at_its_own_height_evenly_spaced() {
 }
 
 #[test]
-fn duration_underlines_run_level_under_all_four_strings() {
-    let svg = render("1_ 3b'_ 1_ 3b'_ 1 1");
+fn an_underline_sits_directly_under_its_own_fret_on_every_string() {
+    // An eighth on each string: E, A, D and G.
+    let svg = render("1_ 1 4_ 4 7b_ 3b'_");
+    let frets = heights(&svg, "note-head", "y");
     let underlines = heights(&svg, "underline", "y1");
-    let lowest_fret = heights(&svg, "note-head", "y")
-        .into_iter()
-        .fold(0.0, f32::max);
+    let gaps = [0, 2, 4, 5]
+        .iter()
+        .zip(&underlines)
+        .map(|(&fret, underline)| underline - frets[fret])
+        .collect_vec();
+    assert_eq!(underlines.len(), 4);
+    assert!(gaps
+        .iter()
+        .all(|gap| *gap > 0.0 && (gap - gaps[0]).abs() < 0.01));
+}
+
+#[test]
+fn an_underline_is_shared_by_neighbours_on_a_string_and_breaks_between_strings() {
+    let underlines = |notes: &str| elements(&render(notes), "underline").len();
+    assert_eq!(underlines("1_ 1#_ 1 1 1"), 1);
+    assert_eq!(underlines("1_ 3b'_ 1 1 1"), 2);
+    // Two levels for the sixteenths, each broken once.
+    assert_eq!(underlines("1= 1= 3b'= 3b'= 1 1 1"), 4);
+}
+
+#[test]
+fn a_short_rest_is_underlined_below_its_rest_sign() {
+    let svg = render("0_ 1_ 1 1 1");
+    let frets = heights(&svg, "note-head", "y");
+    let underlines = heights(&svg, "underline", "y1");
     assert_eq!(underlines.len(), 2);
-    assert_eq!(underlines[0], underlines[1]);
-    assert!(underlines[0] > lowest_fret);
+    // The rest is centered on the four strings, above the open E string.
+    assert!(underlines[0] < frets[0] && underlines[1] > frets[0]);
 }
 
 #[test]
