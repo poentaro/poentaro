@@ -1,16 +1,19 @@
 import * as Dialog from '@radix-ui/react-dialog'
-import { CounterClockwiseClockIcon } from '@radix-ui/react-icons'
-import { useEffect } from 'react'
+import { CounterClockwiseClockIcon, TrashIcon } from '@radix-ui/react-icons'
+import { type ReactElement, useEffect, useState } from 'react'
 import { displayFileName } from '../fileStore'
+import type { BinOperations } from '../hooks/useFileOperations'
 import type { BinEntry } from '../poentaroWasm'
+import { DangerConfirmDialog } from './DangerConfirmDialog'
+import { TooltipButton } from './ToolbarTooltip'
+import './BinModal.css'
 
 export interface BinModalProps {
   open: boolean
   onOpenChange: (open: boolean) => void
   /** Binned files with their original locations, from Rust (`binEntries`). */
   entries: BinEntry[]
-  onRestore: (name: string) => void
-  restoringName?: string | null
+  operations: BinOperations
 }
 
 const overlayStyle: React.CSSProperties = {
@@ -52,28 +55,62 @@ const bodyStyle: React.CSSProperties = {
   padding: '8px 0',
 }
 
-/** Swaps a restore button's icon for the shared spinner while `pending`. */
-function RestoreIcon({ pending }: { pending: boolean }) {
-  return pending ? (
-    <span className="file-tab-bar-spinner" aria-hidden="true" />
-  ) : (
-    <CounterClockwiseClockIcon aria-hidden="true" />
+/** One icon button of a bin row, showing the shared spinner while `pending`. */
+function BinItemButton({
+  className,
+  tooltip,
+  label,
+  icon,
+  pending,
+  disabled,
+  onClick,
+}: {
+  className: string
+  tooltip: string
+  label: string
+  icon: ReactElement
+  pending: boolean
+  disabled: boolean
+  onClick: () => void
+}) {
+  return (
+    <TooltipButton
+      type="button"
+      role="menuitem"
+      className={`file-tab-bar-bin-action ${className}`}
+      tooltip={tooltip}
+      aria-label={label}
+      onClick={onClick}
+      disabled={disabled}
+    >
+      {pending ? (
+        <span className="file-tab-bar-spinner" aria-hidden="true" />
+      ) : (
+        icon
+      )}
+    </TooltipButton>
   )
 }
 
-/** Auto-closes once the last entry has been restored — otherwise the modal
+/** Auto-closes once the last entry has been restored or deleted — otherwise the modal
  * would sit open with an empty list, its overlay still blocking interaction
  * with the rest of the page. */
 export function BinModal({
   open,
   onOpenChange,
   entries,
-  onRestore,
-  restoringName = null,
+  operations: { onRestore, restoringName, onDelete, deletingName },
 }: BinModalProps) {
+  const [confirmingDelete, setConfirmingDelete] = useState<BinEntry | null>(
+    null,
+  )
+
   useEffect(() => {
     if (open && entries.length === 0) onOpenChange(false)
   }, [open, entries.length, onOpenChange])
+
+  const isBusy = ({ key }: BinEntry) =>
+    restoringName === key || deletingName === key
 
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
@@ -110,20 +147,37 @@ export function BinModal({
                   <span className="file-tab-bar-bin-where">
                     {entry.location}
                   </span>
-                  <button
-                    type="button"
-                    role="menuitem"
+                  <BinItemButton
                     className="file-tab-bar-restore"
-                    aria-label={`Restore ${entry.key}`}
+                    tooltip="Restore"
+                    label={`Restore ${entry.key}`}
+                    icon={<CounterClockwiseClockIcon aria-hidden="true" />}
+                    pending={restoringName === entry.key}
+                    disabled={isBusy(entry)}
                     onClick={() => onRestore(entry.key)}
-                    disabled={restoringName === entry.key}
-                  >
-                    <RestoreIcon pending={restoringName === entry.key} />
-                  </button>
+                  />
+                  <BinItemButton
+                    className="file-tab-bar-delete-permanently"
+                    tooltip="Delete permanently"
+                    label={`Delete ${entry.key} permanently`}
+                    icon={<TrashIcon aria-hidden="true" />}
+                    pending={deletingName === entry.key}
+                    disabled={isBusy(entry)}
+                    onClick={() => setConfirmingDelete(entry)}
+                  />
                 </div>
               ))}
             </div>
           </div>
+          {confirmingDelete ? (
+            <DangerConfirmDialog
+              open
+              onOpenChange={() => setConfirmingDelete(null)}
+              title={`Permanently delete "${displayFileName(confirmingDelete.name)}"?`}
+              confirmLabel="Delete permanently"
+              onConfirm={() => onDelete(confirmingDelete.key)}
+            />
+          ) : null}
         </Dialog.Content>
       </Dialog.Portal>
     </Dialog.Root>

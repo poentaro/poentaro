@@ -40,6 +40,7 @@ export const KIND_OPTIONS: ReadonlyArray<{
   { value: 'rename', label: 'Rename' },
   { value: 'trash', label: 'Trash' },
   { value: 'restore', label: 'Restore' },
+  { value: 'delete', label: 'Delete' },
 ]
 
 const HOUR_MS = 3_600_000n

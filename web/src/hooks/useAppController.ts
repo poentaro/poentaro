@@ -52,7 +52,6 @@ export function useAppController() {
     deletingFileName,
     duplicatingFile,
     renamingFileName,
-    restoringFileName,
     fileOpError,
     setFileOpError,
     handleCreate,
@@ -64,7 +63,7 @@ export function useAppController() {
     handleDeleteFolder,
     handleMoveSelection,
     handleDeleteSelection,
-    handleRestore,
+    binOperations,
   } = useFileOperations(store, setStore, backend)
   const {
     openFile,
@@ -329,7 +328,6 @@ export function useAppController() {
     deletingFileName,
     duplicatingFile,
     renamingFileName,
-    restoringFileName,
     fileOpError,
     setFileOpError,
     handleCreate,
@@ -341,7 +339,7 @@ export function useAppController() {
     handleDeleteFolder,
     handleMoveSelection,
     handleDeleteSelection,
-    handleRestore,
+    binOperations,
     sharedPreview,
     syncedShareViewerActive,
     source,

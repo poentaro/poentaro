@@ -41,6 +41,7 @@ pub enum MessageKind {
     Rename,
     Trash,
     Restore,
+    Delete,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -218,6 +219,7 @@ fn kind_of(message: &Message) -> MessageKind {
         Message::RenameFile { .. } | Message::RenameFiles { .. } => MessageKind::Rename,
         Message::TrashFile => MessageKind::Trash,
         Message::RestoreFile => MessageKind::Restore,
+        Message::DeleteTrashedFile => MessageKind::Delete,
     }
 }
 
@@ -227,7 +229,7 @@ fn size_of(message: &Message) -> u32 {
         Message::SaveContent { content } => content.len(),
         Message::RenameFile { to } => to.len(),
         Message::RenameFiles { moves, .. } => moves.iter().map(|rename| rename.to.len()).sum(),
-        Message::TrashFile | Message::RestoreFile => 0,
+        Message::TrashFile | Message::RestoreFile | Message::DeleteTrashedFile => 0,
     };
     u32::try_from(bytes).unwrap_or(u32::MAX)
 }

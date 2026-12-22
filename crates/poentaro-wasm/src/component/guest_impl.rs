@@ -367,6 +367,7 @@ impl Guest for Component {
         file_store_rename_legacy_extensions(state: FileStoreState, context: FileOperationContext) -> Option<FileStoreState>;
         file_store_rename_file(state: FileStoreState, from_path: String, to_path: String, context: FileOperationContext) -> FileStoreResponse;
         file_store_delete_file(state: FileStoreState, path: String, context: FileOperationContext) -> FileStoreResponse;
+        file_store_delete_binned_file(state: FileStoreState, bin_key: String) -> FileStoreResponse;
         file_store_restore_file(state: FileStoreState, bin_key: String, context: FileOperationContext) -> FileStoreResponse;
         file_store_move_folder(state: FileStoreState, from_path: String, to_path: String, context: FileOperationContext) -> FolderMoveResponse;
         file_store_delete_folder(state: FileStoreState, folder: String, context: FileOperationContext) -> FileStoreResponse;

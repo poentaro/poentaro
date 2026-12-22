@@ -71,6 +71,8 @@ export interface StorageBackend {
    * each file on its own, not as one batch, until Phase 3. */
   deleteFolder(state: FileStoreState, folder: string): Promise<FileStoreState>
   restoreFile(state: FileStoreState, name: string): Promise<FileStoreState>
+  /** Deletes the binned file `name` for good. */
+  deleteBinnedFile(state: FileStoreState, name: string): Promise<FileStoreState>
   updateActiveContent(state: FileStoreState, content: string): FileStoreState
   saveContent(state: FileStoreState): Promise<void>
   status(): SaveStatus

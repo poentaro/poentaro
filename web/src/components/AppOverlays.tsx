@@ -1,6 +1,6 @@
 import { displayFileName, type FileStoreState, loadedText } from '../fileStore'
 import { binEntries } from '../fileStoreQueries'
-import type { FileOpError } from '../hooks/useFileOperations'
+import type { BinOperations, FileOpError } from '../hooks/useFileOperations'
 import type { PendingDownload } from '../hooks/usePoentaroWorkerTypes'
 import type {
   StorageBackendPreference,
@@ -44,8 +44,7 @@ interface AppOverlaysProps {
   /** Id of the active file, whose history the History panel shows. */
   fileId: string
   onRestoreVersion: (content: string) => void
-  onRestore: (name: string) => void
-  restoringFileName?: string | null
+  binOperations: BinOperations
   pendingDownload: PendingDownload | null
   onConfirmDownload: (filename: string) => void
   onCancelDownload: () => void
@@ -81,8 +80,7 @@ export function AppOverlays({
   setHistoryOpen,
   fileId,
   onRestoreVersion,
-  onRestore,
-  restoringFileName,
+  binOperations,
   pendingDownload,
   onConfirmDownload,
   onCancelDownload,
@@ -126,8 +124,7 @@ export function AppOverlays({
         open={binOpen}
         onOpenChange={setBinOpen}
         entries={binOpen ? binEntries(store) : []}
-        onRestore={onRestore}
-        restoringName={restoringFileName}
+        operations={binOperations}
       />
       <SyncPanelContainer
         open={syncPanelOpen}

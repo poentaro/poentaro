@@ -143,6 +143,12 @@ export async function trashCloudFile(email: string, id: string): Promise<void> {
     (await appClient(await seedTokenFor(email))).trashFile(id),
   )
 }
+/** The path of every file the account has on the server, the bin included. */
+export async function cloudFilePaths(email: string): Promise<string[]> {
+  const client = await appClient(await seedTokenFor(email))
+  const files = await valueOrFail('list files', client.listFiles())
+  return files.map((file) => file.path)
+}
 export async function renameCloudFile(
   email: string,
   id: string,

@@ -26,7 +26,10 @@ fn moves_file(moves: &[RenameMove], file_id: &str) -> bool {
 fn is_structural(message: &Message) -> bool {
     matches!(
         message,
-        Message::RenameFile { .. } | Message::TrashFile | Message::RestoreFile
+        Message::RenameFile { .. }
+            | Message::TrashFile
+            | Message::RestoreFile
+            | Message::DeleteTrashedFile
     )
 }
 
@@ -34,10 +37,10 @@ fn is_structural(message: &Message) -> bool {
 /// rename never overtakes the file messages it depends on:
 ///
 /// - A `RenameFiles` batch waits for every pending `CreateFile` of its files
-///   (the rows must exist), for every per-file rename, trash or restore of
-///   its files made strictly before it, and for an earlier batch sharing a
+///   (the rows must exist), for every per-file rename, trash, restore or
+///   delete of its files made strictly before it, and for an earlier batch sharing a
 ///   file (ties between batches break on message id).
-/// - A per-file rename, trash or restore waits for a batch of its file made
+/// - A per-file rename, trash, restore or delete waits for a batch of its file made
 ///   at the same time or before it.
 ///
 /// Content saves depend on neither: a file id is stable across renames. The

@@ -103,6 +103,19 @@ describe('applyPendingStructure', () => {
     expect(result.find((file) => file.id === 'b')?.trashedAt).toBeNull()
   })
 
+  it('leaves out a file with an unsent permanent deletion', () => {
+    const result = applyPendingStructure(
+      server,
+      snapshotOf([
+        {
+          fileId: 'a',
+          messages: [{ tag: 'trash-file' }, { tag: 'delete-trashed-file' }],
+        },
+      ]),
+    )
+    expect(result.some((file) => file.id === 'a')).toBe(false)
+  })
+
   it('applies a queued batch rename to every file in it', () => {
     const result = applyPendingStructure(
       server,

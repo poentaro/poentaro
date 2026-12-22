@@ -7,7 +7,8 @@ use crate::types::{Lane, LaneStatus, Message, Queue, QueuedMessage, BATCH_LANE_P
 /// a `SaveContent` and is not currently in flight. An idle lane becomes
 /// `Draining` so the scheduler picks the new message up. A `RenameFiles`
 /// batch ignores `file_id`: it names its own files and gets a lane of its own
-/// (`batch:<message id>`).
+/// (`batch:<message id>`). A `DeleteTrashedFile` drops the file's unsent
+/// saves, renames and restores, so a lane halted on one of them goes on.
 pub fn enqueue(
     queue: Queue,
     file_id: &str,
@@ -42,7 +43,29 @@ pub fn enqueue(
     Queue { lanes, revisions }
 }
 
+/// Drops the messages a deletion makes pointless. The file still has to exist
+/// and be in the trash for the server to delete it, so creates and trashes
+/// stay, and so does the message being sent.
+fn drop_superseded_by_deletion(lane: &mut Lane) {
+    let head_id = |lane: &Lane| lane.messages.first().map(|head| head.message_id.clone());
+    let halted_on = head_id(lane);
+    let in_flight = lane.in_flight.clone();
+    lane.messages.retain(|queued| {
+        in_flight.as_ref() == Some(&queued.message_id)
+            || matches!(
+                queued.message,
+                Message::CreateFile { .. } | Message::TrashFile
+            )
+    });
+    if head_id(lane) != halted_on && lane.status != LaneStatus::NeedsSignIn {
+        lane.status = LaneStatus::Draining;
+    }
+}
+
 fn push_onto_lane(lane: &mut Lane, queued: QueuedMessage) {
+    if queued.message == Message::DeleteTrashedFile {
+        drop_superseded_by_deletion(lane);
+    }
     let coalescible = matches!(queued.message, Message::SaveContent { .. })
         && lane.messages.last().is_some_and(|last| {
             matches!(last.message, Message::SaveContent { .. })

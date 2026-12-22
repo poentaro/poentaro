@@ -234,6 +234,25 @@ pub fn restore_file(
     Ok(next)
 }
 
+/// Removes a binned file for good: its text and its id are gone, and its path
+/// is free again. Files outside the bin are untouched, even one at the same
+/// path (which then keeps the id registered for that path).
+pub fn delete_binned_file(
+    state: &FileStoreState,
+    bin_key: &str,
+) -> Result<FileStoreState, FileStoreError> {
+    let mut next = state.clone();
+    next.bin
+        .remove(bin_key)
+        .ok_or_else(|| FileStoreError::NotFound {
+            path: bin_key.to_string(),
+        })?;
+    if !next.user_files.contains_key(bin_key) {
+        next.file_ids.remove(bin_key);
+    }
+    Ok(next)
+}
+
 fn with_extension(raw: &str) -> Result<TreePath, FileStoreError> {
     let trimmed = raw.trim();
     reject_reserved_leaf(&TreePath::parse(trimmed)?)?;
