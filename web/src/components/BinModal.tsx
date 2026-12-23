@@ -99,7 +99,7 @@ export function BinModal({
   open,
   onOpenChange,
   entries,
-  operations: { onRestore, restoringName, onDelete, deletingName },
+  operations: { onRestore, restoringId, onDelete, deletingId },
 }: BinModalProps) {
   const [confirmingDelete, setConfirmingDelete] = useState<BinEntry | null>(
     null,
@@ -109,8 +109,7 @@ export function BinModal({
     if (open && entries.length === 0) onOpenChange(false)
   }, [open, entries.length, onOpenChange])
 
-  const isBusy = ({ key }: BinEntry) =>
-    restoringName === key || deletingName === key
+  const isBusy = ({ id }: BinEntry) => restoringId === id || deletingId === id
 
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
@@ -140,7 +139,7 @@ export function BinModal({
           <div style={bodyStyle}>
             <div className="file-tab-bar-bin-items" role="menu">
               {entries.map((entry) => (
-                <div key={entry.key} className="file-tab-bar-bin-item">
+                <div key={entry.id} className="file-tab-bar-bin-item">
                   <span className="file-tab-bar-bin-name">
                     {displayFileName(entry.name)}
                   </span>
@@ -150,18 +149,18 @@ export function BinModal({
                   <BinItemButton
                     className="file-tab-bar-restore"
                     tooltip="Restore"
-                    label={`Restore ${entry.key}`}
+                    label={`Restore ${entry.path}`}
                     icon={<CounterClockwiseClockIcon aria-hidden="true" />}
-                    pending={restoringName === entry.key}
+                    pending={restoringId === entry.id}
                     disabled={isBusy(entry)}
-                    onClick={() => onRestore(entry.key)}
+                    onClick={() => onRestore(entry.id)}
                   />
                   <BinItemButton
                     className="file-tab-bar-delete-permanently"
                     tooltip="Delete permanently"
-                    label={`Delete ${entry.key} permanently`}
+                    label={`Delete ${entry.path} permanently`}
                     icon={<TrashIcon aria-hidden="true" />}
-                    pending={deletingName === entry.key}
+                    pending={deletingId === entry.id}
                     disabled={isBusy(entry)}
                     onClick={() => setConfirmingDelete(entry)}
                   />
@@ -175,7 +174,7 @@ export function BinModal({
               onOpenChange={() => setConfirmingDelete(null)}
               title={`Permanently delete "${displayFileName(confirmingDelete.name)}"?`}
               confirmLabel="Delete permanently"
-              onConfirm={() => onDelete(confirmingDelete.key)}
+              onConfirm={() => onDelete(confirmingDelete.id)}
             />
           ) : null}
         </Dialog.Content>

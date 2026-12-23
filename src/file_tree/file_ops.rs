@@ -13,7 +13,7 @@ use crate::source_edit::{parse_metadata_fields, update_metadata_field, MetadataE
 /// A new file `name` (one path segment, trimmed, `.poentaro` appended when
 /// missing) in `folder` (`None` = top level) holding `content`; it becomes
 /// active. A blank or missing `title` in `content`'s metadata becomes the
-/// file's name without its extension. It may not collide with a file, folder, demo file or bin entry
+/// file's name without its extension. It may not collide with a file, folder or demo file
 /// (`Collision`).
 pub fn create_file(
     state: &FileStoreState,
@@ -33,7 +33,7 @@ pub fn create_file(
     if let Some(ancestor) = state.ancestor_that_is_file(&path, context) {
         return Err(FileStoreError::AncestorIsFile { path: ancestor });
     }
-    if state.reserved_paths(context).contains(&path) {
+    if state.occupied_paths(context).contains(&path) {
         return Err(FileStoreError::Collision { path });
     }
     let stem = leaf.strip_suffix(FILE_EXTENSION).unwrap_or(&leaf);
@@ -100,7 +100,7 @@ fn add_new_file(
     if let Some(path) = state.ancestor_that_is_file(desired, context) {
         return Err(FileStoreError::AncestorIsFile { path });
     }
-    let path = unique_path(desired, &state.reserved_paths(context))?;
+    let path = unique_path(desired, &state.occupied_paths(context))?;
     Ok(insert_active_file(state, &path, content, context))
 }
 
@@ -121,7 +121,7 @@ fn insert_active_file(
 
 /// Renames and/or moves a file to the path `to_raw` (trimmed, `.poentaro`
 /// appended when missing). The file keeps its id and content. An existing
-/// file, folder, demo file or bin entry at the destination is a
+/// file, folder or demo file at the destination is a
 /// [`FileStoreError::Collision`] (never overwritten); moving onto itself is a
 /// no-op. Parent folders are created implicitly.
 pub fn rename_file(
@@ -151,7 +151,7 @@ pub fn rename_file(
     if let Some(path) = state.ancestor_that_is_file(&to, context) {
         return Err(FileStoreError::AncestorIsFile { path });
     }
-    if state.reserved_paths(context).contains(&to) {
+    if state.occupied_paths(context).contains(&to) {
         return Err(FileStoreError::Collision { path: to });
     }
     let mut next = state.clone();
@@ -169,7 +169,7 @@ pub fn rename_file(
     Ok(next)
 }
 
-/// Moves a file to the bin under its full path (its id stays registered).
+/// Moves a file to the bin under its id; its path is free again.
 /// If it was active, the first remaining file (else the first demo) is.
 pub fn delete_file(
     state: &FileStoreState,
@@ -186,70 +186,57 @@ pub fn delete_file(
         });
     }
     let mut next = state.clone();
-    let content = next
-        .user_files
-        .remove(path)
-        .ok_or_else(|| FileStoreError::NotFound {
+    if !next.move_to_bin(path, &context.new_file_id) {
+        return Err(FileStoreError::NotFound {
             path: path.to_string(),
-        })?;
-    next.bin.insert(path.to_string(), content);
+        });
+    }
     if state.active == path {
         next.active = next.fallback_active(context);
     }
     Ok(next)
 }
 
-/// Puts a binned file back at the path it was deleted from, recreating
+/// Puts the binned file `id` back at the path it was deleted from, recreating
 /// missing folders (they are implied by the path). If that path is taken now
 /// (by a file, folder or demo file) a unique name in the same folder is used
-/// (`stem 2.ext`); the file keeps its id and becomes active. Other bin
-/// entries do not block the name (same as the flat store). If a parent is now
+/// (`stem 2.ext`); the file keeps its id and becomes active. If a parent is now
 /// a file the restore fails with `AncestorIsFile` and the bin is untouched.
 pub fn restore_file(
     state: &FileStoreState,
-    bin_key: &str,
+    id: &str,
     context: &FileOperationContext,
 ) -> Result<FileStoreState, FileStoreError> {
-    let content = state
-        .bin
-        .get(bin_key)
-        .ok_or_else(|| FileStoreError::NotFound {
-            path: bin_key.to_string(),
-        })?;
-    let desired = TreePath::parse(bin_key)?;
+    let binned = state.bin.get(id).ok_or_else(|| FileStoreError::NotFound {
+        path: id.to_string(),
+    })?;
+    let desired = TreePath::parse(&binned.path)?;
     if let Some(path) = state.ancestor_that_is_file(&desired, context) {
         return Err(FileStoreError::AncestorIsFile { path });
     }
     let path = unique_path(&desired, &state.occupied_paths(context))?;
     let mut next = state.clone();
-    next.bin.remove(bin_key);
+    next.bin.remove(id);
     next.user_files
-        .insert(path.as_str().to_string(), content.clone());
-    let id = next
-        .file_ids
-        .remove(bin_key)
-        .unwrap_or_else(|| context.new_file_id.clone());
-    next.file_ids.insert(path.as_str().to_string(), id);
+        .insert(path.as_str().to_string(), binned.text.clone());
+    next.file_ids
+        .insert(path.as_str().to_string(), id.to_string());
     next.active = path.as_str().to_string();
     Ok(next)
 }
 
-/// Removes a binned file for good: its text and its id are gone, and its path
-/// is free again. Files outside the bin are untouched, even one at the same
-/// path (which then keeps the id registered for that path).
+/// Removes the binned file `id` for good. Files outside the bin are untouched,
+/// even one at the path it was deleted from.
 pub fn delete_binned_file(
     state: &FileStoreState,
-    bin_key: &str,
+    id: &str,
 ) -> Result<FileStoreState, FileStoreError> {
     let mut next = state.clone();
     next.bin
-        .remove(bin_key)
+        .remove(id)
         .ok_or_else(|| FileStoreError::NotFound {
-            path: bin_key.to_string(),
+            path: id.to_string(),
         })?;
-    if !next.user_files.contains_key(bin_key) {
-        next.file_ids.remove(bin_key);
-    }
     Ok(next)
 }
 

@@ -8,8 +8,7 @@ import { testClient, valueOrFail } from './protocolClients.ts'
 // invocation (`playwright.config.ts`'s `reuseExistingServer`). Scenarios
 // that create files under app-assigned default names
 // (`files-cloud-backend.feature`'s "untitled"/"source 2"-style duplicates)
-// leave real rows behind with no UI path to hard-delete them --
-// `fileStore.ts`'s `reservedNames()` treats binned names as taken too -- so
+// leave real rows behind with no UI path to hard-delete them, so
 // every run would reserve one more numbered name ("source 2", "source 3",
 // ...) and the next run's "the active tab becomes 'source 2'" expectation
 // would fall further behind until it fails outright.

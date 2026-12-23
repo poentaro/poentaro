@@ -78,7 +78,7 @@ pub(crate) async fn list_files_by_owner(
 }
 
 /// Creates a new file row (new file / duplicate / import). Propagates a D1
-/// error as-is, including a `idx_files_owner_name` unique-constraint
+/// error as-is, including a `idx_files_owner_live_name` unique-constraint
 /// violation on a name-collision race -- `crate::handlers` maps that one to
 /// an `ApiError::NameTaken` response via `is_unique_constraint_violation`.
 pub(crate) async fn insert_file(db: &D1Database, file: &StoredFile) -> Result<()> {
@@ -112,7 +112,8 @@ pub(crate) async fn get_file_by_id(
     Ok(row.map(StoredFile::from))
 }
 
-/// The owner's file at the path `name`, active or trashed.
+/// The owner's file at the path `name`: the live one, else the one trashed
+/// last from there.
 pub(crate) async fn get_file_by_name(
     db: &D1Database,
     owner_user_id: &str,
@@ -156,7 +157,7 @@ pub(crate) async fn update_file_content(
 
 /// Atomic rename, no revision gate. Returns whether a row was actually
 /// affected (`false` -> 404: no such file for this caller) -- can also
-/// propagate a `idx_files_owner_name` unique-constraint violation on a
+/// propagate a `idx_files_owner_live_name` unique-constraint violation on a
 /// name-collision race, same as `insert_file`.
 pub(crate) async fn rename_file(
     db: &D1Database,
@@ -281,7 +282,7 @@ pub(crate) async fn active_files_under_prefixes(
 
 /// Renames every file of `moves` and re-points the folder shares of
 /// `rewrites` in one D1 batch (a single transaction): all of it or, on a
-/// `idx_files_owner_name` or `idx_shares_owner_folder_prefix` unique-constraint
+/// `idx_files_owner_live_name` or `idx_shares_owner_folder_prefix` unique-constraint
 /// violation (propagated as-is, like `rename_file`), none. The caller has
 /// checked that every file exists.
 pub(crate) async fn rename_files_batch(
@@ -338,7 +339,7 @@ pub(crate) async fn trash_file(
 }
 
 /// Atomic restore. `false` -> 404: no such trashed file for this caller.
-/// Can also propagate a `idx_files_owner_name` unique-constraint violation
+/// Can also propagate a `idx_files_owner_live_name` unique-constraint violation
 /// on a name-collision race, same as `insert_file`/`rename_file`.
 pub(crate) async fn restore_file(
     db: &D1Database,

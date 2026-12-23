@@ -8,7 +8,8 @@ pub(super) fn file_store_bin_entries(state: FileStoreState) -> Vec<BinEntry> {
     tree::bin_entries(&state.into())
         .into_iter()
         .map(|entry| BinEntry {
-            key: entry.key,
+            id: entry.id,
+            path: entry.path,
             name: entry.name,
             location: entry.location,
         })
@@ -17,15 +18,15 @@ pub(super) fn file_store_bin_entries(state: FileStoreState) -> Vec<BinEntry> {
 
 pub(super) fn file_store_restore_file(
     state: FileStoreState,
-    bin_key: String,
+    id: String,
     context: FileOperationContext,
 ) -> FileStoreResponse {
-    store_response(tree::restore_file(&state.into(), &bin_key, &context.into()))
+    store_response(tree::restore_file(&state.into(), &id, &context.into()))
 }
 
 pub(super) fn file_store_delete_binned_file(
     state: FileStoreState,
-    bin_key: String,
+    id: String,
 ) -> FileStoreResponse {
-    store_response(tree::delete_binned_file(&state.into(), &bin_key))
+    store_response(tree::delete_binned_file(&state.into(), &id))
 }

@@ -13,7 +13,7 @@ function stateWith(content: string): FileStoreState {
   return {
     active: 'a.poentaro',
     userFiles: loadedFiles({ 'a.poentaro': content }),
-    bin: loadedFiles({}),
+    bin: {},
     fileIds: { 'a.poentaro': 'id-a' },
   }
 }

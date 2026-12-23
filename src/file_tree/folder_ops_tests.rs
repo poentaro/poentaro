@@ -23,11 +23,16 @@ fn store(files: &[&str], folders: &[&str], bin: &[&str]) -> FileStoreState {
             .collect(),
         bin: bin
             .iter()
-            .map(|name| (name.to_string(), format!("binned {name}").into()))
+            .map(|name| {
+                let binned = BinnedFile {
+                    path: name.to_string(),
+                    text: format!("binned {name}").into(),
+                };
+                (format!("id:{name}"), binned)
+            })
             .collect(),
         file_ids: files
             .iter()
-            .chain(bin)
             .map(|name| (name.to_string(), format!("id:{name}")))
             .collect(),
         folders: folders.iter().map(|raw| path(raw)).collect(),
@@ -140,7 +145,7 @@ fn any_collision_rejects_the_whole_batch() {
     let state = store(
         &["A/x.poentaro", "A/y.poentaro", "B/y.poentaro", "F"],
         &["Taken"],
-        &["C/x.poentaro"],
+        &[],
     );
     // Onto an existing folder, file, explicit folder, and demo file.
     for target in ["B", "F", "Taken", "Demo.poentaro"] {
@@ -150,21 +155,17 @@ fn any_collision_rejects_the_whole_batch() {
             "{target}: {result:?}"
         );
     }
-    // A bin entry at a would-be descendant path blocks the move too.
-    let result = mv(&state, "A", "C");
-    assert_eq!(
-        result,
-        Err(FileStoreError::Collision {
-            path: path("C/x.poentaro")
-        })
-    );
-    let blocked = store(&["A/x.poentaro"], &[], &["C/x.poentaro"]);
-    assert_eq!(
-        mv(&blocked, "A", "C").unwrap_err(),
-        FileStoreError::Collision {
-            path: path("C/x.poentaro")
-        }
-    );
+}
+
+#[test]
+fn binned_files_block_neither_a_folder_move_nor_a_new_folder() {
+    let state = store(&["A/x.poentaro"], &[], &["C/x.poentaro", "D"]);
+    let moved = mv(&state, "A", "C").unwrap().state;
+    assert_eq!(file_names(&moved), vec!["C/x.poentaro"]);
+    assert_eq!(moved.file_ids["C/x.poentaro"], "id:A/x.poentaro");
+    assert_eq!(moved.bin, state.bin);
+    let created = create_folder(&state, None, "D", &context()).unwrap();
+    assert_eq!(created.folders, vec![path("D")]);
 }
 
 #[test]
@@ -212,11 +213,14 @@ fn delete_folder_bins_each_file_under_its_path_and_drops_empty_subfolders() {
     );
     let next = delete_folder(&state, &path("A"), &context()).unwrap();
     assert_eq!(file_names(&next), vec!["other.poentaro"]);
-    assert_eq!(next.bin["A/x.poentaro"], "content of A/x.poentaro");
-    assert_eq!(next.bin["A/B/y.poentaro"], "content of A/B/y.poentaro");
+    for file in ["A/x.poentaro", "A/B/y.poentaro"] {
+        let binned = &next.bin[&format!("id:{file}")];
+        assert_eq!(binned.path, file);
+        assert_eq!(binned.text, format!("content of {file}").as_str());
+        assert!(!next.file_ids.contains_key(file));
+    }
     assert_eq!(next.folders, vec![path("Keep")]);
     assert_eq!(next.active, "other.poentaro");
-    assert_eq!(next.file_ids["A/x.poentaro"], "id:A/x.poentaro");
 }
 
 #[test]
@@ -224,7 +228,7 @@ fn delete_then_restore_recreates_the_folder() {
     let state = store(&["A/B/y.poentaro"], &[], &[]);
     let deleted = delete_folder(&state, &path("A"), &context()).unwrap();
     assert!(deleted.user_files.is_empty());
-    let restored = restore_file(&deleted, "A/B/y.poentaro", &context()).unwrap();
+    let restored = restore_file(&deleted, "id:A/B/y.poentaro", &context()).unwrap();
     assert_eq!(
         restored.user_files["A/B/y.poentaro"],
         "content of A/B/y.poentaro"

@@ -7,7 +7,7 @@ import { keepBoth } from './keepBoth'
 const state: FileStoreState = {
   active: 'a.poentaro',
   userFiles: loadedFiles({ 'a.poentaro': 'local text' }),
-  bin: loadedFiles({}),
+  bin: {},
   fileIds: { 'a.poentaro': 'id-a' },
 }
 

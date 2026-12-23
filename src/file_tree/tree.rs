@@ -89,8 +89,7 @@ impl FileTree {
     }
 
     /// `desired` made unique among the siblings of this tree (files and
-    /// folders) and `also_taken` (e.g. binned files that must stay
-    /// restorable). See [`unique_path`].
+    /// folders) and `also_taken`. See [`unique_path`].
     pub fn unique_path(
         &self,
         desired: &TreePath,

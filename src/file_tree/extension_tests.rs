@@ -13,10 +13,18 @@ fn store(files: &[&str], bin: &[&str]) -> FileStoreState {
             .map(|path| path.to_string())
             .unwrap_or_default(),
         user_files: entries(files),
-        bin: entries(bin),
+        bin: bin
+            .iter()
+            .map(|path| {
+                let binned = BinnedFile {
+                    path: path.to_string(),
+                    text: format!("content of {path}").into(),
+                };
+                (format!("id of {path}"), binned)
+            })
+            .collect(),
         file_ids: files
             .iter()
-            .chain(bin)
             .map(|path| (path.to_string(), format!("id of {path}")))
             .collect(),
         folders: Vec::new(),
@@ -55,8 +63,7 @@ fn legacy_files_are_renamed_keeping_content_ids_and_the_active_file() {
         renamed.user_files["Hymns/a.poentaro"],
         "content of Hymns/a.jianpu"
     );
-    assert_eq!(keys(&renamed.bin), ["old.poentaro"]);
-    assert_eq!(renamed.file_ids["old.poentaro"], "id of old.jianpu");
+    assert_eq!(renamed.bin["id of old.jianpu"].path, "old.poentaro");
     assert_eq!(renamed.file_ids["Hymns/a.poentaro"], "id of Hymns/a.jianpu");
 }
 
@@ -68,6 +75,16 @@ fn a_legacy_file_whose_new_name_is_taken_keeps_its_name() {
         rename_legacy_extensions(&state, &FileOperationContext::default()),
         None
     );
+}
+
+#[test]
+fn a_binned_legacy_file_is_renamed_even_next_to_a_file_of_the_new_name() {
+    let state = store(&["a.poentaro"], &["a.jianpu"]);
+
+    let renamed = rename_legacy_extensions(&state, &FileOperationContext::default()).unwrap();
+
+    assert_eq!(keys(&renamed.user_files), ["a.poentaro"]);
+    assert_eq!(renamed.bin["id of a.jianpu"].path, "a.poentaro");
 }
 
 #[test]

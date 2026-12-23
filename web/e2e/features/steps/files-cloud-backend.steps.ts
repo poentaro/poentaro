@@ -1,5 +1,6 @@
 import { expect } from '@playwright/test'
 import {
+  closeBin,
   fileSwitcherTrigger,
   fileTabByExactName,
   nameNewFile,
@@ -34,6 +35,15 @@ When(
     await openFileActions(page)
     await newButton({ page }).click()
     await nameNewFile(page, 'untitled')
+  },
+)
+
+When(
+  'I create a file named {string} from the file actions menu',
+  async ({ page }, name: string) => {
+    await openFileActions(page)
+    await newButton({ page }).click()
+    await nameNewFile(page, name)
   },
 )
 
@@ -147,6 +157,7 @@ Then('the bin does not show {string}', async ({ page }, name: string) => {
   if ((await page.locator('.file-tab-bar-bin-trigger').count()) === 0) return
   await openBin(page)
   await expect(binItemNamed(page, name)).toHaveCount(0)
+  await closeBin(page)
 })
 
 Then(

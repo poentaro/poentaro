@@ -1,7 +1,6 @@
 import { CommitIcon, Link2Icon } from '@radix-ui/react-icons'
 import { useLayoutEffect, useRef, useState } from 'react'
 import type { FileStoreState } from '../fileStore'
-import { sortedBinNames } from '../fileStore'
 import type { CloudLoadFailure } from '../hooks/useCloudStoreLoader'
 import type { FolderShares } from '../hooks/useFolderShares'
 import { MOBILE_BREAKPOINT_QUERY, useMediaQuery } from '../hooks/useMediaQuery'
@@ -268,7 +267,7 @@ export function AppHeader({
             importing={importing}
             onImportFile={onImportFile}
             onLoadFolderText={onLoadFolderText}
-            binNames={sortedBinNames(store)}
+            binCount={Object.keys(store.bin).length}
             onOpenBin={onOpenBin}
             onOpenHistory={onOpenHistory}
             canSync={syncedShare.canSync}

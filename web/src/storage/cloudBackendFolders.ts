@@ -17,7 +17,6 @@ interface FolderOperationDependencies {
   placeholders: CloudPlaceholders
   activeFileId: (state: FileStoreState, name: string) => string
   activeIdByName: Map<string, string>
-  trashedIdByName: Map<string, string>
 }
 
 /** Folder create, rename/move and delete for the cloud backend. A folder
@@ -34,7 +33,6 @@ export function createFolderOperations({
   placeholders,
   activeFileId,
   activeIdByName,
-  trashedIdByName,
 }: FolderOperationDependencies) {
   return {
     async createFolder(
@@ -122,7 +120,6 @@ export function createFolderOperations({
         if (name in nextState.userFiles) continue
         const id = activeFileId(state, name)
         activeIdByName.delete(name)
-        trashedIdByName.set(name, id)
         await looper.enqueue(id, { tag: 'trash-file' })
       }
       const remaining = nextState.folders ?? []

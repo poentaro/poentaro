@@ -1,4 +1,4 @@
-import type { SendRequest } from '../poentaroWasm'
+import { poentaroWasm, type SendRequest } from '../poentaroWasm'
 import type { AppFileCalls, ClientOptions } from '../protocol/clients'
 import type { CloudBackendError } from './cloudBackendTypes'
 import { createFileTextCache, type FileTextCache } from './fileTextCache'
@@ -237,6 +237,17 @@ interface ListedFile {
   trashedAt?: number | null
 }
 
+/** `name`, or the next numbered one no live file has: what a restore gives. */
+function freeName(name: string, files: ListedFile[]): string {
+  const taken = files.some(
+    (file) => file.name === name && (file.trashedAt ?? null) === null,
+  )
+  const next = taken
+    ? poentaroWasm().fileStoreNameAfterCollision(name)
+    : undefined
+  return next === undefined ? name : freeName(next, files)
+}
+
 /**
  * The server's listing with every unsent create, rename, trash, restore and
  * delete applied on top, in the order they were made. Without this a reload would
@@ -276,7 +287,16 @@ export function applyPendingStructure<File extends ListedFile>(
         if (existing) byId.set(fileId, { ...existing, trashedAt: 1 })
         break
       case 'restore-file':
-        if (existing) byId.set(fileId, { ...existing, trashedAt: null })
+        if (existing) {
+          byId.set(fileId, {
+            ...existing,
+            name: freeName(
+              existing.name,
+              [...byId.values()].filter((file) => file.id !== fileId),
+            ),
+            trashedAt: null,
+          })
+        }
         break
       case 'delete-trashed-file':
         byId.delete(fileId)

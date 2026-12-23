@@ -1,18 +1,27 @@
 use super::*;
 
-fn store(bin: &[&str]) -> FileStoreState {
+/// A bin of files with ids `0`, `1`, ... deleted from `paths`.
+fn store(paths: &[&str]) -> FileStoreState {
     FileStoreState {
-        bin: bin
+        bin: paths
             .iter()
-            .map(|name| (name.to_string(), String::new().into()))
+            .enumerate()
+            .map(|(index, path)| {
+                let binned = BinnedFile {
+                    path: path.to_string(),
+                    text: String::new().into(),
+                };
+                (index.to_string(), binned)
+            })
             .collect(),
         ..Default::default()
     }
 }
 
-fn entry(key: &str, name: &str, location: Option<&str>) -> BinEntry {
+fn entry(id: &str, path: &str, name: &str, location: Option<&str>) -> BinEntry {
     BinEntry {
-        key: key.to_string(),
+        id: id.to_string(),
+        path: path.to_string(),
         name: name.to_string(),
         location: location.map(str::to_string),
     }
@@ -24,8 +33,9 @@ fn entries_split_the_leaf_name_from_the_original_folder() {
     assert_eq!(
         bin_entries(&state),
         vec![
-            entry("Old.poentaro", "Old.poentaro", None),
+            entry("0", "Old.poentaro", "Old.poentaro", None),
             entry(
+                "1",
                 "Hymns/Advent/Veni.poentaro",
                 "Veni.poentaro",
                 Some("Hymns/Advent")
@@ -42,9 +52,9 @@ fn entries_sort_by_name_then_location_ignoring_case() {
         "Zed.poentaro",
         "Veni.poentaro",
     ]);
-    let keys: Vec<String> = bin_entries(&state).into_iter().map(|e| e.key).collect();
+    let paths: Vec<String> = bin_entries(&state).into_iter().map(|e| e.path).collect();
     assert_eq!(
-        keys,
+        paths,
         vec![
             "Veni.poentaro",
             "A/veni.poentaro",
@@ -55,10 +65,22 @@ fn entries_sort_by_name_then_location_ignoring_case() {
 }
 
 #[test]
-fn an_invalid_key_is_listed_whole_at_the_top_level() {
+fn files_deleted_from_one_path_are_separate_entries() {
+    let state = store(&["a.poentaro", "a.poentaro"]);
+    assert_eq!(
+        bin_entries(&state),
+        vec![
+            entry("0", "a.poentaro", "a.poentaro", None),
+            entry("1", "a.poentaro", "a.poentaro", None),
+        ]
+    );
+}
+
+#[test]
+fn an_invalid_path_is_listed_whole_at_the_top_level() {
     let state = store(&["a//b.poentaro"]);
     assert_eq!(
         bin_entries(&state),
-        vec![entry("a//b.poentaro", "a//b.poentaro", None)]
+        vec![entry("0", "a//b.poentaro", "a//b.poentaro", None)]
     );
 }

@@ -6,7 +6,7 @@ import { withServerContent } from './withServerContent'
 const store: FileStoreState = {
   active: 'a.poentaro',
   userFiles: loadedFiles({ 'a.poentaro': 'mine' }),
-  bin: loadedFiles({}),
+  bin: {},
   fileIds: { 'a.poentaro': 'id-a' },
 }
 

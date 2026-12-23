@@ -85,25 +85,15 @@ export function createCloudBackend(
       appClient(config.token, { host: config.workerHost, ...options }))
 
   const renameListeners = new Set<(change: LocalRename) => void>()
-  // `FileStoreState.fileIds` is one flat map keyed by display name, shared
-  // across `userFiles` and `bin`, and a listing can hold an active and a
-  // trashed row under one name (e2e manufactures that), so each bucket's ids
-  // are tracked separately: `renameFile`/`deleteFile` and `restoreFile` never
-  // resolve the wrong row. Kept in sync alongside every structural op.
+  // The id of each active file by name, as of the last structural op:
+  // `reconcileLocalNames` finds a file's local name here without a
+  // `FileStoreState`. Kept in sync alongside every structural op.
   const activeIdByName = new Map<string, string>()
-  const trashedIdByName = new Map<string, string>()
 
-  /** Id of the *active* file named `name`, preferring the bucket-aware
-   * `activeIdByName` (accurate even when a same-named trashed row exists)
-   * over the ambiguous `state.fileIds`, which is only consulted as a
-   * fallback (e.g. before the first `load()` has populated the map). */
+  /** Id of the active file named `name`; `state.fileIds` answers before the
+   * first `load()` has populated the map. */
   function activeFileId(state: FileStoreState, name: string): string {
     return activeIdByName.get(name) ?? fileIdForName(state, name)
-  }
-
-  /** Id of the *trashed* file named `name` -- see `activeFileId` above. */
-  function trashedFileId(state: FileStoreState, name: string): string {
-    return trashedIdByName.get(name) ?? fileIdForName(state, name)
   }
 
   const { looper, bases, texts } = createCloudOutbox(
@@ -120,15 +110,12 @@ export function createCloudBackend(
     placeholders,
     activeFileId,
     activeIdByName,
-    trashedIdByName,
   })
   const binOperations = createBinOperations({
     ensureWasm,
     whenReady: () => whenReady(),
     looper,
-    trashedFileId,
     activeIdByName,
-    trashedIdByName,
   })
   const { fetchServerFile, listFiles } = createServerReads(() => app({}), texts)
 
@@ -139,10 +126,7 @@ export function createCloudBackend(
     texts,
     fetchServerFile,
     revisionById,
-    idOf: (state, name) =>
-      name in state.userFiles
-        ? activeFileId(state, name)
-        : trashedFileId(state, name),
+    activeFileId,
   })
 
   const noticeListeners = new Set<(message: string) => void>()
@@ -242,7 +226,6 @@ export function createCloudBackend(
       const bin: FileStoreState['bin'] = {}
       const fileIds: Record<string, string> = {}
       activeIdByName.clear()
-      trashedIdByName.clear()
       const { files: listed, folders } = placeholders.classify(
         pendingSnapshot.halted
           ? response.files
@@ -250,14 +233,13 @@ export function createCloudBackend(
       )
       revisionById.clear()
       for (const file of listed) {
-        fileIds[file.name] = file.id
         revisionById.set(file.id, file.revision)
         if (file.trashedAt === null) {
+          fileIds[file.name] = file.id
           userFiles[file.name] = NOT_LOADED
           activeIdByName.set(file.name, file.id)
         } else {
-          bin[file.name] = NOT_LOADED
-          trashedIdByName.set(file.name, file.id)
+          bin[file.id] = { path: file.name, text: NOT_LOADED }
         }
       }
       // An unreadable outbox must not stop the files from loading.
@@ -278,6 +260,7 @@ export function createCloudBackend(
     },
 
     ensureLoaded: textLoader.ensureLoaded,
+    readText: textLoader.readText,
 
     createFile: (state, folder, name) =>
       ensureWasm().then(() =>
@@ -319,7 +302,6 @@ export function createCloudBackend(
       if (nextState === state) return nextState
       const id = activeFileId(state, name)
       activeIdByName.delete(name)
-      trashedIdByName.set(name, id)
       await whenReady()
       await looper.enqueue(id, { tag: 'trash-file' })
       return nextState

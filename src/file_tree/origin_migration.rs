@@ -8,7 +8,7 @@ use std::collections::{BTreeMap, HashSet};
 
 use super::extension::rename_legacy_extensions;
 use super::path::TreePath;
-use super::store_state::{FileOperationContext, FileStoreError, FileStoreState, FileText};
+use super::store_state::{BinnedFile, FileOperationContext, FileStoreError, FileStoreState};
 use super::unique_name::unique_folder_path;
 
 /// The top-level folder carried files go under when the new origin already
@@ -37,29 +37,47 @@ pub fn merge_migrated_file_store(
     }
     let root = unique_folder_path(
         &TreePath::parse(MIGRATED_FOLDER_NAME)?,
-        &current.reserved_paths(context),
+        &current.occupied_paths(context),
     )?;
     let under_root = |path: &str| TreePath::parse(&format!("{}/{path}", root.as_str()));
-    let used_ids: HashSet<&String> = current.file_ids.values().collect();
+    let used_ids: HashSet<&String> = current
+        .file_ids
+        .values()
+        .chain(current.bin.keys())
+        .collect();
+    let unused_id = |id: &String, index: usize| {
+        if used_ids.contains(id) {
+            format!("{}-{index}", context.new_file_id)
+        } else {
+            id.clone()
+        }
+    };
     let moved_ids = carried
         .file_ids
         .iter()
         .enumerate()
         .map(|(index, (path, id))| {
-            let id = if used_ids.contains(id) {
-                format!("{}-{index}", context.new_file_id)
-            } else {
-                id.clone()
-            };
-            Ok((under_root(path)?.as_str().to_string(), id))
+            Ok((under_root(path)?.as_str().to_string(), unused_id(id, index)))
         })
         .collect::<Result<BTreeMap<_, _>, FileStoreError>>()?;
-    let moved = |entries: &BTreeMap<String, FileText>| {
-        entries
-            .iter()
-            .map(|(path, content)| Ok((under_root(path)?.as_str().to_string(), content.clone())))
-            .collect::<Result<BTreeMap<_, _>, FileStoreError>>()
-    };
+    let moved_files = carried
+        .user_files
+        .iter()
+        .map(|(path, text)| Ok((under_root(path)?.as_str().to_string(), text.clone())))
+        .collect::<Result<BTreeMap<_, _>, FileStoreError>>()?;
+    let moved_bin = carried
+        .bin
+        .iter()
+        .enumerate()
+        .map(|(index, (id, file))| {
+            let path = under_root(&file.path)?.as_str().to_string();
+            let text = file.text.clone();
+            Ok((
+                unused_id(id, carried.file_ids.len() + index),
+                BinnedFile { path, text },
+            ))
+        })
+        .collect::<Result<BTreeMap<_, _>, FileStoreError>>()?;
     let moved_folders = carried
         .folders
         .iter()
@@ -71,14 +89,9 @@ pub fn merge_migrated_file_store(
             .user_files
             .clone()
             .into_iter()
-            .chain(moved(&carried.user_files)?)
+            .chain(moved_files)
             .collect(),
-        bin: current
-            .bin
-            .clone()
-            .into_iter()
-            .chain(moved(&carried.bin)?)
-            .collect(),
+        bin: current.bin.clone().into_iter().chain(moved_bin).collect(),
         file_ids: current
             .file_ids
             .clone()

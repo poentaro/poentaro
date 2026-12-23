@@ -78,6 +78,9 @@ export interface CloudBackend extends StorageBackend {
   /** The server's current revision and content of `fileId`, or `undefined`
    * when the server does not list it. */
   fetchServerFile(fileId: string): Promise<ServerFile | undefined>
+  /** The text of the file `fileId`, in use or in the bin: its unsent edits,
+   * else the server's. */
+  readText(fileId: string): Promise<string>
   /** The earlier versions of `fileId`, newest first. */
   listVersions(fileId: string): Promise<FileVersionSummary[]>
   /** One earlier version of `fileId`, with the diff restoring it would make. */

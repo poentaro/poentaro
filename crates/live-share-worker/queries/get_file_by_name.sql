@@ -1,6 +1,6 @@
--- One of the owner's files by its path, active or trashed (names are unique
--- per owner across both, `idx_files_owner_name`). For `POST /agent`, which
--- addresses files by path.
+-- The owner's file at a path, for `POST /agent`, which addresses files by
+-- path: the live one (at most one, `idx_files_owner_live_name`), else the one
+-- trashed last from that path.
 SELECT id,
        owner_user_id,
        name,
@@ -11,4 +11,6 @@ SELECT id,
        updated_at
 FROM files
 WHERE owner_user_id = ?1
-  AND name = ?2;
+  AND name = ?2
+ORDER BY trashed_at IS NOT NULL, trashed_at DESC
+LIMIT 1;

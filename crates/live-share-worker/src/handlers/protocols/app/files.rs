@@ -104,8 +104,10 @@ impl AppServer<'_> {
             })),
             Err(ApiError::NameTaken) => {
                 // The unique index doesn't say which key clashed: the path is
-                // taken if a file of this account holds it, else the id is.
-                let holder = db::get_file_by_name(self.d1, &self.user_id, &path).await?;
+                // taken if a live file of this account holds it, else the id is.
+                let holder = db::get_file_by_name(self.d1, &self.user_id, &path)
+                    .await?
+                    .filter(|file| file.trashed_at.is_none());
                 Ok(Err(if holder.is_some_and(|file| file.id != id) {
                     CreateFileAtContentError::Taken
                 } else {

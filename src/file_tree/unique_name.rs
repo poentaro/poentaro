@@ -4,7 +4,7 @@ use std::collections::HashSet;
 
 /// `desired` if free, else the first of `stem 2.ext`, `stem 3.ext`, ... that
 /// is free in the same folder. `taken` may hold paths from anywhere (files,
-/// folders, binned files); only siblings of `desired` matter. A name with no
+/// folders); only siblings of `desired` matter. A name with no
 /// extension (or only a leading dot) gets `.poentaro`, like the TS it replaces.
 /// Fails only when the suffixed path would exceed the length limit.
 pub fn unique_path(desired: &TreePath, taken: &HashSet<TreePath>) -> Result<TreePath, PathError> {

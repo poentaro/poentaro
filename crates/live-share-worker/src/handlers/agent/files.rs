@@ -45,8 +45,14 @@ impl AgentFiles<'_> {
         self.calls.borrow_mut().push(format!("{method}: {ending}"));
     }
 
+    /// The live file at `path`, else the one trashed last from there.
     async fn file_at(&self, path: &str) -> worker::Result<Option<StoredFile>> {
         db::get_file_by_name(self.d1, &self.user_id, path).await
+    }
+
+    async fn live_file_at(&self, path: &str) -> worker::Result<Option<StoredFile>> {
+        let file = self.file_at(path).await?;
+        Ok(file.filter(|file| file.trashed_at.is_none()))
     }
 
     async fn read_file(&self, path: &str) -> Outcome<File, ReadFileError> {
@@ -130,7 +136,7 @@ impl AgentFiles<'_> {
         if let Some(message) = new_file_path_problem(&path) {
             return Ok(Err(CreateFileContentError::InvalidPath { message }));
         }
-        if let Some(existing) = self.file_at(&path).await? {
+        if let Some(existing) = self.live_file_at(&path).await? {
             return Ok(Err(already_exists(&existing)));
         }
         let id = file_id(random_id_bytes()?);
@@ -164,7 +170,7 @@ impl AgentFiles<'_> {
             })),
             // Lost a race with another create of the same path.
             Err(error) if is_unique_constraint_violation(&error) => {
-                match self.file_at(&created.name).await? {
+                match self.live_file_at(&created.name).await? {
                     Some(existing) => Ok(Err(already_exists(&existing))),
                     None => Err(error),
                 }

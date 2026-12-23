@@ -5,7 +5,7 @@
 use std::collections::BTreeMap;
 
 use super::path::TreePath;
-use super::store_state::{FileOperationContext, FileStoreState};
+use super::store_state::{BinnedFile, FileOperationContext, FileStoreState};
 
 include!(concat!(env!("OUT_DIR"), "/file_extension_generated.rs"));
 
@@ -25,31 +25,40 @@ pub fn current_extension_path(path: &str) -> Option<String> {
 
 /// `state` with every file, active or binned, that ends in the legacy
 /// extension renamed to end in the current one, keeping its content and id.
-/// A file whose new path is already taken (by a file, folder, demo file or
-/// bin entry) keeps its legacy name. `None` when nothing needs renaming.
+/// A file whose new path is already taken (by a file, folder or demo file)
+/// keeps its legacy name; binned files hold no path, so they always take the
+/// new one. `None` when nothing needs renaming.
 pub fn rename_legacy_extensions(
     state: &FileStoreState,
     context: &FileOperationContext,
 ) -> Option<FileStoreState> {
-    let reserved = state.reserved_paths(context);
+    let occupied = state.occupied_paths(context);
     let renames: BTreeMap<&str, String> = state
         .user_files
         .keys()
-        .chain(state.bin.keys())
         .filter_map(|path| {
             let renamed = current_extension_path(path)?;
-            let taken = TreePath::parse(&renamed).map_or(true, |parsed| reserved.contains(&parsed));
+            let taken = TreePath::parse(&renamed).map_or(true, |parsed| occupied.contains(&parsed));
             (!taken).then_some((path.as_str(), renamed))
         })
         .collect();
-    if renames.is_empty() {
+    let bin: BTreeMap<String, BinnedFile> = state
+        .bin
+        .iter()
+        .map(|(id, file)| {
+            let path = current_extension_path(&file.path).unwrap_or_else(|| file.path.clone());
+            let text = file.text.clone();
+            (id.clone(), BinnedFile { path, text })
+        })
+        .collect();
+    if renames.is_empty() && bin == state.bin {
         return None;
     }
     let rename = |path: &String| renames.get(path.as_str()).unwrap_or(path).clone();
     Some(FileStoreState {
         active: rename(&state.active),
         user_files: rename_keys(&rename, &state.user_files),
-        bin: rename_keys(&rename, &state.bin),
+        bin,
         file_ids: rename_keys(&rename, &state.file_ids),
         folders: state.folders.clone(),
     })

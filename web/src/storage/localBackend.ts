@@ -93,10 +93,10 @@ export const localBackend: StorageBackend = {
 
   deleteFolder: (state, folder) => afterWasm(() => deleteFolder(state, folder)),
 
-  restoreFile: (state, name) => afterWasm(() => restoreFile(state, name)),
+  restoreFile: (state, fileId) => afterWasm(() => restoreFile(state, fileId)),
 
-  deleteBinnedFile: (state, name) =>
-    afterWasm(() => deleteBinnedFile(state, name)),
+  deleteBinnedFile: (state, fileId) =>
+    afterWasm(() => deleteBinnedFile(state, fileId)),
 
   updateActiveContent: (state, content) => updateActiveContent(state, content),
 

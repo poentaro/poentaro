@@ -46,10 +46,20 @@ fn a_restored_file_takes_the_next_free_number_when_its_path_was_taken() {
     let files = [
         file("a", "Hymns/hymn.poentaro", true),
         file("b", "Hymns/hymn.poentaro", false),
-        file("c", "Hymns/hymn 2.poentaro", true),
+        file("c", "Hymns/hymn 2.poentaro", false),
     ];
     let restored = restored_path("a", "Hymns/hymn.poentaro", &files).unwrap();
     assert_eq!(restored.as_str(), "Hymns/hymn 3.poentaro");
+}
+
+#[test]
+fn files_in_the_trash_hold_no_path_against_a_restore() {
+    let files = [
+        file("a", "hymn.poentaro", true),
+        file("b", "hymn.poentaro", true),
+    ];
+    let restored = restored_path("a", "hymn.poentaro", &files).unwrap();
+    assert_eq!(restored.as_str(), "hymn.poentaro");
 }
 
 #[test]

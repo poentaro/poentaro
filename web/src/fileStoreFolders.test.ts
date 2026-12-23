@@ -5,12 +5,17 @@ import {
   deleteFolder,
   duplicateFile,
   type FileStoreState,
+  importSharedFile,
   loadedFiles,
+  loadedFileText,
   moveFolder,
   renameFile,
   restoreFile,
 } from './fileStore'
-import { deserializeFileStore } from './fileStorePersistence'
+import {
+  deserializeFileStore,
+  serializeFileStore,
+} from './fileStorePersistence'
 import { fileTreeRows } from './fileStoreQueries'
 import { loadWasmForTests } from './testing/loadWasmForTests'
 
@@ -99,8 +104,10 @@ describe('file store operations delegated to Rust', () => {
     })
     const deleted = deleteFolder(state, 'A')
     expect(deleted.userFiles).toEqual({})
-    expect(deleted.bin).toEqual(loadedFiles({ 'A/B/y.poentaro': '2' }))
-    const restored = restoreFile(deleted, 'A/B/y.poentaro')
+    expect(deleted.bin).toEqual({
+      'id-y': { path: 'A/B/y.poentaro', text: loadedFileText('2') },
+    })
+    const restored = restoreFile(deleted, 'id-y')
     expect(restored.userFiles).toEqual(loadedFiles({ 'A/B/y.poentaro': '2' }))
     expect(restored.fileIds['A/B/y.poentaro']).toBe('id-y')
   })
@@ -110,11 +117,23 @@ describe('file store operations delegated to Rust', () => {
       userFiles: loadedFiles({ 'A/y.poentaro': '2' }),
       fileIds: { 'A/y.poentaro': 'id-y' },
     })
-    expect(deleteFile(state, 'A/y.poentaro').bin).toEqual(
-      loadedFiles({
-        'A/y.poentaro': '2',
-      }),
-    )
+    expect(deleteFile(state, 'A/y.poentaro').bin).toEqual({
+      'id-y': { path: 'A/y.poentaro', text: loadedFileText('2') },
+    })
+  })
+
+  it('creates or imports a file under the name of a binned one', () => {
+    const state = makeState({
+      bin: { 'id-a': { path: 'a.poentaro', text: loadedFileText('old') } },
+    })
+    for (const next of [
+      createFile(state, undefined, 'a'),
+      importSharedFile(state, 'a', 'new'),
+    ]) {
+      expect(Object.keys(next.userFiles)).toEqual(['a.poentaro'])
+      expect(next.fileIds['a.poentaro']).not.toBe('id-a')
+      expect(next.bin).toEqual(state.bin)
+    }
   })
 
   it('lists the tree as sorted display rows', () => {
@@ -130,6 +149,38 @@ describe('file store operations delegated to Rust', () => {
       ['Empty', 0, true],
       ['b.poentaro', 0, false],
     ])
+  })
+})
+
+describe('persistence of the bin', () => {
+  const binned = (path: string, text: string) => ({
+    path,
+    text: loadedFileText(text),
+  })
+
+  it('reads a bin saved by name, taking the ids from fileIds', () => {
+    const state = deserializeFileStore(
+      JSON.stringify({
+        active: 'a.poentaro',
+        userFiles: { 'a.poentaro': 'x' },
+        bin: { 'b.poentaro': 'gone' },
+        fileIds: { 'a.poentaro': 'id-a', 'b.poentaro': 'id-b' },
+      }),
+    )
+    expect(state.bin).toEqual({ 'id-b': binned('b.poentaro', 'gone') })
+    expect(state.fileIds).toEqual({ 'a.poentaro': 'id-a' })
+  })
+
+  it('keeps files deleted under one name apart across a save', () => {
+    const state = makeState({
+      userFiles: loadedFiles({ 'a.poentaro': 'live' }),
+      fileIds: { 'a.poentaro': 'id-3' },
+      bin: {
+        'id-1': binned('a.poentaro', 'first'),
+        'id-2': binned('a.poentaro', 'second'),
+      },
+    })
+    expect(deserializeFileStore(serializeFileStore(state))).toEqual(state)
   })
 })
 

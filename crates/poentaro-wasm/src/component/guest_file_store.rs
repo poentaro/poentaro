@@ -2,7 +2,7 @@
 //! `poentaro::file_tree` types, call it, convert back. No logic
 //! beyond conversion.
 #![allow(clippy::needless_pass_by_value)]
-use super::guest_file_text::{text_entries, text_map_of};
+use super::guest_file_text::{bin_entries_of, bin_map_of, text_entries, text_map_of};
 use super::*;
 use poentaro::file_tree as tree;
 use std::collections::BTreeMap;
@@ -295,7 +295,7 @@ impl From<FileStoreState> for tree::FileStoreState {
         Self {
             active: state.active,
             user_files: text_map_of(state.user_files),
-            bin: text_map_of(state.bin),
+            bin: bin_map_of(state.bin),
             file_ids: map_of(state.file_ids),
             // A malformed stored folder path is dropped rather than failing
             // every operation; the files themselves are unaffected.
@@ -313,7 +313,7 @@ impl From<tree::FileStoreState> for FileStoreState {
         Self {
             active: state.active,
             user_files: text_entries(state.user_files),
-            bin: text_entries(state.bin),
+            bin: bin_entries_of(state.bin),
             file_ids: entries(state.file_ids),
             folders: state
                 .folders

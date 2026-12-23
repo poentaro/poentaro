@@ -48,9 +48,8 @@ pub struct FolderPlaceholder {
 pub struct ListingClassification {
     /// Explicit folders, from the active placeholder rows.
     pub folders: Vec<FolderPlaceholder>,
-    /// Placeholder rows of deleted folders. They stay hidden, but still hold
-    /// their name in the cloud (names are unique among trashed rows too), so
-    /// creating the folder again restores one of these instead.
+    /// Placeholder rows of deleted folders. They stay hidden; creating the
+    /// folder again restores one of these instead of piling up new rows.
     pub trashed_folders: Vec<FolderPlaceholder>,
     /// Ids of every placeholder row, active or trashed; these rows are not
     /// files and are dropped before the listing becomes a file store.

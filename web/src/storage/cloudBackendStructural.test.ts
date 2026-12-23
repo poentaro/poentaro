@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest'
-import { DEMO_FILE_NAMES, type FileStoreState, loadedFiles } from '../fileStore'
+import {
+  DEMO_FILE_NAMES,
+  type FileStoreState,
+  loadedFiles,
+  loadedFileText,
+} from '../fileStore'
 import { createTestBackend } from './cloudBackendTestHelpers'
 
 const CREATE = 'create file _ at _ content _'
@@ -8,15 +13,17 @@ const WRITE = 'write file _ at revision _ content _'
 const emptyState: FileStoreState = {
   active: DEMO_FILE_NAMES[0] ?? '',
   userFiles: loadedFiles({}),
-  bin: loadedFiles({}),
+  bin: {},
   fileIds: {},
 }
 
 const stateWithFile: FileStoreState = {
   active: 'a.poentaro',
   userFiles: loadedFiles({ 'a.poentaro': 'content' }),
-  bin: loadedFiles({ 'binned.poentaro': 'old' }),
-  fileIds: { 'a.poentaro': 'id-a', 'binned.poentaro': 'id-binned' },
+  bin: {
+    'id-binned': { path: 'binned.poentaro', text: loadedFileText('old') },
+  },
+  fileIds: { 'a.poentaro': 'id-a' },
 }
 
 /** A backend whose server never answers. */
@@ -63,14 +70,14 @@ describe('createCloudBackend: structural operations are applied locally at once'
 
     const next = await backend.deleteFile(stateWithFile, 'a.poentaro')
 
-    expect(next.bin).toHaveProperty('a.poentaro')
+    expect(next.bin['id-a']?.path).toBe('a.poentaro')
     expect(queuedTags(looper, 'id-a')).toEqual(['trash-file'])
   })
 
   it('restoreFile brings the file back and queues a restore-file message', async () => {
     const { backend, looper } = unanswered()
 
-    const next = await backend.restoreFile(stateWithFile, 'binned.poentaro')
+    const next = await backend.restoreFile(stateWithFile, 'id-binned')
 
     expect(next.userFiles).toHaveProperty('binned.poentaro')
     expect(queuedTags(looper, 'id-binned')).toEqual(['restore-file'])
@@ -79,10 +86,7 @@ describe('createCloudBackend: structural operations are applied locally at once'
   it('deleteBinnedFile forgets the file and queues a delete-trashed-file message', async () => {
     const { backend, looper } = unanswered()
 
-    const next = await backend.deleteBinnedFile(
-      stateWithFile,
-      'binned.poentaro',
-    )
+    const next = await backend.deleteBinnedFile(stateWithFile, 'id-binned')
 
     expect(next.bin).toEqual({})
     expect(next.fileIds).toEqual({ 'a.poentaro': 'id-a' })
@@ -132,6 +136,50 @@ describe('createCloudBackend: ordering within a file', () => {
     ])
     expect(server.lastCall()?.args).toEqual([id, 0, 'edited'])
     expect(backend.status()).toBe('idle')
+  })
+})
+
+describe('createCloudBackend: the name of a deleted file', () => {
+  const CONTENT = { id: 'id-a', path: 'a.poentaro', content: 'content' }
+
+  it('goes to a new file, though the delete has to be retried first', async () => {
+    const { backend, looper, server, wake, advance } = createTestBackend([
+      CONTENT,
+    ])
+    server.failNext('trash file _', new TypeError('Failed to fetch'))
+
+    const deleted = await backend.deleteFile(stateWithFile, 'a.poentaro')
+    advance(1)
+    const created = await backend.createFile(deleted, undefined, 'a')
+    await looper.whenIdle()
+    advance(120_000)
+    wake()
+    await looper.whenIdle()
+
+    expect(server.callsTo(CREATE).map(({ args }) => args[1])).toEqual([
+      'a.poentaro',
+    ])
+    expect(Object.keys((await backend.load()).userFiles)).toEqual([
+      'a.poentaro',
+    ])
+    expect(created.fileIds['a.poentaro']).not.toBe('id-a')
+  })
+
+  it('shows a restored file under its new name before the restore is sent', async () => {
+    const { backend, server } = createTestBackend([
+      { ...CONTENT, trashedAt: 1 },
+      { id: 'id-new', path: 'a.poentaro', content: 'new' },
+    ])
+    const loaded = await backend.load()
+    server.hang('restore file _')
+
+    const restored = await backend.restoreFile(loaded, 'id-a')
+
+    expect(restored.fileIds).toEqual({
+      'a.poentaro': 'id-new',
+      'a 2.poentaro': 'id-a',
+    })
+    expect((await backend.load()).fileIds).toEqual(restored.fileIds)
   })
 })
 

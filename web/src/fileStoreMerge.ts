@@ -1,5 +1,6 @@
 import type { FileStoreState } from './fileStore'
 import { NOT_LOADED } from './fileText'
+import type { FileText } from './poentaroWasm'
 
 function mergeAddedRemoved<T>(
   prevRecord: Record<string, T>,
@@ -35,23 +36,14 @@ export function mergeBackendResult(
   base: FileStoreState,
   next: FileStoreState,
 ): FileStoreState {
-  const removedKeys = [
-    ...Object.keys(base.userFiles).filter((key) => !(key in next.userFiles)),
-    ...Object.keys(base.bin).filter((key) => !(key in next.bin)),
-  ]
-  const movedSource = (key: string): string | undefined => {
-    const id = next.fileIds[key]
-    return id === undefined
-      ? undefined
-      : removedKeys.find((removed) => base.fileIds[removed] === id)
-  }
-  const resolve = (record: 'userFiles' | 'bin') => (key: string) => {
-    const source = movedSource(key)
-    const carried =
-      source === undefined
-        ? undefined
-        : (prev.userFiles[source] ?? prev.bin[source])
-    return carried ?? next[record][key] ?? NOT_LOADED
+  /** `prev`'s text of a file the operation took from where `base` had it. */
+  const carriedText = (id: string | undefined): FileText | undefined => {
+    if (id === undefined) return undefined
+    if (id in base.bin && !(id in next.bin)) return prev.bin[id]?.text
+    const source = Object.keys(base.userFiles).find(
+      (key) => base.fileIds[key] === id && next.fileIds[key] !== id,
+    )
+    return source === undefined ? undefined : prev.userFiles[source]
   }
 
   const foldersChanged =
@@ -64,9 +56,13 @@ export function mergeBackendResult(
       prev.userFiles,
       base.userFiles,
       next.userFiles,
-      resolve('userFiles'),
+      (key) =>
+        carriedText(next.fileIds[key]) ?? next.userFiles[key] ?? NOT_LOADED,
     ),
-    bin: mergeAddedRemoved(prev.bin, base.bin, next.bin, resolve('bin')),
+    bin: mergeAddedRemoved(prev.bin, base.bin, next.bin, (id) => ({
+      path: next.bin[id]?.path ?? '',
+      text: carriedText(id) ?? next.bin[id]?.text ?? NOT_LOADED,
+    })),
     fileIds: mergeAddedRemoved(
       prev.fileIds,
       base.fileIds,
@@ -76,30 +72,15 @@ export function mergeBackendResult(
   }
 }
 
-function carryLoadedTexts(
-  prevRecord: FileStoreState['userFiles'],
-  prevIds: FileStoreState['fileIds'],
-  loaded: FileStoreState,
-  loadedRecord: FileStoreState['userFiles'],
-): FileStoreState['userFiles'] {
-  const keyById = new Map(
-    Object.keys(loadedRecord).flatMap((key) => {
-      const id = loaded.fileIds[key]
-      return id === undefined ? [] : [[id, key] as [string, string]]
+/** Every file's text by file id, in use or in the bin. */
+function textById(state: FileStoreState): Map<string, FileText> {
+  return new Map([
+    ...Object.entries(state.userFiles).flatMap(([key, text]) => {
+      const id = state.fileIds[key]
+      return id === undefined ? [] : [[id, text] as const]
     }),
-  )
-  return Object.fromEntries(
-    Object.entries(prevRecord).map(([key, text]) => {
-      const id = prevIds[key]
-      const loadedKey = id === undefined ? undefined : keyById.get(id)
-      const carried =
-        loadedKey === undefined ? undefined : loadedRecord[loadedKey]
-      return [
-        key,
-        text.tag === 'not-loaded' && carried?.tag === 'loaded' ? carried : text,
-      ]
-    }),
-  )
+    ...Object.entries(state.bin).map(([id, { text }]) => [id, text] as const),
+  ])
 }
 
 /**
@@ -111,14 +92,26 @@ export function mergeLoadedTexts(
   prev: FileStoreState,
   loaded: FileStoreState,
 ): FileStoreState {
+  const loadedById = textById(loaded)
+  const filled = (id: string | undefined, text: FileText): FileText => {
+    const carried = id === undefined ? undefined : loadedById.get(id)
+    return text.tag === 'not-loaded' && carried?.tag === 'loaded'
+      ? carried
+      : text
+  }
   return {
     ...prev,
-    userFiles: carryLoadedTexts(
-      prev.userFiles,
-      prev.fileIds,
-      loaded,
-      loaded.userFiles,
+    userFiles: Object.fromEntries(
+      Object.entries(prev.userFiles).map(([key, text]) => [
+        key,
+        filled(prev.fileIds[key], text),
+      ]),
     ),
-    bin: carryLoadedTexts(prev.bin, prev.fileIds, loaded, loaded.bin),
+    bin: Object.fromEntries(
+      Object.entries(prev.bin).map(([id, { path, text }]) => [
+        id,
+        { path, text: filled(id, text) },
+      ]),
+    ),
   }
 }

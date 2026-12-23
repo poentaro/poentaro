@@ -30,8 +30,8 @@ pub struct FolderMoveOutcome {
 }
 
 /// Adds an explicit empty folder `name` (one path segment, trimmed) inside
-/// `parent` (`None` = top level). It may not collide with a file, folder, demo
-/// file or bin entry (`Collision`). The active file does not change.
+/// `parent` (`None` = top level). It may not collide with a file, folder or demo
+/// file (`Collision`). The active file does not change.
 pub fn create_folder(
     state: &FileStoreState,
     parent: Option<&TreePath>,
@@ -43,7 +43,7 @@ pub fn create_folder(
     if let Some(path) = state.ancestor_that_is_file(&folder, context) {
         return Err(FileStoreError::AncestorIsFile { path });
     }
-    if state.reserved_paths(context).contains(&folder) {
+    if state.occupied_paths(context).contains(&folder) {
         return Err(FileStoreError::Collision { path: folder });
     }
     let mut next = state.clone();
@@ -58,8 +58,8 @@ pub fn create_folder(
 /// - `to` may not be `from`'s own descendant (`MoveIntoItself`);
 /// - no parent of `to` may be a file (`AncestorIsFile`);
 /// - `to`, and every resulting file/folder path, must be a valid path within
-///   1024 bytes, and must not already be a file, folder, demo file or bin
-///   entry (`Collision`) outside the moved subtree. Folders never merge:
+///   1024 bytes, and must not already be a file, folder or demo file
+///   (`Collision`) outside the moved subtree. Folders never merge:
 ///   moving onto an existing folder is a collision, so "move into folder B"
 ///   is `to = B/<name>`.
 ///
@@ -94,7 +94,7 @@ pub fn move_folder(
         return Err(FileStoreError::AncestorIsFile { path });
     }
     let changes = changes_for(from, to, &files, &explicit)?;
-    let mut blocked = state.reserved_paths(context);
+    let mut blocked = state.occupied_paths(context);
     blocked.retain(|path| path != from && !path.is_within(from));
     if let Some(change) = std::iter::once(to)
         .chain(changes.iter().map(|change| &change.new_path))
@@ -110,8 +110,8 @@ pub fn move_folder(
     })
 }
 
-/// Bins every file at or inside `folder` individually, each under its own
-/// full path as the bin key, and removes the folder along with any explicit
+/// Bins every file at or inside `folder` individually, each remembering its
+/// own full path, and removes the folder along with any explicit
 /// (including empty) subfolders. Fails with `NotFound` if there is nothing
 /// to delete. If the active file was inside, the first remaining file (else
 /// the first demo) becomes active.
@@ -128,10 +128,8 @@ pub fn delete_folder(
         });
     }
     let mut next = state.clone();
-    files.iter().for_each(|file| {
-        if let Some(content) = next.user_files.remove(file.as_str()) {
-            next.bin.insert(file.as_str().to_string(), content);
-        }
+    files.iter().enumerate().for_each(|(index, file)| {
+        next.move_to_bin(file.as_str(), &format!("{}-{index}", context.new_file_id));
     });
     next.folders.retain(|path| !explicit.contains(path));
     if files.iter().any(|file| file.as_str() == state.active) {
@@ -190,7 +188,7 @@ fn apply(state: &FileStoreState, changes: &[PathChange]) -> FileStoreState {
             .get(state.active.as_str())
             .map_or_else(|| state.active.clone(), |new| new.to_string()),
         user_files: rekey(&renames, &state.user_files),
-        // Bin keys stay: binned files remember where they were, not where
+        // The bin stays: binned files remember where they were, not where
         // their former folder went.
         bin: state.bin.clone(),
         file_ids: rekey(&renames, &state.file_ids),

@@ -9,12 +9,12 @@ export interface FileOpError {
   stack?: string
 }
 
-/** What the Bin dialog can do to a file, and which file each is busy with. */
+/** What the Bin dialog can do to a file, by file id, and which file each is busy with. */
 export interface BinOperations {
-  onRestore: (name: string) => void
-  restoringName: string | null
-  onDelete: (name: string) => void
-  deletingName: string | null
+  onRestore: (fileId: string) => void
+  restoringId: string | null
+  onDelete: (fileId: string) => void
+  deletingId: string | null
 }
 
 export function useFileOperations(
@@ -29,10 +29,8 @@ export function useFileOperations(
   const [creatingFolder, setCreatingFolder] = useState(false)
   const [duplicatingFile, setDuplicatingFile] = useState(false)
   const [renamingFileName, setRenamingFileName] = useState<string | null>(null)
-  const [restoringFileName, setRestoringFileName] = useState<string | null>(
-    null,
-  )
-  const [deletingBinnedFileName, setDeletingBinnedFileName] = useState<
+  const [restoringFileId, setRestoringFileId] = useState<string | null>(null)
+  const [deletingBinnedFileId, setDeletingBinnedFileId] = useState<
     string | null
   >(null)
   const [fileOpError, setFileOpError] = useState<FileOpError | null>(null)
@@ -176,21 +174,21 @@ export function useFileOperations(
   )
 
   const handleRestore = useCallback(
-    (name: string) =>
+    (fileId: string) =>
       runFileOp(
         'Could not restore file',
-        (pending) => setRestoringFileName(pending ? name : null),
-        (base) => backend.restoreFile(base, name),
+        (pending) => setRestoringFileId(pending ? fileId : null),
+        (base) => backend.restoreFile(base, fileId),
       ),
     [runFileOp, backend],
   )
 
   const handleDeleteBinned = useCallback(
-    (name: string) =>
+    (fileId: string) =>
       runFileOp(
         'Could not delete file permanently',
-        (pending) => setDeletingBinnedFileName(pending ? name : null),
-        (base) => backend.deleteBinnedFile(base, name),
+        (pending) => setDeletingBinnedFileId(pending ? fileId : null),
+        (base) => backend.deleteBinnedFile(base, fileId),
       ),
     [runFileOp, backend],
   )
@@ -214,9 +212,9 @@ export function useFileOperations(
     handleDeleteSelection,
     binOperations: {
       onRestore: handleRestore,
-      restoringName: restoringFileName,
+      restoringId: restoringFileId,
       onDelete: handleDeleteBinned,
-      deletingName: deletingBinnedFileName,
+      deletingId: deletingBinnedFileId,
     },
   }
 }

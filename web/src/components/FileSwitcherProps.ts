@@ -55,10 +55,9 @@ export interface FileSwitcherProps {
   onImportFile?: (file: File, folder?: string) => void
   /** Reads the text of every file under a folder before it is shared. */
   onLoadFolderText?: (folder: string) => Promise<void>
-  /** Names of files currently in the trash — used for the "Bin (N)" menu
-   * item's count and to decide whether it renders at all. */
-  binNames: string[]
-  /** Opens the Bin modal, which lists `binNames` and handles restoring. */
+  /** How many files are in the bin: the "Bin (N)" menu item, hidden at 0. */
+  binCount: number
+  /** Opens the Bin modal, which lists them and handles restoring. */
   onOpenBin: () => void
   /** Opens the active file's version history; cloud storage only. */
   onOpenHistory?: () => void

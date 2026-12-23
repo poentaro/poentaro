@@ -35,7 +35,7 @@ function lane(
 const emptyStore: FileStoreState = {
   active: 'a.poentaro',
   userFiles: loadedFiles({ 'a.poentaro': 'A' }),
-  bin: loadedFiles({}),
+  bin: {},
   fileIds: { 'a.poentaro': 'id-a' },
 }
 
@@ -110,6 +110,29 @@ describe('createCloudBackend: empty folders are placeholder files', () => {
     ])
   })
 
+  it('renaming an empty folder onto a deleted one still renames its placeholder', async () => {
+    const { backend, looper, loaded } = await loadedThenUnanswered([
+      listed('id-k', 'Old/.keep'),
+      listed('id-gone', 'New/.keep', 9),
+    ])
+
+    await backend.moveFolder(loaded, 'Old', 'New')
+
+    expect(
+      looper
+        .snapshot()
+        .queue.lanes.flatMap((l) => l.messages.map(({ message }) => message)),
+    ).toEqual([
+      {
+        tag: 'rename-files',
+        val: {
+          moves: [{ fileId: 'id-k', to: 'New/.keep' }],
+          folder: { from: 'Old', to: 'New' },
+        },
+      },
+    ])
+  })
+
   it('deleting an empty folder trashes its placeholder', async () => {
     const { backend, looper, loaded } = await loadedThenUnanswered([
       listed('id-k', 'Old/.keep'),
@@ -122,7 +145,7 @@ describe('createCloudBackend: empty folders are placeholder files', () => {
     expect(lane(looper, 'id-k')).toEqual([{ tag: 'trash-file' }])
   })
 
-  it('creating a folder whose deleted placeholder still holds the name restores it', async () => {
+  it('creating a deleted folder again restores its placeholder', async () => {
     const { backend, looper, loaded } = await loadedThenUnanswered([
       listed('id-a', 'a.poentaro'),
       listed('id-k', 'New folder/.keep', 9),
