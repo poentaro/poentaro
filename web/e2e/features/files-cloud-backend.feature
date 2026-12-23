@@ -32,6 +32,21 @@ Feature: File operations on the cloud (D1) storage backend
     When I reload the page and reopen the file list
     Then the bin shows "todelete" after reload
 
+  Scenario: Permanently deleting a file removes it from the bin for good
+    Given a cloud file named "gonesoon.poentaro" is seeded for the signed-in account
+    When the app loads the cloud-backed file list
+    And I choose Delete from the file actions menu of the active file
+    And I confirm the delete file dialog
+    And I ask to permanently delete "gonesoon.poentaro" from the bin
+    And I cancel the permanent delete dialog
+    Then the bin shows "gonesoon"
+    When I ask to permanently delete "gonesoon.poentaro" from the bin
+    And I confirm the permanent delete dialog
+    Then the account no longer has the seeded file "gonesoon.poentaro"
+    When I reload the page and reopen the file list
+    Then the bin does not show "gonesoon"
+    And the file list does not show "gonesoon"
+
   Scenario: Delete asks for confirmation before moving the file to the bin
     Given a cloud file named "askfirst.poentaro" is seeded for the signed-in account
     When the app loads the cloud-backed file list

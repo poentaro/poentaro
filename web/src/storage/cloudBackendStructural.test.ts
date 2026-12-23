@@ -75,6 +75,19 @@ describe('createCloudBackend: structural operations are applied locally at once'
     expect(next.userFiles).toHaveProperty('binned.poentaro')
     expect(queuedTags(looper, 'id-binned')).toEqual(['restore-file'])
   })
+
+  it('deleteBinnedFile forgets the file and queues a delete-trashed-file message', async () => {
+    const { backend, looper } = unanswered()
+
+    const next = await backend.deleteBinnedFile(
+      stateWithFile,
+      'binned.poentaro',
+    )
+
+    expect(next.bin).toEqual({})
+    expect(next.fileIds).toEqual({ 'a.poentaro': 'id-a' })
+    expect(queuedTags(looper, 'id-binned')).toEqual(['delete-trashed-file'])
+  })
 })
 
 describe('createCloudBackend: ordering within a file', () => {

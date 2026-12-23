@@ -24,6 +24,7 @@ impl From<co::Message> for Message {
             }
             co::Message::TrashFile => Message::TrashFile,
             co::Message::RestoreFile => Message::RestoreFile,
+            co::Message::DeleteTrashedFile => Message::DeleteTrashedFile,
         }
     }
 }
@@ -49,6 +50,7 @@ impl From<Message> for co::Message {
             }
             Message::TrashFile => co::Message::TrashFile,
             Message::RestoreFile => co::Message::RestoreFile,
+            Message::DeleteTrashedFile => co::Message::DeleteTrashedFile,
         }
     }
 }

@@ -252,6 +252,10 @@ async function deliver(
       return ok(request.expectedRevision)
     case 'restore-file':
       return restoreFile(app, request)
+    // Gone already, or restored on another device since, which keeps it.
+    case 'delete-trashed-file':
+      settled(await app.deleteTrashedFile(request.fileId))
+      return ok(request.expectedRevision)
   }
 }
 

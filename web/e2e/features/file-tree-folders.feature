@@ -193,6 +193,16 @@ Feature: Folder rows have their own actions menu, folders can be deleted to the 
     And I restore "Hymns/Amazing.poentaro" from the bin
     Then the file switcher toolbar button shows the folder prefix "Hymns /" and the file name "Amazing"
 
+  Scenario: Permanently deleting a local file leaves the other binned files
+    When the file tree app loads
+    And I open the file tree list
+    And I choose "Delete folder" from the actions menu of the folder "Hymns"
+    And I confirm the delete folder dialog
+    And I ask to permanently delete "Hymns/Amazing.poentaro" from the bin
+    And I confirm the permanent delete dialog
+    Then the bin lists "O Come" located in "Hymns/Advent"
+    And the open bin no longer lists "Hymns/Amazing.poentaro"
+
   Scenario: Restoring recreates a folder that is gone
     When the file tree app loads
     And I open the file tree list

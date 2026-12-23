@@ -21,6 +21,7 @@ export const KIND_LABEL: Record<MessageKind, string> = {
   rename: 'Rename',
   trash: 'Trash',
   restore: 'Restore',
+  delete: 'Delete',
 }
 
 export function sizeLabel(bytes: number): string {

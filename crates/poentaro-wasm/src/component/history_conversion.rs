@@ -11,6 +11,7 @@ impl From<ch::MessageKind> for MessageKind {
             ch::MessageKind::Rename => MessageKind::Rename,
             ch::MessageKind::Trash => MessageKind::Trash,
             ch::MessageKind::Restore => MessageKind::Restore,
+            ch::MessageKind::Delete => MessageKind::Delete,
         }
     }
 }
@@ -23,6 +24,7 @@ impl From<MessageKind> for ch::MessageKind {
             MessageKind::Rename => ch::MessageKind::Rename,
             MessageKind::Trash => ch::MessageKind::Trash,
             MessageKind::Restore => ch::MessageKind::Restore,
+            MessageKind::Delete => ch::MessageKind::Delete,
         }
     }
 }

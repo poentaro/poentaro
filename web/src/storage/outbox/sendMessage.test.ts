@@ -101,6 +101,20 @@ describe('sendMessage success', () => {
     })
   })
 
+  it('deletes a trashed file for good', async () => {
+    const { server, result } = send({ tag: 'delete-trashed-file' }, [
+      { ...fileOne, trashedAt: 5 },
+    ])
+    expect(await result).toEqual({ tag: 'ok', val: { revision: 3n } })
+    expect(server.file('file-1')).toBeUndefined()
+  })
+
+  it('keeps a file restored elsewhere, and settles the deletion', async () => {
+    const { server, result } = send({ tag: 'delete-trashed-file' })
+    expect(await result).toEqual({ tag: 'ok', val: { revision: 3n } })
+    expect(server.file('file-1')).toBeDefined()
+  })
+
   it('takes trashing a file that is gone as done', async () => {
     expect(await send({ tag: 'trash-file' }, []).result).toEqual({
       tag: 'ok',

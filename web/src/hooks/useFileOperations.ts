@@ -9,6 +9,14 @@ export interface FileOpError {
   stack?: string
 }
 
+/** What the Bin dialog can do to a file, and which file each is busy with. */
+export interface BinOperations {
+  onRestore: (name: string) => void
+  restoringName: string | null
+  onDelete: (name: string) => void
+  deletingName: string | null
+}
+
 export function useFileOperations(
   store: FileStoreState,
   setStore: (
@@ -24,6 +32,9 @@ export function useFileOperations(
   const [restoringFileName, setRestoringFileName] = useState<string | null>(
     null,
   )
+  const [deletingBinnedFileName, setDeletingBinnedFileName] = useState<
+    string | null
+  >(null)
   const [fileOpError, setFileOpError] = useState<FileOpError | null>(null)
 
   const runFileOp = useCallback(
@@ -174,13 +185,22 @@ export function useFileOperations(
     [runFileOp, backend],
   )
 
+  const handleDeleteBinned = useCallback(
+    (name: string) =>
+      runFileOp(
+        'Could not delete file permanently',
+        (pending) => setDeletingBinnedFileName(pending ? name : null),
+        (base) => backend.deleteBinnedFile(base, name),
+      ),
+    [runFileOp, backend],
+  )
+
   return {
     creatingFile,
     creatingFolder,
     deletingFileName,
     duplicatingFile,
     renamingFileName,
-    restoringFileName,
     fileOpError,
     setFileOpError,
     handleCreate,
@@ -192,6 +212,11 @@ export function useFileOperations(
     handleDeleteFolder,
     handleMoveSelection,
     handleDeleteSelection,
-    handleRestore,
+    binOperations: {
+      onRestore: handleRestore,
+      restoringName: restoringFileName,
+      onDelete: handleDeleteBinned,
+      deletingName: deletingBinnedFileName,
+    },
   }
 }

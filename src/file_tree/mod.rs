@@ -26,7 +26,8 @@ pub use extension::{
     LEGACY_FILE_EXTENSION,
 };
 pub use file_ops::{
-    create_file, create_file_error, delete_file, duplicate_file, rename_file, restore_file,
+    create_file, create_file_error, delete_binned_file, delete_file, duplicate_file, rename_file,
+    restore_file,
 };
 pub use folder_ops::{
     create_folder, delete_folder, move_folder, FolderMoveOutcome, PathChange, PathKind,

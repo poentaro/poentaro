@@ -56,6 +56,7 @@ wit_bindgen::generate!({
 
 struct Component;
 
+mod guest_bin;
 mod guest_file_selection;
 mod guest_file_store;
 mod guest_file_text;
@@ -93,6 +94,7 @@ mod svg_flatten;
 mod svg_hit_targets;
 
 use diagnostics_conversion::*;
+use guest_bin::*;
 use guest_file_selection::*;
 use guest_file_store::*;
 use guest_folder_create::*;

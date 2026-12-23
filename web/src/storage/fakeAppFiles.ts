@@ -190,6 +190,14 @@ export function createFakeAppFiles(seed: FakeFile[] = []) {
         file.trashedAt = undefined
         return value(file.path)
       }),
+    deleteTrashedFile: (id) =>
+      call('delete trashed file _', [id], () => {
+        const file = files.get(id)
+        if (!file) return error({ kind: 'missing' })
+        if (!file.trashedAt) return error({ kind: 'notTrashed' })
+        files.delete(id)
+        return value(undefined)
+      }),
     listVersionsOfFile: (id) =>
       call('list versions of file _', [id], () => {
         const file = files.get(id)

@@ -286,6 +286,16 @@ export function restoreFile(
   )
 }
 
+/** Removes a binned file for good. */
+export function deleteBinnedFile(
+  state: FileStoreState,
+  binKey: string,
+): FileStoreState {
+  return applyOrKeep(state, (wasmState) =>
+    poentaroWasm().fileStoreDeleteBinnedFile(wasmState, binKey),
+  )
+}
+
 export type FolderMoveResult =
   | { ok: true; state: FileStoreState; changes: PathChange[] }
   | { ok: false; failure: FileStoreFailure }

@@ -84,6 +84,8 @@ pub enum Message {
     },
     TrashFile,
     RestoreFile,
+    /// Deletes the file for good. The server only does it to a trashed file.
+    DeleteTrashedFile,
 }
 
 /// How a rejected destination of a `RenameFiles` batch is changed: to
