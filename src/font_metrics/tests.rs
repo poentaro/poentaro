@@ -68,3 +68,9 @@ fn labelless_directive_line_width_includes_the_gap_after_the_bar_number() {
         + super::span_width(&spans[0]);
     assert_eq!(width, expected);
 }
+
+#[test]
+fn digits_are_taller_than_the_x_height_so_they_are_lowered_a_little_to_center() {
+    let drop = super::digit_centering_drop(FontFamily::Monospace, 100.0);
+    assert!((5.0..15.0).contains(&drop), "{drop}");
+}

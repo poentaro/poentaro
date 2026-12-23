@@ -216,6 +216,7 @@ fn resolve_row_element(
     let y = match el.valign {
         VAlign::Top => row_y,
         VAlign::Center => row_y + row.height_pt * 0.5,
+        VAlign::OffCenter { below_pt } => row_y + row.height_pt * 0.5 + below_pt,
         VAlign::Bottom => row_y + row.height_pt - bottom_padding,
     } + lyric_ruby_shift(&el.content);
 

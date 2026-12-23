@@ -24,6 +24,7 @@ pub enum PostArcGridContent {
         double_dotted: bool,
         fermata: bool,
         implicit_fill: bool,
+        symbol: crate::compiler::RestSymbol,
     },
     /// A single wide rest bar standing in for `count` consecutive
     /// all-rest source measures.
@@ -54,6 +55,7 @@ pub enum PostArcGridContent {
         kind: BarLineKind,
     },
     HorizontalLine,
+    BassString,
     RowLabel(String),
     LyricSyllable {
         text: String,

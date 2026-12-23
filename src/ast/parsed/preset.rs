@@ -26,6 +26,7 @@ keyword_enum! {
         Abc => "abc",
         Guitar => "guitar",
         Harmonica => "harmonica",
+        BassTab => "bass tab",
     }
 }
 

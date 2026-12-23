@@ -1,19 +1,32 @@
 use super::{augmentation_dot_glyphs, dot_glyph, glyph_weight, AugmentationDotParams, DotState};
+use crate::compiler::RestSymbol;
 use crate::compositor::types::AbsoluteElement;
 use crate::compositor::types::{DominantBaseline, TextAnchor};
 use crate::renderer::new_renderer::GlyphStyle;
 use crate::renderer::new_types::{SvgElement, SvgKind, SvgVariant};
 
+#[path = "quarter_rest_glyph.rs"]
+mod quarter_rest_glyph;
+use quarter_rest_glyph::QUARTER_REST_PATH;
+
+#[derive(Debug, Clone, Copy)]
+pub(in crate::renderer::new_renderer) enum RestGlyph {
+    /// Fills a part not mentioned in the measure.
+    OmittedPart,
+    Written(RestSymbol),
+}
+
 pub(in crate::renderer::new_renderer) fn render_rest(
     elem: &AbsoluteElement,
     dots: &DotState,
     base_font_size: &f32,
-    implicit_fill: bool,
+    glyph: RestGlyph,
     style: GlyphStyle,
 ) -> Vec<SvgElement> {
-    if implicit_fill {
-        return render_omitted_part_rest(elem, dots, *base_font_size);
-    }
+    let symbol = match glyph {
+        RestGlyph::OmittedPart => return render_omitted_part_rest(elem, dots, *base_font_size),
+        RestGlyph::Written(symbol) => symbol,
+    };
 
     let content = "0";
 
@@ -21,15 +34,22 @@ pub(in crate::renderer::new_renderer) fn render_rest(
         x: elem.x,
         y: elem.y,
         variant: Some(SvgVariant::Rest),
-        kind: SvgKind::Text {
-            content: content.to_string(),
-            font_size: *base_font_size,
-            anchor: TextAnchor::Start,
-            baseline: DominantBaseline::Middle,
-            font: style.font_family,
-            weight: glyph_weight(style.bold),
-            italic: style.italic,
-            underline: style.underline,
+        kind: match symbol {
+            RestSymbol::Zero => SvgKind::Text {
+                content: content.to_string(),
+                font_size: *base_font_size,
+                anchor: TextAnchor::Start,
+                baseline: DominantBaseline::Middle,
+                font: style.font_family,
+                weight: glyph_weight(style.bold),
+                italic: style.italic,
+                underline: style.underline,
+            },
+            // Short enough to clear a short rest's underline.
+            RestSymbol::QuarterRest => SvgKind::FilledOutline {
+                path: QUARTER_REST_PATH,
+                scale: *base_font_size,
+            },
         },
     }];
 

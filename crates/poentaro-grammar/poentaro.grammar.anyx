@@ -113,6 +113,7 @@ notation: ONE OF [
   WORDS "abc",
   WORDS "guitar",
   WORDS "harmonica",
+  WORDS "bass tab",
   ## What `numbered` was called before; still read, never written.
   WORDS "jianpu",
 ],

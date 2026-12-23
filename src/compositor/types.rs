@@ -45,6 +45,7 @@ pub enum AbsoluteContent {
         double_dotted: bool,
         fermata: bool,
         implicit_fill: bool,
+        symbol: crate::compiler::RestSymbol,
     },
     MultiMeasureRest {
         count: u32,
@@ -90,6 +91,10 @@ pub enum AbsoluteContent {
         kind: BarLineKind,
     },
     HorizontalLine {
+        width: f32,
+    },
+    /// A bass tab string across the system, behind the frets.
+    BassString {
         width: f32,
     },
     /// `source_part_index`/`note_id` identify the syllable's source

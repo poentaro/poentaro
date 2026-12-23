@@ -246,6 +246,14 @@ pub enum SvgKind {
         y2: f32,
         stroke_width: f32,
     },
+    /// A level row of round dots from `x`/`y`, e.g. a bass tab string.
+    DottedLine {
+        width: f32,
+        dot_diameter: f32,
+        /// From one dot's center to the next.
+        spacing: f32,
+        color: &'static str,
+    },
     Circle {
         r: f32,
     },

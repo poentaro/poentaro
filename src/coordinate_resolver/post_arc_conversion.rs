@@ -34,11 +34,13 @@ pub(super) fn to_post_arc_content(content: &GridContent) -> Option<PostArcGridCo
             double_dotted,
             fermata,
             implicit_fill,
+            symbol,
         } => Some(PostArcGridContent::Rest {
             dotted: *dotted,
             double_dotted: *double_dotted,
             fermata: *fermata,
             implicit_fill: *implicit_fill,
+            symbol: *symbol,
         }),
         GridContent::MultiMeasureRest { count, .. } => {
             Some(PostArcGridContent::MultiMeasureRest { count: *count })
@@ -80,6 +82,7 @@ fn to_post_arc_text_content(content: &GridContent) -> Option<PostArcGridContent>
             kind: *kind,
         }),
         GridContent::HorizontalLine => Some(PostArcGridContent::HorizontalLine),
+        GridContent::BassString => Some(PostArcGridContent::BassString),
         GridContent::RowLabel(s) => Some(PostArcGridContent::RowLabel(s.clone())),
         GridContent::LyricSyllable {
             text,

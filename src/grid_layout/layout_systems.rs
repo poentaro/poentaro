@@ -2,7 +2,9 @@ use super::{
     block_column_width, build_measure_column_layout, chord_part_sub_row_heights, is_chord_only_row,
     is_lyric_row, lyric_row_height, note_part_height_pt, LyricSizing, SystemBands,
 };
-use crate::compiler::types::{ColumnElement, ElementContent, MeasureBlock, MeasureRow, RowId};
+use crate::compiler::types::{
+    ColumnElement, ElementContent, MeasureBlock, MeasureRow, RestSymbol, RowId,
+};
 use crate::grid_layout::part_label_width::part_label_width_pt;
 use crate::render_config::RenderConfig;
 use itertools::Itertools;
@@ -39,7 +41,7 @@ pub(crate) fn system_musical_height_pt(
                 note_part_height_pt(
                     base,
                     bands.has_tuplet_bracket(idx),
-                    lyric_sizing.notes_vertical_padding_pt,
+                    lyric_sizing.notes_vertical_padding_pt + bands.bass_tab_extra_height(idx, base),
                 )
             };
             let diagrams = if bands.has_guitar_diagrams(idx) {
@@ -157,6 +159,7 @@ fn make_padding_row(template_row: &MeasureRow, block: &MeasureBlock) -> MeasureR
             double_dotted: false,
             fermata: false,
             implicit_fill: true,
+            symbol: RestSymbol::default(),
         },
         note_id: None,
     });

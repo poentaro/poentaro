@@ -1,3 +1,4 @@
+use super::bass_string::BassString;
 use super::ChordDegrees;
 use crate::ast::parsed::{Accidental, NumberedPitch, PartKind};
 use crate::error::{Diagnostic, Span};
@@ -120,6 +121,9 @@ pub struct NoteHeadLabel {
     /// button pressed in, drawn as an arrow (`←`) above the label.
     pub slide_button: bool,
     pub placement: HeadLabelPlacement,
+    /// The string a bass tab's fret is played on, which says how high in the
+    /// note's band the label sits. `None` in every other view.
+    pub bass_string: Option<BassString>,
 }
 
 /// Where a `NoteHeadLabel` is drawn relative to the note head's degree.
@@ -140,6 +144,7 @@ impl NoteHeadLabel {
             unplayable: false,
             slide_button: false,
             placement: HeadLabelPlacement::InPlaceOfDegree,
+            bass_string: None,
         }
     }
 
@@ -165,6 +170,16 @@ impl NoteHeadLabel {
             HeadLabelPlacement::AfterDegree => format!("{digit} ({})", self.text),
         }
     }
+}
+
+/// What a written rest is drawn as.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub enum RestSymbol {
+    /// `0`, as numbered notation writes it.
+    #[default]
+    Zero,
+    /// A quarter rest, in the bass tab view, where `0` is an open string.
+    QuarterRest,
 }
 
 /// Identity of a note in the playback timeline.
@@ -198,6 +213,7 @@ pub enum ElementContent {
         /// rather than being written by the composer — rendered with a
         /// distinct glyph. See `ParsedRest::implicit_fill`.
         implicit_fill: bool,
+        symbol: RestSymbol,
     },
     /// A single wide rest bar standing in for `count` consecutive
     /// all-rest source measures (cross-measure collapsing).
@@ -231,6 +247,8 @@ pub enum ElementContent {
     NoteDash {
         dotted: bool,
         double_dotted: bool,
+        /// The string of the bass tab fret this dash extends.
+        bass_string: Option<BassString>,
     },
     /// A syllable of a lyric part.
     Lyric {

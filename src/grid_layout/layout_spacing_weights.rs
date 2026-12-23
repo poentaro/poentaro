@@ -223,6 +223,7 @@ pub(super) fn column_weight(content: &ElementContent, config: &RenderConfig) -> 
         ElementContent::NoteDash {
             dotted,
             double_dotted,
+            ..
         } => {
             dash_weight(config)
                 + dot_extra_weight(

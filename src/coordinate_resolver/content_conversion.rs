@@ -156,6 +156,7 @@ fn grid_text_to_absolute(
         PostArcGridContent::HorizontalLine => {
             Some(AbsoluteContent::HorizontalLine { width: span_width })
         }
+        PostArcGridContent::BassString => Some(AbsoluteContent::BassString { width: span_width }),
         PostArcGridContent::SequenceLine { entries, font_size } => {
             Some(AbsoluteContent::DirectiveLine {
                 annotation: None,
@@ -270,11 +271,13 @@ fn note_or_rest_to_absolute(content: &PostArcGridContent) -> Option<AbsoluteCont
             double_dotted,
             fermata,
             implicit_fill,
+            symbol,
         } => Some(AbsoluteContent::Rest {
             dotted: *dotted,
             double_dotted: *double_dotted,
             fermata: *fermata,
             implicit_fill: *implicit_fill,
+            symbol: *symbol,
         }),
         _ => None,
     }

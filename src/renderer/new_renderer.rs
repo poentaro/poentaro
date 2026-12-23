@@ -3,13 +3,15 @@ mod dynamics;
 
 use crate::ast::parsed::Offset;
 use crate::compositor::types::{AbsoluteContent, AbsoluteElement, AbsolutePage, FontFamily};
+use crate::grid_layout::bass_tab_band::below_top_string;
 use crate::render_config::RenderConfig;
 use crate::renderer::new_types::{SvgDocument, SvgElement};
 use glyph_renderers::{
-    render_bar_line, render_chord_symbol, render_guitar_diagram, render_horizontal_line,
-    render_low_octave_dots, render_lyric, render_lyric_line, render_multi_measure_rest,
-    render_note_dash, render_note_head, render_percussion_hit, render_rest, render_tie_or_slur,
-    render_tuplet_bracket, render_underline, DotState, NoteHeadGlyph, NoteRenderParams,
+    render_bar_line, render_bass_string, render_chord_symbol, render_guitar_diagram,
+    render_horizontal_line, render_low_octave_dots, render_lyric, render_lyric_line,
+    render_multi_measure_rest, render_note_dash, render_note_head, render_percussion_hit,
+    render_rest, render_tie_or_slur, render_tuplet_bracket, render_underline, DotState,
+    NoteHeadGlyph, NoteRenderParams, RestGlyph,
 };
 use overlay::render_overlay_element;
 
@@ -140,7 +142,6 @@ fn render_element(
         notes_font_size,
         chords_font_size,
         directive_row_offset,
-        notes_style,
         chords_style,
         lyrics_style,
         lyrics_font_family,
@@ -150,6 +151,7 @@ fn render_element(
         AbsoluteContent::NoteHead { .. }
         | AbsoluteContent::Rest { .. }
         | AbsoluteContent::NoteDash { .. }
+        | AbsoluteContent::PercussionHit
         | AbsoluteContent::LowOctaveDots { .. } => render_note_glyph(elem, &elem.content, params),
         AbsoluteContent::ChordSymbol {
             text,
@@ -163,9 +165,6 @@ fn render_element(
             *chords_style,
         ),
         AbsoluteContent::GuitarDiagram { voicing } => render_guitar_diagram(elem, voicing),
-        AbsoluteContent::PercussionHit => {
-            render_percussion_hit(elem, notes_font_size, *notes_style)
-        }
         AbsoluteContent::Lyric { text, .. } => render_lyric(
             elem,
             text,
@@ -194,7 +193,8 @@ fn render_element(
         | AbsoluteContent::TieOrSlur { .. }
         | AbsoluteContent::TupletBracket { .. }
         | AbsoluteContent::BarLine { .. }
-        | AbsoluteContent::HorizontalLine { .. } => {
+        | AbsoluteContent::HorizontalLine { .. }
+        | AbsoluteContent::BassString { .. } => {
             render_simple_glyph(elem, &elem.content, row_height, notes_font_size)
         }
         AbsoluteContent::Text { .. }
@@ -215,7 +215,7 @@ fn render_element(
     }
 }
 
-/// The `NoteHead`/`Rest`/`NoteDash` arms of [`render_element`]'s dispatch —
+/// The `NoteHead`/`Rest`/`NoteDash`/`PercussionHit` arms of [`render_element`]'s dispatch —
 /// split out to keep that function under clippy's line-count limit.
 fn render_note_glyph(
     elem: &AbsoluteElement,
@@ -223,6 +223,7 @@ fn render_note_glyph(
     params: &RenderElementParams,
 ) -> Vec<SvgElement> {
     let mut glyphs = render_note_body(elem, content, params);
+    let elem = &above_strings(elem, params.row_height);
     let (octave, fermata, accent) = match content {
         AbsoluteContent::NoteHead {
             octave,
@@ -251,6 +252,23 @@ fn render_note_glyph(
         ));
     }
     glyphs
+}
+
+/// Where the accent and fermata of the note or rest at `elem` are measured
+/// from: itself, or for a bass tab's fret the top string above it, so they
+/// sit over all four strings.
+fn above_strings(elem: &AbsoluteElement, row_height: f32) -> AbsoluteElement {
+    let string = match &elem.content {
+        AbsoluteContent::NoteHead {
+            head_label: Some(label),
+            ..
+        } => label.bass_string,
+        _ => None,
+    };
+    AbsoluteElement {
+        y: elem.y - string.map_or(0.0, |string| below_top_string(string, row_height)),
+        ..elem.clone()
+    }
 }
 
 fn render_note_body(
@@ -299,12 +317,16 @@ fn render_note_body(
             dotted,
             double_dotted,
             implicit_fill,
+            symbol,
             ..
         } => render_rest(
             elem,
             &DotState::new(*dotted, *double_dotted),
             notes_font_size,
-            *implicit_fill,
+            match implicit_fill {
+                true => RestGlyph::OmittedPart,
+                false => RestGlyph::Written(*symbol),
+            },
             *notes_style,
         ),
         AbsoluteContent::NoteDash {
@@ -316,12 +338,15 @@ fn render_note_body(
             *note_dash_font_size,
             *note_dash_style,
         ),
+        AbsoluteContent::PercussionHit => {
+            render_percussion_hit(elem, notes_font_size, *notes_style)
+        }
         AbsoluteContent::LowOctaveDots { count } => {
             render_low_octave_dots(elem, *count, notes_font_size, note_number_width)
         }
         // `render_element`'s outer match exhaustively lists every variant
         // routed to `render_note_glyph` (just `NoteHead`/`Rest`/`NoteDash`/
-        // `LowOctaveDots`),
+        // `PercussionHit`/`LowOctaveDots`),
         // so a future `AbsoluteContent` variant fails to compile there
         // before it could ever reach this arm.
         _ => Vec::new(),
@@ -350,6 +375,7 @@ fn render_simple_glyph(
         }
         AbsoluteContent::BarLine { height, kind } => render_bar_line(elem, height, kind),
         AbsoluteContent::HorizontalLine { width } => render_horizontal_line(elem, width),
+        AbsoluteContent::BassString { width } => vec![render_bass_string(elem, *width)],
         // See the matching comment in `render_note_glyph`: `render_element`'s
         // outer match exhaustively routes this fixed set of variants here.
         _ => Vec::new(),

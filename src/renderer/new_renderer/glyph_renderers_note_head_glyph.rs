@@ -61,6 +61,15 @@ impl NoteHeadGlyph<'_> {
         }
     }
 
+    /// How much lower than `DominantBaseline::Middle` puts it the text run
+    /// goes: a bass tab's fret is centered on the line of its string.
+    pub(super) fn drop_onto_string(&self, font_family: FontFamily, font_size: f32) -> f32 {
+        match self.head_label.and_then(|label| label.bass_string) {
+            Some(_) => font_metrics::digit_centering_drop(font_family, font_size),
+            None => 0.0,
+        }
+    }
+
     /// The arrow above a harmonica tab played with the slide button pressed
     /// in, pointing left and centered over the text run that starts at
     /// `run_x` around the vertical center `y`, where an octave-up dot would

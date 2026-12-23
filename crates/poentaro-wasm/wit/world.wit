@@ -56,12 +56,13 @@ world poentaro-wasm {
     /// (`poentaro::NoteLabels`): degree digits, the letter names
     /// of the letter-name view, the tabs of the harmonica-tab view, or
     /// degree digits with a guitar chord diagram at each chord symbol (the
-    /// guitar chord view).
+    /// guitar chord view), or the frets of the bass tab view.
     enum note-labels {
         degrees,
         letter-names,
         harmonica-tabs,
         guitar-chords,
+        bass-tab,
     }
 
     enum score-order {
@@ -241,6 +242,15 @@ world poentaro-wasm {
         r: f32,
     }
 
+    /// A level row of round dots from `x`/`y`, `spacing` from center to
+    /// center (a bass tab string).
+    record svg-dotted-line-kind {
+        width: f32,
+        dot-diameter: f32,
+        spacing: f32,
+        color: string,
+    }
+
     /// An unfilled circle, `x`/`y` its centre (a guitar diagram's open
     /// string).
     record svg-ring-circle-kind {
@@ -322,6 +332,7 @@ world poentaro-wasm {
     variant svg-kind {
         text(svg-text-kind),
         line(svg-line-kind),
+        dotted-line(svg-dotted-line-kind),
         circle(svg-circle-kind),
         ring-circle(svg-ring-circle-kind),
         rounded-bar(svg-rounded-bar-kind),
@@ -1216,6 +1227,7 @@ world poentaro-wasm {
         abc,
         guitar,
         harmonica,
+        bass-tab,
     }
 
     // One entry of the preset menu.

@@ -27,7 +27,7 @@ pub(crate) fn least_movement_path(layers: &[Vec<&GuitarVoicing>]) -> Vec<usize> 
     super::least_movement_path::least_movement_path(
         layers,
         &PathCosts {
-            node: commonness_cost,
+            node: |index, _: &&GuitarVoicing| commonness_cost(index),
             movement: |from: &&GuitarVoicing, to: &&GuitarVoicing| movement_cost(from, to),
         },
     )

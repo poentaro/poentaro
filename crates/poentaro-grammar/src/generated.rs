@@ -278,6 +278,7 @@ pub enum Notation {
     Abc(Span),
     Guitar(Span),
     Harmonica(Span),
+    BassTab { span: Span },
     Jianpu(Span),
 }
 
@@ -685,6 +686,7 @@ impl Notation {
             | Notation::Abc(span)
             | Notation::Guitar(span)
             | Notation::Harmonica(span)
+            | Notation::BassTab { span, .. }
             | Notation::Jianpu(span) => *span,
         }
     }
@@ -1109,6 +1111,7 @@ impl support::Errors for Notation {
             Notation::Abc(_) => {}
             Notation::Guitar(_) => {}
             Notation::Harmonica(_) => {}
+            Notation::BassTab { .. } => {}
             Notation::Jianpu(_) => {}
         }
     }
@@ -2108,7 +2111,16 @@ pub fn decode_notation(node: &Node) -> Result<Notation, DecodeError> {
         .or_else(|error| error.or(support::word(node, "abc").map(Notation::Abc)))
         .or_else(|error| error.or(support::word(node, "guitar").map(Notation::Guitar)))
         .or_else(|error| error.or(support::word(node, "harmonica").map(Notation::Harmonica)))
+        .or_else(|error| error.or(decode_notation_bass_tab(node)))
         .or_else(|error| error.or(support::word(node, "jianpu").map(Notation::Jianpu)))
+}
+
+fn decode_notation_bass_tab(node: &Node) -> Result<Notation, DecodeError> {
+    let mut parts = support::call(node, "the call `bass tab`")?;
+    let decoded = Notation::BassTab { span: node.span };
+    parts.word("bass tab")?;
+    parts.finish()?;
+    Ok(decoded)
 }
 
 pub fn decode_style_record(node: &Node) -> Result<StyleRecord, DecodeError> {
