@@ -174,6 +174,7 @@ pub enum GridContent {
     /// all-rest source measures.
     MultiMeasureRest {
         count: u32,
+        bar_lines: super::EnclosingBarLines,
     },
     NoteDash {
         dotted: bool,

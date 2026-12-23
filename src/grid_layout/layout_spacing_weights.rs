@@ -124,8 +124,8 @@ fn lyric_weight(text: &str, config: &RenderConfig) -> f32 {
 /// on both ends — the same clearance every other note-ish column keeps
 /// before whatever follows it — so the bar's own end ticks don't end up
 /// flush against the enclosing measure dividers; `resolve_multi_measure_rest`
-/// (`coordinate_resolver::resolve`) insets the drawn bar by that same amount
-/// so the two can't drift apart. Unlike the flat, unitless weight this
+/// (`coordinate_resolver::rest_run`) keeps that same amount between the
+/// drawn bar and each enclosing bar line. Unlike the flat, unitless weight this
 /// replaces, every term here is a real point width — matching every other
 /// element's weight in this module — so a merged rest block sharing a
 /// system with real-point-weighted measures no longer gets squeezed down to

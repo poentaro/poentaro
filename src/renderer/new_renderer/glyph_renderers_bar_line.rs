@@ -1,13 +1,9 @@
+use crate::bar_line_metrics::{
+    leftmost_stroke_offset, BAR_LINE_STROKE_WIDTH, FINAL_BAR_LINE_THICK_STROKE_WIDTH,
+};
 use crate::compiler::types::BarLineKind;
 use crate::compositor::types::AbsoluteElement;
 use crate::renderer::new_types::{SvgElement, SvgKind, SvgVariant};
-
-const BAR_LINE_STROKE_WIDTH: f32 = 0.5;
-/// Stroke of the thick right-hand line of a [`BarLineKind::Final`] bar.
-const FINAL_BAR_LINE_THICK_STROKE_WIDTH: f32 = 2.0;
-/// Gap between the two lines of a [`BarLineKind::Double`] or
-/// [`BarLineKind::Final`] bar, measured between their facing edges.
-const DOUBLE_BAR_LINE_GAP: f32 = 1.5;
 
 fn vertical_line(x: f32, y: f32, height: f32, stroke_width: f32) -> SvgElement {
     SvgElement {
@@ -32,23 +28,15 @@ pub(crate) fn render_bar_line(
     kind: &BarLineKind,
 ) -> Vec<SvgElement> {
     let line = |x: f32, stroke_width: f32| vertical_line(x, elem.y, *height, stroke_width);
+    let leftmost_x = elem.x - leftmost_stroke_offset(*kind);
     match kind {
         BarLineKind::Single => vec![line(elem.x, BAR_LINE_STROKE_WIDTH)],
         BarLineKind::Double => vec![
-            line(
-                elem.x - BAR_LINE_STROKE_WIDTH - DOUBLE_BAR_LINE_GAP,
-                BAR_LINE_STROKE_WIDTH,
-            ),
+            line(leftmost_x, BAR_LINE_STROKE_WIDTH),
             line(elem.x, BAR_LINE_STROKE_WIDTH),
         ],
         BarLineKind::Final => vec![
-            line(
-                elem.x
-                    - FINAL_BAR_LINE_THICK_STROKE_WIDTH
-                    - DOUBLE_BAR_LINE_GAP
-                    - BAR_LINE_STROKE_WIDTH / 2.0,
-                BAR_LINE_STROKE_WIDTH,
-            ),
+            line(leftmost_x, BAR_LINE_STROKE_WIDTH),
             line(
                 elem.x - FINAL_BAR_LINE_THICK_STROKE_WIDTH / 2.0,
                 FINAL_BAR_LINE_THICK_STROKE_WIDTH,

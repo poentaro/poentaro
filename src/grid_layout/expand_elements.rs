@@ -1,8 +1,7 @@
-use crate::compiler::types::{
-    BarLineKind, ElementContent, MeasureRow, RestSymbol, MULTI_MEASURE_REST_WIDTH,
-};
+use crate::compiler::types::{BarLineKind, ElementContent, MeasureRow, RestSymbol};
 use crate::grid_layout::bass_tab_band;
 use crate::grid_layout::layout::MUSIC_START_COL;
+use crate::grid_layout::multi_measure_rest::{closing_bar_line_halign, multi_measure_rest_element};
 use crate::grid_layout::types::{GridContent, GridElement, GridRow, HAlign, VAlign};
 use crate::pitch_description::GuitarVoicing;
 
@@ -57,18 +56,19 @@ pub(crate) struct MeasureRenderParams {
     pub(crate) closing_bar_line: BarLineKind,
 }
 
-/// The collapsed multi-measure-rest glyph gets a fixed wide `column_span`
-/// (unlike `push_head`, which always spans a single column), so it's built
-/// as its own `GridElement` rather than routed through `push_head`.
-fn push_multi_measure_rest(sub_rows: &mut [GridRow], head_sub: usize, column: u32, count: u32) {
-    if let Some(row) = sub_rows.get_mut(head_sub) {
-        row.elements.push(GridElement {
+fn push_multi_measure_rest(
+    sub_rows: &mut [GridRow],
+    column: u32,
+    count: u32,
+    params: &MeasureRenderParams,
+) {
+    if let Some(row) = sub_rows.get_mut(params.head_sub) {
+        row.elements.push(multi_measure_rest_element(
             column,
-            column_span: MULTI_MEASURE_REST_WIDTH,
-            halign: HAlign::Center,
-            valign: VAlign::Center,
-            content: GridContent::MultiMeasureRest { count },
-        });
+            count,
+            params.is_last_block,
+            params.closing_bar_line,
+        ));
     }
 }
 
@@ -218,13 +218,12 @@ pub(crate) fn expand_measure_elements(
             }
             ElementContent::BarLine => {
                 if params.part_idx == 0 {
-                    let halign = if params.is_last_block {
-                        HAlign::End
-                    } else {
-                        HAlign::Center
-                    };
+                    let halign = closing_bar_line_halign(params.is_last_block);
                     push_bar_line(sub_rows, grid_col, params, halign);
                 }
+            }
+            ElementContent::MultiMeasureRest { count } => {
+                push_multi_measure_rest(sub_rows, grid_col, *count as u32, params);
             }
             ElementContent::Lyric { .. } | ElementContent::LyricLine { .. } => {} // handled in lyric-row branch above
             ElementContent::ChordSymbol {
@@ -345,10 +344,6 @@ fn push_note_element(
             implicit_fill: *implicit_fill,
             symbol: *symbol,
         },
-        ElementContent::MultiMeasureRest { count } => {
-            push_multi_measure_rest(sub_rows, params.head_sub, grid_col, *count as u32);
-            return;
-        }
         ElementContent::NoteDash {
             dotted,
             double_dotted,
@@ -370,6 +365,7 @@ fn push_note_element(
         },
         ElementContent::Underline { .. }
         | ElementContent::BarLine
+        | ElementContent::MultiMeasureRest { .. }
         | ElementContent::Lyric { .. }
         | ElementContent::LyricLine { .. }
         | ElementContent::Breath
