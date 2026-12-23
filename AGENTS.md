@@ -189,19 +189,22 @@ the worktree, inspect the slot path and Git branch before removing its
 owner record and empty lock directory. Keep slot caches private because a
 production baseline contains the same sensitive data as `just copy-prod-db`.
 
-On a shared development machine, set `CARGO_BUILD_JOBS=2` in each
-agent's shell before running Cargo or `just worktree-setup`. If you have
-sccache installed, opt in with `RUSTC_WRAPPER=sccache` and
-`SCCACHE_CACHE_SIZE=2G` in those shells. The cache can reuse eligible
-compilation results across worktrees. Keep Cargo's target directory
-per worktree, since build and transpile commands consume files from
-that worktree's `target/`. If you have a global target override, set
-`CARGO_TARGET_DIR="$PWD/target"` from the worktree root. sccache still
-leaves build outputs on disk.
+`just slot-claim` writes `.worktrees/.cargo/config.toml`, which divides the
+machine's cores between the slots. Cargo applies it to every build and test
+run inside a slot. Set `CARGO_BUILD_JOBS` and `RUST_TEST_THREADS` to override
+it for one shell.
 
-The pre-commit hook runs quick checks before builds. The full Rust
-test suite, syntax examples, and browser suites run in PR CI. For local
-Rust testing, run `cargo test -p <package>` for the package you changed.
+If you have sccache installed, opt in with `RUSTC_WRAPPER=sccache` and
+`SCCACHE_CACHE_SIZE=2G`. The cache can reuse eligible compilation results
+across worktrees. Keep Cargo's target directory per worktree, since build and
+transpile commands consume files from that worktree's `target/`. If you have a
+global target override, set `CARGO_TARGET_DIR="$PWD/target"` from the worktree
+root. sccache still leaves build outputs on disk.
+
+The pre-commit hook runs quick checks before builds, then Clippy and the tests
+of every Rust crate. A change in `src/` can break the tests of crates that
+depend on it, so `cargo test -p poentaro` alone doesn't clear a commit. The
+browser suites run in PR CI.
 
 ## Generating an SVG
 

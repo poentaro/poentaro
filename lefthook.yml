@@ -43,9 +43,22 @@ pre-commit:
 
     # Run the build and validation jobs serially to avoid competing Cargo
     # processes and overlapping web tests with compilation on this machine.
-    - name: cargo-clippy
-      glob: "{**/*.rs,demo/**}"
-      run: cargo clippy --workspace --all-targets -- -D warnings
+    - name: rust
+      # Everything a crate or its tests are built from or read at run time.
+      glob:
+        - "{src,tests,crates,tools,vendor,demo,scores,fonts,fixtures,live-share-worker/migrations}/**"
+        - "*.poentaro"
+        - "{Cargo.toml,Cargo.lock,clippy.toml,build.rs,mise.toml,file-extension.json,syntax.md}"
+      group:
+        piped: true
+        jobs:
+          - name: cargo-clippy
+            run: cargo clippy --workspace --all-targets -- -D warnings
+          # The whole workspace, because a change in one crate can break the
+          # tests of another that depends on it. Every failure is reported in
+          # one run.
+          - name: cargo-test
+            run: cargo test --workspace --quiet --no-fail-fast
 
     - name: dead-pub-check
       glob: "{src/**,crates/poentaro-wasm/src/**,tests/**}"
@@ -57,7 +70,7 @@ pre-commit:
       run: cargo check --target wasm32-unknown-unknown -p live-share-worker
 
     - name: web-typecheck
-      glob: "{crates/poentaro-wasm/**,crates/live-share-worker/**,web/**}"
+      glob: "{crates/poentaro-wasm/**,crates/poentaro-protocol/**,crates/live-share-worker/**,web/**}"
       run: cd web && pnpm run build:wasm-component && pnpm run build:worker-types && python3 ../scripts/check-wasm-size.py && pnpm exec tsc -b
 
     - name: web-unit-tests

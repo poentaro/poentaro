@@ -28,6 +28,19 @@ lock_info() {
     "$issue" "${SLOT_SESSION_ID:-${HERDR_PANE_ID:-manual}}" "$PPID" "$(date -u +%FT%TZ)"
 }
 
+# Cargo reads config from every parent directory, so this caps each build and
+# test run in any slot without the agent having to set up its shell. The main
+# checkout and CI, which are outside the pool, keep every core.
+limit_cargo() {
+  local cores jobs config
+  cores=$(getconf _NPROCESSORS_ONLN)
+  jobs=$((cores > $1 ? cores / $1 : 1))
+  mkdir -p "$pool/.cargo"
+  config=$(mktemp "$pool/.cargo/config.XXXXXX")
+  printf '[build]\njobs = %s\n\n[env]\nRUST_TEST_THREADS = "%s"\n' "$jobs" "$jobs" > "$config"
+  mv "$config" "$pool/.cargo/config.toml"
+}
+
 assert_claimed() {
   [[ -f $lock/owner ]] && grep -Fxq "issue=$issue" "$lock/owner" ||
     fail "Slot $3 is not claimed for issue #$issue."
@@ -38,6 +51,7 @@ case "$action" in
     count=${WORKTREE_POOL_SIZE:-4}
     [[ $count =~ ^[1-9][0-9]*$ ]] || fail "Expected a positive WORKTREE_POOL_SIZE."
     mkdir -p "$pool"
+    limit_cargo "$count"
     git fetch origin master >&2
     # The branch name also prevents claiming the same issue in two slots.
     lease=$pool/$branch.lock
