@@ -51,6 +51,45 @@ debug = "line-tables-only"
 [profile.dev.package."*"]
 debug = false
 
+# The crates the audio and PDF tests spend their time in. Unoptimized, they
+# make `cargo test` run more than twice as long. Optimizing every
+# dependency would more than double a cold build instead.
+[profile.dev.package.adler2]
+debug = false
+opt-level = 2
+
+[profile.dev.package.chimera]
+debug = false
+opt-level = 2
+
+[profile.dev.package.fdeflate]
+debug = false
+opt-level = 2
+
+[profile.dev.package.miniz_oxide]
+debug = false
+opt-level = 2
+
+[profile.dev.package.oxisynth]
+debug = false
+opt-level = 2
+
+[profile.dev.package.rusty_mp3]
+debug = false
+opt-level = 2
+
+[profile.dev.package.simd-adler32]
+debug = false
+opt-level = 2
+
+[profile.dev.package.subsetter]
+debug = false
+opt-level = 2
+
+[profile.dev.package.ttf-parser]
+debug = false
+opt-level = 2
+
 [profile.release]
 debug = "line-tables-only"
 
