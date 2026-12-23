@@ -26,7 +26,10 @@ fn moves_file(moves: &[RenameMove], file_id: &str) -> bool {
 fn is_structural(message: &Message) -> bool {
     matches!(
         message,
-        Message::RenameFile { .. } | Message::TrashFile | Message::RestoreFile
+        Message::RenameFile { .. }
+            | Message::TrashFile
+            | Message::RestoreFile
+            | Message::DeleteTrashedFile
     )
 }
 
@@ -45,7 +48,8 @@ fn is_stopped(lane: &Lane) -> bool {
 ///   may be what freed its path. Overtaking it would be a `NameTaken`.
 /// - A restore waits for everything earlier that takes or frees a path: the
 ///   server picks the restored path from the files it has by then, which must
-///   be the ones the app picked from.
+///   be the ones the app picked from. A trashed file holds no path, so
+///   deleting one for good is not waited for.
 ///
 /// Lanes that stopped, or wait for a stopped batch, are not waited for, or
 /// one file's conflict would hold up every new file.
@@ -54,8 +58,11 @@ fn waits_for_a_path(queue: &Queue, lane: &Lane, head: &QueuedMessage) -> bool {
         Message::CreateFile { .. } | Message::RenameFile { .. } | Message::RenameFiles { .. } => {
             matches!(earlier, Message::TrashFile)
         }
-        Message::RestoreFile => !matches!(earlier, Message::SaveContent { .. }),
-        Message::TrashFile | Message::SaveContent { .. } => false,
+        Message::RestoreFile => !matches!(
+            earlier,
+            Message::SaveContent { .. } | Message::DeleteTrashedFile
+        ),
+        Message::TrashFile | Message::SaveContent { .. } | Message::DeleteTrashedFile => false,
     };
     let is_held_up = |other: &Lane| {
         is_stopped(other)
@@ -77,10 +84,10 @@ fn waits_for_a_path(queue: &Queue, lane: &Lane, head: &QueuedMessage) -> bool {
 /// batch rename never overtakes the file messages it depends on:
 ///
 /// - A `RenameFiles` batch waits for every pending `CreateFile` of its files
-///   (the rows must exist), for every per-file rename, trash or restore of
-///   its files made strictly before it, and for an earlier batch sharing a
+///   (the rows must exist), for every per-file rename, trash, restore or
+///   delete of its files made strictly before it, and for an earlier batch sharing a
 ///   file (ties between batches break on message id).
-/// - A per-file rename, trash or restore waits for a batch of its file made
+/// - A per-file rename, trash, restore or delete waits for a batch of its file made
 ///   at the same time or before it.
 ///
 /// Content saves depend on neither: a file id is stable across renames. The

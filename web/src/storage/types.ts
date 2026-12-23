@@ -72,6 +72,11 @@ export interface StorageBackend {
   deleteFolder(state: FileStoreState, folder: string): Promise<FileStoreState>
   /** Brings the binned file `fileId` back, under a free name. */
   restoreFile(state: FileStoreState, fileId: string): Promise<FileStoreState>
+  /** Deletes the binned file `fileId` for good. */
+  deleteBinnedFile(
+    state: FileStoreState,
+    fileId: string,
+  ): Promise<FileStoreState>
   updateActiveContent(state: FileStoreState, content: string): FileStoreState
   saveContent(state: FileStoreState): Promise<void>
   status(): SaveStatus

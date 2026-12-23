@@ -1,6 +1,7 @@
 import {
   createFile,
   createFolder,
+  deleteBinnedFile,
   deleteFile,
   deleteFolder,
   duplicateFile,
@@ -93,6 +94,9 @@ export const localBackend: StorageBackend = {
   deleteFolder: (state, folder) => afterWasm(() => deleteFolder(state, folder)),
 
   restoreFile: (state, fileId) => afterWasm(() => restoreFile(state, fileId)),
+
+  deleteBinnedFile: (state, fileId) =>
+    afterWasm(() => deleteBinnedFile(state, fileId)),
 
   updateActiveContent: (state, content) => updateActiveContent(state, content),
 

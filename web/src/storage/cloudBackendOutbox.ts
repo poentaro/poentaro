@@ -40,6 +40,9 @@ export function baseSnapshotHooks(bases: BaseSnapshots, texts: FileTextCache) {
         await texts.write(fileId, Number(revision), message.val.content)
       } else if (message.tag === 'trash-file') {
         await bases.dropBase(fileId)
+      } else if (message.tag === 'delete-trashed-file') {
+        await bases.dropBase(fileId)
+        await texts.drop(fileId)
       }
     },
     onDiscarded: (fileId: string): Promise<void> => bases.dropBase(fileId),
@@ -246,8 +249,8 @@ function freeName(name: string, files: ListedFile[]): string {
 }
 
 /**
- * The server's listing with every unsent create, rename, trash and restore
- * applied on top, in the order they were made. Without this a reload would
+ * The server's listing with every unsent create, rename, trash, restore and
+ * delete applied on top, in the order they were made. Without this a reload would
  * drop a file that was created offline and undo renames and deletions that
  * are still waiting to be sent.
  */
@@ -294,6 +297,9 @@ export function applyPendingStructure<File extends ListedFile>(
             trashedAt: null,
           })
         }
+        break
+      case 'delete-trashed-file':
+        byId.delete(fileId)
         break
       case 'save-content':
         break

@@ -26,6 +26,9 @@ const REWRITE_FOLDER_SHARE_PREFIX: &str =
     include_str!("../../queries/rewrite_folder_share_prefix.sql");
 const TRASH_FILE: &str = include_str!("../../queries/trash_file.sql");
 const RESTORE_FILE: &str = include_str!("../../queries/restore_file.sql");
+const DELETE_TRASHED_FILE: &str = include_str!("../../queries/delete_trashed_file.sql");
+const DELETE_SHARE_OF_TRASHED_FILE: &str =
+    include_str!("../../queries/delete_share_of_trashed_file.sql");
 
 /// Raw row shape from the `files` queries below -- no column needs
 /// converting (D1/SQLite's `INTEGER` maps straight onto
@@ -356,6 +359,25 @@ pub(crate) async fn restore_file(
         .run()
         .await?;
     Ok(rows_changed(&result)? == ContentWriteAttempt::Applied)
+}
+
+/// Deletes a trashed file for good, with its link (which references the row)
+/// and, by cascade, its versions, in one transaction. `false`: no such
+/// trashed file for this caller.
+pub(crate) async fn delete_trashed_file(
+    db: &D1Database,
+    id: &str,
+    owner_user_id: &str,
+) -> Result<bool> {
+    let bindings = [JsValue::from_str(id), JsValue::from_str(owner_user_id)];
+    let results = db
+        .batch(vec![
+            db.prepare(DELETE_SHARE_OF_TRASHED_FILE).bind(&bindings)?,
+            db.prepare(DELETE_TRASHED_FILE).bind(&bindings)?,
+        ])
+        .await?;
+    let deleted = results.last().map(rows_changed).transpose()?;
+    Ok(deleted == Some(ContentWriteAttempt::Applied))
 }
 
 /// Reads a `D1Result`'s `meta().changes` to classify a write as

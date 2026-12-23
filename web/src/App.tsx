@@ -36,7 +36,6 @@ export default function App() {
     deletingFileName,
     duplicatingFile,
     renamingFileName,
-    restoringFileId,
     fileOpError,
     setFileOpError,
     handleCreate,
@@ -48,7 +47,7 @@ export default function App() {
     handleDeleteFolder,
     handleMoveSelection,
     handleDeleteSelection,
-    handleRestore,
+    binOperations,
     sharedPreview,
     syncedShareViewerActive,
     source,
@@ -256,8 +255,7 @@ export default function App() {
         setHistoryOpen={panels.setHistoryOpen}
         fileId={fileId}
         onRestoreVersion={handleSourceChange}
-        onRestore={handleRestore}
-        restoringFileId={restoringFileId}
+        binOperations={binOperations}
         pendingDownload={pendingDownload}
         onConfirmDownload={confirmPendingDownload}
         onCancelDownload={cancelPendingDownload}

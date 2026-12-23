@@ -11,7 +11,6 @@ import {
   duplicateFile as pureDuplicateFile,
   importSharedFile as pureImportSharedFile,
   renameFile as pureRenameFile,
-  restoreFile as pureRestoreFile,
   updateActiveContent as pureUpdateActiveContent,
 } from '../fileStore'
 import {
@@ -20,6 +19,7 @@ import {
   type ClientOptions,
 } from '../protocol/clients'
 import { ensureWasmInit } from '../wasmInit'
+import { createBinOperations } from './cloudBackendBin'
 import { createFolderOperations } from './cloudBackendFolders'
 import { createServerReads } from './cloudBackendListing'
 import { addedName } from './cloudBackendNaming'
@@ -109,6 +109,12 @@ export function createCloudBackend(
     looper,
     placeholders,
     activeFileId,
+    activeIdByName,
+  })
+  const binOperations = createBinOperations({
+    ensureWasm,
+    whenReady: () => whenReady(),
+    looper,
     activeIdByName,
   })
   const { fetchServerFile, listFiles } = createServerReads(() => app({}), texts)
@@ -303,19 +309,7 @@ export function createCloudBackend(
 
     ...folderOperations,
 
-    async restoreFile(
-      state: FileStoreState,
-      fileId: string,
-    ): Promise<FileStoreState> {
-      await ensureWasm()
-      const nextState = pureRestoreFile(state, fileId)
-      const newName = addedName(state, nextState)
-      if (!newName) return nextState
-      activeIdByName.set(newName, fileId)
-      await whenReady()
-      await looper.enqueue(fileId, { tag: 'restore-file' })
-      return nextState
-    },
+    ...binOperations,
 
     updateActiveContent: (
       state: FileStoreState,

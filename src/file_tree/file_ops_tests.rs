@@ -356,3 +356,30 @@ fn rename_delete_and_restore_carry_a_file_that_is_not_loaded() {
     let restored = restore_file(&deleted, "id:a.poentaro", &context()).unwrap();
     assert_eq!(restored.user_files["b.poentaro"], FileText::NotLoaded);
 }
+
+#[test]
+fn deleting_a_binned_file_forgets_only_that_one() {
+    let mut state = store(&["b.poentaro"], &["a.poentaro"]);
+    let same_path = state.bin["id:a.poentaro"].clone();
+    state.bin.insert("id:other".into(), same_path);
+    let next = delete_binned_file(&state, "id:a.poentaro").unwrap();
+    assert_eq!(next.bin.keys().collect::<Vec<_>>(), ["id:other"]);
+    assert_eq!(next.user_files, state.user_files);
+    assert_eq!(next.file_ids, state.file_ids);
+    assert_eq!(next.active, state.active);
+}
+
+#[test]
+fn deleting_a_binned_file_never_touches_a_live_one() {
+    let state = store(&["a.poentaro"], &[]);
+    assert!(matches!(
+        delete_binned_file(&state, "id:a.poentaro"),
+        Err(FileStoreError::NotFound { .. })
+    ));
+    let mut state = store(&["a.poentaro"], &["a.poentaro"]);
+    state.file_ids.insert("a.poentaro".into(), "id:live".into());
+    let next = delete_binned_file(&state, "id:a.poentaro").unwrap();
+    assert!(next.bin.is_empty());
+    assert_eq!(next.user_files, state.user_files);
+    assert_eq!(next.file_ids, state.file_ids);
+}

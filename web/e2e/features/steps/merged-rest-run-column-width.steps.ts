@@ -208,8 +208,8 @@ Then(
 Then(
   'the merged rest bar keeps horizontal padding from the measure dividers on both sides',
   async ({ page }) => {
-    // `resolve_multi_measure_rest` insets the drawn bar by `GLYPH_LEFT_PADDING`
-    // from both ends of its reserved column span — this checks the bar's own
+    // `resolve_multi_measure_rest` keeps the drawn bar the notes padding away
+    // from the bar line on each side — this checks the bar's own
     // ink (not just its reserved column region) actually stays clear of the
     // click-target region's edges, i.e. of the adjacent measure dividers.
     const measureBox = await mergedRestMeasureBox(page)

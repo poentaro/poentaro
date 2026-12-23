@@ -246,6 +246,14 @@ const QUERIES: &[(&str, &str)] = &[
         "share_id_exists.sql",
         include_str!("../queries/share_id_exists.sql"),
     ),
+    (
+        "delete_share_of_trashed_file.sql",
+        include_str!("../queries/delete_share_of_trashed_file.sql"),
+    ),
+    (
+        "delete_trashed_file.sql",
+        include_str!("../queries/delete_trashed_file.sql"),
+    ),
     ("trash_file.sql", include_str!("../queries/trash_file.sql")),
     (
         "update_file_content.sql",

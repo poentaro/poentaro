@@ -4,8 +4,8 @@
 
 use poentaro_protocol::app::MoveFolderToError;
 use poentaro_protocol::app::{
-    CreateFileAtContentError, File, FileSummary, MoveFileToError, ReadFileError, RestoreFileError,
-    TrashFileError, WriteFileAtRevisionContentError,
+    CreateFileAtContentError, DeleteTrashedFileError, File, FileSummary, MoveFileToError,
+    ReadFileError, RestoreFileError, TrashFileError, WriteFileAtRevisionContentError,
 };
 use poentaro_protocol::app::{ListVersionsOfFileError, ReadFileAtRevisionError, Version};
 
@@ -171,6 +171,21 @@ impl AppServer<'_> {
             }
             Err(error) => Err(internal(error)),
         }
+    }
+
+    pub(super) async fn delete_trashed_file(
+        &self,
+        id: String,
+    ) -> Outcome<(), DeleteTrashedFileError> {
+        if db::delete_trashed_file(self.d1, &id, &self.user_id).await? {
+            return Ok(Ok(()));
+        }
+        let file = db::get_file_by_id(self.d1, &id, &self.user_id).await?;
+        Ok(Err(if file.is_some() {
+            DeleteTrashedFileError::NotTrashed
+        } else {
+            DeleteTrashedFileError::Missing
+        }))
     }
 }
 

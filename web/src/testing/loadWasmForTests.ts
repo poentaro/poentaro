@@ -7,13 +7,26 @@ const CORE_WASM_PATH = new URL(
   import.meta.url,
 )
 
-let compiledModule: Promise<WebAssembly.Module> | undefined
+let loaded: Promise<void> | undefined
 
-/** Instantiates the real wasm component in Node and installs it as the
- * `poentaroWasm()` root, for unit tests of code that calls into Rust. */
-export async function loadWasmForTests(): Promise<void> {
-  // Reuse compilation within the test file, while giving each load fresh state.
-  compiledModule ??= WebAssembly.compile(readFileSync(CORE_WASM_PATH))
-  const module = await compiledModule
+/** Without `WebAssembly.promising` (Node 22), jco's glue throws and catches an
+ * error for each export, then uses the export as it is. V8 takes about 10ms
+ * for each error in a file that size, so give it that same result directly. */
+function skipMissingPromising(): void {
+  if ('promising' in WebAssembly) return
+  Object.assign(WebAssembly, { promising: <T>(callable: T): T => callable })
+}
+
+async function load(): Promise<void> {
+  skipMissingPromising()
+  const module = await WebAssembly.compile(readFileSync(CORE_WASM_PATH))
   setWasmRoot(await instantiate(() => module, {}))
+}
+
+/** Installs the real wasm component in Node as the `poentaroWasm()` root, for
+ * unit tests of code that calls into Rust. Like the app's `ensureWasmInit()`,
+ * it loads one instance and shares it. */
+export function loadWasmForTests(): Promise<void> {
+  loaded ??= load()
+  return loaded
 }

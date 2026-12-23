@@ -23,6 +23,11 @@ PUBLIC ERRORS file errors [
     trashed,
 ] + lookup errors,
 
+PUBLIC ERRORS trash errors [
+    # The file isn't in the trash.
+    not trashed,
+] + lookup errors,
+
 PUBLIC ERRORS conflict errors [(path: Text) would be both file and folder],
 
 PUBLIC ERRORS path errors [
@@ -78,7 +83,10 @@ IDEMPOTENT METHOD trash file (id: Text)
 # comes back under a free one, such as `hymn 2.poentaro`.
 METHOD restore file (id: Text)
     RETURNS (path: Text)
-    ERRORS [
-        # The file isn't in the trash.
-        not trashed,
-    ] + conflict errors + lookup errors,
+    ERRORS conflict errors + trash errors,
+
+# Deletes a file in the trash for good, with its versions and its link.
+# Nothing brings it back.
+IDEMPOTENT METHOD delete trashed file (id: Text)
+    RETURNS NOTHING
+    ERRORS trash errors,

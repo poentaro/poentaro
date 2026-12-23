@@ -2059,6 +2059,7 @@ world poentaro-wasm {
         rename-files(rename-files-message),
         trash-file,
         restore-file,
+        delete-trashed-file,
     }
 
     record transient-reason {
@@ -2244,6 +2245,7 @@ world poentaro-wasm {
         rename,
         trash,
         restore,
+        delete,
     }
 
     enum history-status {
@@ -2567,7 +2569,7 @@ world poentaro-wasm {
         depth: u32,
     }
 
-    // One binned file: `id` is what to hand to `file-store-restore-file`, `path` the full path it was deleted from, `name` its own name, `location` the folder it was deleted from (none = top level).
+    // One binned file: `id` is what to hand to `file-store-restore-file` and `file-store-delete-binned-file`, `path` the full path it was deleted from, `name` its own name, `location` the folder it was deleted from (none = top level).
     record bin-entry {
         id: string,
         path: string,
@@ -2657,6 +2659,8 @@ world poentaro-wasm {
     export file-store-rename-file: func(state: file-store-state, from-path: string, to-path: string, context: file-operation-context) -> file-store-response;
     export file-store-delete-file: func(state: file-store-state, path: string, context: file-operation-context) -> file-store-response;
     export file-store-restore-file: func(state: file-store-state, id: string, context: file-operation-context) -> file-store-response;
+    // Removes a binned file for good.
+    export file-store-delete-binned-file: func(state: file-store-state, id: string) -> file-store-response;
     export file-store-move-folder: func(state: file-store-state, from-path: string, to-path: string, context: file-operation-context) -> folder-move-response;
     export file-store-delete-folder: func(state: file-store-state, folder: string, context: file-operation-context) -> file-store-response;
     export file-store-tree: func(state: file-store-state) -> file-tree-response;

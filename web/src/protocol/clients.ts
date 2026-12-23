@@ -17,6 +17,7 @@ export type AppFileCalls = Pick<
   | 'moveFileTo'
   | 'trashFile'
   | 'restoreFile'
+  | 'deleteTrashedFile'
   | 'moveFolderTo'
 > & {
   batch<R>(build: (calls: AppFileCalls) => Promise<R>[]): Promise<R[]>

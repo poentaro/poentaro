@@ -100,6 +100,8 @@ fn unrelated_messages_go_ahead() -> TestResult {
         (Message::TrashFile, Message::TrashFile),
         (create(), create()),
         (save, Message::RestoreFile),
+        (Message::DeleteTrashedFile, Message::RestoreFile),
+        (Message::TrashFile, Message::DeleteTrashedFile),
     ] {
         let queued = queue(vec![("old", earlier), ("new", later)]);
         expect_sent(with_status(queued, "old", &waiting()), Some("m2"))?;

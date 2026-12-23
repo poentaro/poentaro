@@ -4,31 +4,54 @@
 //! (see `expand_elements::push_implicit_fill_rest`). Split out of
 //! `resolve.rs` to keep that file under the line-count cap.
 
+use crate::bar_line_metrics::leftmost_stroke_offset;
 use crate::compositor::types::{AbsoluteContent, AbsoluteElement};
-use crate::grid_layout::types::ColumnGeometry;
+use crate::grid_layout::types::{ColumnGeometry, GridElement, HAlign};
+use crate::grid_layout::EnclosingBarLines;
 
-/// The collapsed multi-measure-rest bar spans its custom column_span width
-/// starting at the column's left edge, rather than the generic per-column
-/// halign/valign math above — but inset by `padding` (the configured
-/// `notes_horizontal_padding_pt`) on both ends, mirroring the same clearance
-/// every other note-ish column keeps before whatever follows it, so the
-/// bar's own end ticks don't render flush against the enclosing measure
-/// dividers. `layout_spacing::multi_measure_rest_weight` reserves this same
-/// padding on both ends when sizing the block's column span, so the two
-/// can't drift apart.
+/// The page x a bar line in grid column `column` is drawn at.
+fn bar_line_x(geometry: &ColumnGeometry, column: u32, halign: HAlign) -> f32 {
+    let position = match halign {
+        HAlign::Start => 0.0,
+        HAlign::Center => 0.5,
+        HAlign::End => 1.0,
+    };
+    geometry.x_start(column as f32 + position)
+}
+
+/// The collapsed multi-measure-rest bar runs between the bar lines enclosing
+/// it, `padding` (the configured `notes_horizontal_padding_pt`) away from
+/// each. Both ends are measured from the *drawn* bar lines, not from the
+/// bar's own column span: a bar line's column varies in width, and the line
+/// may sit at either edge or the center of it, so equal insets from the span
+/// would still leave visibly unequal margins.
+/// `layout_spacing::multi_measure_rest_weight` reserves this same padding on
+/// both ends when sizing the block's column span, so the bar never gets
+/// shorter than the count label it carries.
 pub(super) fn resolve_multi_measure_rest(
     count: u32,
-    x_start: f32,
-    width: f32,
+    el: &GridElement,
+    bar_lines: EnclosingBarLines,
+    geometry: &ColumnGeometry,
     y: f32,
     padding: f32,
 ) -> AbsoluteElement {
+    let opening_x = bar_line_x(
+        geometry,
+        el.column.saturating_sub(1),
+        bar_lines.opening_halign,
+    );
+    let closing_x = bar_line_x(
+        geometry,
+        el.column + el.column_span,
+        bar_lines.closing_halign,
+    ) - leftmost_stroke_offset(bar_lines.closing_kind);
     AbsoluteElement {
-        x: x_start + padding,
+        x: opening_x + padding,
         y,
         content: AbsoluteContent::MultiMeasureRest {
             count,
-            width: (width - padding * 2.0).max(0.0),
+            width: (closing_x - opening_x - padding * 2.0).max(0.0),
         },
     }
 }

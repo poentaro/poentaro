@@ -24,3 +24,5 @@ mod part_stream_round_trip;
 mod recoverable_directive_errors;
 #[path = "main/span_part_abbreviation.rs"]
 mod span_part_abbreviation;
+#[path = "main/syntax_examples.rs"]
+mod syntax_examples;

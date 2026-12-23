@@ -45,6 +45,7 @@ fn messages_roundtrip() -> TestResult {
         },
         Message::TrashFile,
         Message::RestoreFile,
+        Message::DeleteTrashedFile,
     ] {
         roundtrip(&message)?;
     }

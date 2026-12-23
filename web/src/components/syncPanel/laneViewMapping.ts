@@ -43,6 +43,7 @@ const KIND_LABEL: Record<Message['tag'], string> = {
   'rename-files': 'RenameFiles',
   'trash-file': 'TrashFile',
   'restore-file': 'RestoreFile',
+  'delete-trashed-file': 'DeleteTrashedFile',
 }
 
 function timeLabel(ms: bigint): string {

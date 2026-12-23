@@ -1,5 +1,6 @@
 import { expect } from '@playwright/test'
 import {
+  closeBin,
   fileSwitcherTrigger,
   fileTabByExactName,
   nameNewFile,
@@ -156,6 +157,7 @@ Then('the bin does not show {string}', async ({ page }, name: string) => {
   if ((await page.locator('.file-tab-bar-bin-trigger').count()) === 0) return
   await openBin(page)
   await expect(binItemNamed(page, name)).toHaveCount(0)
+  await closeBin(page)
 })
 
 Then(

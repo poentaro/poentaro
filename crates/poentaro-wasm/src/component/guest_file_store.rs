@@ -109,18 +109,6 @@ pub(super) fn file_store_folders_to_reveal(path: String) -> Vec<String> {
     tree::folders_to_reveal(&path)
 }
 
-pub(super) fn file_store_bin_entries(state: FileStoreState) -> Vec<BinEntry> {
-    tree::bin_entries(&state.into())
-        .into_iter()
-        .map(|entry| BinEntry {
-            id: entry.id,
-            path: entry.path,
-            name: entry.name,
-            location: entry.location,
-        })
-        .collect()
-}
-
 pub(super) fn file_store_duplicate_file(
     state: FileStoreState,
     source: String,
@@ -151,14 +139,6 @@ pub(super) fn file_store_delete_file(
     context: FileOperationContext,
 ) -> FileStoreResponse {
     store_response(tree::delete_file(&state.into(), &path, &context.into()))
-}
-
-pub(super) fn file_store_restore_file(
-    state: FileStoreState,
-    id: String,
-    context: FileOperationContext,
-) -> FileStoreResponse {
-    store_response(tree::restore_file(&state.into(), &id, &context.into()))
 }
 
 pub(super) fn file_store_delete_folder(

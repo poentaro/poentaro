@@ -2,11 +2,12 @@
 
 use super::{AppServer, Outcome};
 use poentaro_protocol::app::{
-    ChangePasswordFromToError, CreateFileAtContentError, CreatedKey, File, FileSummary, Key, KeyId,
-    Links, ListVersionsOfFileError, MoveFileToError, MoveFolderToError, ReadFileAtRevisionError,
-    ReadFileError, RestoreFileError, RevokeAgentKeyError, SharingStatusOfFolderError,
-    StartSharingFileError, StartSharingFolderError, Status, StopSharingFileError,
-    StopSharingFolderError, TrashFileError, Version, WriteFileAtRevisionContentError,
+    ChangePasswordFromToError, CreateFileAtContentError, CreatedKey, DeleteTrashedFileError, File,
+    FileSummary, Key, KeyId, Links, ListVersionsOfFileError, MoveFileToError, MoveFolderToError,
+    ReadFileAtRevisionError, ReadFileError, RestoreFileError, RevokeAgentKeyError,
+    SharingStatusOfFolderError, StartSharingFileError, StartSharingFolderError, Status,
+    StopSharingFileError, StopSharingFolderError, TrashFileError, Version,
+    WriteFileAtRevisionContentError,
 };
 
 impl poentaro_protocol::app::Server for AppServer<'_> {
@@ -63,6 +64,9 @@ impl poentaro_protocol::app::Server for AppServer<'_> {
     }
     async fn restore_file(&self, id: String) -> Outcome<String, RestoreFileError> {
         self.restore_file(id).await
+    }
+    async fn delete_trashed_file(&self, id: String) -> Outcome<(), DeleteTrashedFileError> {
+        self.delete_trashed_file(id).await
     }
     async fn start_sharing_file(&self, id: String) -> Outcome<String, StartSharingFileError> {
         self.start_sharing_file(id).await

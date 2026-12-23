@@ -1,12 +1,13 @@
 //! Lyric verse row expansion — split out of `expand.rs` to keep it under the
 //! max-file-lines lint.
 
-use crate::compiler::types::{BarLineKind, ElementContent, MeasureBlock, MULTI_MEASURE_REST_WIDTH};
+use crate::compiler::types::{BarLineKind, ElementContent, MeasureBlock};
 use crate::coordinate_resolver::LyricFontSizes;
 use crate::grid_layout::layout::lyric_ruby_band_pt;
 use crate::grid_layout::layout::{
     block_column_width, lyric_row_height, LyricSizing, LABEL_COLS, MUSIC_START_COL,
 };
+use crate::grid_layout::multi_measure_rest::{closing_bar_line_halign, multi_measure_rest_element};
 use crate::grid_layout::types::{
     GridContent, GridElement, GridRow, HAlign, MeasureColumnLayout, VAlign,
 };
@@ -139,26 +140,18 @@ pub(crate) fn expand_lyric_part(system: &[MeasureBlock], params: &LyricPartParam
                         });
                     }
                     ElementContent::MultiMeasureRest { count } => {
-                        row.elements.push(GridElement {
-                            column: MUSIC_START_COL + measure_col_offset + el.column,
-                            column_span: MULTI_MEASURE_REST_WIDTH,
-                            halign: HAlign::Center,
-                            valign: VAlign::Center,
-                            content: GridContent::MultiMeasureRest {
-                                count: *count as u32,
-                            },
-                        });
+                        row.elements.push(multi_measure_rest_element(
+                            MUSIC_START_COL + measure_col_offset + el.column,
+                            *count as u32,
+                            block_idx == last_block_idx,
+                            block.closing_bar_line,
+                        ));
                     }
                     ElementContent::BarLine if part_idx == 0 => {
-                        let halign = if block_idx == last_block_idx {
-                            HAlign::End
-                        } else {
-                            HAlign::Center
-                        };
                         row.elements.push(GridElement {
                             column: MUSIC_START_COL + measure_col_offset + el.column,
                             column_span: 1,
-                            halign,
+                            halign: closing_bar_line_halign(block_idx == last_block_idx),
                             valign: VAlign::Top,
                             content: GridContent::BarLine {
                                 height_pt: bar_height,
