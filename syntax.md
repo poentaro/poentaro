@@ -1112,11 +1112,11 @@ Chord lines use Nashville number symbols. Duration works like notes: each token 
 <degree>     ::= 1–7
 <accidental> ::= "#" | "b"
 <triad>      ::= "m" | "o" | "+" | "sus2" | "sus4" | "sus"
-<extension>  ::= "M7" | "7"
+<extension>  ::= "M7" | "7" | "6" | "69" | "add2" | "add4" | "add9" | "add11"
 <bass>       ::= <degree> <accidental>?
 ```
 
-Parsing checks longest suffix first (`M7` before `7`; `sus2`/`sus4` before bare `sus`; `m` before extension). Bare `sus` (no digit) means `sus4`, matching standard chord-chart convention.
+Parsing checks longest suffix first (`M7` before `7`; `sus2`/`sus4` before bare `sus`; `m` before extension). Bare `sus` (no digit) means `sus4`, matching standard chord-chart convention. Added tones follow any triad (`1madd9`, `1sus4add9`). The 6/9 chord is written `69`, since `/` starts the bass.
 
 | Input | Meaning |
 |-------|---------|
@@ -1130,6 +1130,14 @@ Parsing checks longest suffix first (`M7` before `7`; `sus2`/`sus4` before bare 
 | `17` | I dominant 7th |
 | `1M7` | I major 7th |
 | `1m7` | I minor 7th |
+| `16` | I major with an added 6th (e.g. C6) |
+| `1m6` | I minor with an added 6th |
+| `169` | I major with an added 6th and 9th (e.g. C6/9) |
+| `1add9` | I major with an added 9th and no 7th (e.g. Cadd9) |
+| `1madd9` | I minor with an added 9th |
+| `1add2` | I major with an added 2nd |
+| `1add4` | I major with an added 4th |
+| `1add11` | I major with an added 11th |
 | `1#m7` | ♯I minor 7th (rendered `♯1m⁷`) |
 | `3b` | ♭III major |
 | `1/5` | I major, 5 in bass (e.g. C/G) |

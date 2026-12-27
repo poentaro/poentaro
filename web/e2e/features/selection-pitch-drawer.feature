@@ -84,6 +84,13 @@ Feature: Show the selected note/chord's letter names in a bottom drawer
     And the pitch drawer shows the letter names "C D G Bb"
     And the pitch drawer shows no guitar diagram
 
+  Scenario: An added-tone chord shows its added tone and guitar diagram
+    Given a score in key G4 with "[C] 4add9 - - -" on a chords part is loaded
+    When I click-and-click select the chord "4add9" on the C line
+    Then the pitch drawer shows the chord name "Cadd9"
+    And the pitch drawer shows the letter names "C E G D"
+    And the pitch drawer shows a guitar diagram with frets "x 3 2 0 3 0"
+
   Scenario: A slash chord shows its bass note separately
     Given a score in key C4 with "[C] 1/5 - - -" on a chords part is loaded
     When I click-and-click select the chord "1/5" on the C line

@@ -3,7 +3,8 @@
 use super::escape;
 use super::pitch::{pitch_class_name, spell};
 use crate::ast::grouped::{GroupedChordNote, NoteEvent, PartSlice};
-use crate::ast::parsed::{Extension, KeyChange, TriadQuality};
+use crate::ast::parsed::KeyChange;
+use crate::pitch_description::chord_template::chord_template;
 use itertools::Itertools;
 
 /// Where a measure's `<harm>` elements go.
@@ -47,19 +48,7 @@ struct TimedEvent<'a> {
 /// A chord's letter-name symbol in the key, e.g. `6m` in F is `Dm`.
 pub(super) fn chord_name(chord: &GroupedChordNote, key: &KeyChange) -> String {
     let root = spell(&chord.degree, &chord.accidental, 0, key);
-    let quality = match chord.triad {
-        TriadQuality::Major => "",
-        TriadQuality::Minor => "m",
-        TriadQuality::Diminished => "dim",
-        TriadQuality::Augmented => "aug",
-        TriadQuality::Sus2 => "sus2",
-        TriadQuality::Sus4 => "sus4",
-    };
-    let extension = match chord.extension {
-        Some(Extension::DominantSeventh) => "7",
-        Some(Extension::MajorSeventh) => "maj7",
-        None => "",
-    };
+    let suffix = chord_template(&chord.triad, chord.extension.as_ref()).name_suffix;
     let bass = chord
         .bass
         .as_ref()
@@ -68,5 +57,5 @@ pub(super) fn chord_name(chord: &GroupedChordNote, key: &KeyChange) -> String {
             format!("/{}", pitch_class_name(pitch))
         })
         .unwrap_or_default();
-    format!("{}{quality}{extension}{bass}", pitch_class_name(root))
+    format!("{}{suffix}{bass}", pitch_class_name(root))
 }

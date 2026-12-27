@@ -37,8 +37,11 @@ pub(crate) fn interval_function_name(interval: Interval) -> String {
         (4, 6) => "Diminished 5th",
         (4, 7) => "Perfect 5th",
         (4, 8) => "Augmented 5th",
+        (5, 9) => "Major 6th",
         (6, 10) => "Minor 7th",
         (6, 11) => "Major 7th",
+        (8, 14) => "Major 9th",
+        (10, 17) => "Perfect 11th",
         _ => return interval_label(interval),
     };
     name.to_string()
@@ -46,14 +49,19 @@ pub(crate) fn interval_function_name(interval: Interval) -> String {
 
 /// Names `interval` by its scale degree above the root, with a `b`/`#` when
 /// it differs from the major scale's: a minor third is `"b3"`, an augmented
-/// fifth `"#5"`, a minor seventh `"b7"`, the root `"1"`.
+/// fifth `"#5"`, a minor seventh `"b7"`, a major ninth `"9"`, the root `"1"`.
 pub(crate) fn interval_label(interval: Interval) -> String {
     const MAJOR_SCALE_SEMITONES: [i8; 7] = [0, 2, 4, 5, 7, 9, 11];
     let major_semitones = MAJOR_SCALE_SEMITONES
-        .get(usize::from(interval.letter_steps))
+        .get(usize::from(interval.letter_steps % 7))
         .copied()
         .unwrap_or(0);
-    let alteration = interval.semitones - major_semitones;
+    let alteration = (interval.semitones - major_semitones).rem_euclid(12);
+    let alteration = if alteration > 6 {
+        alteration - 12
+    } else {
+        alteration
+    };
     let accidental = if alteration >= 0 { "#" } else { "b" };
     format!(
         "{}{}",

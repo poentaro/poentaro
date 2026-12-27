@@ -3,6 +3,7 @@ use std::collections::HashMap;
 use crate::ast::grouped::NoteEvent;
 use crate::ast::parsed::KeyChange;
 use crate::error::IrrecoverableError;
+use crate::pitch_description::chord_template::chord_template;
 
 use super::chord_voicing::{voice_chord, ChordPitchClasses};
 use super::midi_notes::{
@@ -229,30 +230,15 @@ fn chord_pitch_classes(
     let root = resolve_midi_note(&chord.degree, 0, active_key) as i32
         + accidental_offset(&chord.accidental);
 
-    let triad_offsets: &[i32] = match chord.triad {
-        crate::ast::parsed::TriadQuality::Major => &[0, 4, 7],
-        crate::ast::parsed::TriadQuality::Minor => &[0, 3, 7],
-        crate::ast::parsed::TriadQuality::Diminished => &[0, 3, 6],
-        crate::ast::parsed::TriadQuality::Augmented => &[0, 4, 8],
-        crate::ast::parsed::TriadQuality::Sus2 => &[0, 2, 7],
-        crate::ast::parsed::TriadQuality::Sus4 => &[0, 5, 7],
-    };
-
-    let ext_offset: Option<i32> = match &chord.extension {
-        Some(crate::ast::parsed::Extension::DominantSeventh) => Some(10),
-        Some(crate::ast::parsed::Extension::MajorSeventh) => Some(11),
-        None => None,
-    };
-
     let bass = chord.bass.as_ref().map_or(root, |bass| {
         resolve_midi_note(&bass.degree, 0, active_key) as i32 + accidental_offset(&bass.accidental)
     });
 
     ChordPitchClasses {
-        chord_tones: triad_offsets
+        chord_tones: chord_template(&chord.triad, chord.extension.as_ref())
+            .intervals
             .iter()
-            .chain(ext_offset.iter())
-            .map(|offset| (root + offset).rem_euclid(12))
+            .map(|interval| (root + i32::from(interval.semitones)).rem_euclid(12))
             .collect(),
         bass: bass.rem_euclid(12),
     }

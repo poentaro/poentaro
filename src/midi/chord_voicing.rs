@@ -32,7 +32,7 @@ impl ChordVoicing {
 }
 
 pub(crate) struct ChordPitchClasses {
-    /// Root first, then each chord tone in stacking order (third, fifth, seventh).
+    /// Root first, then each chord tone in stacking order (third, fifth, then any seventh or added tone).
     pub(crate) chord_tones: Vec<i32>,
     pub(crate) bass: i32,
 }

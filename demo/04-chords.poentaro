@@ -20,6 +20,18 @@ score """
     [C] 1M7 4m7 1m7 1
 
 
+    label="Sixth (16, 169)"
+    [M] 0
+    [Mv1] _
+    [C] 16 4m6 569 1
+
+
+    label="Added tone (add9)"
+    [M] 0
+    [Mv1] _
+    [C] 1add9 4add9 6madd9 1add4
+
+
     label="Slash bass (1/5)"
     [M] 0
     [Mv1] _

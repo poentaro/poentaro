@@ -1,7 +1,7 @@
 //! Describes a single selected note or chord in letter names — the data the
 //! web editor's pitch drawer presents (see `describe_selection`).
 
-mod chord_template;
+pub(crate) mod chord_template;
 mod guitar_diagram_svg;
 mod guitar_voicing;
 pub use guitar_voicing::GuitarVoicing;
@@ -15,13 +15,13 @@ use crate::ast::parsed::{Accidental, Extension, KeyChange, Note, NoteName, Triad
 use crate::error::Span;
 use crate::source_edit::ByteRange;
 
-use chord_template::chord_template;
+use chord_template::{chord_template, ChordTemplate};
 use guitar_diagram_svg::render_guitar_diagram_svg;
 use guitar_voicing::{chords_db_bass_name, find_guitar_voicings};
 use piano_diagram_svg::{
     interval_function_name, interval_label, render_piano_diagram_svg, PianoTone,
 };
-use spelling::{Interval, SpelledPitch};
+use spelling::SpelledPitch;
 
 /// What one selected note or chord means in letter names, resolved against
 /// the key in effect at its measure.
@@ -194,7 +194,7 @@ fn describe_chord(chord: &GroupedChordNote, tonic: SpelledPitch) -> ChordDescrip
         .map(|voicing| render_guitar_diagram_svg(voicing, &chord_name))
         .collect();
     let piano_diagram_svg =
-        render_piano_diagram_svg(&piano_tones(root, &template.intervals, bass), &chord_name);
+        render_piano_diagram_svg(&piano_tones(root, &template, bass), &chord_name);
     ChordDescription {
         piano_diagram_svg,
         tone_names: template
@@ -209,26 +209,27 @@ fn describe_chord(chord: &GroupedChordNote, tonic: SpelledPitch) -> ChordDescrip
 }
 
 /// The chord tones as keys, stacked upward from the root. A slash bass that
-/// is one of the triad's tones (not the seventh) inverts the chord so that
+/// is one of the triad's tones (not an added one) inverts the chord so that
 /// tone is lowest; any other bass leaves it in root position.
 fn piano_tones(
     root: SpelledPitch,
-    intervals: &[Interval],
+    template: &ChordTemplate,
     bass: Option<SpelledPitch>,
 ) -> Vec<PianoTone> {
     const ROOT_MIDI_OCTAVE_START: i16 = 60;
     let root_midi = ROOT_MIDI_OCTAVE_START + i16::from(root.pitch_class());
     let inverted_from = bass.and_then(|bass| {
-        intervals
+        template
+            .triad_intervals
             .iter()
-            .take(TRIAD_TONE_COUNT)
-            .position(|&interval| root.up(interval).pitch_class() == bass.pitch_class())
+            .find(|&&interval| root.up(interval).pitch_class() == bass.pitch_class())
     });
-    intervals
+    template
+        .intervals
         .iter()
-        .enumerate()
-        .map(|(index, &interval)| {
-            let raised_an_octave = inverted_from.is_some_and(|bass_index| index < bass_index);
+        .map(|&interval| {
+            let raised_an_octave =
+                inverted_from.is_some_and(|lowest| interval.semitones < lowest.semitones);
             PianoTone {
                 midi: root_midi
                     + i16::from(interval.semitones)
@@ -239,8 +240,6 @@ fn piano_tones(
         })
         .collect()
 }
-
-const TRIAD_TONE_COUNT: usize = 3;
 
 /// Every chords-db voicing of the chord rooted on `root`, most common first;
 /// empty when chords-db has none (e.g. `7sus2`). A slash chord with no
@@ -286,3 +285,7 @@ fn slash_chord_voicings(
 #[cfg(test)]
 #[path = "tests.rs"]
 mod tests;
+
+#[cfg(test)]
+#[path = "tests_added_tones.rs"]
+mod tests_added_tones;
