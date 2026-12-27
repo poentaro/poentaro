@@ -13,6 +13,9 @@ mod tests_recovery;
 #[path = "tests_extensions.rs"]
 mod tests_extensions;
 
+#[path = "tests_added_tones.rs"]
+mod tests_added_tones;
+
 fn chord(
     degree: NumberedPitch,
     acc: Accidental,

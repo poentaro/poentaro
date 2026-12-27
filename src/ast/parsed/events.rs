@@ -16,6 +16,13 @@ pub enum TriadQuality {
 pub enum Extension {
     DominantSeventh,
     MajorSeventh,
+    Sixth,
+    /// The sixth and the ninth, without a seventh (`69`).
+    SixthNinth,
+    AddedSecond,
+    AddedFourth,
+    AddedNinth,
+    AddedEleventh,
 }
 
 #[derive(Debug, Clone, PartialEq)]

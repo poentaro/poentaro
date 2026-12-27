@@ -61,6 +61,12 @@ impl ChordDegrees {
         let extension = match &self.extension {
             Some(Extension::DominantSeventh) => "⁷",
             Some(Extension::MajorSeventh) => "△⁷",
+            Some(Extension::Sixth) => "⁶",
+            Some(Extension::SixthNinth) => "⁶⁹",
+            Some(Extension::AddedSecond) => "add2",
+            Some(Extension::AddedFourth) => "add4",
+            Some(Extension::AddedNinth) => "add9",
+            Some(Extension::AddedEleventh) => "add11",
             None => "",
         };
         let bass = self

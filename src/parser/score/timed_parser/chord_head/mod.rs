@@ -217,20 +217,14 @@ fn parse_chord_symbol(token: &str, span: Span) -> Option<ChordSymbolParse> {
         (TriadQuality::Major, chord_part)
     };
 
-    let extension = if ext_str == "M7" {
-        Some(Extension::MajorSeventh)
-    } else if ext_str == "7" {
-        Some(Extension::DominantSeventh)
-    } else if ext_str.is_empty() {
-        None
-    } else {
+    let extension = parse_extension(ext_str);
+    if extension.is_none() && !ext_str.is_empty() {
         errors.push(Diagnostic::Warning(Warning {
             span,
             message: format!("unknown chord suffix '{ext_str}' in token '{token}'"),
             kind: WarningKind::ChordUnknownSuffix,
         }));
-        None
-    };
+    }
 
     let bass = bass_str.and_then(|s| parse_bass(s, span, &mut errors));
 
@@ -244,6 +238,20 @@ fn parse_chord_symbol(token: &str, span: Span) -> Option<ChordSymbolParse> {
         },
         errors,
     })
+}
+
+fn parse_extension(suffix: &str) -> Option<Extension> {
+    match suffix {
+        "M7" => Some(Extension::MajorSeventh),
+        "7" => Some(Extension::DominantSeventh),
+        "6" => Some(Extension::Sixth),
+        "69" => Some(Extension::SixthNinth),
+        "add2" => Some(Extension::AddedSecond),
+        "add4" => Some(Extension::AddedFourth),
+        "add9" => Some(Extension::AddedNinth),
+        "add11" => Some(Extension::AddedEleventh),
+        _ => None,
+    }
 }
 
 fn parse_bass(s: &str, span: Span, errors: &mut Vec<Diagnostic>) -> Option<BassDegree> {
