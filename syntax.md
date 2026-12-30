@@ -95,7 +95,7 @@ A single `#` outside a string starts a line string, which a document doesn't acc
 | `merge duplicate measures across parts` | no | `yes` | Score-wide default for whether identical measures from different parts are merged into a single row (`yes`/`no`); can be overridden from a given measure onward with the `merge_duplicate_measures_across_parts=` directive line; see [Directive lines](#directive-lines) |
 | `hide resting parts` | no | `yes` | Score-wide default for whether an all-rest part is omitted from a measure where other parts have content (`yes`/`no`); can be overridden from a given measure onward with the `hide_resting_parts=` directive line; see [Directive lines](#directive-lines) |
 | `hide system dividers` | no | `no` | Set `yes` to hide the horizontal divider lines between systems |
-| `show pinyin` | no | `yes` | Whether to display pinyin on Chinese lyrics, including explicit readings (`yes`/`no`) |
+| `show pinyin` | no | `yes` | Whether to display dictionary pinyin on Chinese lyrics (`yes`/`no`). Explicit readings such as `行(háng)` are always displayed |
 | `directive row offset` | no | `(0, 0)` | Translation `(x, y)` (points) applied to every rendered directive row (bar number, section label, key, bpm, time signature), moving that row's text without affecting the layout of anything else. Not applied to the `sequence` summary header. |
 
 ### Text styles
@@ -980,8 +980,9 @@ Mismatch is a non-fatal **warning** (rendering continues, with empty-string syll
 
 By default, Chinese lyric characters with a dictionary reading get tone-marked
 pinyin above them in numbered notation. Set `show pinyin: no` in `metadata`
-or uncheck **Show Pinyin** in **Edit Metadata** to hide lyric readings in
-numbered notation and its exports. Stave view and staff notation exports
+or uncheck **Show Pinyin** in **Edit Metadata** to hide these dictionary
+readings in numbered notation and its exports. A reading you write yourself,
+as below, is still displayed. Stave view and staff notation exports
 display the lyric text alone. Singing still uses explicit readings.
 
 A pinyin syllable in parentheses right after a Chinese character, with no space between, says which reading of a polyphonic character (多音字) to use:

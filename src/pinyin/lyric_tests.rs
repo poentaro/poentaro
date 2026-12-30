@@ -126,16 +126,20 @@ fn the_reading_is_drawn_above_its_character_in_tone_mark_form() {
 }
 
 #[test]
-fn metadata_hides_automatic_and_explicit_readings() {
+fn metadata_hides_automatic_readings_but_keeps_explicit_ones() {
     let source = source("你 好 行(hang2) hi");
-    for (metadata, show) in [("", true), ("metadata { show pinyin: no },", false)] {
+    for (metadata, show_automatic) in [("", true), ("metadata { show pinyin: no },", false)] {
         let svg =
             crate::render_svgs_from_source(&format!("{metadata}\n{source}"), "t.poentaro", &[])
                 .expect("renders")
                 .svgs
                 .join("");
-        for reading in ["nǐ", "hǎo", "háng"] {
-            assert_eq!(svg.contains(&format!(">{reading}<")), show, "{reading}");
+        for (reading, shown) in [
+            ("nǐ", show_automatic),
+            ("hǎo", show_automatic),
+            ("háng", true),
+        ] {
+            assert_eq!(svg.contains(&format!(">{reading}<")), shown, "{reading}");
         }
         for text in ["你", "好", "行", "hi"] {
             assert!(svg.contains(&format!(">{text}<")), "{text}");

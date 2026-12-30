@@ -1,4 +1,5 @@
-## Jianpu shows dictionary and explicit readings. Stave shows the Chinese lyrics.
+## Numbered notation shows dictionary and explicit readings, or only the explicit ones
+## with the "Without pinyin" preset. Stave shows the Chinese lyrics.
 metadata {
     title "Pinyin for Chinese lyrics",
     show pinyin: yes,
