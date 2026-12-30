@@ -93,7 +93,7 @@ Can be overridden from a specific measure onward with a
 
   'hide-system-dividers': `When off, a horizontal divider line is drawn between consecutive systems (rows of measures).`,
 
-  'show-pinyin': `Shows pinyin above Chinese lyrics in numbered notation. Explicit readings take priority over dictionary readings.`,
+  'show-pinyin': `Shows dictionary pinyin above Chinese lyrics in numbered notation. Readings written in the lyrics, such as 行(háng), are always shown.`,
 
   'directive-row-offset': `Translation (points, \`"x y"\`) applied to every rendered directive row — bar number, section label, key, bpm, and time signature.
 

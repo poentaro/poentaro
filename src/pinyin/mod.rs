@@ -137,12 +137,15 @@ mod lyric_tests;
 
 /// The printed reading of one lyric syllable. An explicit reading takes
 /// precedence over the dictionary's default for the character.
-pub(crate) fn lyric_reading(syllable: &crate::ast::parsed::Syllable, show: bool) -> Option<String> {
-    if !show {
-        return None;
-    }
+pub(crate) fn lyric_reading(
+    syllable: &crate::ast::parsed::Syllable,
+    show_dictionary: bool,
+) -> Option<String> {
     if let Some(reading) = &syllable.pinyin {
         return Some(reading.marked());
+    }
+    if !show_dictionary {
+        return None;
     }
     let mut characters = syllable.text.chars();
     let character = characters.next()?;
