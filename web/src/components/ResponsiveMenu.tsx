@@ -128,6 +128,7 @@ function Content({
 }: ContentProps) {
   const { isMobile, setOpen } = useResponsiveMenuContext('Content')
   const container = useContext(ResponsiveMenuContainerContext) ?? undefined
+  const hasTouch = useMediaQuery('(pointer: coarse)')
 
   if (isMobile) {
     return (
@@ -142,10 +143,14 @@ function Content({
           </div>
           <div
             className={`responsive-menu-drawer-body ${className ?? ''}`}
-            data-vaul-no-drag
+            // A mouse drag that ends on a row would also click it.
+            data-vaul-no-drag={hasTouch ? undefined : ''}
           >
             {children}
           </div>
+          <Drawer.Close className="preview-export-btn responsive-menu-drawer-close">
+            Close
+          </Drawer.Close>
         </Drawer.Content>
       </Drawer.Portal>
     )
