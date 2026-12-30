@@ -54,6 +54,14 @@
   padding: 0.5rem 0.75rem 1rem;
 }
 
+.responsive-menu-drawer > .responsive-menu-drawer-close {
+  flex-shrink: 0;
+  justify-content: center;
+  min-height: 48px;
+  margin: 0.5rem 0.75rem 0.75rem;
+  touch-action: none;
+}
+
 /* Let the sheet size its body and keep scrolling in a single container. */
 .responsive-menu-drawer-body.export-menu-list,
 .responsive-menu-drawer-body .file-tabs {

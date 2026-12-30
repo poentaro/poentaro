@@ -34,5 +34,29 @@ Feature: Mobile workspace layout
   Scenario: The Parts drawer stays open while changing settings
     Then the Parts drawer shows changes to visibility and solo
 
+  Scenario Outline: A menu sheet closes by <action>
+    Given a touchscreen
+    When I open the Sections drawer
+    And I close the Sections drawer by <action>
+    Then the Sections drawer is closed and no section is selected
+
+    Examples:
+      | action                    |
+      | pressing its Close button |
+      | tapping outside it        |
+      | swiping down on its rows  |
+
+  Scenario: Swiping down closes a long menu sheet only from the top of its rows
+    Given a touchscreen
+    And a short mobile viewport
+    When I open the Export dropdown menu
+    And I swipe up on the Export sheet's rows
+    Then the Export sheet's rows are scrolled down
+    When I swipe down on the Export sheet's rows
+    Then the Export sheet is still open and its rows have scrolled back up
+    When the Export sheet's rows are at the top
+    And I slowly drag the Export sheet's rows down
+    Then the Export sheet is closed
+
   Scenario: Compact controls show a tooltip on hover and keyboard focus
     Then compact header controls show tooltips on hover and keyboard focus
